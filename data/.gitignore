@@ -1,0 +1,15 @@
+# Raw data exports from GEE (keep versioned via git-lfs or external storage)
+raw/*.csv
+
+# Processed data (can be regenerated from notebooks)
+processed/*.csv
+
+# Temporary files
+*.tmp
+*.temp
+*.xlsx
+*.xls
+
+# System files
+.DS_Store
+Thumbs.db
