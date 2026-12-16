@@ -358,6 +358,7 @@ function figure6(d) {
     };
     const views = {
         dumbbell: { label: 'Dumbbell (paper)', desc: 'As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * p < 0.05 (Welch t-test), ns not significant.' },
+        dumbpct: { label: 'Dumbbell with % labels', desc: 'Clean dumbbell with the increase written next to each dot (pasture and agriculture), rows sorted by the agriculture increase, all native vegetation on top. "ns": not significant (p ≥ 0.05, Welch t-test).' },
         bars: { label: 'Grouped bars', desc: 'Same values as bars, with significance above each bar.' },
         hbars: { label: 'Horizontal bars, sorted', desc: 'Horizontal bars sorted by the increase, one panel per destination.' },
         lollipop: { label: 'Lollipop', desc: 'Stems from zero to each value: lighter than bars, keeps the magnitude reading.' },
@@ -393,6 +394,31 @@ function figure6(d) {
                       shapes: [{ type: 'rect', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: -0.45, y1: 0.45, fillcolor: '#f0f0f0', line: { width: 0 }, layer: 'below' },
                                { type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0.5, y1: 0.5, line: { color: '#888', dash: 'dash', width: 1.2 } }],
                       legend: { title: { text: 'Target land use' } } };
+            } else if (s.view === 'dumbpct') {
+                // Style of the "native vegetation 1985 vs 2025" dumbbell: light connector,
+                // values written beside the dots (outer side), no x axis.
+                const rows = [ORDER[0], ...ORDER.slice(1).sort((a, b) => get(b, 'agriculture').Increase - get(a, 'agriculture').Increase)];
+                const ys = rows.map((c) => LABEL[c]);
+                const mx = Math.max(...rows.flatMap((c) => TARGETS.map((tg) => get(c, tg).Increase)));
+                rows.forEach((c) => {
+                    const a = get(c, 'pasture').Increase, b = get(c, 'agriculture').Increase;
+                    t.push({ x: [0, mx * 1.12], y: [LABEL[c], LABEL[c]], mode: 'lines', line: { color: '#f2f2f2', width: 1 }, showlegend: false, hoverinfo: 'skip' });
+                    t.push({ x: [a, b], y: [LABEL[c], LABEL[c]], mode: 'lines', line: { color: '#d9d9d9', width: 4 }, showlegend: false, hoverinfo: 'skip' });
+                });
+                TARGETS.forEach((tg) => {
+                    const other = tg === 'pasture' ? 'agriculture' : 'pasture';
+                    t.push({
+                        x: rows.map((c) => get(c, tg).Increase), y: ys, name: cap(tg), type: 'scatter', mode: 'markers+text',
+                        marker: { size: 16, color: C[tg] },
+                        text: rows.map((c) => `${fmt(get(c, tg).Increase)}%${get(c, tg).p_val < 0.05 ? '' : ' (ns)'}`),
+                        textposition: rows.map((c) => (get(c, tg).Increase <= get(c, other).Increase ? 'middle left' : 'middle right')),
+                        textfont: { color: tg === 'agriculture' ? '#2f3437' : C[tg], size: 13, family: FONT.family },
+                        hovertext: rows.map((c) => hoverInc(c, tg)), hoverinfo: 'text', cliponaxis: false });
+                });
+                L = { ...L, xaxis: { visible: false, range: [0, mx * 1.12] },
+                      yaxis: { autorange: 'reversed', showgrid: false, showline: false, ticks: '', tickfont: { size: 14 } },
+                      legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.12 }, margin: { l: 180, r: 30, t: 60, b: 30 },
+                      title: { text: '<b>Burned area increase before conversion (%)</b>', x: 0.5, font: { size: 16 } } };
             } else if (s.view === 'bars') {
                 for (const tg of TARGETS) t.push({ x: labels, y: ORDER.map((c) => get(c, tg).Increase), type: 'bar', name: cap(tg),
                     marker: { color: C[tg], line: { color: '#000', width: 0.8 } }, text: ORDER.map((c) => sig(get(c, tg).p_val)), textposition: 'outside',
