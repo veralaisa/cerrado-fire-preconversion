@@ -1,8 +1,8 @@
-# Raw data exports from GEE (keep versioned via git-lfs or external storage)
-raw/*.csv
+# Raw data exports from GEE (versioned; use git-lfs for large files >50 MB)
+# raw/*.csv — commented to allow tracking CSVs
 
-# Processed data (can be regenerated from notebooks)
-processed/*.csv
+# Processed data (can be regenerated from notebooks, optional to track)
+# processed/*.csv
 
 # Temporary files
 *.tmp
