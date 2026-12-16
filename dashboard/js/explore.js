@@ -454,20 +454,21 @@ function figure6(d) {
                     ['pre', 'Pre-conversion<br>(ha/year)', (q) => q['Pre-conversion Burned Area (ha/year)'], (v) => fmt(v)],
                     ['inc', 'Increase<br>(%)', null, (v) => `${fmt(v)}%`],
                 ];
-                const xcats = [];
+                const ticktext = [];
                 TARGETS.forEach((tg) => COLS.forEach(([key, label, pick, show]) => {
-                    const xc = label + '​'.repeat(TARGETS.indexOf(tg)); // invisible suffix keeps the two destinations' columns distinct
-                    xcats.push(xc);
+                    const xi = ticktext.length;  // numeric column position, one per destination × metric
+                    ticktext.push(label);
                     const vals = rows.map((c) => (pick ? pick(s1[`${c}|${cap(tg)}`]) : get(c, tg).Increase));
                     const zmax = Math.max(...vals.slice(1));  // scale on the vegetation types; the all-vegetation row may saturate
-                    t.push({ type: 'heatmap', x: [xc], y: ylab, z: vals.map((v) => [v]), zmin: 0, zmax,
+                    t.push({ type: 'heatmap', x: [xi], y: ylab, z: vals.map((v) => [v]), zmin: 0, zmax,
                              colorscale: [[0, '#ffffff'], [1, C[tg]]], showscale: false, xgap: 4, ygap: 4,
                              text: rows.map((c, i) => [show(vals[i]) + (key === 'inc' && get(c, tg).p_val >= 0.05 ? ' (ns)' : '')]),
                              texttemplate: '%{text}', textfont: { size: 14, color: '#2f3437' },
                              hovertext: rows.map((c) => [hoverInc(c, tg)]), hoverinfo: 'text' });
                 }));
                 L = { ...L, height: 430, margin: { l: 200, t: 110, r: 20, b: 20 },
-                      xaxis: { side: 'top', categoryorder: 'array', categoryarray: xcats, showline: false, ticks: '', tickfont: { size: 12 } },
+                      xaxis: { side: 'top', tickvals: ticktext.map((_, i) => i), ticktext, tickangle: 0, range: [-0.5, ticktext.length - 0.5],
+                               showline: false, showgrid: false, ticks: '', tickfont: { size: 12 } },
                       yaxis: { autorange: 'reversed', showgrid: false, showline: false, ticks: '', tickfont: { size: 13 } },
                       annotations: TARGETS.map((tg, i) => ({ text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>`, xref: 'paper', yref: 'paper',
                           x: i ? 0.5 : 0, y: 1.27, xanchor: 'left', showarrow: false, font: { size: 15 } })),
