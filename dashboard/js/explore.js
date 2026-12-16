@@ -145,7 +145,7 @@ function figure3(d) {
     // burned (stacked agriculture + pasture) and a thin strip with the burned share.
     function smallMultiples(s) {
         const cols = ['All', ...TYPES];
-        const nc = cols.length, gap = 0.018, w = (1 - gap * (nc - 1)) / nc;
+        const nc = cols.length, gap = 0.05, w = (1 - gap * (nc - 1)) / nc;
         const rowDom = [[0.56, 0.9], [0.2, 0.5], [0, 0.11]];
         const rowTitle = ['a) Converted area (ha)', 'b) Burned area in the conversion year (ha)', 'Burned in the conversion year (% of converted)'];
         const accent = [C.pasture, C.agriculture, C.native];
@@ -154,11 +154,11 @@ function figure3(d) {
         const ax = (r, c) => r * nc + c + 1;
         cols.forEach((c, ci) => {
             const x0 = ci * (w + gap), dom = [x0, x0 + w];
-            if (c === 'All') L.shapes.push({ type: 'rect', xref: 'paper', yref: 'paper', x0: dom[0] - 0.006, x1: dom[1] + 0.006, y0: -0.01, y1: 0.99, fillcolor: '#f1f1f1', line: { width: 0 }, layer: 'below' });
-            L.annotations.push({ text: c === 'All' ? '<b>All native<br>vegetation</b>' : c, xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.02, showarrow: false, font: { size: 14 }, yanchor: 'bottom' });
+            if (c === 'All') L.shapes.push({ type: 'rect', xref: 'paper', yref: 'paper', x0: dom[0] - 0.045, x1: dom[1] + 0.008, y0: -0.01, y1: 0.99, fillcolor: '#f1f1f1', line: { width: 0 }, layer: 'below' });
+            L.annotations.push({ text: c === 'All' ? '<b>All native<br>vegetation</b>' : c, xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.02, showarrow: false, font: { size: 14 }, yanchor: 'bottom' });
             rowDom.forEach((yd, r) => {
                 const k = ax(r, ci), xn = 'x' + (k > 1 ? k : ''), yn = 'y' + (k > 1 ? k : '');
-                L['xaxis' + (k > 1 ? k : '')] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#bbb', tickvals: [1986, 2025],
+                L['xaxis' + (k > 1 ? k : '')] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#bbb', tickvals: [1990, 2020],
                     showticklabels: r === 2, ticks: r === 2 ? 'outside' : '', range: [1985.5, 2025.5] };
                 L['yaxis' + (k > 1 ? k : '')] = { domain: yd, anchor: xn, gridcolor: '#eee', linecolor: '#bbb', rangemode: 'tozero',
                     separatethousands: true, exponentformat: 'none', tickfont: { size: 10 },
