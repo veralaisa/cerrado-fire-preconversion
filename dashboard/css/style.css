@@ -180,23 +180,6 @@ code { font-family: Consolas, 'Courier New', monospace; font-size: 0.86em; backg
 footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--muted); font-size: 0.85rem; }
 
 /* ---------- Explore page ---------- */
-.palette-bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.6rem;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 0.8rem 1.2rem;
-    margin-bottom: 1.6rem;
-    font-size: 0.86rem;
-}
-.palette-bar .title { font-weight: 600; }
 
 .control { display: inline-flex; align-items: center; gap: 0.45rem; }
 .control label { color: var(--muted); font-size: 0.82rem; }
@@ -207,11 +190,6 @@ select, input[type="number"] {
     border-radius: 8px;
     padding: 0.3rem 0.5rem;
     background: #fff;
-}
-input[type="color"] {
-    width: 2rem; height: 1.6rem;
-    border: 1px solid #ddd6cc; border-radius: 6px;
-    background: #fff; padding: 1px; cursor: pointer;
 }
 
 .controls {

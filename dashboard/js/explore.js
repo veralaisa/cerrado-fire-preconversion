@@ -2,21 +2,17 @@
 // by the analysis scripts) drawn in alternative ways with Plotly.
 
 // ---------------------------------------------------------------- colors
-const PRESETS = {
-    'Paper': { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1',
-               Forest: '#1f8d49', Savanna: '#7dc975', Grassland: '#d6bc74', Wetlands: '#519799' },
-    'Pastel': { native: '#8fb996', pasture: '#f2c57c', agriculture: '#c9a7e3',
-                Forest: '#7fb77e', Savanna: '#b8e0a8', Grassland: '#f1dfa6', Wetlands: '#9cc9cc' },
-    'Colorblind (Okabe–Ito)': { native: '#009E73', pasture: '#E69F00', agriculture: '#CC79A7',
-                Forest: '#009E73', Savanna: '#56B4E9', Grassland: '#F0E442', Wetlands: '#0072B2' },
-    'Earth': { native: '#4b5d3a', pasture: '#c7782b', agriculture: '#7a4f8a',
-               Forest: '#2e5e3a', Savanna: '#8a9a3b', Grassland: '#c9a554', Wetlands: '#4d7f8a' },
-    'Grayscale': { native: '#222222', pasture: '#8c8c8c', agriculture: '#4d4d4d',
-                   Forest: '#111111', Savanna: '#555555', Grassland: '#999999', Wetlands: '#cccccc' },
+// Only the paper's colors, taken from each notebook (they differ slightly between
+// figures). Vegetation types have no color in the notebooks; the MapBiomas legend
+// colors are used for them.
+const TYPE_COLORS = { Forest: '#1f8d49', Savanna: '#7dc975', Grassland: '#d6bc74', Wetlands: '#519799' };
+const PAPER_COLORS = {
+    fig3:  { native: '#3d5a35', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 1
+    fig45: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
+    fig6:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
+    fig9:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 4
 };
-let C = { ...PRESETS['Paper'] };
-const COLOR_LABELS = { native: 'Native (pre)', pasture: 'Pasture', agriculture: 'Agriculture',
-                       Forest: 'Forest', Savanna: 'Savanna', Grassland: 'Grassland', Wetlands: 'Wetlands' };
+let C = PAPER_COLORS.fig45;
 const TYPES = ['Forest', 'Savanna', 'Grassland', 'Wetlands'];
 const TARGETS = ['pasture', 'agriculture'];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -89,7 +85,6 @@ function band(x, y, lo, hi, color, name, opts = {}) {
 }
 
 // ---------------------------------------------------------------- cards
-const cards = [];
 function card({ id, title, intro, controls, views, render }) {
     const sec = el('section', { class: 'section', id });
     sec.append(el('h2', {}, title));
@@ -108,12 +103,11 @@ function card({ id, title, intro, controls, views, render }) {
         for (const node of bar.querySelectorAll('[data-when]')) {
             node.style.display = node.dataset.when.split(',').includes(state.view) ? '' : 'none';
         }
+        C = PAPER_COLORS[id];
         const { traces, lay } = render(state);
         draw(plot, traces, lay, `${id}-${state.view}`);
     };
-    state._update = update;
     bar.addEventListener('change', update);
-    cards.push(update);
     update();
 }
 function select(label, options, state, key, when) {
@@ -127,32 +121,6 @@ function select(label, options, state, key, when) {
     return wrap;
 }
 const TARGET_OPTS = [['pasture', 'Pasture'], ['agriculture', 'Agriculture']];
-
-// ---------------------------------------------------------------- palette bar
-function paletteBar() {
-    const bar = document.getElementById('palette-bar');
-    bar.append(el('span', { class: 'title' }, 'Colors'));
-    const preset = el('select');
-    for (const p of Object.keys(PRESETS)) preset.append(el('option', { value: p }, p));
-    bar.append(el('span', { class: 'control' }, el('label', {}, 'Palette'), preset));
-    const inputs = {};
-    for (const [k, label] of Object.entries(COLOR_LABELS)) {
-        const i = el('input', { type: 'color', value: C[k], title: label });
-        i.addEventListener('input', () => { C[k] = i.value; redraw(); });
-        inputs[k] = i;
-        bar.append(el('span', { class: 'control' }, i, el('label', {}, label)));
-    }
-    preset.addEventListener('change', () => {
-        C = { ...PRESETS[preset.value] };
-        for (const k in inputs) inputs[k].value = C[k];
-        redraw();
-    });
-}
-let pending = null;
-function redraw() {
-    cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(() => cards.forEach((u) => u()));
-}
 
 // ================================================================ Figure 3
 function figure3(d) {
@@ -610,7 +578,6 @@ async function getJSON(name) {
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        paletteBar();
         await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
         const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6'), getJSON('fig9')]);
         figure3(f3);
