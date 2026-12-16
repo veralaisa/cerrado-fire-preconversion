@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Notebook 1 - 1_analises_transicoes_cerrado (Colab).
 
-Outputs: Table 1 (summary statistics) and Figure 3
+Outputs: Table 1 (summary statistics, 1986–2025; the notebook stops at 2024) and Figure 3
 (f3-annual-conversion-burned-area).
 Changes from the notebook: inputs read from data/raw/, outputs saved to build/.
 """
@@ -87,9 +87,9 @@ def get_summary_stats(df_trans, df_fire, col_trans, col_fire):
     df_trans_clean = df_trans.groupby('Ano', as_index=False)[col_trans].sum()
     df_fire_clean = df_fire.groupby('Ano', as_index=False)[col_fire].sum()
 
-    # Merge e filtro do período temporal (1986 a 2024)
+    # Merge e filtro do período temporal (1986 a 2025; o notebook usava até 2024)
     merged_df = pd.merge(df_trans_clean, df_fire_clean, on='Ano', how='inner')
-    merged_df = merged_df[(merged_df['Ano'] >= 1986) & (merged_df['Ano'] <= 2024)].sort_values('Ano').reset_index(drop=True)
+    merged_df = merged_df[(merged_df['Ano'] >= 1986) & (merged_df['Ano'] <= 2025)].sort_values('Ano').reset_index(drop=True)
 
     if merged_df.empty:
         return {

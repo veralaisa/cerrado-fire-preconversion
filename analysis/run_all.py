@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUTS = [
     {"script": "n1_transitions.py", "notebook": "1_analises_transicoes_cerrado.py", "items": [
         {"type": "table", "id": "table1-summary-transitions-fire",
-         "title": "Table 1. Statistical summary of LULC transitions and fire metrics (1986–2024)"},
+         "title": "Table 1. Statistical summary of LULC transitions and fire metrics (1986–2025)"},
         {"type": "figure", "id": "f3-annual-conversion-burned-area",
          "title": "Figure 3. Annual area converted from native vegetation and burned area on converted land"},
     ]},
