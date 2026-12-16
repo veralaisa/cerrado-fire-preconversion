@@ -178,3 +178,20 @@ def plot_panels(dfAgr, dfPast, smooth=True, w=3, band=0.6, a=0.18,
 
 # run
 plot_panels(df_metricsAgr, df_metricsPast, smooth=True, w=3, band=0.6)
+# ======================================================
+# Dashboard data export (not in the notebook): per-year monthly shares of
+# burned area (rows = conversion years, as normalized in _prep) and the
+# monthly burned area summed over all years, pre and post conversion.
+# ======================================================
+from common import save_json
+
+def _months_export(df):
+    *_, preP, postP = _prep(df, smooth=False)
+    pre = df[[f"pre_m{m:02d}" for m in M]].apply(pd.to_numeric, errors="coerce").fillna(0)
+    post = df[[f"post_m{m:02d}" for m in M]].apply(pd.to_numeric, errors="coerce").fillna(0)
+    return {'years': df['Ano'].tolist(), 'pre_share': preP, 'post_share': postP,
+            'pre_ha': pre.sum().tolist(), 'post_ha': post.sum().tolist()}
+
+save_json({'months': LAB,
+           'pasture': _months_export(df_metricsPast),
+           'agriculture': _months_export(df_metricsAgr)}, 'fig9')

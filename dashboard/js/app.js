@@ -36,9 +36,7 @@ async function render(manifest) {
                 section.append(await table(item.id));
             }
             section.append(el('p', { class: 'source' }, 'Script: ',
-                el('a', { href: `${REPO}/blob/main/analysis/${nb.script}` }, `analysis/${nb.script}`),
-                ' · Original notebook: ',
-                el('a', { href: `${REPO}/blob/main/notebooks/${nb.notebook}` }, `notebooks/${nb.notebook}`)));
+                el('a', { href: `${REPO}/blob/main/analysis/${nb.script}` }, `analysis/${nb.script}`)));
             content.append(section);
         }
     }
@@ -58,13 +56,8 @@ function figure(id) {
     const png = `figures/${id}.png`;
     wrap.append(el('a', { href: png, target: '_blank' },
         el('img', { src: png, alt: id, loading: 'lazy' })));
-    const links = el('figcaption', {}, 'Download: ',
-        el('a', { href: png, download: '' }, 'PNG'));
-    // Maps are saved as PNG only.
-    if (!id.includes('maps')) {
-        links.append(' · ', el('a', { href: `figures/${id}.svg`, download: '' }, 'SVG'));
-    }
-    wrap.append(links);
+    wrap.append(el('figcaption', {},
+        el('a', { class: 'btn', href: `figures/${id}-800dpi.png`, download: '' }, 'Download PNG (800 dpi)')));
     return wrap;
 }
 
@@ -78,7 +71,7 @@ async function table(id) {
     for (const r of rows.slice(1)) tbody.append(el('tr', {}, ...r.map((c) => el('td', {}, c))));
     t.append(thead, tbody);
     const wrap = el('div', { class: 'table-container' }, t);
-    return el('div', {}, wrap, el('p', { class: 'source' }, el('a', { href: url, download: '' }, 'Download CSV')));
+    return el('div', {}, wrap, el('p', { class: 'source' }, el('a', { class: 'btn', href: url, download: '' }, 'Download CSV')));
 }
 
 function pending(nb) {

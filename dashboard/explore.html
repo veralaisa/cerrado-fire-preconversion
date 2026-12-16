@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore · Fire use before and after native vegetation conversion in the Cerrado</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+    <header class="hero">
+        <span class="eyebrow">Cerrado · MapBiomas · 1985–2025</span>
+        <h1>Fire use before and after native vegetation conversion in the Cerrado</h1>
+        <p class="subtitle">Exploratory views: the same results as the paper figures, drawn in other ways. Change the chart type and colors to compare representations.</p>
+        <nav class="tabs">
+            <a href="index.html">Current version</a>
+            <a href="explore.html" class="active">Explore</a>
+        </nav>
+    </header>
+
+    <div class="notice">
+        <p><strong>Article in preparation.</strong> These analyses are shared only so the co-authors can review the results. Please do not use, cite or redistribute the data or figures.</p>
+        <p>Artigo em preparação: análises disponíveis apenas para revisão dos coautores. Não utilize, cite ou redistribua os dados ou figuras.</p>
+    </div>
+
+    <main>
+        <div class="palette-bar" id="palette-bar"></div>
+        <div id="error" class="error"></div>
+        <div id="cards"></div>
+
+        <section class="section about">
+            <h2>About these views</h2>
+            <p>The numbers come from the same analysis scripts as the paper figures
+               (<a href="https://github.com/veralaisa/cerrado-fire-preconversion/tree/main/analysis">analysis/</a>):
+               each script saves the values behind its figure, and this page only draws them differently.
+               Hover over a chart to read values; use the camera icon on a chart to download it as PNG.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Source: <a href="https://github.com/veralaisa/cerrado-fire-preconversion">github.com/veralaisa/cerrado-fire-preconversion</a></p>
+    </footer>
+
+    <script src="js/explore.js"></script>
+</body>
+</html>

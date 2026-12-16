@@ -42,18 +42,46 @@ def require(*paths):
         sys.exit(MISSING_DATA)
 
 
-def save_figure(fig, name, vector=True, **kwargs):
-    """Save a figure as PNG (shown on the page) and SVG (exact vector copy).
+def save_figure(fig, name, **kwargs):
+    """Save a figure twice: a lighter PNG shown on the page and an 800-dpi PNG
+    (the resolution the notebooks use for the paper) for download.
 
     kwargs are the savefig options used in the notebook (bbox_inches, facecolor).
-    The notebook saves at 800 dpi for print; the web copy uses 300 dpi.
     """
-    fig.savefig(os.path.join(FIGURES, name + ".png"), dpi=300, **kwargs)
-    if vector:
-        fig.savefig(os.path.join(FIGURES, name + ".svg"), **kwargs)
+    fig.savefig(os.path.join(FIGURES, name + ".png"), dpi=200, **kwargs)
+    fig.savefig(os.path.join(FIGURES, name + "-800dpi.png"), dpi=800, **kwargs)
     print("saved figure", name)
 
 
 def save_table(df, name):
     df.to_csv(os.path.join(TABLES, name + ".csv"), index=False)
     print("saved table", name)
+
+
+DATA = os.path.join(BUILD, "data")
+os.makedirs(DATA, exist_ok=True)
+
+
+def _clean(obj):
+    """Make numpy/pandas values JSON-safe (NaN -> null)."""
+    import math
+    import numpy as np
+    if isinstance(obj, dict):
+        return {str(k): _clean(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_clean(v) for v in obj]
+    if hasattr(obj, "tolist"):
+        return _clean(obj.tolist())
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (float, np.floating)):
+        return None if math.isnan(obj) else float(obj)
+    return obj
+
+
+def save_json(obj, name):
+    """Data behind the figures, read by the exploratory dashboard page."""
+    import json
+    with open(os.path.join(DATA, name + ".json"), "w", encoding="utf-8") as f:
+        json.dump(_clean(obj), f, ensure_ascii=False)
+    print("saved data", name)

@@ -154,4 +154,4 @@ fig.add_artist(plt.Line2D([0.5, 0.5], [0.08, 1], transform=fig.transFigure, colo
 plt.show()
 
 
-save_figure(fig, "f5-maps-fire-frequency-change-v2", vector=False, bbox_inches="tight", facecolor="white")
+save_figure(fig, "f5-maps-fire-frequency-change-v2", bbox_inches="tight", facecolor="white")

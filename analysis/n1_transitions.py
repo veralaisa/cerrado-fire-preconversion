@@ -245,3 +245,43 @@ plt.tight_layout(rect=[0, 0.08, 1, 0.95])
 plt.show()
 
 save_figure(fig, 'f3-annual-conversion-burned-area', bbox_inches='tight')
+
+# ======================================================
+# Dashboard data export (not in the notebook): the yearly series behind
+# Figure 3, plus the same series split by native vegetation origin.
+# ======================================================
+from common import save_json
+
+ORIGIN_LABELS = {'Formacao_Florestal': 'Forest', 'Formacao_Savanica': 'Savanna',
+                 'Formacao_Campestre': 'Grassland', 'Campo_Alagado': 'Wetlands'}
+years_out = list(range(start_year, final_year + 1))
+
+def _series(df, col):
+    return df.set_index('Ano')[col].reindex(years_out).fillna(0).tolist()
+
+def _by_origin(path, year_col, origin_col, value_col, round_each):
+    d = pd.read_csv(path)
+    d = d.assign(year=pd.to_numeric(d[year_col], errors='coerce'),
+                 value=pd.to_numeric(d[value_col], errors='coerce').fillna(0))
+    if round_each:
+        d['value'] = d['value'].round()
+    d = d.dropna(subset=['year']).astype({'year': 'int64'})
+    out = {}
+    for code, label in ORIGIN_LABELS.items():
+        s = d[d[origin_col] == code].groupby('year')['value'].sum()
+        out[label] = s.reindex(years_out).fillna(0).tolist()
+    return out
+
+save_json({
+    'years': years_out,
+    'converted': {'pasture': _series(df_area, 'area_transPast_ha'),
+                  'agriculture': _series(df_area, 'area_transAgr_ha')},
+    'burned': {'pasture': _series(df_fire, 'area_firePast_ha'),
+               'agriculture': _series(df_fire, 'area_fireAgr_ha')},
+    'converted_by_origin': {
+        'pasture': _by_origin(raw('csv-annual-area-cerrado-4origens-ToPasture.csv'), 'Ano', 'Origem', 'Área ha', False),
+        'agriculture': _by_origin(raw('csv-annual-area-cerrado-4origens-ToAgriculture.csv'), 'Ano', 'Origem', 'Área ha', False)},
+    'burned_by_origin': {
+        'pasture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToPast-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True),
+        'agriculture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToAgr-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True)},
+}, 'fig3')

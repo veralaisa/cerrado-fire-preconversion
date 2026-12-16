@@ -396,3 +396,29 @@ df_display['p-value (Welch\'s t-test)'] = df_display['p-value (Welch\'s t-test)'
 
 print(df_display.to_string(index=False))
 save_table(df_display, "tableS1-pre-conversion-fire-intensification")
+# ======================================================
+# Dashboard data export (not in the notebook): mean and SD of burned area by
+# year relative to conversion (unsmoothed, as returned by mk_pivot_with_stats)
+# for the biome and each native vegetation type, and the Figure 6 / Table S1
+# metrics, plus the per-cohort relative increases (df_ridge).
+# ======================================================
+from common import save_json
+
+def _traj(res):
+    return {'t_pre': res['pre_m'].index.tolist(), 'pre_m': res['pre_m'].tolist(), 'pre_sd': res['pre_sd'].tolist(),
+            't_post': res['post_m'].index.tolist(), 'post_m': res['post_m'].tolist(), 'post_sd': res['post_sd'].tolist()}
+
+trajectories = {}
+for df_met, col, target in [(df_metricsPast, 'area_firePast_ha', 'pasture'), (df_metricsAgr, 'area_fireAgr_ha', 'agriculture')]:
+    trajectories[target] = {'All': _traj(mk_pivot_with_stats(df_met, col))}
+    for orig, lbl in lulc_map.items():
+        sub = df_met[df_met.origin_class == orig]
+        if not sub.empty:
+            trajectories[target][lbl] = _traj(mk_pivot_with_stats(sub, col))
+
+save_json({
+    'trajectories': trajectories,
+    'increase': df_auto.to_dict(orient='records'),
+    'table_s1': df_supplemental_final.to_dict(orient='records'),
+    'cohorts': df_ridge[['origin_label', 'Target', 'rel_increase']].to_dict(orient='records'),
+}, 'fig4-6')

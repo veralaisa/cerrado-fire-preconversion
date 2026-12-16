@@ -12,6 +12,8 @@ The Colab notebooks from [`notebooks/`](../notebooks/), adapted to run from this
 
 `run_all.py` runs every script, each in its own process, and writes `build/manifest.json`. A script whose input files are not in the repository is marked "waiting for data" on the dashboard instead of failing.
 
+Scripts 1, 2 and 4 end with a short block (marked "Dashboard data export") that saves the values behind their figures to `build/data/*.json` for the Explore page. It runs after the figures are saved and does not change them.
+
 On every push that changes `data/`, `analysis/` or `dashboard/`, GitHub Actions ([`.github/workflows/pages.yml`](../.github/workflows/pages.yml)) runs `run_all.py` and publishes the dashboard on GitHub Pages.
 
 ## Run locally
@@ -22,10 +24,11 @@ cd analysis
 python run_all.py
 ```
 
-Figures go to `build/figures/` (PNG at 300 dpi and SVG) and tables to `build/tables/`.
+Figures go to `build/figures/` (PNG at 200 dpi for the page and at 800 dpi for download), tables to `build/tables/`.
 
 ## Notes
 
 - `n1_transitions.py`: if `csv-annual-area-cerrado-NatToPasture-FireMetrics-Col11.csv` / `...NatToAgric-FireMetrics-Col11.csv` are absent, it uses the per-origin files (`...4origens-...-FireMetrics-Col11.csv`) summed by year, which give the same yearly totals.
 - `n5_hex_maps.py` reads the Cerrado limit, the states and the 20-km hexagons from GeoJSON files in `data/geo/` (exported from Earth Engine with [`gee/15_export-geometrias-geojson.js`](../gee/15_export-geometrias-geojson.js)). The notebook draws the maps twice; only the saved version (color limits −1 to 0.5) is kept.
-- `notebooks/3_col10_...py` (Collection 10) is kept as a record and not run.
+- **Missing geographic data:** the hexagon maps need the GeoJSON files in `data/geo/` (see the main README). Until they are added, the map is shown as "waiting for data".
+- `notebooks/3_col10_...py` (Collection 10) is kept as a record only.
