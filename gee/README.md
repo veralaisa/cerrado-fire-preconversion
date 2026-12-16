@@ -203,3 +203,9 @@ All scripts identify transitions from 4 formations:
 **Repository:** [cerrado-fire-preconversion](https://github.com/veralaisa/cerrado-fire-preconversion)  
 **Version:** v1.0 (Phase 0)  
 **Last updated:** 2026-12-15
+
+---
+
+## Utility: geometries for the maps
+
+`15_export-geometrias-geojson.js` exports the Cerrado limit, the states and the 20-km hexagons as GeoJSON to Google Drive. Put the three files in `data/geo/` so the dashboard can draw the hexagon maps (`analysis/n5_hex_maps.py`). This script is not part of the v1.0 processing chain.
