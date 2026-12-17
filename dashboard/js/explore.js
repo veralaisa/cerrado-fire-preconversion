@@ -467,9 +467,8 @@ function figure4(d) {
 // ---------------------------------------------------------------- Figure 5
 function figure5(d) {
     const { series, bands, decor, windowLabels } = trajectoryTools(d);
-    const PASTURE_YMAX = { Forest: 15800, Savanna: 50000, Grassland: 4500, Wetlands: 2300 }; // fixed in the paper script
     const views = {
-        small: { legend: true, label: 'Panel grid (paper)', desc: 'As in Figure 5 of the paper: top row conversion to pasture, bottom row conversion to agriculture, one column per native vegetation type (a–h). 5-year centered moving average, band ±½ SD across cohorts; pasture panels use the same y limits as the paper script, agriculture panels start at zero.' },
+        small: { legend: true, label: 'Panel grid (paper)', desc: 'As in Figure 5 of the paper: top row conversion to pasture, bottom row conversion to agriculture, one column per native vegetation type (a–h). 5-year centered moving average, band ±½ SD across cohorts; each panel has its own y scale starting at zero, or one scale for all panels (Y scale).' },
         sparkgrid: { label: 'Grid with values (supplement)', desc: 'Candidate supplementary figure. One small panel per vegetation type (rows) and destination (columns), each with its own scale. The label in each panel gives the mean burned area (ha/year) in the historical baseline (t ≤ −6) → pre-conversion window (t −5 to −1) → first 5 years after conversion, from the unsmoothed means. Layout inspired by Conciani et al. (forest exposure in Brazil), graphical abstract.' },
     };
     card({
@@ -478,7 +477,7 @@ function figure5(d) {
         views,
         controls: [
             { key: 'w', label: 'Smoothing', options: [['5', '5-yr moving average (paper)'], ['3', '3-yr'], ['1', 'None']], when: ['small', 'sparkgrid'] },
-            { key: 'ylim', label: 'Y scale', options: [['paper', 'As in the paper'], ['auto', 'Own scale per panel']], when: ['small'] },
+            { key: 'ylim', label: 'Y scale', options: [['auto', 'Own scale per panel'], ['same', 'Same scale']], when: ['small'] },
         ],
         render(s) {
             const w = Number(s.w), t = [];
@@ -496,7 +495,7 @@ function figure5(d) {
                         showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                     L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
                         separatethousands: true, exponentformat: 'none', title: ci ? '' : 'Mean annual burned area (ha/year)',
-                        ...(tg === 'pasture' && s.ylim === 'paper' ? { range: [0, PASTURE_YMAX[ty]] } : { rangemode: 'tozero' }) };
+                        rangemode: 'tozero', ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
                     L.shapes.push(...decor(xa, ya, post));
                     L.annotations.push(...windowLabels(xa, ya, post, 'Post').map((a) => ({ ...a, text: a.text.replace('Pre-conversion', 'Pre'), font: { ...a.font, size: 10 } })),
                         { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
