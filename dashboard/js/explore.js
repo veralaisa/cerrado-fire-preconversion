@@ -624,7 +624,7 @@ function figure6(d) {
                        { type: 'bar', x: [null], y: [null], name: 'Pre-conversion (t −5 to −1)', marker: { color: '#555' }, hoverinfo: 'skip' });
             } else if (s.view === 'arrows') {
                 const lg = s.xlog === 'log', X = (v) => (lg ? Math.log10(v) : v);
-                L = { ...L, height: 520, showlegend: false, margin: { l: 170, r: 30, t: 80, b: 110 }, annotations: [] };
+                L = { ...L, height: 540, showlegend: false, margin: { l: 170, r: 30, t: 80, b: 120 }, annotations: [] };
                 const yi = ORDER.map((_, i) => i);
                 TARGETS.forEach((tg, i) => {
                     const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.55, 0.9] : [0, 0.35];
@@ -645,7 +645,7 @@ function figure6(d) {
                     });
                     const hi = Math.max(...p), lo = Math.min(...b);
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, type: lg ? 'log' : 'linear', title: 'Mean burned area (ha/year)' + (lg ? ', log' : ''),
-                        range: lg ? [Math.log10(lo) - 0.2, Math.log10(hi) + 0.15] : [0, hi * 1.1], showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
+                        range: lg ? [Math.log10(lo) - 0.2, Math.log10(hi) + 0.15] : [-hi * 0.05, hi * 1.1], showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
                         separatethousands: true, exponentformat: 'none', nticks: 5, zeroline: false };
                     L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, autorange: 'reversed', range: [-0.6, 4.6], tickvals: yi, ticktext: ORDER.map((c, k) => (k ? labels[k] : `<b>${labels[k]}</b>`)),
                         showticklabels: !i, showgrid: false, showline: false, ticks: '', tickfont: { size: 13 }, zeroline: false };
@@ -653,25 +653,31 @@ function figure6(d) {
                                          text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` },
                                        { xref: 'paper', yref: 'paper', x: dom[1] + 0.015, y: 1.03, xanchor: 'left', showarrow: false, font: { size: 11, color: '#666' }, text: 'Increase' });
                 });
-                L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, y: -0.2, xanchor: 'center', showarrow: false, font: { size: 12 },
+                L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, y: -0.27, xanchor: 'center', showarrow: false, font: { size: 12 },
                                      text: '○ historical baseline (t ≤ −6)  →  ● 5 years before conversion (t −5 to −1), mean ha/year' });
             } else if (s.view === 'slope2') {
                 const XL = ['Historical baseline<br>(t ≤ −6)', 'Pre-conversion<br>(t −5 to −1)'];
-                L = { ...L, height: 540, showlegend: false, margin: { l: 90, r: 30, t: 80, b: 60 }, annotations: [] };
+                L = { ...L, height: 540, showlegend: false, margin: { l: 90, r: 10, t: 80, b: 60 }, annotations: [] };
                 TARGETS.forEach((tg, i) => {
-                    const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 0.86] : [0, 0.3];
+                    const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.53, 0.78] : [0, 0.25];
+                    // label positions at the line ends, pushed apart so they do not overlap
+                    const lg = s.ylog === 'log', ends = ORDER.map((c) => s1[`${c}|${cap(tg)}`]['Pre-conversion Burned Area (ha/year)']);
+                    const pos = ends.map((v) => (lg ? Math.log10(v) : v)), span = Math.max(...pos) - Math.min(...pos, lg ? 1 : 0), gapY = span * 0.075;
+                    const ord = pos.map((v, k) => k).sort((a2, b2) => pos[b2] - pos[a2]), ly = pos.slice();
+                    ord.forEach((k, j) => { if (j && ly[ord[j - 1]] - ly[k] < gapY) ly[k] = ly[ord[j - 1]] - gapY; });
                     ORDER.forEach((c, k) => {
                         const q = s1[`${c}|${cap(tg)}`], r = get(c, tg), col = k ? C[TYPES[k - 1]] : C[tg];
                         const yv = [q['Historical Baseline Burned Area (ha/year)'], q['Pre-conversion Burned Area (ha/year)']];
                         t.push({ x: [0, 1], y: yv, xaxis: xa, yaxis: ya, mode: 'lines+markers', line: { color: col, width: k ? 2.5 : 4.5 },
                                  marker: { size: [9, 11], color: [ '#fff', col ], line: { color: col, width: 2 } },
                                  hovertemplate: `${labels[k]} → ${tg}: %{y:,.0f} ha/yr<extra></extra>` });
-                        L.annotations.push({ xref: xa, yref: ya, x: 1, y: s.ylog === 'log' ? Math.log10(yv[1]) : yv[1], xanchor: 'left', xshift: 10, showarrow: false,
+                        L.annotations.push({ xref: xa, yref: ya, x: 1, y: ly[k], xanchor: 'left', xshift: 10, showarrow: false,
                             font: { size: 12, color: col }, text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? ' ns' : ''} <span style="color:#555">${labels[k]}</span>` });
                     });
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: [-0.15, 1.05], tickvals: [0, 1], ticktext: XL, showgrid: false, linecolor: '#555', zeroline: false };
                     L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, title: i ? '' : 'Mean burned area (ha/year)', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
-                        separatethousands: true, exponentformat: 'none', ...(i ? { matches: 'y' } : {}) };
+                        separatethousands: true, exponentformat: 'none', ...(lg ? { tickvals: [10, 100, 1000, 10000, 100000], ticktext: ['10', '100', '1.000', '10.000', '100.000'] } : {}),
+                        ...(i ? { matches: 'y' } : {}) };
                     L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
                                          text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` });
                 });
