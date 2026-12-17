@@ -138,6 +138,7 @@ function figure3(d) {
         origin: { label: 'By vegetation type (stacked)', desc: 'The selected metric and destination split by the native vegetation type converted.' },
         originshare: { label: 'By vegetation type (100%)', desc: 'Share of each native vegetation type in the yearly total of the selected metric and destination.' },
         originlines: { label: 'By vegetation type (lines)', desc: 'One line per native vegetation type, for the selected metric and destination.' },
+        trajectory: { label: 'Trajectory: converted × burned', desc: 'Connected scatter, one point per year: converted area (x) against area burned in the conversion year (y). Open circle = 1986, arrow = 2025; points get darker with time. Dashed guides mark 2%, 5% and 10% of the converted area burned. Each destination has its own scale. Layout inspired by Conciani et al. (forest exposure in Brazil), Fig. 3a.' },
         smallmult: { label: 'Panel grid by vegetation type', desc: 'One column per native vegetation type (all native vegetation shaded on the left). Rows: converted area and burned area in the conversion year (agriculture stacked under pasture), and a strip with the share of the converted area burned that year. Layout inspired by Conciani et al. (forest exposure in Brazil), Fig. 1.' },
     };
 
@@ -186,6 +187,41 @@ function figure3(d) {
         return { traces: t, lay: layout(L) };
     }
 
+    function trajectory(s) {
+        const c = s.veg3, n = x.length;
+        const src = (metric, tg) => (c === 'All' ? d[metric][tg] : d[metric + '_by_origin'][tg][c]);
+        const t = [], L = { hovermode: 'closest', showlegend: false, height: 520, margin: { l: 90, r: 40, t: 90, b: 70 }, annotations: [], shapes: [] };
+        TARGETS.forEach((tg, i) => {
+            const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y';
+            const cx = src('converted', tg), by = src('burned', tg);
+            const mx = Math.max(...cx) * 1.08, my = Math.max(...by) * 1.12;
+            L[i ? 'xaxis2' : 'xaxis'] = { domain: i ? [0.56, 1] : [0, 0.44], anchor: ya, range: [0, mx], title: 'Converted area (ha)',
+                showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none' };
+            L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, range: [0, my], title: i ? '' : 'Burned area in the conversion year (ha)',
+                gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none' };
+            for (const r of [0.02, 0.05, 0.1]) {
+                const xe = Math.min(mx, my / r);
+                L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: 0, y0: 0, x1: xe, y1: xe * r, line: { color: '#bbb', width: 1, dash: 'dash' }, layer: 'below' });
+                L.annotations.push({ xref: xa, yref: ya, x: xe, y: xe * r, text: `${r * 100}%`, showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { size: 10, color: '#999' } });
+            }
+            t.push({ x: cx, y: by, xaxis: xa, yaxis: ya, type: 'scatter', mode: 'lines', line: { color: rgba(C[tg], 0.5), width: 1.5 }, hoverinfo: 'skip' });
+            t.push({ x: cx, y: by, xaxis: xa, yaxis: ya, type: 'scatter', mode: 'markers+text', customdata: x,
+                     marker: { size: 7, color: x.map((_, k) => rgba(C[tg], 0.15 + 0.85 * k / (n - 1))) },
+                     text: x.map((yr) => (yr % 10 === 0 ? String(yr) : '')), textposition: 'top center', textfont: { size: 10, color: '#888' },
+                     hovertemplate: `<b>%{customdata}</b> · to ${tg}<br>Converted: %{x:,.0f} ha<br>Burned: %{y:,.0f} ha<extra></extra>` });
+            t.push({ x: [cx[0]], y: [by[0]], xaxis: xa, yaxis: ya, type: 'scatter', mode: 'markers+text', hoverinfo: 'skip',
+                     marker: { size: 13, color: '#fff', line: { color: C[tg], width: 2.5 } }, text: [`  ${x[0]}`], textposition: 'middle right', textfont: { size: 12, color: '#555' } });
+            L.annotations.push({ xref: xa, yref: ya, axref: xa, ayref: ya, x: cx[n - 1], y: by[n - 1], ax: cx[n - 2], ay: by[n - 2],
+                                 showarrow: true, arrowhead: 2, arrowsize: 1.6, arrowwidth: 2, arrowcolor: C[tg], text: '' });
+            L.annotations.push({ xref: xa, yref: ya, x: cx[n - 1], y: by[n - 1], text: `<b>${x[n - 1]}</b>`, showarrow: false, xanchor: 'left', xshift: 8, yshift: 10, font: { size: 12, color: C[tg] } });
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: i ? 0.56 : 0, y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
+                                 text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` });
+        });
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: 1, y: 1.1, xanchor: 'right', showarrow: false, font: { size: 11, color: '#777' },
+                             text: `${c === 'All' ? 'All native vegetation' : c} · ○ 1986, arrowhead 2025, darker = later` });
+        return { traces: t, lay: layout(L) };
+    }
+
     card({
         id: 'fig3', title: 'Figure 3 · Annual conversion and burned area',
         intro: 'Area converted from native vegetation each year, and area burned in the year of conversion.',
@@ -194,6 +230,7 @@ function figure3(d) {
             { key: 'metric', label: 'Metric', options: [['converted', 'Converted area'], ['burned', 'Burned area']],
               when: ['stack', 'lines', 'facets', 'bars', 'stackbar', 'share', 'cumulative', 'combo', 'origin', 'originshare', 'originlines'] },
             { key: 'target', label: 'Destination', options: TARGET_OPTS, when: ['origin', 'originshare', 'originlines'] },
+            { key: 'veg3', label: 'Vegetation', options: [['All', 'All native vegetation'], ...TYPES.map((v) => [v, v])], when: ['trajectory'] },
             { key: 'yshare', label: 'Y axis', options: [['free', 'Own scale per panel'], ['shared', 'Shared per row']], when: ['smallmult'] },
         ],
         render(s) {
@@ -203,6 +240,7 @@ function figure3(d) {
             const areaTrace = (y, k, extra = {}) => ({ x, y, name: cap(k), type: 'scatter', mode: 'lines',
                 line: { color: '#000', width: 0.8 }, fillcolor: C[k], hovertemplate: `${cap(k)}: %{y:,.0f} ha<extra></extra>`, ...extra });
             if (s.view === 'smallmult') return smallMultiples(s);
+            if (s.view === 'trajectory') return trajectory(s);
             if (s.view === 'stack') {
                 t.push(areaTrace(m.agriculture, 'agriculture', { stackgroup: 'a' }), areaTrace(m.pasture, 'pasture', { stackgroup: 'a' }));
             } else if (s.view === 'lines') {
@@ -287,6 +325,7 @@ function figures45(d) {
         types: { label: 'Vegetation types overlaid', desc: 'One line per native vegetation type for the selected destination (pre: solid, post: dashed). Use the scale control to compare shapes (normalized) or magnitudes (absolute).' },
         heatmap: { label: 'Heatmap (type × year)', desc: 'Rows: vegetation types; columns: years relative to conversion. Color: burned area as % of the row maximum, so each row shows where its fire concentrates in time.' },
         cumulative: { label: 'Cumulative', desc: 'Running total of the mean burned area from t = −40, showing how much of the fire history happens in the last pre-conversion years.' },
+        sparkgrid: { label: 'Grid: type × destination, with values', desc: 'One small panel per vegetation type (rows) and destination (columns), each with its own scale. The label in each panel gives the mean burned area (ha/year) in the historical baseline (t ≤ −6) → pre-conversion window (t −5 to −1) → first 5 years after conversion, from the unsmoothed means. Layout inspired by Conciani et al. (forest exposure in Brazil), graphical abstract.' },
         small: { label: 'Small multiples (Figure 5 layout)', desc: 'As in Figure 5: one panel per vegetation type for the selected destination, each with its own y-axis.' },
     };
     card({
@@ -298,7 +337,7 @@ function figures45(d) {
             { key: 'veg', label: 'Vegetation', options: [['All', 'All native vegetation (Fig. 4)'], ...TYPES.map((v) => [v, v + ' (Fig. 5)'])],
               when: ['band', 'bars', 'index', 'overlay', 'cumulative'] },
             { key: 'w', label: 'Smoothing', options: [['5', '5-yr moving average (paper)'], ['3', '3-yr'], ['1', 'None']],
-              when: ['band', 'index', 'overlay', 'types', 'cumulative', 'small'] },
+              when: ['band', 'index', 'overlay', 'types', 'cumulative', 'small', 'sparkgrid'] },
             { key: 'scale', label: 'Scale', options: [['norm', 'Normalized (% of max)'], ['abs', 'Absolute (ha)'], ['log', 'Absolute, log']], when: ['types'] },
             { key: 'ylog', label: 'Y axis', options: [['linear', 'Linear'], ['log', 'Log']], when: ['band', 'bars', 'cumulative', 'small'] },
         ],
@@ -363,6 +402,38 @@ function figures45(d) {
                 t.push({ x: r.tPre, y: all.slice(0, r.pre.length), name: 'Pre-conversion', type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(C.native, 0.25), line: { color: C.native, width: 3 } });
                 t.push({ x: r.tPost, y: all.slice(r.pre.length), name: `${cap(s.target)} (post)`, type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(post, 0.25), line: { color: post, width: 3 } });
                 L.yaxis.title = 'Cumulative mean burned area (ha)';
+            } else if (s.view === 'sparkgrid') {
+                const rows = ['All', ...TYPES], nr = rows.length, nc = TARGETS.length;
+                const left = 0.16, cg = 0.04, rg = 0.035, cw = (1 - left - cg * (nc - 1)) / nc, rh = (1 - rg * (nr - 1)) / nr;
+                const mw = (a, t0, t1, tt) => mean(a.filter((_, j) => tt[j] >= t0 && tt[j] <= t1));
+                L = { height: 170 * nr + 80, hovermode: 'closest', showlegend: false, margin: { l: 20, r: 20, t: 60, b: 50 }, annotations: [], shapes: [] };
+                rows.forEach((veg, ri) => {
+                    const y1 = 1 - ri * (rh + rg), y0 = y1 - rh;
+                    L.annotations.push({ xref: 'paper', yref: 'paper', x: left - 0.015, y: (y0 + y1) / 2, xanchor: 'right', showarrow: false, font: { size: 13 },
+                                         text: veg === 'All' ? '<b>All native<br>vegetation</b>' : veg });
+                    TARGETS.forEach((tg, ci) => {
+                        const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx;
+                        const x0 = left + ci * (cw + cg);
+                        const r = series(tg, veg, w);
+                        L['xaxis' + sx] = { domain: [x0, x0 + cw], anchor: ya, range: [-40, 40], showgrid: false, zeroline: false, linecolor: '#ccc',
+                                            tickvals: [-40, -20, 0, 20, 40], showticklabels: ri === nr - 1, ticks: '' };
+                        L['yaxis' + sx] = { domain: [y0, y1], anchor: xa, rangemode: 'tozero', showgrid: false, zeroline: false, showline: false,
+                                            showticklabels: false, ticks: '', range: [0, Math.max(...valid([...r.pre, ...r.post])) * 1.35] };
+                        L.shapes.push({ type: 'rect', xref: xa + ' domain', yref: ya + ' domain', x0: 0, x1: 1, y0: 0, y1: 1, fillcolor: '#f5f5f3', line: { width: 0 }, layer: 'below' },
+                                      { type: 'line', xref: xa, yref: ya + ' domain', x0: 0, x1: 0, y0: 0, y1: 1, line: { color: '#999', width: 1, dash: 'dash' } });
+                        t.push({ x: r.tPre, y: r.pre, xaxis: xa, yaxis: ya, type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(C.native, 0.15),
+                                 line: { color: C.native, width: 2 }, hovertemplate: `${veg} · pre · t = %{x}: %{y:,.0f} ha<extra></extra>` });
+                        t.push({ x: r.tPost, y: r.post, xaxis: xa, yaxis: ya, type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(C[tg], 0.2),
+                                 line: { color: C[tg], width: 2 }, hovertemplate: `${veg} · ${tg} · t = %{x}: %{y:,.0f} ha<extra></extra>` });
+                        const base = mw(r.rawPre, -99, -6, r.tPre), pre = mw(r.rawPre, -5, -1, r.tPre), pst = mw(r.rawPost, 1, 5, r.tPost);
+                        L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 0.02, y: 0.97, xanchor: 'left', yanchor: 'top', showarrow: false,
+                                             font: { size: 11, color: '#444' }, text: `${fmt(base)} → <b>${fmt(pre)}</b> → ${fmt(pst)} ha/yr` });
+                    });
+                });
+                TARGETS.forEach((tg, ci) => L.annotations.push({ xref: 'paper', yref: 'paper', x: left + ci * (cw + cg), y: 1.02, xanchor: 'left', yanchor: 'bottom',
+                    showarrow: false, font: { size: 14 }, text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` }));
+                L.annotations.push({ xref: 'paper', yref: 'paper', x: 1, y: -0.04, xanchor: 'right', yanchor: 'top', showarrow: false, font: { size: 11, color: '#777' },
+                                     text: 'Years relative to transition · labels: baseline → pre-conversion → post (ha/yr)' });
             } else if (s.view === 'small') {
                 const axes = {};
                 TYPES.forEach((ty, i) => {
@@ -413,6 +484,7 @@ function figure6(d) {
         lollipop: { label: 'Lollipop', desc: 'Stems from zero to each value: lighter than bars, keeps the magnitude reading.' },
         heatmap: { label: 'Heatmap with values', desc: 'Compact table-like view: color is the increase, text shows the value and significance.' },
         slope: { label: 'Slope chart (baseline → pre-conversion)', desc: 'Absolute burned area (ha/year) in the historical baseline and in the pre-conversion window, one line per vegetation type. Shows that the percentage increase sits on very different absolute amounts.' },
+        pairedh: { label: 'Paired bars with change labels', desc: 'Per destination: light bar = historical baseline, dark bar = pre-conversion window (ha/year), labelled with the absolute and relative change. Each destination has its own scale. Layout inspired by Conciani et al. (forest exposure in Brazil), Box 2b.' },
         paired: { label: 'Baseline vs pre-conversion bars', desc: 'Absolute burned area (ha/year) in the two windows side by side, per vegetation type.' },
         fold: { label: 'Fold change (log)', desc: 'Pre-conversion ÷ baseline on a log scale (2× = doubled, 10× = tenfold). Equivalent to the % increase but reads symmetrically.' },
         rankedtable: { label: 'Ranked table (heatmap per column)', desc: 'Vegetation types ranked by the increase (choose the destination used for ranking). Columns: mean burned area in the historical baseline and in the pre-conversion window (ha/year) and the increase (%), for each destination; each column has its own color scale. All native vegetation on top, not ranked. Layout inspired by Conciani et al. (forest exposure in Brazil), Fig. 4.' },
@@ -445,6 +517,30 @@ function figure6(d) {
                       shapes: [{ type: 'rect', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: -0.45, y1: 0.45, fillcolor: '#f0f0f0', line: { width: 0 }, layer: 'below' },
                                { type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0.5, y1: 0.5, line: { color: '#888', dash: 'dash', width: 1.2 } }],
                       legend: { title: { text: 'Target land use' } } };
+            } else if (s.view === 'pairedh') {
+                L = { ...L, barmode: 'group', bargap: 0.3, bargroupgap: 0.05, height: 470, margin: { l: 170, r: 30, t: 90, b: 60 }, annotations: [],
+                      legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
+                TARGETS.forEach((tg, i) => {
+                    const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y';
+                    const rows = ORDER.map((c) => s1[`${c}|${cap(tg)}`]);
+                    const b = rows.map((r) => r['Historical Baseline Burned Area (ha/year)']), p = rows.map((r) => r['Pre-conversion Burned Area (ha/year)']);
+                    t.push({ type: 'bar', orientation: 'h', y: labels, x: b, xaxis: xa, yaxis: ya, offsetgroup: 'base', marker: { color: rgba(C[tg], 0.35) },
+                             name: 'Historical baseline (t ≤ −6)', showlegend: false, hovertemplate: `%{y} → ${tg}<br>Baseline: %{x:,.0f} ha/yr<extra></extra>` });
+                    t.push({ type: 'bar', orientation: 'h', y: labels, x: p, xaxis: xa, yaxis: ya, offsetgroup: 'pre', marker: { color: C[tg] },
+                             name: 'Pre-conversion (t −5 to −1)', showlegend: false, cliponaxis: false, textposition: 'outside', textfont: { size: 11, color: '#2f3437' },
+                             text: rows.map((r, k) => `+${fmt(p[k] - b[k])} (+${fmt(r['Relative Fire Increase (%)'])}%)${get(ORDER[k], tg).p_val >= 0.05 ? ' ns' : ''}`),
+                             hovertemplate: `%{y} → ${tg}<br>Pre-conversion: %{x:,.0f} ha/yr<extra></extra>` });
+                    L[i ? 'xaxis2' : 'xaxis'] = { domain: i ? [0.54, 1] : [0, 0.46], anchor: ya, range: [0, Math.max(...p) * 1.75], title: 'Mean burned area (ha/year)',
+                        showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', nticks: 4 };
+                    L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, autorange: 'reversed', showgrid: false, linecolor: '#555', ticks: '', showticklabels: !i,
+                        tickfont: { size: 13 }, ...(i ? { matches: 'y' } : {}) };
+                    L.annotations.push({ xref: 'paper', yref: 'paper', x: i ? 0.54 : 0, y: 1.16, xanchor: 'left', showarrow: false, font: { size: 15 },
+                                         text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` });
+                    L.annotations.push({ xref: 'paper', yref: 'paper', x: i ? 0.54 : 0, y: 1.07, xanchor: 'left', showarrow: false, font: { size: 11, color: '#666' },
+                                         text: `All native vegetation: ${fmt(b[0])} → ${fmt(p[0])} ha/yr (+${fmt(rows[0]['Relative Fire Increase (%)'])}%)` });
+                });
+                t.push({ type: 'bar', x: [null], y: [null], name: 'Historical baseline (t ≤ −6)', marker: { color: '#c9c9c9' }, hoverinfo: 'skip' },
+                       { type: 'bar', x: [null], y: [null], name: 'Pre-conversion (t −5 to −1)', marker: { color: '#555' }, hoverinfo: 'skip' });
             } else if (s.view === 'rankedtable') {
                 const ranked = TYPES.slice().sort((a, b) => get(b, s.rankby).Increase - get(a, s.rankby).Increase);
                 const rows = ['BIOME (Mean)', ...ranked];
