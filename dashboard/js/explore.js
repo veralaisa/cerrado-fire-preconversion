@@ -475,12 +475,12 @@ function figure5(d) {
                     const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
                     t.push(...bands(series(tg, ty, w), post, `${cap(tg)} (post-conversion)`, { x: xa, y: ya }, ci === 0));
                     L['xaxis' + sx] = { domain: dom, anchor: ya, range: [-40, 40], tickvals: [-40, -20, -5, 0, 20, 40], title: 'Years from transition (t = 0)',
-                        showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false, titlefont: { size: 11 } };
+                        showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                     L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
                         separatethousands: true, exponentformat: 'none', title: ci ? '' : 'Mean annual burned area (ha/year)',
                         ...(tg === 'pasture' && s.ylim === 'paper' ? { range: [0, PASTURE_YMAX[ty]] } : { rangemode: 'tozero' }) };
                     L.shapes.push(...decor(xa, ya, post));
-                    L.annotations.push(...windowLabels(xa, ya, post, 'Post-conversion'),
+                    L.annotations.push(...windowLabels(xa, ya, post, 'Post').map((a) => ({ ...a, text: a.text.replace('Pre-conversion', 'Pre'), font: { ...a.font, size: 10 } })),
                         { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
                           text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty} to ${tg}` });
                 }));
