@@ -190,7 +190,7 @@ function figure3(d) {
     function trajectory(s) {
         const c = s.veg3, n = x.length;
         const src = (metric, tg) => (c === 'All' ? d[metric][tg] : d[metric + '_by_origin'][tg][c]);
-        const t = [], L = { hovermode: 'closest', showlegend: false, height: 520, margin: { l: 90, r: 40, t: 90, b: 70 }, annotations: [], shapes: [] };
+        const t = [], L = { hovermode: 'closest', showlegend: false, height: 540, margin: { l: 90, r: 40, t: 110, b: 70 }, annotations: [], shapes: [] };
         TARGETS.forEach((tg, i) => {
             const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y';
             const cx = src('converted', tg), by = src('burned', tg);
@@ -210,14 +210,14 @@ function figure3(d) {
                      text: x.map((yr) => (yr % 10 === 0 ? String(yr) : '')), textposition: 'top center', textfont: { size: 10, color: '#888' },
                      hovertemplate: `<b>%{customdata}</b> · to ${tg}<br>Converted: %{x:,.0f} ha<br>Burned: %{y:,.0f} ha<extra></extra>` });
             t.push({ x: [cx[0]], y: [by[0]], xaxis: xa, yaxis: ya, type: 'scatter', mode: 'markers+text', hoverinfo: 'skip',
-                     marker: { size: 13, color: '#fff', line: { color: C[tg], width: 2.5 } }, text: [`  ${x[0]}`], textposition: 'middle right', textfont: { size: 12, color: '#555' } });
+                     marker: { size: 13, color: '#fff', line: { color: C[tg], width: 2.5 } }, text: [x[0]], textposition: 'bottom center', textfont: { size: 12, color: '#555' } });
             L.annotations.push({ xref: xa, yref: ya, axref: xa, ayref: ya, x: cx[n - 1], y: by[n - 1], ax: cx[n - 2], ay: by[n - 2],
                                  showarrow: true, arrowhead: 2, arrowsize: 1.6, arrowwidth: 2, arrowcolor: C[tg], text: '' });
             L.annotations.push({ xref: xa, yref: ya, x: cx[n - 1], y: by[n - 1], text: `<b>${x[n - 1]}</b>`, showarrow: false, xanchor: 'left', xshift: 8, yshift: 10, font: { size: 12, color: C[tg] } });
             L.annotations.push({ xref: 'paper', yref: 'paper', x: i ? 0.56 : 0, y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
                                  text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` });
         });
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: 1, y: 1.1, xanchor: 'right', showarrow: false, font: { size: 11, color: '#777' },
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: 0, y: 1.19, xanchor: 'left', showarrow: false, font: { size: 11, color: '#777' },
                              text: `${c === 'All' ? 'All native vegetation' : c} · ○ 1986, arrowhead 2025, darker = later` });
         return { traces: t, lay: layout(L) };
     }
@@ -518,8 +518,8 @@ function figure6(d) {
                                { type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0.5, y1: 0.5, line: { color: '#888', dash: 'dash', width: 1.2 } }],
                       legend: { title: { text: 'Target land use' } } };
             } else if (s.view === 'pairedh') {
-                L = { ...L, barmode: 'group', bargap: 0.3, bargroupgap: 0.05, height: 470, margin: { l: 170, r: 30, t: 90, b: 60 }, annotations: [],
-                      legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
+                L = { ...L, barmode: 'group', bargap: 0.3, bargroupgap: 0.05, height: 500, margin: { l: 170, r: 30, t: 90, b: 100 }, annotations: [],
+                      legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.25 } };
                 TARGETS.forEach((tg, i) => {
                     const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y';
                     const rows = ORDER.map((c) => s1[`${c}|${cap(tg)}`]);
