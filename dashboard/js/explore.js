@@ -283,9 +283,14 @@ function figure3(d) {
             const conv = TARGETS.map((tg) => get('converted', tg, c)), burn = TARGETS.map((tg) => get('burned', tg, c));
             const totC = sum(conv[0]) + sum(conv[1]), totB = sum(burn[0]) + sum(burn[1]);
             // rule after "All": one segment per header/row, broken where the row titles run across
-            if (c === 'All') [[0.975, 1.08], ...rowDom.map((yd, r) => [yd[0] - (r === 2 ? 0.05 : 0.01), yd[1]])].forEach(([y0, y1]) =>
-                L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: dom[1] + sep * 0.55, x1: dom[1] + sep * 0.55, y0, y1,
-                                line: { color: '#9a9a9a', width: 1.2 } }));
+            if (c === 'All') {
+                const segs = [[0.975, 1.08], ...rowDom.map((yd, r) => [yd[0] - (r === 2 ? 0.05 : 0.01), yd[1] + 0.005])];
+                const xr = dom[1] + sep * 0.55;
+                if (s.nat === 'box') segs.forEach(([y0, y1]) => L.shapes.push({ type: 'rect', xref: 'paper', yref: 'paper', x0: -0.05, x1: dom[1] + sep * 0.4, y0, y1,
+                    line: { color: rgba(C.native, 0.7), width: 1.2 }, fillcolor: 'rgba(0,0,0,0)', layer: 'below' }));
+                else segs.forEach(([y0, y1]) => L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: xr, x1: xr, y0, y1,
+                    line: s.nat === 'gray' ? { color: '#9a9a9a', width: 1.2 } : { color: C.native, width: 2.5 } }));
+            }
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
                 font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
                 text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha converted<br>${fmt(totB / 1e6, 2)} Mha burned</span>` });
@@ -307,7 +312,7 @@ function figure3(d) {
                 } else {
                     const rate = x.map((_, i) => { const cv = conv[0][i] + conv[1][i]; return cv ? (burn[0][i] + burn[1][i]) / cv * 100 : null; });
                     const mr = totC ? totB / totC * 100 : null;
-                    t.push({ x, y: rate, type: 'bar', marker: { color: rgba(C.native, 0.75) }, xaxis: xn, yaxis: yn, showlegend: false,
+                    t.push({ x, y: rate, type: 'bar', marker: { color: s.nat === 'greenbars' ? (c === 'All' ? C.native : rgba(C.native, 0.45)) : rgba(C.native, 0.75) }, xaxis: xn, yaxis: yn, showlegend: false,
                              hovertemplate: `${c}: %{y:.1f}%<extra></extra>` });
                     L.shapes.push({ type: 'line', xref: xn, yref: yn, x0: 1985.5, x1: 2025.5, y0: mr, y1: mr, line: { color: '#2f3437', width: 1, dash: 'dash' } });
                     L.annotations.push({ xref: xn + ' domain', yref: yn + ' domain', x: 1, y: 1.0, xanchor: 'right', yanchor: 'top', showarrow: false, bgcolor: 'rgba(255,255,255,0.8)',
@@ -330,6 +335,8 @@ function figure3(d) {
             { key: 'yscale', label: 'Y scale', options: [['own', 'Own scale in (a) and (b)'], ['same', 'Same scale in (a) and (b)']],
               when: ['stack', 'lines', 'stackbar', 'origin', 'originlines'] },
             { key: 'yshare', label: 'Y scale', options: [['free', 'Own scale per panel'], ['shared', 'Same scale along each row']], when: ['smallmult'] },
+            { key: 'nat', label: 'Native column', options: [['gray', 'Gray rule (current)'], ['green', 'Option 1 · green rule'], ['box', 'Option 2 · green outline'],
+              ['greenbars', 'Option 3 · green rule + darker bars in (c)']], when: ['smallmult'] },
         ],
         render(s) {
             if (s.view === 'smallmult') return smallMultiples(s);
