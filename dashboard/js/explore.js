@@ -191,6 +191,8 @@ function card({ id, title, intro, controls, views, render }) {
     bar.append(select('Chart type', Object.entries(views).map(([k, v]) => [k, v.label]), state, 'view'));
     for (const c of controls) bar.append(select(c.label, c.options, state, c.key, c.when));
     state._bar = bar;
+    const dl = el('button', { class: 'btn', type: 'button' }, 'Download PNG');
+    bar.append(dl);
     const desc = el('div', { class: 'chart-desc' });
     const howto = el('div', { class: 'chart-read' });
     const plot = el('div', { class: 'plot' });
@@ -209,6 +211,8 @@ function card({ id, title, intro, controls, views, render }) {
         draw(plot, traces, views[state.view].legend ? lay : directLabels(traces, lay), `${id}-${state.view}`);
     };
     bar.addEventListener('change', update);
+    dl.addEventListener('click', () => Plotly.downloadImage(plot, { format: 'png', scale: 4, filename: `${id}-${state.view}`,
+        width: plot.clientWidth, height: plot.clientHeight }));
     update();
 }
 function select(label, options, state, key, when) {
@@ -265,20 +269,24 @@ function figure3(d) {
     // Supplementary panel grid
     function smallMultiples(s) {
         const cols = ['All', ...TYPES];
-        const nc = cols.length, gap = 0.045, w = (1 - gap * (nc - 1)) / nc;
-        const rowDom = [[0.6, 0.88], [0.25, 0.53], [0, 0.13]];
+        const nc = cols.length, gap = 0.04, sep = 0.075; // wider gap after "All native vegetation"
+        const w = (1 - gap * (nc - 2) - sep) / nc;
+        const colX = (ci) => (ci === 0 ? 0 : w + sep + (ci - 1) * (w + gap));
+        const rowDom = [[0.64, 0.92], [0.28, 0.56], [0, 0.15]];
         const rowTitle = ['(a) Annual converted area (ha)', '(b) Annual burned area in the conversion year (ha)', '(c) Burned in the conversion year (% of converted)'];
         const get = (metric, tg, c) => (c === 'All' ? d[metric][tg] : d[metric + '_by_origin'][tg][c]);
-        const t = [], L = { height: 700, hovermode: 'x unified', margin: { l: 70, r: 20, t: 95, b: 80 }, annotations: [], shapes: [],
-                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.09 } };
+        const t = [], L = { height: 720, hovermode: 'x unified', margin: { l: 70, r: 20, t: 70, b: 70 }, annotations: [], shapes: [],
+                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.08 } };
         const ax = (r, c) => r * nc + c + 1;
         cols.forEach((c, ci) => {
-            const x0 = ci * (w + gap), dom = [x0, x0 + w];
+            const x0 = colX(ci), dom = [x0, x0 + w];
             const conv = TARGETS.map((tg) => get('converted', tg, c)), burn = TARGETS.map((tg) => get('burned', tg, c));
             const totC = sum(conv[0]) + sum(conv[1]), totB = sum(burn[0]) + sum(burn[1]);
-            if (c === 'All') L.shapes.push({ type: 'rect', xref: 'paper', yref: 'paper', x0: dom[0] - 0.04, x1: dom[1] + 0.008, y0: -0.035, y1: 1.1, fillcolor: '#f3f3f1', line: { width: 0 }, layer: 'below' });
-            L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.035, yanchor: 'bottom', showarrow: false,
-                font: { size: 13 }, text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha converted · ${fmt(totB / 1e6, 2)} Mha burned</span>` });
+            if (c === 'All') L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: dom[1] + sep * 0.55, x1: dom[1] + sep * 0.55, y0: -0.03, y1: 1.08,
+                                             line: { color: '#9a9a9a', width: 1.2 } });
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
+                font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
+                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha converted<br>${fmt(totB / 1e6, 2)} Mha burned</span>` });
             rowDom.forEach((yd, r) => {
                 const k = ax(r, ci), sx = k > 1 ? k : '', xn = 'x' + sx, yn = 'y' + sx;
                 L['xaxis' + sx] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#999', tickvals: [1986, 2005, 2025], range: [1985.5, 2025.5],
@@ -300,12 +308,12 @@ function figure3(d) {
                     t.push({ x, y: rate, type: 'bar', marker: { color: rgba(C.native, 0.75) }, xaxis: xn, yaxis: yn, showlegend: false,
                              hovertemplate: `${c}: %{y:.1f}%<extra></extra>` });
                     L.shapes.push({ type: 'line', xref: xn, yref: yn, x0: 1985.5, x1: 2025.5, y0: mr, y1: mr, line: { color: '#2f3437', width: 1, dash: 'dash' } });
-                    L.annotations.push({ xref: xn + ' domain', yref: yn + ' domain', x: 1, y: 1.02, xanchor: 'right', yanchor: 'bottom', showarrow: false,
+                    L.annotations.push({ xref: xn + ' domain', yref: yn + ' domain', x: 1, y: 1.0, xanchor: 'right', yanchor: 'top', showarrow: false, bgcolor: 'rgba(255,255,255,0.8)',
                                          font: { size: 10, color: '#2f3437' }, text: `mean ${fmt(mr, 1)}%` });
                 }
             });
         });
-        rowDom.forEach((yd, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: -0.005, y: yd[1] + 0.012, xanchor: 'left', yanchor: 'bottom',
+        rowDom.forEach((yd, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: -0.005, y: yd[1] + (r ? 0.035 : 0.012), xanchor: 'left', yanchor: 'bottom',
             showarrow: false, font: { size: 13 }, text: `<b>${rowTitle[r]}</b>` }));
         L.bargap = 0.2;
         return { traces: t, lay: layout(L) };
