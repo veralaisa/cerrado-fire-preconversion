@@ -220,3 +220,17 @@ select, input[type="number"] {
     .toc ol { columns: 1; }
     .section, .toc { padding: 1.1rem; }
 }
+
+/* Current version: figures and tables as two groups */
+.group-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 2rem 0 0.8rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid #e8dcb5;
+}
+.toc .toc-group {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0.8rem 0 0.2rem;
+}

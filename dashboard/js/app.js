@@ -18,19 +18,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+// Outputs not shown on this page for now (kept in the build, listed as inactive).
+const INACTIVE = { 'f5-maps-fire-frequency-change-v2': 'The hexagon maps are not shown on this page for now.' };
+
 async function render(manifest) {
     const content = document.getElementById('content');
-    const toc = [];
+    const tocLists = {};
+    // figures first, then tables (manifest order kept within each group)
+    const items = manifest.flatMap((nb) => nb.items.map((item) => ({ nb, item })));
+    const groups = [['figure', 'Figures'], ['table', 'Tables']];
 
-    for (const nb of manifest) {
-        for (const item of nb.items) {
+    for (const [type, heading] of groups) {
+        content.append(el('h2', { class: 'group-title', id: type + 's' }, heading));
+        const list = el('ol');
+        tocLists[type] = [heading, list];
+        for (const { nb, item } of items.filter((x) => x.item.type === type)) {
             const section = el('section', { class: 'section', id: item.id });
             section.append(el('h2', {}, item.title));
-            toc.push([item.id, item.title, nb.status]);
-
-            if (nb.status !== 'ok') {
+            const li = el('li', {}, el('a', { href: '#' + item.id }, item.title));
+            if (INACTIVE[item.id]) {
+                section.append(el('div', { class: 'pending' }, el('p', {}, el('b', {}, 'Inactive for now. '), INACTIVE[item.id])));
+                li.append(el('span', { class: 'badge' }, 'inactive'));
+            } else if (nb.status !== 'ok') {
                 section.append(pending(nb));
-            } else if (item.type === 'figure') {
+                li.append(el('span', { class: 'badge' }, 'waiting for data'));
+            } else if (type === 'figure') {
                 section.append(figure(item.id));
             } else {
                 section.append(await table(item.id));
@@ -38,16 +50,16 @@ async function render(manifest) {
             section.append(el('p', { class: 'source' }, 'Script: ',
                 el('a', { href: `${REPO}/blob/main/analysis/${nb.script}` }, `analysis/${nb.script}`)));
             content.append(section);
+            list.append(li);
         }
     }
 
-    const list = el('ol');
-    for (const [id, title, status] of toc) {
-        const li = el('li', {}, el('a', { href: '#' + id }, title));
-        if (status !== 'ok') li.append(el('span', { class: 'badge' }, 'waiting for data'));
-        list.append(li);
+    const toc = document.getElementById('toc');
+    toc.append(el('h2', {}, 'Contents'));
+    for (const [type] of groups) {
+        const [heading, list] = tocLists[type];
+        toc.append(el('h3', { class: 'toc-group' }, heading), list);
     }
-    document.getElementById('toc').append(el('h2', {}, 'Contents'), list);
 }
 
 // The figure image is shown exactly as matplotlib saved it (no resizing of fonts or colors).
