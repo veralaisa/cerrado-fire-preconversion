@@ -113,9 +113,10 @@ const READ = {
         lollipop: 'The end of each stem is the % increase; compare the lengths.',
         slope: 'Each line joins baseline (left) and pre-conversion (right) burned area; steeper = stronger surge. Note the log axis.',
         dumbrows: 'Read each row from the open circle (baseline) to the filled one (last 5 years before conversion): the longer the line, the stronger the surge. On the log axis, one grid step = ten times more.',
-        pairedh: 'Light bar = baseline, dark bar = pre-conversion; the label gives the added hectares per year and the % increase.',
+        pairedh: 'Light bar = baseline, dark bar = pre-conversion; the label gives the % increase in bold and the two means (ha/year).',
+        arrows: 'Each arrow goes from the mean burned area in the baseline (open circle) to the mean in the 5 years before conversion (filled circle); the bold number on the right is the % increase.',
+        slope2: 'Each line goes from the baseline (left) to the last 5 years before conversion (right); steeper lines mean larger increases, written in bold at the end.',
         paired: 'Compare the two bars of each vegetation type; the label gives the % increase.',
-        box: 'Each point is one conversion year. Points above the dashed line at 1× burned more before conversion than in their own baseline; the diamond is the single value shown in Figure 6.',
     },
     fig9: {
         band: 'Each line shows how the annual burned area is spread across months; a shift of the peak means the fire season moved.',
@@ -562,21 +563,23 @@ function figure6(d) {
     };
     const views = {
         dumbbell: { label: 'Dumbbell (paper)', desc: 'As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * p < 0.05 (Welch t-test), ns not significant.' },
-        dumbpct: { label: 'Dumbbell with % labels', desc: 'Clean dumbbell with the increase written next to each dot (pasture and agriculture), rows sorted by the agriculture increase, all native vegetation on top. "ns": not significant (p ≥ 0.05, Welch t-test).' },
+        arrows: { legend: true, label: 'Before → after arrows, % highlighted', desc: 'Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel ("ns": not significant, p ≥ 0.05, Welch t-test).' },
         dumbrows: { legend: true, label: 'Baseline → pre-conversion (ha/year), type · destination', desc: 'One row per vegetation type and destination. Open circle: mean burned area in the historical baseline (t ≤ −6); filled circle: mean burned area in the 5 years before conversion (t −5 to −1), both in ha/year on a log axis, so equal distances mean equal ratios. The label gives the % increase ("ns": not significant).' },
+        pairedh: { label: 'Paired bars with change labels', desc: 'Per destination: light bar = historical baseline, dark bar = pre-conversion window (ha/year), labelled with the absolute and relative change. Each destination has its own scale. Layout inspired by Conciani et al. (forest exposure in Brazil), Box 2b.' },
+        slope2: { legend: true, label: 'Slope chart, pasture | agriculture', desc: 'Mean burned area (ha/year) in the historical baseline (left) and the pre-conversion window (right), one line per vegetation type, one panel per destination. The % increase is written at the end of each line. Log axis by default, so the slope compares ratios.' },
+        slope: { label: 'Slope chart (baseline → pre-conversion)', desc: 'Absolute burned area (ha/year) in the historical baseline and in the pre-conversion window, one line per vegetation type. Shows that the percentage increase sits on very different absolute amounts.' },
+        dumbpct: { label: 'Dumbbell with % labels', desc: 'Clean dumbbell with the increase written next to each dot (pasture and agriculture), rows sorted by the agriculture increase, all native vegetation on top. "ns": not significant (p ≥ 0.05, Welch t-test).' },
         hbars: { label: 'Horizontal bars, sorted', desc: 'Horizontal bars sorted by the increase, one panel per destination.' },
         lollipop: { label: 'Lollipop', desc: 'Stems from zero to each value: lighter than bars, keeps the magnitude reading.' },
-        slope: { label: 'Slope chart (baseline → pre-conversion)', desc: 'Absolute burned area (ha/year) in the historical baseline and in the pre-conversion window, one line per vegetation type. Shows that the percentage increase sits on very different absolute amounts.' },
-        pairedh: { label: 'Paired bars with change labels', desc: 'Per destination: light bar = historical baseline, dark bar = pre-conversion window (ha/year), labelled with the absolute and relative change. Each destination has its own scale. Layout inspired by Conciani et al. (forest exposure in Brazil), Box 2b.' },
         paired: { label: 'Baseline vs pre-conversion bars', desc: 'Absolute burned area (ha/year) in the two windows side by side, per vegetation type.' },
-        box: { label: 'Spread across conversion years (box + points)', desc: 'Figure 6 gives one value per vegetation type. Here the same comparison is made separately for each conversion year: each point is all the land converted in one year (for example, all savanna converted to pasture in 2010), and its value is the mean burned area in its 5 years before conversion divided by its mean in the baseline years (6 or more years before), as in calculate_relative_increase in the script. 1× = no change, 10× = ten times the baseline. The box holds the middle half of the conversion years and the line inside is the median; the diamond is the Figure 6 value (pooled over all years) for comparison.' },
     };
     card({
         id: 'fig6', title: 'Figure 6 · Pre-conversion fire intensification',
         intro: 'Burned area in the 5 years before conversion compared with the historical baseline (6 or more years before).',
         views,
         controls: [{ key: 'target', label: 'Destination', options: TARGET_OPTS, when: ['slope', 'paired'] },
-                   { key: 'ylog', label: 'Y axis', options: [['log', 'Log'], ['linear', 'Linear']], when: ['slope', 'paired'] }],
+                   { key: 'ylog', label: 'Y axis', options: [['log', 'Log'], ['linear', 'Linear']], when: ['slope', 'paired', 'slope2'] },
+                   { key: 'xlog', label: 'X axis', options: [['linear', 'Linear'], ['log', 'Log']], when: ['arrows'] }],
         render(s) {
             const t = [];
             let L = { hovermode: 'closest' };
@@ -605,10 +608,10 @@ function figure6(d) {
                     t.push({ type: 'bar', orientation: 'h', y: labels, x: b, xaxis: xa, yaxis: ya, offsetgroup: 'base', marker: { color: rgba(C[tg], 0.35) },
                              name: 'Historical baseline (t ≤ −6)', showlegend: false, hovertemplate: `%{y} → ${tg}<br>Baseline: %{x:,.0f} ha/yr<extra></extra>` });
                     t.push({ type: 'bar', orientation: 'h', y: labels, x: p, xaxis: xa, yaxis: ya, offsetgroup: 'pre', marker: { color: C[tg] },
-                             name: 'Pre-conversion (t −5 to −1)', showlegend: false, cliponaxis: false, textposition: 'outside', textfont: { size: 11, color: '#2f3437' },
-                             text: rows.map((r, k) => `+${fmt(p[k] - b[k])} (+${fmt(r['Relative Fire Increase (%)'])}%)${get(ORDER[k], tg).p_val >= 0.05 ? ' ns' : ''}`),
+                             name: 'Pre-conversion (t −5 to −1)', showlegend: false, cliponaxis: false, textposition: 'outside', textfont: { size: 12, color: C[tg] },
+                             text: rows.map((r, k) => `<b>+${fmt(r['Relative Fire Increase (%)'])}%</b>${get(ORDER[k], tg).p_val >= 0.05 ? ' ns' : ''}  <span style="color:#777">${fmt(b[k])} → ${fmt(p[k])}</span>`),
                              hovertemplate: `%{y} → ${tg}<br>Pre-conversion: %{x:,.0f} ha/yr<extra></extra>` });
-                    L[i ? 'xaxis2' : 'xaxis'] = { domain: i ? [0.54, 1] : [0, 0.46], anchor: ya, range: [0, Math.max(...p) * 1.75], title: 'Mean burned area (ha/year)',
+                    L[i ? 'xaxis2' : 'xaxis'] = { domain: i ? [0.54, 1] : [0, 0.46], anchor: ya, range: [0, Math.max(...p) * 2.0], title: 'Mean burned area (ha/year)',
                         showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', nticks: 4 };
                     L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, autorange: 'reversed', showgrid: false, linecolor: '#555', ticks: '', showticklabels: !i,
                         tickfont: { size: 13 }, ...(i ? { matches: 'y' } : {}) };
@@ -619,6 +622,59 @@ function figure6(d) {
                 });
                 t.push({ type: 'bar', x: [null], y: [null], name: 'Historical baseline (t ≤ −6)', marker: { color: '#c9c9c9' }, hoverinfo: 'skip' },
                        { type: 'bar', x: [null], y: [null], name: 'Pre-conversion (t −5 to −1)', marker: { color: '#555' }, hoverinfo: 'skip' });
+            } else if (s.view === 'arrows') {
+                const lg = s.xlog === 'log', X = (v) => (lg ? Math.log10(v) : v);
+                L = { ...L, height: 520, showlegend: false, margin: { l: 170, r: 30, t: 80, b: 110 }, annotations: [] };
+                const yi = ORDER.map((_, i) => i);
+                TARGETS.forEach((tg, i) => {
+                    const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.55, 0.9] : [0, 0.35];
+                    const rows = ORDER.map((c) => s1[`${c}|${cap(tg)}`]);
+                    const b = rows.map((r) => r['Historical Baseline Burned Area (ha/year)']), p = rows.map((r) => r['Pre-conversion Burned Area (ha/year)']);
+                    t.push({ x: b, y: yi, xaxis: xa, yaxis: ya, mode: 'markers+text', marker: { size: 12, color: '#fff', line: { color: C[tg], width: 2.5 } },
+                             text: b.map((v) => fmt(v)), textposition: 'bottom center', textfont: { size: 10, color: '#777' }, cliponaxis: false,
+                             hovertemplate: `%{customdata} → ${tg}<br>Baseline: %{x:,.0f} ha/yr<extra></extra>`, customdata: labels });
+                    t.push({ x: p, y: yi, xaxis: xa, yaxis: ya, mode: 'markers+text', marker: { size: 14, color: C[tg] },
+                             text: p.map((v) => `<b>${fmt(v)}</b>`), textposition: 'top center', textfont: { size: 11, color: C[tg] }, cliponaxis: false,
+                             hovertext: ORDER.map((c) => hoverInc(c, tg)), hoverinfo: 'text' });
+                    ORDER.forEach((c, k) => {
+                        L.annotations.push({ xref: xa, yref: ya, axref: xa, ayref: ya, x: X(p[k]), y: k, ax: X(b[k]), ay: k, text: '', showarrow: true,
+                                             arrowhead: 2, arrowsize: 1, arrowwidth: 2.5, arrowcolor: rgba(C[tg], 0.55), standoff: 8, startstandoff: 7 });
+                        const r = get(c, tg);
+                        L.annotations.push({ xref: 'paper', yref: ya, x: dom[1] + 0.015, y: k, xanchor: 'left', showarrow: false, font: { size: k ? 14 : 16, color: C[tg] },
+                                             text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? '<span style="font-size:11px;color:#888"> ns</span>' : ''}` });
+                    });
+                    const hi = Math.max(...p), lo = Math.min(...b);
+                    L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, type: lg ? 'log' : 'linear', title: 'Mean burned area (ha/year)' + (lg ? ', log' : ''),
+                        range: lg ? [Math.log10(lo) - 0.2, Math.log10(hi) + 0.15] : [0, hi * 1.1], showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
+                        separatethousands: true, exponentformat: 'none', nticks: 5, zeroline: false };
+                    L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, autorange: 'reversed', range: [-0.6, 4.6], tickvals: yi, ticktext: ORDER.map((c, k) => (k ? labels[k] : `<b>${labels[k]}</b>`)),
+                        showticklabels: !i, showgrid: false, showline: false, ticks: '', tickfont: { size: 13 }, zeroline: false };
+                    L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
+                                         text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` },
+                                       { xref: 'paper', yref: 'paper', x: dom[1] + 0.015, y: 1.03, xanchor: 'left', showarrow: false, font: { size: 11, color: '#666' }, text: 'Increase' });
+                });
+                L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, y: -0.2, xanchor: 'center', showarrow: false, font: { size: 12 },
+                                     text: '○ historical baseline (t ≤ −6)  →  ● 5 years before conversion (t −5 to −1), mean ha/year' });
+            } else if (s.view === 'slope2') {
+                const XL = ['Historical baseline<br>(t ≤ −6)', 'Pre-conversion<br>(t −5 to −1)'];
+                L = { ...L, height: 540, showlegend: false, margin: { l: 90, r: 30, t: 80, b: 60 }, annotations: [] };
+                TARGETS.forEach((tg, i) => {
+                    const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 0.86] : [0, 0.3];
+                    ORDER.forEach((c, k) => {
+                        const q = s1[`${c}|${cap(tg)}`], r = get(c, tg), col = k ? C[TYPES[k - 1]] : C[tg];
+                        const yv = [q['Historical Baseline Burned Area (ha/year)'], q['Pre-conversion Burned Area (ha/year)']];
+                        t.push({ x: [0, 1], y: yv, xaxis: xa, yaxis: ya, mode: 'lines+markers', line: { color: col, width: k ? 2.5 : 4.5 },
+                                 marker: { size: [9, 11], color: [ '#fff', col ], line: { color: col, width: 2 } },
+                                 hovertemplate: `${labels[k]} → ${tg}: %{y:,.0f} ha/yr<extra></extra>` });
+                        L.annotations.push({ xref: xa, yref: ya, x: 1, y: s.ylog === 'log' ? Math.log10(yv[1]) : yv[1], xanchor: 'left', xshift: 10, showarrow: false,
+                            font: { size: 12, color: col }, text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? ' ns' : ''} <span style="color:#555">${labels[k]}</span>` });
+                    });
+                    L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: [-0.15, 1.05], tickvals: [0, 1], ticktext: XL, showgrid: false, linecolor: '#555', zeroline: false };
+                    L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, title: i ? '' : 'Mean burned area (ha/year)', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
+                        separatethousands: true, exponentformat: 'none', ...(i ? { matches: 'y' } : {}) };
+                    L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
+                                         text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` });
+                });
             } else if (s.view === 'dumbrows') {
                 const rows = ORDER.flatMap((c) => TARGETS.map((tg) => ({ c, tg, q: s1[`${c}|${cap(tg)}`] })));
                 const yl = rows.map(({ c, tg }) => (c === 'BIOME (Mean)' ? `<b>${LABEL[c]} · ${tg}</b>` : `${LABEL[c]} · ${tg}`));
@@ -707,27 +763,6 @@ function figure6(d) {
                         text: rows.map((r) => `+${fmt(r['Relative Fire Increase (%)'])}%`), textposition: 'outside' });
                     L = { ...L, barmode: 'group', yaxis: { title: `Mean burned area (ha/year) — to ${s.target}`, type: s.ylog } };
                 }
-            } else {
-                const cohortLabel = { Forest: 'Forest', Savanna: 'Savanna', Grassland: 'Grassland', Wetlands: 'Wetlands' };
-                for (const tg of TARGETS) {
-                    const rows = d.cohorts.filter((r) => r.Target === cap(tg) && r.rel_increase > 0 && cohortLabel[r.origin_label]);
-                    const common = { x: rows.map((r) => r.origin_label), y: rows.map((r) => r.rel_increase), name: cap(tg), legendgroup: tg, offsetgroup: tg,
-                                     hovertemplate: `${cap(tg)} · %{x} · one conversion year: %{y:.1f}× baseline<extra></extra>` };
-                    if (s.view === 'violin') {
-                        t.push({ ...common, type: 'violin', side: tg === 'pasture' ? 'negative' : 'positive', line: { color: C[tg] }, fillcolor: rgba(C[tg], 0.45),
-                                 meanline: { visible: true }, points: false, spanmode: 'hard', scalegroup: tg });
-                    } else {
-                        t.push({ ...common, type: 'box', marker: { color: C[tg], size: 5, opacity: 0.7 }, line: { color: C[tg] }, fillcolor: rgba(C[tg], 0.3),
-                                 boxpoints: 'all', jitter: 0.5, pointpos: 0 });
-                    }
-                    t.push({ type: 'box', x: TYPES, y: TYPES.map(() => null), offsetgroup: tg, showlegend: false, hoverinfo: 'skip', marker: { opacity: 0 }, line: { width: 0 } });
-                    t.push({ type: 'scatter', mode: 'markers', x: TYPES, y: TYPES.map((c) => 1 + get(c, tg).Increase / 100), offsetgroup: tg, name: `${cap(tg)}: Figure 6 value`,
-                             marker: { symbol: 'diamond', size: 13, color: '#fff', line: { color: C[tg], width: 2.5 } }, showlegend: tg === 'pasture',
-                             hovertemplate: `${cap(tg)} · %{x}: Figure 6 value %{y:.1f}×<extra></extra>` });
-                }
-                L = { ...L, yaxis: { type: 'log', title: 'Burned area before conversion ÷ baseline (log)', tickvals: [0.1, 1, 2, 5, 10, 20, 50, 100, 1000], ticktext: ['0.1×', '1×', '2×', '5×', '10×', '20×', '50×', '100×', '1000×'] },
-                      xaxis: { categoryorder: 'array', categoryarray: TYPES }, violinmode: 'overlay', violingap: 0.1, boxmode: 'group',
-                      shapes: [{ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 1, y1: 1, line: { color: '#999', dash: 'dash' } }] };
             }
             return { traces: t, lay: layout(L) };
         },
