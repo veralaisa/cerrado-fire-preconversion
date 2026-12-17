@@ -243,3 +243,5 @@ select, input[type="number"] {
 .story-plot { width: 100%; }
 .story .story-key { font-size: 0.78rem; color: #777; margin: 0 0 0.6rem; }
 button.btn { border: none; cursor: pointer; margin-left: auto; }
+.story { min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+.story-plot { margin-top: auto; }

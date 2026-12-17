@@ -872,15 +872,17 @@ function keyMessages(f46) {
     sec.append(el('h2', {}, 'Key messages (draft)'),
                el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, 'Headlines written from the numbers behind Figures 4–6, for discussion with the co-authors.'));
     const grid = el('div', { class: 'story-grid' });
+    sec.append(grid);
+    document.getElementById('cards').before(sec); // in the page first, so the charts take the card width
     for (const c of cards) {
         const plot = el('div', { class: 'story-plot' });
-        grid.append(el('div', { class: 'story' }, el('h3', {}, c.h), el('p', {}, c.p), plot));
+        const box = el('div', { class: 'story' }, el('h3', {}, c.h), el('p', {}, c.p), plot);
+        grid.append(box);
         const { t, L, key } = c.chart();
-        if (key) grid.lastChild.append(el('p', { class: 'story-key' }, key));
+        if (key) box.append(el('p', { class: 'story-key' }, key));
+        L.paper_bgcolor = 'rgba(0,0,0,0)'; L.plot_bgcolor = 'rgba(0,0,0,0)';
         Plotly.newPlot(plot, t, L, { displayModeBar: false, responsive: true });
     }
-    sec.append(grid);
-    document.getElementById('cards').before(sec);
 }
 
 // ---------------------------------------------------------------- boot
