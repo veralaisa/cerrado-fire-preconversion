@@ -178,8 +178,9 @@ function directLabels(traces, lay) {
     // push labels apart so they do not overlap (in axis fraction)
     const f = (v) => (logY ? Math.log10(Math.max(v, 1e-9)) : v);
     const fi = (v) => (logY ? 10 ** v : v);
-    const ys = labs.map((l) => f(l.y)), span = (Math.max(...ys) - Math.min(...ys)) || 1;
-    const gap = span * 0.07;
+    const ys = labs.map((l) => f(l.y));
+    const allY = valid(named.flatMap((t) => t.y)).map(f);
+    const gap = ((Math.max(...allY, ...ys) - Math.min(...allY, ...ys)) || 1) * 0.06;
     const order = labs.map((_, i) => i).sort((a, b) => ys[a] - ys[b]);
     for (let k = 1; k < order.length; k++) {
         const a = order[k - 1], b = order[k];
@@ -191,7 +192,7 @@ function directLabels(traces, lay) {
     const longest = Math.max(...labs.filter((l) => l.ends).map((l) => l.text.length), 0);
     for (const t of traces) t.showlegend = false;
     return { ...lay, showlegend: false, annotations: [...(lay.annotations || []), ...ann],
-             margin: { ...(lay.margin || {}), r: Math.min(220, Math.max((lay.margin && lay.margin.r) || 30, longest * 7.5 + 20)) } };
+             margin: { ...(lay.margin || {}), r: Math.min(300, Math.max((lay.margin && lay.margin.r) || 30, longest * 8.2 + 24)) } };
 }
 
 // ---------------------------------------------------------------- cards
@@ -436,7 +437,7 @@ function figures45(d) {
         bars: { label: 'Bars per year', desc: 'Mean burned area for each year relative to conversion, without the band; the gap at t = 0 is the conversion year (shown in Figure 3).' },
         index: { label: 'Relative to historical baseline', desc: 'Mean burned area divided by the historical baseline (mean of t ≤ −6). 1 = baseline level; values above 1 show intensification. Log scale, so pasture and agriculture are directly comparable.' },
         overlay: { label: 'Pasture vs agriculture (normalized)', desc: 'Both destinations on one axis, each scaled to its own maximum (100%). Compares the shape of the trajectories regardless of the very different areas.' },
-        types: { label: 'Vegetation types overlaid', desc: 'One line per native vegetation type for the selected destination (pre: solid, post: dashed). Use the scale control to compare shapes (normalized) or magnitudes (absolute).' },
+        types: { legend: true, label: 'Vegetation types overlaid', desc: 'One line per native vegetation type for the selected destination (pre: solid, post: dashed). Use the scale control to compare shapes (normalized) or magnitudes (absolute).' },
         heatmap: { label: 'Heatmap (type × year)', desc: 'Rows: vegetation types; columns: years relative to conversion. Color: burned area as % of the row maximum, so each row shows where its fire concentrates in time.' },
         cumulative: { label: 'Cumulative', desc: 'Running total of the mean burned area from t = −40, showing how much of the fire history happens in the last pre-conversion years.' },
         sparkgrid: { label: 'Grid: type × destination, with values', desc: 'One small panel per vegetation type (rows) and destination (columns), each with its own scale. The label in each panel gives the mean burned area (ha/year) in the historical baseline (t ≤ −6) → pre-conversion window (t −5 to −1) → first 5 years after conversion, from the unsmoothed means. Layout inspired by Conciani et al. (forest exposure in Brazil), graphical abstract.' },
