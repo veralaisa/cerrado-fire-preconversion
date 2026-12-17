@@ -234,3 +234,10 @@ select, input[type="number"] {
     font-weight: 600;
     margin: 0.8rem 0 0.2rem;
 }
+
+/* Explore: key-message cards */
+.story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.story { background: #f8f7f2; border-radius: 12px; padding: 1rem 1rem 0.4rem; }
+.story h3 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 700; }
+.story p { margin: 0 0 0.4rem; font-size: 0.88rem; line-height: 1.45; color: #3a3f42; }
+.story-plot { width: 100%; }
