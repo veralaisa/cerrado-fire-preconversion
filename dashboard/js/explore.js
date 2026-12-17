@@ -228,8 +228,8 @@ function figure3(d) {
     const x = d.years;
     const METRICS = ['converted', 'burned'];
     const PANEL = {
-        converted: { title: '(a) Annual area converted from native vegetation', y: 'Land-use transition area (ha)' },
-        burned: { title: '(b) Annual burned area on land converted from native vegetation', y: 'Burned area (ha)' },
+        converted: { title: '(a) Annual area converted<br>from native vegetation', y: 'Land-use transition area (ha)' },
+        burned: { title: '(b) Annual burned area on land<br>converted from native vegetation', y: 'Burned area (ha)' },
     };
     const XTICKS = [1986, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
     const views = {
@@ -248,7 +248,7 @@ function figure3(d) {
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
     function twoPanels(s, build, yTitle) {
-        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 90 }, annotations: [],
+        const t = [], L = { height: 520, hovermode: 'x unified', margin: { l: 95, r: 30, t: 90, b: 90 }, annotations: [],
                             legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
         METRICS.forEach((m, i) => {
             const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
@@ -434,7 +434,7 @@ function figure4(d) {
                     linecolor: '#555', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
                 L.annotations.push(...windowLabels(xa, ya, post, `Post-conversion (${tg})`),
-                    { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
+                    { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
                       text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
             });
             if (s.view === 'bars') L.bargap = 0.15;
