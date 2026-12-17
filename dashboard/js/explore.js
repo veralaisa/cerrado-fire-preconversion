@@ -830,23 +830,26 @@ function keyMessages(f46) {
         t.push({ x: TARGETS.flatMap((tg) => [a[tg], b[tg], null]), y: yl.flatMap((y) => [y, y, null]), mode: 'lines', line: { color: '#c9c9c9', width: 4 }, hoverinfo: 'skip' });
         for (const tg of TARGETS) {
             t.push({ x: [a[tg]], y: [cap(tg)], mode: 'markers+text', marker: { size: 13, color: '#fff', line: { color: a.color ? a.color : C[tg], width: 2.5 } },
-                     text: [fmtv(a[tg])], textposition: 'top center', textfont: { size: 11, color: '#666' }, hoverinfo: 'skip', cliponaxis: false });
+                     text: [fmtv(a[tg])], textposition: 'bottom center', textfont: { size: 11, color: '#666' }, hoverinfo: 'skip', cliponaxis: false });
             t.push({ x: [b[tg]], y: [cap(tg)], mode: 'markers+text', marker: { size: 14, color: C[tg] },
                      text: [`<b>${fmtv(b[tg])}</b>`], textposition: 'top center', textfont: { size: 11, color: C[tg] }, hoverinfo: 'skip', cliponaxis: false });
         }
-        return { t, L: layout({ height: 190, showlegend: false, hovermode: false, margin: { l: 95, r: 25, t: 25, b: 45 },
-            xaxis: { type: logx ? 'log' : 'linear', title: { text: axisTitle, font: { size: 11 } }, showgrid: true, gridcolor: '#eee', tickfont: { size: 10 }, nticks: 5 },
-            yaxis: { showgrid: false, showline: false, ticks: '', autorange: 'reversed', tickfont: { size: 12 } } }) };
+        const vals = TARGETS.flatMap((tg) => [a[tg], b[tg]]);
+        const lo = Math.min(...vals), hi = Math.max(...vals);
+        const range = logx ? [Math.log10(lo) - 0.25, Math.log10(hi) + 0.25] : [0, hi * 1.15];
+        return { t, key: axisTitle, L: layout({ height: 170, showlegend: false, hovermode: false, margin: { l: 95, r: 25, t: 15, b: 15 },
+            xaxis: { type: logx ? 'log' : 'linear', visible: false, range },
+            yaxis: { showgrid: false, showline: false, ticks: '', autorange: 'reversed', tickfont: { size: 12 }, range: [-0.6, 1.6] } }) };
     };
     const ap = s1['All|Pasture'], aa = s1['All|Agriculture'];
     const cards = [
         { h: 'Fire surges before conversion',
           p: `In the 5 years before conversion, burned area on land later converted was ${fmt(1 + ap[R] / 100, 1)}× its historical baseline for pasture (+${fmt(ap[R])}%) and ${fmt(1 + aa[R] / 100, 1)}× for agriculture (+${fmt(aa[R])}%).`,
-          chart: () => mini({ pasture: ap[B], agriculture: aa[B] }, { pasture: ap[P], agriculture: aa[P] }, (v) => fmt(v), 'Mean burned area (ha/year, log) · ○ baseline  ● pre-conversion', true) },
+          chart: () => mini({ pasture: ap[B], agriculture: aa[B] }, { pasture: ap[P], agriculture: aa[P] }, (v) => fmt(v), '○ historical baseline  ● 5 years before conversion (ha/year)', true) },
         { h: 'Fire falls after conversion',
           p: `In the first 5 years after conversion, burned area was ${fmt(drop('pasture'))}% lower than in the last 5 years before it for pasture and ${fmt(drop('agriculture'))}% lower for agriculture.`,
           chart: () => mini({ pasture: post.pasture.pre, agriculture: post.agriculture.pre, color: C.native }, { pasture: post.pasture.post, agriculture: post.agriculture.post },
-                            (v) => fmt(v), 'Mean burned area (ha/year) · ○ 5 years before  ● 5 years after', false) },
+                            (v) => fmt(v), '○ 5 years before  ● 5 years after conversion (ha/year)', false) },
         { h: `${top} holds most of the pre-conversion fire`,
           p: `${top} accounts for ${fmt(Math.max(...share))}% of the burned area in the 5 years before conversion (pasture and agriculture together).`,
           chart: () => {
@@ -864,7 +867,8 @@ function keyMessages(f46) {
     for (const c of cards) {
         const plot = el('div', { class: 'story-plot' });
         grid.append(el('div', { class: 'story' }, el('h3', {}, c.h), el('p', {}, c.p), plot));
-        const { t, L } = c.chart();
+        const { t, L, key } = c.chart();
+        if (key) grid.lastChild.append(el('p', { class: 'story-key' }, key));
         Plotly.newPlot(plot, t, L, { displayModeBar: false, responsive: true });
     }
     sec.append(grid);
