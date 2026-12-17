@@ -282,8 +282,10 @@ function figure3(d) {
             const x0 = colX(ci), dom = [x0, x0 + w];
             const conv = TARGETS.map((tg) => get('converted', tg, c)), burn = TARGETS.map((tg) => get('burned', tg, c));
             const totC = sum(conv[0]) + sum(conv[1]), totB = sum(burn[0]) + sum(burn[1]);
-            if (c === 'All') L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: dom[1] + sep * 0.55, x1: dom[1] + sep * 0.55, y0: -0.03, y1: 1.08,
-                                             line: { color: '#9a9a9a', width: 1.2 } });
+            // rule after "All": one segment per header/row, broken where the row titles run across
+            if (c === 'All') [[0.975, 1.08], ...rowDom.map((yd, r) => [yd[0] - (r === 2 ? 0.05 : 0.01), yd[1]])].forEach(([y0, y1]) =>
+                L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: dom[1] + sep * 0.55, x1: dom[1] + sep * 0.55, y0, y1,
+                                line: { color: '#9a9a9a', width: 1.2 } }));
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
                 font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
                 text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha converted<br>${fmt(totB / 1e6, 2)} Mha burned</span>` });
@@ -881,7 +883,9 @@ function keyMessages(f46) {
         const { t, L, key } = c.chart();
         if (key) box.append(el('p', { class: 'story-key' }, key));
         L.paper_bgcolor = 'rgba(0,0,0,0)'; L.plot_bgcolor = 'rgba(0,0,0,0)';
-        Plotly.newPlot(plot, t, L, { displayModeBar: false, responsive: true });
+        L.autosize = false; L.width = plot.clientWidth || 260; // fixed to the card width (autosize drew them wider than the card)
+        Plotly.newPlot(plot, t, L, { displayModeBar: false });
+        new ResizeObserver(() => { if (plot.clientWidth && plot.clientWidth !== plot._fullLayout.width) Plotly.relayout(plot, { width: plot.clientWidth }); }).observe(plot);
     }
 }
 
