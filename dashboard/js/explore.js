@@ -84,6 +84,116 @@ function band(x, y, lo, hi, color, name, opts = {}) {
     ];
 }
 
+// ---------------------------------------------------------------- reading aids
+// One line per view telling the reader what to look at (shown under the description).
+const READ = {
+    fig3: {
+        stack: 'The height of the whole band is the total; the purple layer is agriculture. A falling top edge means less conversion (or less burning) each year.',
+        lines: 'Compare the slope of each line over time; the gap between the lines is the difference between destinations in hectares.',
+        facets: 'Read each panel on its own axis: the shapes are comparable, the heights are not.',
+        bars: 'Each pair of bars is one year; follow the tops of one colour to see its trend.',
+        stackbar: 'The bar height is the year total; the purple part is agriculture.',
+        share: 'Ignore the totals: a purple layer that widens means agriculture takes a growing share of the year.',
+        cumulative: 'The steeper the curve, the faster the area accumulates; the end value is the 1986–2025 total.',
+        rate: 'Higher = a larger fraction of the converted area burned in the year it was converted (fire used in the conversion itself).',
+        combo: 'Bars give the area (left axis); lines give the burning rate (right axis, %).',
+        origin: 'Each layer is one vegetation type; the thicker the layer, the more of that type was converted (or burned).',
+        originshare: 'Read the width of each layer: the share of that vegetation type in the year total.',
+        originlines: 'Compare the level and trend of each vegetation type; names are written at the end of each line.',
+        trajectory: 'Follow the arrow from 1986 to 2025: moving left = less conversion, moving down = less burning; points above a dashed guide burned a larger share of the converted area.',
+        smallmult: 'Read across a row to compare vegetation types and down a column to compare conversion, burning and burning rate for one type.',
+    },
+    fig45: {
+        band: 'Left of the dashed line = before conversion, right = after. The rise between the dotted line (t = −5) and t = 0 is the pre-conversion fire surge.',
+        bars: 'Each bar is one year relative to conversion; the tallest bars sit right before t = 0.',
+        index: 'The dotted line at 1 is the historical baseline: a value of 5 means five times the baseline burned area.',
+        overlay: 'Both curves are scaled to their own maximum: compare where they peak and how fast they fall, not their height.',
+        types: 'Solid lines before conversion, dashed after; compare when each vegetation type starts to rise.',
+        heatmap: 'Darker cells = the years that concentrate the fire of that vegetation type; look for the dark band just left of t = 0.',
+        cumulative: 'A curve that jumps near t = 0 means much of the fire history happens in the last years before conversion.',
+        sparkgrid: 'In each panel: baseline → <b>pre-conversion</b> → post (ha/year). The bold number is the surge; compare it with the one on its left.',
+        small: 'Each panel has its own y scale: compare the shape (when fire rises and falls), not the height.',
+    },
+    fig6: {
+        dumbbell: 'Each row is a vegetation type; the further right a dot, the larger the increase in burned area before conversion.',
+        dumbpct: 'Read the % next to each dot: how much more burned in the 5 years before conversion than in the baseline. "ns" = not significant.',
+        bars: 'Bar height = % increase before conversion; * marks significant increases.',
+        hbars: 'Rows are sorted: the top row has the largest increase.',
+        lollipop: 'The end of each stem is the % increase; compare the lengths.',
+        heatmap: 'Darker = larger increase; the text gives the value and significance.',
+        slope: 'Each line joins baseline (left) and pre-conversion (right) burned area; steeper = stronger surge. Note the log axis.',
+        pairedh: 'Light bar = baseline, dark bar = pre-conversion; the label gives the added hectares per year and the % increase.',
+        paired: 'Compare the two bars of each vegetation type; the label gives the % increase.',
+        fold: '1× = no change, 2× = doubled, 10× = ten times the baseline burned area.',
+        rankedtable: 'Rows are ranked by the increase; the darker a cell, the higher the value within its column.',
+        radar: 'The further from the centre, the larger the increase; compare the two polygons.',
+        violin: 'Each shape is the spread across conversion cohorts; a wide part means many cohorts with that ratio. Values above 1 = more fire before conversion.',
+        box: 'Each point is a conversion cohort; the box holds the middle half of the cohorts. Values above 1 = more fire before conversion.',
+    },
+    fig9: {
+        band: 'Each line shows how the annual burned area is spread across months; a shift of the peak means the fire season moved.',
+        delta: 'Above zero = the month gained share after conversion; below = lost share.',
+        deltabars: 'Bars above zero: months with more fire after conversion; below: less.',
+        polar: 'The further from the centre, the larger the share of the year burned in that month.',
+        bars: 'Compare the two bars of each month: before vs after conversion.',
+        cumulative: 'The month where a curve crosses 50% is when half of the year\'s fire has happened; a curve further left = earlier fire season.',
+        absolute: 'Heights are hectares, not shares: they show both when and how much burned.',
+        heatmap: 'Each row is one conversion year; look for columns that stay dark (the usual fire months) and changes down the rows.',
+        compare: 'Compare where each post-conversion curve peaks with the shared pre-conversion curve.',
+    },
+};
+
+// Replace the legend with the series name written at the end of each line.
+// Only for charts made of plain lines/areas on one x axis; others keep their legend.
+function directLabels(traces, lay) {
+    if (lay.showlegend === false || lay.grid || lay.xaxis2 || lay.yaxis2 || lay.polar) return lay;
+    // one label per name (pre/post pairs share a name): keep the trace that ends last
+    const byName = new Map();
+    for (const t of traces) if (t.name && t.showlegend !== false || (t.name && t.legendgroup && byName.has(t.name))) byName.set(t.name, t);
+    const named = [...byName.values()];
+    if (!named.length || named.length > 8) return lay;
+    if (traces.some((t) => (t.type && t.type !== 'scatter') || (t.mode || '').includes('text') || (t.xaxis && t.xaxis !== 'x'))) return lay;
+    const last = (t) => { for (let i = t.y.length - 1; i >= 0; i--) if (t.y[i] != null && !Number.isNaN(t.y[i])) return i; return -1; };
+    // stacked areas: label at the middle of each band, at the last point
+    const stackTop = {}, stackTot = {};
+    for (const t of named) if (t.stackgroup) {
+        const i = last(t); stackTot[t.stackgroup] = (stackTot[t.stackgroup] || 0) + (i >= 0 ? t.y[i] : 0);
+    }
+    const xmax = Math.max(...named.map((t) => { const i = last(t); return typeof t.x[i] === 'number' ? t.x[i] : -Infinity; }));
+    const logY = lay.yaxis && lay.yaxis.type === 'log';
+    const labs = named.map((t) => {
+        const i = last(t); if (i < 0) return null;
+        let y = t.y[i];
+        if (t.stackgroup) {
+            const below = stackTop[t.stackgroup] || 0; stackTop[t.stackgroup] = below + y;
+            y = below + y / 2;
+            const g = traces.find((u) => u.stackgroup === t.stackgroup && u.groupnorm);
+            if (g && g.groupnorm === 'percent') y = y / stackTot[t.stackgroup] * 100;
+        }
+        const ends = typeof t.x[i] !== 'number' || t.x[i] >= xmax;
+        const color = (t.line && t.line.color && t.line.color !== '#000') ? t.line.color : (t.fillcolor || (t.marker && t.marker.color) || '#2f3437');
+        return { x: t.x[i], y, text: t.name, color, ends };
+    }).filter(Boolean);
+    if (!labs.length) return lay;
+    // push labels apart so they do not overlap (in axis fraction)
+    const f = (v) => (logY ? Math.log10(Math.max(v, 1e-9)) : v);
+    const fi = (v) => (logY ? 10 ** v : v);
+    const ys = labs.map((l) => f(l.y)), span = (Math.max(...ys) - Math.min(...ys)) || 1;
+    const gap = span * 0.07;
+    const order = labs.map((_, i) => i).sort((a, b) => ys[a] - ys[b]);
+    for (let k = 1; k < order.length; k++) {
+        const a = order[k - 1], b = order[k];
+        if (labs[a].ends === labs[b].ends && ys[b] - ys[a] < gap) ys[b] = ys[a] + gap;
+    }
+    const ann = labs.map((l, i) => ({ x: l.x, y: fi(ys[i]), xref: 'x', yref: 'y', text: `<b>${l.text}</b>`, showarrow: false,
+        xanchor: l.ends ? 'left' : 'right', yanchor: l.ends ? 'middle' : 'bottom', xshift: l.ends ? 6 : -4, yshift: l.ends ? 0 : 6,
+        font: { size: 12, color: l.color } }));
+    const longest = Math.max(...labs.filter((l) => l.ends).map((l) => l.text.length), 0);
+    for (const t of traces) t.showlegend = false;
+    return { ...lay, showlegend: false, annotations: [...(lay.annotations || []), ...ann],
+             margin: { ...(lay.margin || {}), r: Math.min(220, Math.max((lay.margin && lay.margin.r) || 30, longest * 7.5 + 20)) } };
+}
+
 // ---------------------------------------------------------------- cards
 function card({ id, title, intro, controls, views, render }) {
     const sec = el('section', { class: 'section', id });
@@ -95,17 +205,21 @@ function card({ id, title, intro, controls, views, render }) {
     for (const c of controls) bar.append(select(c.label, c.options, state, c.key, c.when));
     state._bar = bar;
     const desc = el('div', { class: 'chart-desc' });
+    const howto = el('div', { class: 'chart-read' });
     const plot = el('div', { class: 'plot' });
-    sec.append(bar, desc, plot);
+    sec.append(bar, desc, howto, plot);
     document.getElementById('cards').append(sec);
     const update = () => {
         desc.textContent = views[state.view].desc;
+        const r = (READ[id] || {})[state.view];
+        howto.innerHTML = r ? `<b>How to read:</b> ${r}` : '';
+        howto.style.display = r ? '' : 'none';
         for (const node of bar.querySelectorAll('[data-when]')) {
             node.style.display = node.dataset.when.split(',').includes(state.view) ? '' : 'none';
         }
         C = PAPER_COLORS[id];
         const { traces, lay } = render(state);
-        draw(plot, traces, lay, `${id}-${state.view}`);
+        draw(plot, traces, views[state.view].legend ? lay : directLabels(traces, lay), `${id}-${state.view}`);
     };
     bar.addEventListener('change', update);
     update();

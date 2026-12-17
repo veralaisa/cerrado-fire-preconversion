@@ -207,6 +207,13 @@ select, input[type="number"] {
     padding: 0.55rem 0.8rem;
     margin-bottom: 0.8rem;
 }
+.chart-read {
+    font-size: 0.85rem;
+    color: #2f3437;
+    border-left: 3px solid #d4a328;
+    padding: 0.2rem 0 0.2rem 0.7rem;
+    margin: -0.3rem 0 0.8rem;
+}
 .plot { width: 100%; min-height: 460px; }
 
 @media (max-width: 768px) {
