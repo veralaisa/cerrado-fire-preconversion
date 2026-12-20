@@ -81,7 +81,6 @@ function build(root, D) {
         sec(`d-${k + 1}`, L(head), nodes);
     });
 
-    sec('d-table', L(TEXT.tableTitle), [html('p', L(TEXT.tableIntro)), dTable(D.table)], SCRIPT_D);
 
     const nav = document.getElementById('toc');
     nav.append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })));
