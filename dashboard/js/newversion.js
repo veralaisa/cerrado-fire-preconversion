@@ -122,7 +122,7 @@ async function build(root, manifest) {
 
         for (const kind of ['corrected', 'complementary']) {
             // consolidated sections keep only their tables here; their figures live in the card
-            const items = byFigure(f.n, kind).filter((it) => !f.consolidated || it.type !== 'figure');
+            const items = byFigure(f.n, kind).filter((it) => it.type !== 'table' && (!f.consolidated || it.type !== 'figure'));
             if (!items.length) continue;
             sec.append(el('h3', { class: 'item-title' }, L(LABELS[kind])));
             for (const it of items) {
@@ -145,13 +145,22 @@ async function build(root, manifest) {
 
     const tablesSec = el('section', { class: 'section', id: 'tables' });
     tablesSec.append(el('h2', {}, L({ en: 'Tables', pt: 'Tabelas' })));
-    const tl = el('ul');
-    tl.append(el('li', {}, el('a', { href: 'index.html#table1-summary-transitions-fire' }, L({
-        en: 'Table 2. Statistical summary of land-use transitions and fire metrics (1986–2025)',
-        pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' }))));
-    owned.forEach((nb) => nb.items.filter((it) => it.type === 'table').forEach((it) =>
-        tl.append(el('li', {}, el('a', { href: '#' + it.id }, itemTitle(it))))));
-    tablesSec.append(tl);
+    tablesSec.append(el('div', { id: 'table-lulc-aggregation' },
+        el('p', { class: 'fig-label' }, L({
+            en: 'Table 1. Land-use and land-cover (LULC) aggregation framework for biome-wide and physiognomy-stratified analyses (MapBiomas Collection 11).',
+            pt: 'Tabela 1. Estrutura de agregação de uso e cobertura da terra (LULC) para análises por bioma e por fitofisionomia (MapBiomas Coleção 11).' })),
+        lulcTable()));
+    tablesSec.append(el('div', { id: 'table1-summary-transitions-fire' },
+        el('p', { class: 'fig-label' }, L({
+            en: 'Table 2. Statistical summary of land-use transitions and fire metrics (1986–2025)',
+            pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' })),
+        await table('table1-summary-transitions-fire')));
+    for (const nb of owned) {
+        for (const it of nb.items.filter((x) => x.type === 'table')) {
+            if (nb.status !== 'ok') { tablesSec.append(pending(nb)); break; }
+            tablesSec.append(el('div', { id: it.id }, el('p', { class: 'fig-label' }, itemTitle(it)), await table(it.id)));
+        }
+    }
     root.append(tablesSec);
     toc.push(['tables', L({ en: 'Tables', pt: 'Tabelas' })]);
 
@@ -254,4 +263,33 @@ function el(tag, attrs = {}, ...children) {
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
     for (const c of children) node.append(c);
     return node;
+}
+
+// Table 1 (LULC aggregation framework), as given by the author; the category cell spans its sub-categories
+function lulcTable() {
+    const groups = [
+        ['Native Vegetation', [
+            ['Forest formations', 'Forest Formation (3), Mangrove (5), Floodable Forest (6), Wooded Sandbank Vegetation (49)'],
+            ['Savanna formations', 'Savanna Formation (4), Flooded Savanna (7)'],
+            ['Grassland', 'Grassland Formation (12), Hypersaline Tidal Flat (32), Rocky Outcrop (50), Salt Marsh (77)'],
+            ['Wetland', 'Wetland (11), Herbaceous Sandbank Vegetation (84)'],
+        ]],
+        ['Anthropogenic Areas', [
+            ['Agriculture', 'Soybean (39), Sugar Cane (20), Rice (40), Cotton (62), Other Temporary Crops (41), Coffee (46), Citrus (47), Palm Oil (35), Other Perennial Crops (48)'],
+            ['Pasture', 'Pasture (15)'],
+        ]],
+    ];
+    const t = el('table', { class: 'data-table' });
+    t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Aggregate Category'), el('th', {}, 'Sub-category'), el('th', {}, 'MapBiomas Classes IDs'))));
+    const tb = el('tbody');
+    for (const [cat, subs] of groups) {
+        subs.forEach(([sub, ids], i) => {
+            const tr = el('tr', {});
+            if (i === 0) tr.append(el('td', { rowspan: String(subs.length) }, cat));
+            tr.append(el('td', {}, sub), el('td', {}, ids));
+            tb.append(tr);
+        });
+    }
+    t.append(tb);
+    return el('div', { class: 'table-container' }, t);
 }
