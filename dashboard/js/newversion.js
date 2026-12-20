@@ -106,9 +106,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function build(root, manifest) {
-    const lead = el('section', { class: 'section lead' });
-    L(INTRO).forEach((t) => lead.append(html('p', t)));
-    root.append(lead);
     root.append(el('div', { id: 'cards-keymsg' }));
 
     const owned = manifest.filter((nb) => nb.page === 'new');
