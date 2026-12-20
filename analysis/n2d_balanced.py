@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Step D - balanced panel with windows of fixed length.
+"""Balanced panel with windows of fixed length.
 
-Step C still lets the composition of the curve change along the t axis: the
+The estimate on all observed groups still lets the composition of the curve change along the t axis: the
 deep relative years rest on recent conversion groups only, the shallow ones on
-all of them. Step D keeps only the groups observed right through every window,
+all of them. The balanced panel keeps only the groups observed right through every window,
 so every point of the curve rests on the same groups.
 
 Baseline t = -15 to -6, pre-conversion t = -5 to -1, post-conversion t = +1 to
@@ -129,7 +129,7 @@ def event_study(metric):
         ax = axes[0, j]
         ax.axvspan(BAL_PRE[0], 0, color=C_NAT, alpha=.10)
         ax.axvspan(0, TMAX, color=color, alpha=.08)
-        ax.plot(tu, mu * u['scale'], color='#999', lw=2, ls='--', label='All observed groups (step C)')
+        ax.plot(tu, mu * u['scale'], color='#999', lw=2, ls='--', label='All observed groups')
         ax.plot(t, m * u['scale'], color=color, lw=3.5, label=f'Balanced panel (n={n} groups)')
         ax.fill_between(t, (m - s / np.sqrt(n)) * u['scale'], (m + s / np.sqrt(n)) * u['scale'],
                         color=color, alpha=.25)
@@ -214,45 +214,27 @@ for target, _ in TARGETS:
                      'lo': (lo - 1) * 100, 'hi': (hi - 1) * 100, 'n': len(Mb)})
 sens = pd.DataFrame(sens)
 
-fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6), gridspec_kw={'width_ratios': [1.15, 1]})
-y, ticks, labels = 0, [], []
-for target, color in TARGETS:
-    for _, r in sens[sens.target == target].iterrows():
-        axA.errorbar(r.v, y, xerr=[[r.v - r.lo], [r.hi - r.v]], fmt='o', ms=9,
-                     color=color, capsize=4, lw=2, mec='k')
-        axA.text(r.hi + 25, y, f'{r.v:.0f}%', va='center', fontsize=9, color=color, weight='bold')
-        ticks.append(y); labels.append(r.label); y -= 1
-    y -= 1
-axA.set_yticks(ticks); axA.set_yticklabels(labels, fontsize=10); axA.set_ylim(y + .4, .8)
-axA.text(-.33, .88, 'to Pasture', transform=axA.transAxes, fontsize=11, weight='bold', color=C_PAST)
-axA.text(-.33, .38, 'to Agriculture', transform=axA.transAxes, fontsize=11, weight='bold', color=C_AGRI)
-axA.axvline(0, color='k', lw=1)
-axA.set_xlabel('Increase in the burned fraction, pre-conversion vs baseline (%)',
-               fontsize=11, weight='bold')
-axA.set_title('(A) Sensitivity to the depth of the baseline', fontsize=12, weight='bold')
-axA.grid(axis='x', ls=':', alpha=.4)
-axA.spines[['top', 'right']].set_visible(False)
-
 comp = []
 for target, _ in TARGETS:
     for origin, label in [(None, 'All native\nvegetation')] + list(LBL.items()):
         M = panel(target, origin)
         Mb = balanced(M)
         comp.append({'target': target, 'label': label if origin is None else LBL[origin],
-                     'C': (window_mean(M, PRE) / window_mean(M, BASELINE) - 1) * 100,
-                     'D': (window_mean(Mb, BAL_PRE) / window_mean(Mb, BAL_BASE) - 1) * 100})
+                     'all': (window_mean(M, PRE) / window_mean(M, BASELINE) - 1) * 100,
+                     'balanced': (window_mean(Mb, BAL_PRE) / window_mean(Mb, BAL_BASE) - 1) * 100})
 comp = pd.DataFrame(comp)
+fig, axB = plt.subplots(figsize=(10, 6))
 x, width = np.arange(5), .38
 for k, (target, color) in enumerate(TARGETS):
     s = comp[comp.target == target]
-    axB.bar(x + (k - .5) * width, s.C, width * .46, color=color, alpha=.45,
-            edgecolor='k', lw=.6, label=f'{target} — step C (all groups)')
-    axB.bar(x + (k - .5) * width + width * .48, s.D, width * .46, color=color,
-            edgecolor='k', lw=.6, label=f'{target} — step D (balanced)')
+    axB.bar(x + (k - .5) * width, s['all'], width * .46, color=color, alpha=.45,
+            edgecolor='k', lw=.6, label=f'{target} — all observed groups')
+    axB.bar(x + (k - .5) * width + width * .48, s['balanced'], width * .46, color=color,
+            edgecolor='k', lw=.6, label=f'{target} — balanced panel')
 axB.set_xticks(x)
 axB.set_xticklabels(comp[comp.target == 'Pasture'].label, fontsize=10)
 axB.set_ylabel('Increase vs baseline (%)', fontsize=11, weight='bold')
-axB.set_title('(B) Step C compared with step D', fontsize=12, weight='bold')
+axB.set_title('Increase vs baseline: all observed groups vs balanced panel', fontsize=12, weight='bold')
 axB.legend(frameon=False, fontsize=9)
 axB.grid(axis='y', ls=':', alpha=.4)
 axB.spines[['top', 'right']].set_visible(False)

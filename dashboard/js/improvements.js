@@ -21,7 +21,7 @@ const TEXT = {
         'fD0-what-the-balancing-keeps': { en: '1. Which groups stay in the panel', pt: '1. Quais grupos permanecem no painel' },
         'fD1-balanced-event-study': { en: '2. The curve with fixed groups', pt: '2. A curva com grupos fixos' },
         'fD2-balanced-by-vegetation': { en: '3. By native vegetation type', pt: '3. Por fitofisionomia' },
-        'fD3-balanced-sensitivity': { en: '4. Sensitivity to the choice of windows', pt: '4. Sensibilidade à escolha das janelas' },
+        'fD3-balanced-sensitivity': { en: '4. All observed groups vs balanced panel', pt: '4. Todos os grupos observados x painel balanceado' },
     },
     tableTitle: { en: '5. Numbers behind the panel', pt: '5. Números do painel' },
     tableIntro: { en: 'Burned fraction per year (% of the hectares converted by the same group), with the increase against the baseline and the change after conversion.',
@@ -30,13 +30,13 @@ const TEXT = {
     figuresDownload: { en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' },
     dWhy: {
         en: [
-            'Step C still has one loose end. Because each relative year averages whatever groups happen to have a value there, the <b>composition of the curve changes along the t axis</b>: the deep end rests on recent conversions only, the shallow end on all of them. Any difference between early and late conversions therefore leaks into the shape of the curve.',
-            'Step D closes that by keeping only the groups observed right through every window, with the three windows given a fixed length: baseline t = −15 to −6, pre-conversion t = −5 to −1, post-conversion t = +1 to +5. Every point then rests on the same 21 groups, those that converted between 2000 and 2020.',
+            'In the estimate on all observed groups, each relative year is the average of the groups that have a value there. Because the set of groups changes along the t axis, the <b>composition of the curve changes with it</b>: the deep end rests on recent conversions only, the shallow end on all of them. Any difference between early and late conversions therefore leaks into the shape of the curve.',
+            'The balanced panel keeps only the groups observed through every window, and gives the windows a fixed length: baseline t = −15 to −6, pre-conversion t = −5 to −1, post-conversion t = +1 to +5. Every point then rests on the same 21 groups, those that converted between 2000 and 2020.',
             'The price is coverage: the 1980s and 1990s conversion wave drops out, and with it most of the converted area. That is why this belongs in the supplement as a robustness check, not as the headline estimate.',
         ],
         pt: [
-            'O passo C ainda deixa uma ponta solta. Como cada ano relativo é a média dos grupos que por acaso têm valor ali, a <b>composição da curva muda ao longo do eixo t</b>: a ponta mais funda se apoia só nas conversões recentes, e a ponta mais rasa em todas elas. Qualquer diferença entre conversões antigas e recentes acaba, portanto, vazando para o formato da curva.',
-            'O passo D fecha isso mantendo apenas os grupos observados em todas as janelas, e dando às três janelas um comprimento fixo: linha de base t = −15 a −6, pré-conversão t = −5 a −1, pós-conversão t = +1 a +5. Cada ponto passa a se apoiar nos mesmos 21 grupos, os que converteram entre 2000 e 2020.',
+            'Na estimativa com todos os grupos observados, cada ano relativo é a média dos grupos que têm valor ali. Como o conjunto de grupos muda ao longo do eixo t, a <b>composição da curva muda junto</b>: a ponta mais funda se apoia só nas conversões recentes, e a ponta mais rasa em todas elas. Qualquer diferença entre conversões antigas e recentes acaba, portanto, vazando para o formato da curva.',
+            'O painel balanceado mantém apenas os grupos observados em todas as janelas, e dá às três janelas um comprimento fixo: linha de base t = −15 a −6, pré-conversão t = −5 a −1, pós-conversão t = +1 a +5. Cada ponto passa a se apoiar nos mesmos 21 grupos, os que converteram entre 2000 e 2020.',
             'O preço é a cobertura: a onda de conversão dos anos 1980 e 1990 sai, e com ela a maior parte da área convertida. É por isso que isso cabe no suplementar como teste de robustez, e não como a estimativa principal.',
         ],
     },

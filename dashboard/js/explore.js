@@ -240,11 +240,9 @@ function figure3(d) {
     const XTICKS = [1986, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
     const views = {
         stack: { legend: true, label: T('Stacked area (paper)'), desc: T('As in the paper: (a) converted area and (b) burned area in the conversion year, agriculture at the bottom and pasture stacked on top; the top edge is the total.') },
-        lines: { legend: true, label: T('Lines'), desc: T('Same panels with pasture and agriculture as separate lines (not stacked), so each destination can be read from zero.') },
         stackbar: { legend: true, label: T('Stacked bars'), desc: T('Same panels as bars stacked by destination; the bar height is the year total.') },
         origin: { legend: true, label: T('By vegetation type (stacked)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, split by native vegetation type.') },
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
-        originlines: { legend: true, label: T('By vegetation type (lines)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, with one line per native vegetation type.') },
         smallmult: { legend: true, label: T('Panel grid by vegetation type (supplement)'), desc: T('Candidate supplementary figure. One column per native vegetation type, with all native vegetation first, set apart by a vertical rule. Rows: (a) annual converted area and (b) annual burned area in the conversion year, agriculture stacked under pasture; (c) share of the converted area burned in the conversion year, with the 1986–2025 mean as a dashed line. Column headers give the 1986–2025 totals.') },
     };
     const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title,
@@ -328,7 +326,7 @@ function figure3(d) {
 
     // By vegetation type: 2 x 2 grid, rows = destination (pasture, agriculture), columns = (a) converted, (b) burned
     function originGrid(s) {
-        const share = s.view === 'originshare', lines = s.view === 'originlines';
+        const share = s.view === 'originshare';
         const rowsDom = [[0.56, 0.92], [0.06, 0.42]];
         const colsDom = [[0.08, 0.46], [0.56, 0.94]];
         const t = [], L = { height: 780, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 80 }, annotations: [],
@@ -339,10 +337,7 @@ function figure3(d) {
             L['yaxis' + sx] = yAx(xn, share ? T('Share of yearly total (%)') : PANEL[m].y, { domain: rowsDom[r] });
             for (const ty of TYPES) {
                 const y = d[m + '_by_origin'][tg][ty];
-                t.push(lines
-                    ? { x, y, name: ty, legendgroup: ty, showlegend: k === 0, xaxis: xn, yaxis: yn, type: 'scatter', mode: 'lines', line: { color: C[ty], width: 2.5 },
-                        hovertemplate: `${cap(tg)} · ${ty}: %{y:,.0f} ha<extra></extra>` }
-                    : { x, y, name: ty, legendgroup: ty, showlegend: k === 0, xaxis: xn, yaxis: yn, type: 'scatter', mode: 'lines', stackgroup: 'o' + k,
+                t.push({ x, y, name: ty, legendgroup: ty, showlegend: k === 0, xaxis: xn, yaxis: yn, type: 'scatter', mode: 'lines', stackgroup: 'o' + k,
                         groupnorm: share ? 'percent' : '', line: { color: '#000', width: 0.5 }, fillcolor: C[ty],
                         hovertemplate: share ? `${cap(tg)} · ${ty}: %{y:.1f}%<extra></extra>` : `${cap(tg)} · ${ty}: %{y:,.0f} ha<extra></extra>` });
             }
@@ -360,7 +355,7 @@ function figure3(d) {
         views,
         controls: [
             { key: 'yscale', label: T('Y scale'), options: [['own', T('Own scale in (a) and (b)')], ['same', T('Same scale in (a) and (b)')]],
-              when: ['stack', 'lines', 'stackbar'] },
+              when: ['stack', 'stackbar'] },
             { key: 'yshare', label: T('Y scale'), options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]], when: ['smallmult'] },
         ],
         render(s) {
@@ -368,8 +363,6 @@ function figure3(d) {
             const hov = (name) => `${name}: %{y:,.0f} ha<extra></extra>`;
             if (s.view === 'stack') return twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, y: d[m][k], name: cap(k), type: 'scatter', mode: 'lines',
                 stackgroup: 'a', line: { color: '#000', width: 0.8 }, fillcolor: C[k], hovertemplate: hov(cap(k)) })));
-            if (s.view === 'lines') return twoPanels(s, (m) => TARGETS.map((k) => ({ x, y: d[m][k], name: cap(k), type: 'scatter', mode: 'lines+markers',
-                line: { color: C[k], width: 2.5 }, marker: { size: 4 }, hovertemplate: hov(cap(k)) })));
             if (s.view === 'stackbar') {
                 const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, y: d[m][k], name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
                 r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
