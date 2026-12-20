@@ -421,10 +421,10 @@ function figure7(b) {
 // ================================================================ Figures 4 and 5
 // Shared helpers: one trajectory (pre and post) for a destination and vegetation type.
 function trajectoryTools(d) {
-    const T = d.trajectories;
+    const TR = d.trajectories;
     // full t axis -40..40 with t = 0 missing (as in the paper); band = ±½ SD
     function series(target, veg, w) {
-        const r = T[target][veg];
+        const r = TR[target][veg];
         const smooth = (a) => roll(a, w);
         return {
             tPre: r.t_pre, pre: smooth(r.pre_m), preSd: smooth(r.pre_sd).map((v) => v * 0.5),
