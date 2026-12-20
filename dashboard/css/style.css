@@ -365,3 +365,6 @@ ol.spaced li, ul.spaced li { margin-bottom: 0.55rem; line-height: 1.6; }
 .unit-switch button:hover { color: var(--ink); }
 .unit-switch button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 .see-figures { margin-top: 1rem; }
+
+/* cards mounted inside a figure section: the section already has the figure heading */
+[id^="cards-fig"] > section > h2 { display: none; }

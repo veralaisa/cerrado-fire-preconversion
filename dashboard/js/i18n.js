@@ -175,6 +175,7 @@ const DICT = { pt: {
     "The end of each stem is the % increase; compare the lengths.": "A ponta de cada haste é o aumento em %; compare os comprimentos.",
     "The further from the centre, the larger the share of the year burned in that month.": "Quanto mais distante do centro, maior a participação daquele mês na área queimada do ano.",
     "Total burned area (ha) in each month, summed over all conversion years — not normalized, so it also shows how much more fire there was before conversion.": "Área queimada total (ha) em cada mês, somada sobre todos os anos de conversão — sem normalização, de modo que também mostra o quanto havia mais fogo antes da conversão.",
+    "Forest": "A floresta", "Savanna": "A savana", "Grassland": "O campo", "Wetlands": "As áreas úmidas",
     "X axis": "Eixo X",
     "Y axis": "Eixo Y",
     "Y scale": "Escala Y",

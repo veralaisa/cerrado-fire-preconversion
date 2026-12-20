@@ -837,15 +837,15 @@ function keyMessages(f46) {
     };
     const ap = s1['All|Pasture'], aa = s1['All|Agriculture'];
     const cards = [
-        { h: 'Fire surges before conversion',
-          p: `In the 5 years before conversion, burned area on land later converted was ${fmt(1 + ap[R] / 100, 1)}× its historical baseline for pasture (+${fmt(ap[R])}%) and ${fmt(1 + aa[R] / 100, 1)}× for agriculture (+${fmt(aa[R])}%).`,
-          chart: () => mini({ pasture: ap[B], agriculture: aa[B] }, { pasture: ap[P], agriculture: aa[P] }, (v) => fmt(v), '○ historical baseline  ● 5 years before conversion (ha/year)', true) },
-        { h: 'Fire falls after conversion',
-          p: `In the first 5 years after conversion, burned area was ${fmt(drop('pasture'))}% lower than in the last 5 years before it for pasture and ${fmt(drop('agriculture'))}% lower for agriculture.`,
+        { h: L({ en: 'Fire surges before conversion', pt: 'O fogo aumenta antes da conversão' }),
+          p: L({ en: `In the 5 years before conversion, burned area on land later converted was ${fmt(1 + ap[R] / 100, 1)}× its historical baseline for pasture (+${fmt(ap[R])}%) and ${fmt(1 + aa[R] / 100, 1)}× for agriculture (+${fmt(aa[R])}%).`, pt: `Nos 5 anos antes da conversão, a área queimada na terra que seria convertida foi ${fmt(1 + ap[R] / 100, 1)}× a linha de base histórica para pastagem (+${fmt(ap[R])}%) e ${fmt(1 + aa[R] / 100, 1)}× para agricultura (+${fmt(aa[R])}%).` }),
+          chart: () => mini({ pasture: ap[B], agriculture: aa[B] }, { pasture: ap[P], agriculture: aa[P] }, (v) => fmt(v), L({ en: '○ historical baseline  ● 5 years before conversion (ha/year)', pt: '○ linha de base histórica  ● 5 anos antes da conversão (ha/ano)' }), true) },
+        { h: L({ en: 'Fire falls after conversion', pt: 'O fogo cai depois da conversão' }),
+          p: L({ en: `In the first 5 years after conversion, burned area was ${fmt(drop('pasture'))}% lower than in the last 5 years before it for pasture and ${fmt(drop('agriculture'))}% lower for agriculture.`, pt: `Nos primeiros 5 anos depois da conversão, a área queimada foi ${fmt(drop('pasture'))}% menor que nos 5 anos anteriores para pastagem e ${fmt(drop('agriculture'))}% menor para agricultura.` }),
           chart: () => mini({ pasture: post.pasture.pre, agriculture: post.agriculture.pre, color: C.native }, { pasture: post.pasture.post, agriculture: post.agriculture.post },
-                            (v) => fmt(v), '○ 5 years before  ● 5 years after conversion (ha/year)', false) },
-        { h: `${top} holds most of the pre-conversion fire`,
-          p: `${top} accounts for ${fmt(Math.max(...share))}% of the burned area in the 5 years before conversion (pasture and agriculture together).`,
+                            (v) => fmt(v), L({ en: '○ 5 years before  ● 5 years after conversion (ha/year)', pt: '○ 5 anos antes  ● 5 anos depois da conversão (ha/ano)' }), false) },
+        { h: L({ en: `${top} holds most of the pre-conversion fire`, pt: `${T(top)} concentra a maior parte do fogo pré-conversão` }),
+          p: L({ en: `${top} accounts for ${fmt(Math.max(...share))}% of the burned area in the 5 years before conversion (pasture and agriculture together).`, pt: `${T(top)} responde por ${fmt(Math.max(...share))}% da área queimada nos 5 anos antes da conversão (pastagem e agricultura juntas).` }),
           chart: () => {
               const order = TYPES.map((ty, i) => [ty, share[i]]).sort((x, y) => x[1] - y[1]);
               return { t: [{ type: 'bar', orientation: 'h', y: order.map((o) => o[0]), x: order.map((o) => o[1]), marker: { color: order.map((o) => C[o[0]]) },
@@ -855,8 +855,8 @@ function keyMessages(f46) {
           } },
     ];
     const sec = el('section', { class: 'section stories' });
-    sec.append(el('h2', {}, 'Key messages (draft)'),
-               el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, 'Headlines written from the numbers behind Figures 4–6, for discussion with the co-authors.'));
+    sec.append(el('h2', {}, L({ en: 'Key messages (draft)', pt: 'Mensagens-chave (rascunho)' })),
+               el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, L({ en: 'Headlines written from the numbers behind Figures 4–6, for discussion with the co-authors.', pt: 'Frases-síntese escritas a partir dos números das Figuras 4–6, para discussão com os coautores.' })));
     const grid = el('div', { class: 'story-grid' });
     sec.append(grid);
     (document.getElementById('cards-keymsg') || document.getElementById('cards')).append(sec);
