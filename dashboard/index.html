@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fire use before and after native vegetation conversion in the Cerrado</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css?v=20261216h">
+    <link rel="stylesheet" href="css/style.css?v=20261220a">
 </head>
 <body>
     <header class="hero">
-        <span class="eyebrow">Cerrado · MapBiomas · 1985–2025</span>
-        <h1>Fire use before and after native vegetation conversion in the Cerrado</h1>
-        <p class="subtitle">Figures and tables of the paper, drawn automatically from the data and scripts in the repository.</p>
+        <span class="eyebrow" data-i18n="eyebrow">Cerrado · MapBiomas · 1985–2025</span>
+        <h1 data-i18n="siteTitle">Fire before and after native vegetation conversion in the Cerrado</h1>
+        <p class="subtitle" data-i18n="subtitleIndex">Figures and tables of the paper.</p>
         <nav class="tabs">
-            <a href="index.html" class="active">Current version</a>
-            <a href="explore.html">Explore</a>
+            <a href="index.html" class="active" data-i18n="tabCurrent">Current version</a>
+            <a href="explore.html" data-i18n="tabExplore">Explore</a>
+            <a href="robustness.html" data-i18n="tabRobust">Robustness</a>
         </nav>
     </header>
 
     <div class="notice">
-        <p><strong>Article in preparation.</strong> These analyses are shared only so the co-authors can review the results. Please do not use, cite or redistribute the data or figures.</p>
-        <p>Artigo em preparação: análises disponíveis apenas para revisão dos coautores. Não utilize, cite ou redistribua os dados ou figuras.</p>
+        <p><strong data-i18n="noticeStrong">Article in preparation.</strong><span data-i18n="noticeBody"> These analyses are shared only so the co-authors can review the results.</span></p>
     </div>
 
     <main>
@@ -29,21 +29,17 @@
         <div id="content"></div>
 
         <section class="section about">
-            <h2>About</h2>
-            <p>Data: MapBiomas Land Cover Collection 11 and MapBiomas Fire Collection 5.1 (30 m, 1985–2025), Cerrado biome.</p>
-            <p>Every figure on this page is drawn by the analysis scripts in
-               <a href="https://github.com/veralaisa/cerrado-fire-preconversion/tree/main/analysis">analysis/</a>,
-               reading the tables in
-               <a href="https://github.com/veralaisa/cerrado-fire-preconversion/tree/main/data/raw">data/raw/</a>.
-               The page is rebuilt whenever those files change.</p>
+            <h2 data-i18n="aboutTitle">About</h2>
+            <p data-i18n="aboutData">Data: MapBiomas Collections.</p>
+            <p data-i18n-html="aboutBuilt">Built from the analysis scripts.</p>
         </section>
     </main>
 
     <footer>
-        <p>Source: <a href="https://github.com/veralaisa/cerrado-fire-preconversion">github.com/veralaisa/cerrado-fire-preconversion</a>
-           · Built <span id="built"></span></p>
+        <p><span data-i18n="sourceLabel">Source: </span><a href="https://github.com/veralaisa/cerrado-fire-preconversion">github.com/veralaisa/cerrado-fire-preconversion</a><span data-i18n="builtLabel"> · Built </span><span id="built"></span></p>
     </footer>
 
-    <script src="js/app.js?v=20261216h"></script>
+    <script src="js/i18n.js?v=20261220a"></script>
+    <script src="js/app.js?v=20261220a"></script>
 </body>
 </html>
