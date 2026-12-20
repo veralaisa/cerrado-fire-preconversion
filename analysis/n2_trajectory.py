@@ -70,7 +70,12 @@ def mk_pivot_with_stats(df, fire_col, TMIN=-40, TMAX=40):
     t0 = df[['Ano', fire_col]].rename(columns={fire_col: 'area_ha'}).assign(t=0)
     dfev = pd.concat([pd.DataFrame(rec, columns=['Ano','t','area_ha']), t0], ignore_index=True)
 
-    pivot = dfev.groupby(['Ano','t'])['area_ha'].sum().unstack(fill_value=0).reindex(columns=np.arange(TMIN, TMAX+1), fill_value=0)
+    # A relative year that the 1985-2025 series does not cover is left absent
+    # (NaN), not set to 0: only 1 cohort is observed at t = -40 and 40 at t = -1,
+    # so filling with zeros deflated the deep baseline and inflated the ratio.
+    # pandas mean()/std() skip NaN, so each t averages only the cohorts that
+    # actually have a value.
+    pivot = dfev.groupby(['Ano','t'])['area_ha'].sum().unstack().reindex(columns=np.arange(TMIN, TMAX+1))
     m, s = pivot.mean(), pivot.std()
     return {'pre_m': m[m.index < 0], 'post_m': m[m.index > 0], 'pre_sd': s[s.index < 0], 'post_sd': s[s.index > 0]}
 
