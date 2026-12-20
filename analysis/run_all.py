@@ -68,6 +68,15 @@ OUTPUTS = [
          "title": "Table S1 (corrected). Metrics of pre-conversion fire intensification",
          "title_pt": "Tabela S1 (corrigida). Métricas da intensificação do fogo antes da conversão"},
     ]},
+    {"script": "n3b_frequency_5yr.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
+     "page": "new", "group": "frequency", "items": [
+        {"type": "figure", "id": "fB7-fire-frequency-equal-windows",
+         "title": "Figure 7 (equal windows). Fire frequency five years before and five years after conversion",
+         "title_pt": "Figura 7 (janelas iguais). Frequência de fogo cinco anos antes e cinco anos depois da conversão"},
+        {"type": "table", "id": "tableSB7-frequency-equal-windows",
+         "title": "Table 7. Burned area by number of fires, on windows of equal length",
+         "title_pt": "Tabela 7. Área queimada por número de fogos, em janelas de mesmo comprimento"},
+    ]},
     {"script": "n2c_fraction.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "group": "fraction", "items": [
         {"type": "figure", "id": "fC4-burned-fraction-trajectory",

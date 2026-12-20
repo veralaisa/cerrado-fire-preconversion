@@ -292,7 +292,7 @@ function figure3(d) {
             }
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
                 font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
-                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha converted<br>${fmt(totB / 1e6, 2)} Mha burned</span>` });
+                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha ${T('converted, 1986\u20132025 total')}<br>${fmt(totB / 1e6, 2)} Mha ${T('burned in the conversion year')}</span>` });
             rowDom.forEach((yd, r) => {
                 const k = ax(r, ci), sx = k > 1 ? k : '', xn = 'x' + sx, yn = 'y' + sx;
                 L['xaxis' + sx] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#999', tickvals: [1986, 2005, 2025], range: [1985.5, 2025.5],

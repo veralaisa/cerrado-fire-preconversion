@@ -25,6 +25,8 @@ function setLang(lang) {
 
 // Translation of strings produced in JavaScript. Key = the English original.
 const DICT = { pt: {
+    "converted, 1986\u20132025 total": "convertidos, total de 1986 a 2025",
+    "burned in the conversion year": "queimados no ano da conversão",
     "% of maximum": "% do máximo",
     "(a) Annual area converted<br>from native vegetation": "(a) Área convertida por ano<br>a partir de vegetação nativa",
     "(b) Annual burned area on land<br>converted from native vegetation": "(b) Área queimada por ano na terra<br>convertida de vegetação nativa",

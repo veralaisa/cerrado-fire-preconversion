@@ -26,6 +26,16 @@ const GROUPS = {
                  'Isso torna comparáveis grupos de tamanhos muito diferentes: 1987 converteu 2,26 Mha em pastagem, e 2024 converteu 0,56 Mha.'],
         },
     },
+    frequency: {
+        title: { en: 'Complementary: fire frequency on windows of equal length',
+                 pt: 'Complementar: frequência de fogo em janelas de mesmo comprimento' },
+        intro: {
+            en: ['Figure 7 compares t = −40 to −1 with t = +1 to +40. Those windows are the same length on paper but not in the data: a group that converted in 1990 has 5 observed years before and 35 after, and one that converted in 2020 has the opposite. Counting fires over unequal windows makes the classes depend on when the group converted, so part of the post-conversion drop is just the shorter observed period.',
+                 'The export now also carries the same count over the five years either side of conversion. Same length, same number of chances to burn.'],
+            pt: ['A Figura 7 compara t = −40 a −1 com t = +1 a +40. Essas janelas têm o mesmo comprimento no papel, mas não nos dados: um grupo que converteu em 1990 tem 5 anos observados antes e 35 depois, e um que converteu em 2020 tem o contrário. Contar fogos em janelas desiguais faz as classes dependerem de quando o grupo converteu, então parte da queda depois da conversão é só o período observado mais curto.',
+                 'O export agora traz também a mesma contagem nos cinco anos de cada lado da conversão. Mesmo comprimento, mesmo número de chances de queimar.'],
+        },
+    },
     balanced: {
         title: { en: 'Complementary: balanced panel with fixed windows',
                  pt: 'Complementar: painel balanceado com janelas fixas' },
