@@ -45,7 +45,7 @@ const FIGURES = [
         pt: ['A mesma correção, painel a painel. Aqui ela importa mais do que na Figura 4, porque as fitofisionomias não compartilham uma linha de base: os zeros afundaram cada painel em uma medida diferente, então a comparação entre tipos era em parte um artefato.',
              'A Figura S5 é a versão em fração queimada. É ela que responde ao comentário de que hectares absolutos em escalas diferentes dificultam comparar as fitofisionomias: em um eixo comum de porcentagem, finalmente dá.'],
       } },
-    { n: 6, card: 'fig6',
+    { n: 6, card: 'fig6', consolidated: true,
       title: { en: 'Figure 6 · Pre-conversion fire intensification',
                pt: 'Figura 6 · Intensificação do fogo antes da conversão' },
       status: { en: 'corrected', pt: 'corrigida' },

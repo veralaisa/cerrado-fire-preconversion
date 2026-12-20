@@ -637,6 +637,10 @@ function figure6(d, dF) {
     };
     const frac = tools(fracD6, '% yr⁻¹');
     const views = {
+        paper: { image: 'figures/f6-burned-area-increase-pre-conversion.png', label: T('Article figure (as in the manuscript)'),
+                 desc: T('As in the manuscript: burned area in the 5 years before conversion relative to the historical baseline, from the uncorrected series (zeros outside 1985–2025 included).') },
+        correctedImg: { image: 'figures/fB6-burned-area-increase-corrected.png', label: T('Corrected figure (image)'),
+                 desc: T('Static version of the corrected Figure 6, with the zero problem removed.') },
         fraction: { label: T('Complementary S6: burned fraction'), desc: T('Candidate supplementary figure (S6): the paper dumbbell in burned fraction (burned area per year divided by the hectares converted by the same group). Same reading: increase in the 5 years before conversion relative to the historical baseline (t ≤ −6).') },
         dumbbell: { label: T('Dumbbell (paper)'), desc: T('As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * the 95% CI of the increase excludes zero (bootstrap over conversion groups), ns not significant.') },
         arrows: { legend: true, label: T('Before → after arrows, % highlighted'), desc: T('Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel ("ns": the 95% CI of the increase includes zero).') },
