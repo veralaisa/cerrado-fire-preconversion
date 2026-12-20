@@ -30,9 +30,9 @@ const FIGURES = [
                pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' },
       status: { en: 'corrected', pt: 'corrigida' },
       story: {
-        en: ['This is the figure the correction changed most. A relative year that the 1985–2025 series does not cover used to enter the average as a year with zero burned area; it is now left out. The baseline stops being a slope that rose out of nowhere and becomes the flat line it always was, and the increase before conversion drops from +574% to +274% for pasture and from +1,699% to +1,135% for agriculture.',
+        en: ['This is the figure the correction changed most: relative years outside the 1985–2025 series no longer count as zero burned area, so the baseline is flat and the pre-conversion increase falls for both destinations.',
              'Figure S4 proposes a second change, still open: dividing the hectares burned on a conversion group by the hectares that group converted. The y axis then reads as the share of the transition footprint that burns per year, which is comparable across groups of very different size.'],
-        pt: ['Esta é a figura que a correção mais mudou. Um ano relativo que a série de 1985 a 2025 não cobre entrava na média como um ano com zero de área queimada; agora fica de fora. A linha de base deixa de ser uma subida que vinha do nada e passa a ser a reta plana que sempre foi, e o aumento antes da conversão cai de +574% para +274% na pastagem e de +1.699% para +1.135% na agricultura.',
+        pt: ['Esta é a figura que a correção mais mudou: anos relativos fora da série de 1985 a 2025 deixam de contar como zero de área queimada, a linha de base fica plana e o aumento antes da conversão cai para os dois destinos.',
              'A Figura S4 propõe uma segunda mudança, ainda em aberto: dividir os hectares queimados em um grupo de conversão pelos hectares que aquele grupo converteu. O eixo y passa a ser a proporção da área da transição que queima por ano, comparável entre grupos de tamanhos muito diferentes.'],
       } },
     { n: 5, card: 'fig5',
