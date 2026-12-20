@@ -227,20 +227,17 @@ function build(root, C, D) {
 
     sec('stepc', 'cTitle', [
         ...L(TEXT.cWhy).map((p) => html('p', p)),
-        el('p', { class: 'caption' }, L(TEXT.figNote)),
-        figure('fC4-burned-fraction-trajectory'),
-        figure('fC5-burned-fraction-by-vegetation'),
-        figure('fC6-burned-fraction-increase'),
         finding(L(TEXT.cFinding)),
+        seeFigures('fraction', L({ en: 'See Figures C4 to C6 under New version',
+                                   pt: 'Veja as Figuras C4 a C6 na aba Nova versão' })),
         cTable(C.table),
     ], SCRIPT_C);
 
     sec('stepd', 'dTitle', [
         ...L(TEXT.dWhy).map((p) => html('p', p)),
-        figure('fD1-balanced-event-study'),
-        figure('fD2-balanced-by-vegetation'),
-        figure('fD3-balanced-sensitivity'),
         finding(L(TEXT.dFinding)),
+        seeFigures('balanced', L({ en: 'See Figures D0 to D3 under New version',
+                                   pt: 'Veja as Figuras D0 a D3 na aba Nova versão' })),
         dTable(D.table),
     ], SCRIPT_D);
 
@@ -333,6 +330,11 @@ function table(head, rows, rowClass) {
     });
     t.append(tb);
     return el('div', { class: 'table-container' }, t);
+}
+
+function seeFigures(anchor, label) {
+    return el('p', { class: 'see-figures' },
+        el('a', { class: 'btn', href: `newversion.html#${anchor}` }, label));
 }
 
 function figure(id) {

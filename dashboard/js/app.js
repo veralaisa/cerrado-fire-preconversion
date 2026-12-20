@@ -30,8 +30,8 @@ async function render(manifest) {
     const content = document.getElementById('content');
     const tocLists = {};
     // figures first, then tables (manifest order kept within each group)
-    // entries marked page: 'robustness' live on robustness.html, not here
-    const items = manifest.filter((nb) => nb.page !== 'robustness')
+    // entries that carry a page live on that page, not here
+    const items = manifest.filter((nb) => !nb.page)
         .flatMap((nb) => nb.items.map((item) => ({ nb, item })));
     const groups = [['figure', L({ en: 'Figures', pt: 'Figuras' })], ['table', L({ en: 'Tables', pt: 'Tabelas' })]];
 

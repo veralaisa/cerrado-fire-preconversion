@@ -942,7 +942,7 @@ async function getJSON(name) {
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-        const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6'), getJSON('fig9')]);
+        const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9')]);
         keyMessages(f46);
         figure3(f3);
         figure4(f46);
