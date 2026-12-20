@@ -45,6 +45,9 @@ const colSds = (rows) => rows[0].map((_, j) => sd(rows.map((r) => r[j])));
 
 // ---------------------------------------------------------------- plotly
 const FONT = { family: 'Montserrat, Segoe UI, sans-serif', size: 12, color: '#2f3437' };
+// axis titles in bold and readable, used by the Figure 3 axes
+function axisTitle(t) { return { text: `<b>${t}</b>`, font: { size: 14, color: '#000' } }; }
+
 function layout(extra = {}) {
     const base = {
         font: FONT, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
@@ -245,9 +248,9 @@ function figure3(d) {
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
         smallmult: { legend: true, label: T('Panel grid by vegetation type (supplement)'), desc: T('Candidate supplementary figure. One column per native vegetation type, with all native vegetation first, set apart by a vertical rule. Rows: (a) annual converted area and (b) annual burned area in the conversion year, agriculture stacked under pasture; (c) share of the converted area burned in the conversion year, with the 1986–2025 mean as a dashed line. Column headers give the 1986–2025 totals.') },
     };
-    const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title,
+    const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(title), tickfont: { size: 12 },
         showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
-    const yAx = (anchor, title, extra = {}) => ({ anchor, title, rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
+    const yAx = (anchor, title, extra = {}) => ({ anchor, title: axisTitle(title), tickfont: { size: 12 }, rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
         zeroline: false, separatethousands: true, exponentformat: 'none', ...extra });
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
@@ -260,7 +263,7 @@ function figure3(d) {
             L[i ? 'xaxis2' : 'xaxis'] = xAx(dom, ya);
             L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, yTitle ? yTitle(m) : PANEL[m].y, s.yscale === 'same' && i ? { matches: 'y' } : {});
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.04, xanchor: 'center', yanchor: 'bottom', showarrow: false,
-                                 font: { size: 14 }, text: `<b>${PANEL[m].title}</b>` });
+                                 font: { size: 16 }, text: `<b>${PANEL[m].title}</b>` });
         });
         return { traces: t, lay: layout(L) };
     }
@@ -343,7 +346,7 @@ function figure3(d) {
             }
         }));
         METRICS.forEach((m, c) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (colsDom[c][0] + colsDom[c][1]) / 2, y: 1.0, xanchor: 'center', yanchor: 'bottom',
-            showarrow: false, font: { size: 14 }, text: `<b>${PANEL[m].title}</b>` }));
+            showarrow: false, font: { size: 16 }, text: `<b>${PANEL[m].title}</b>` }));
         TARGETS.forEach((tg, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: -0.075, y: (rowsDom[r][0] + rowsDom[r][1]) / 2, xanchor: 'center',
             yanchor: 'middle', textangle: -90, showarrow: false, font: { size: 14 }, text: `<b>${cap(tg)}</b>` }));
         return { traces: t, lay: layout(L) };
