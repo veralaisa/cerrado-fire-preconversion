@@ -147,8 +147,8 @@ async function build(root, manifest) {
     tablesSec.append(el('h2', {}, L({ en: 'Tables', pt: 'Tabelas' })));
     const tl = el('ul');
     tl.append(el('li', {}, el('a', { href: 'index.html#table1-summary-transitions-fire' }, L({
-        en: 'Table 1. Statistical summary of land-use transitions and fire metrics (1986–2025)',
-        pt: 'Tabela 1. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' }))));
+        en: 'Table 2. Statistical summary of land-use transitions and fire metrics (1986–2025)',
+        pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' }))));
     owned.forEach((nb) => nb.items.filter((it) => it.type === 'table').forEach((it) =>
         tl.append(el('li', {}, el('a', { href: '#' + it.id }, itemTitle(it))))));
     tablesSec.append(tl);
