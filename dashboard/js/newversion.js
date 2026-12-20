@@ -25,7 +25,7 @@ const FIGURES = [
         pt: ['O problema do zero não atinge a Figura 3: ela lê anos de calendário, e cada ano de 1986 a 2025 é observado para todos os grupos de conversão. A figura do manuscrito permanece.',
              'Os comentários pediram um contexto que a figura não traz: quanto de cada fitofisionomia foi convertido e que proporção queimou. Os painéis abaixo acrescentam isso sem alterar a Figura 3.'],
       } },
-    { n: 4, card: 'fig4',
+    { n: 4, card: 'fig4', consolidated: true,
       title: { en: 'Figure 4 · Fire trajectories before and after conversion',
                pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' },
       status: { en: 'corrected', pt: 'corrigida' },
@@ -120,7 +120,7 @@ async function build(root, manifest) {
         sec.append(el('h2', {}, L(f.title), ' ', el('span', { class: 'fig-status' }, L(f.status))));
         L(f.story).forEach((t) => sec.append(html('p', t)));
 
-        for (const kind of ['corrected', 'complementary']) {
+        for (const kind of f.consolidated ? [] : ['corrected', 'complementary']) {
             const items = byFigure(f.n, kind);
             if (!items.length) continue;
             sec.append(el('h3', { class: 'item-title' }, L(LABELS[kind])));
@@ -135,7 +135,7 @@ async function build(root, manifest) {
                 el('a', { href: `${REPO_N}/blob/main/analysis/${nb.script}` }, `analysis/${nb.script}`)));
         }
         if (f.card) {
-            sec.append(el('h3', { class: 'item-title' }, L(LABELS.interactive)));
+            if (!f.consolidated) sec.append(el('h3', { class: 'item-title' }, L(LABELS.interactive)));
             sec.append(el('div', { id: `cards-${f.card}`, class: 'inline-cards' }));
         }
         root.append(sec);

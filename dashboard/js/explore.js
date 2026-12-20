@@ -184,10 +184,10 @@ function card({ id, title, intro, controls, views, render }) {
     if (intro) sec.append(el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, intro));
     const state = { view: Object.keys(views)[0] };
     const bar = el('div', { class: 'controls' });
-    bar.append(select('Chart type', Object.entries(views).map(([k, v]) => [k, v.label]), state, 'view'));
+    bar.append(select(T('Chart type'), Object.entries(views).map(([k, v]) => [k, v.label]), state, 'view'));
     for (const c of controls) bar.append(select(c.label, c.options, state, c.key, c.when));
     state._bar = bar;
-    const dl = el('button', { class: 'btn', type: 'button' }, 'Download PNG');
+    const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     bar.append(dl);
     const desc = el('div', { class: 'chart-desc' });
     const howto = el('div', { class: 'chart-read' });
@@ -197,7 +197,7 @@ function card({ id, title, intro, controls, views, render }) {
     const update = () => {
         desc.textContent = views[state.view].desc;
         const r = (READ[id] || {})[state.view];
-        howto.innerHTML = r ? `<b>How to read:</b> ${r}` : '';
+        howto.innerHTML = r ? `<b>${T('How to read:')}</b> ${r}` : '';
         howto.style.display = r ? '' : 'none';
         for (const node of bar.querySelectorAll('[data-when]')) {
             node.style.display = node.dataset.when.split(',').includes(state.view) ? '' : 'none';
@@ -287,7 +287,7 @@ function figure3(d) {
             }
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
                 font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
-                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha ${T('converted')}<br>${fmt(totB / 1e6, 2)} Mha ${T('burned')}</span>` });
+                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha ${T('converted, 1986–2025')}<br>${fmt(totB / 1e6, 2)} Mha ${T('burned, 1986–2025')}</span>` });
             rowDom.forEach((yd, r) => {
                 const k = ax(r, ci), sx = k > 1 ? k : '', xn = 'x' + sx, yn = 'y' + sx;
                 L['xaxis' + sx] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#999', tickvals: [1986, 2005, 2025], range: [1985.5, 2025.5],
@@ -393,7 +393,7 @@ function trajectoryTools(d) {
     function bands(r, post, postName, axes, showlegend) {
         const o = { alpha: 0.12, width: 3, xaxis: axes.x, yaxis: axes.y };
         return [
-            ...band(r.tPre, r.pre, r.pre.map((v, i) => v - r.preSd[i]), r.pre.map((v, i) => v + r.preSd[i]), C.native, 'Native vegetation (pre-conversion)', { ...o, showlegend }),
+            ...band(r.tPre, r.pre, r.pre.map((v, i) => v - r.preSd[i]), r.pre.map((v, i) => v + r.preSd[i]), C.native, T('Native vegetation (pre-conversion)'), { ...o, showlegend }),
             ...band(r.tPost, r.post, r.post.map((v, i) => v - r.postSd[i]), r.post.map((v, i) => v + r.postSd[i]), post, postName, { ...o, showlegend }),
         ];
     }
@@ -410,7 +410,7 @@ function trajectoryTools(d) {
     function windowLabels(xa, ya, post, postText) {
         const yd = ya + ' domain';
         return [
-            { xref: xa, yref: yd, x: -20, y: 0.97, text: '<b>Pre-conversion</b>', showarrow: false, font: { size: 11, color: C.native } },
+            { xref: xa, yref: yd, x: -20, y: 0.97, text: `<b>${T('Pre-conversion')}</b>`, showarrow: false, font: { size: 11, color: C.native } },
             { xref: xa, yref: yd, x: 20, y: 0.97, text: `<b>${postText}</b>`, showarrow: false, font: { size: 11, color: post } },
         ];
     }
@@ -418,10 +418,19 @@ function trajectoryTools(d) {
 }
 
 // ---------------------------------------------------------------- Figure 4
-function figure4(d) {
-    const { series, bands, decor, windowLabels } = trajectoryTools(d);
+function figure4(d, dF) {
+    const base = trajectoryTools(d);
+    // S4 data: burned fraction per year, from the per-year means of figC (split into the same pre/post windows)
+    const split = (r) => {
+        const pre = [], post = [];
+        r.t.forEach((t, i) => { if (r.mean[i] === null || t === 0) return; (t < 0 ? pre : post).push(i); });
+        return { t_pre: pre.map((i) => r.t[i]), pre_m: pre.map((i) => r.mean[i]), pre_sd: pre.map((i) => r.sd[i]),
+                 t_post: post.map((i) => r.t[i]), post_m: post.map((i) => r.mean[i]), post_sd: post.map((i) => r.sd[i]) };
+    };
+    const fracD = { trajectories: Object.fromEntries(TARGETS.map((tg) => [tg, { All: split(dF.trajectories[tg].All) }])) };
     const views = {
-        band: { legend: true, label: T('Mean ± ½ SD (paper)'), desc: T('As in the paper: (A) conversion to pasture, (B) conversion to agriculture. 5-year centered moving average of the mean burned area per year relative to conversion, band ±½ standard deviation across conversion cohorts. Dashed line: conversion (t = 0); dotted line: start of the 5-year pre-conversion window (t = −5).') },
+        band: { legend: true, label: T('Corrected, as in the paper'), desc: T('As in the paper: (A) conversion to pasture, (B) conversion to agriculture. 5-year centered moving average of the mean burned area per year relative to conversion, band ±½ standard deviation across conversion cohorts. Dashed line: conversion (t = 0); dotted line: start of the 5-year pre-conversion window (t = −5).') },
+        fraction: { legend: true, label: T('Complementary S4: burned fraction'), desc: T('Candidate supplementary figure (S4): burned area per year divided by the hectares converted by the same group, so the y axis is the share of the transition footprint that burns each year. Same layout as the paper figure: 5-year centred moving average, band ±½ standard deviation across conversion groups.') },
         bars: { legend: true, label: T('Bars per year'), desc: T('Same panels, unsmoothed mean burned area for each year relative to conversion. The gap at t = 0 is the conversion year (shown in Figure 3).') },
         overlay: { label: T('Pasture vs agriculture (normalized)'), desc: T('Both destinations on one axis, each scaled to its own maximum (100%), so the shape of the trajectories can be compared regardless of the very different areas. Solid: before conversion; dashed: after.') },
     };
@@ -430,47 +439,50 @@ function figure4(d) {
         intro: T('Mean annual burned area in the years before (t < 0) and after (t > 0) conversion of native vegetation, for the whole biome.'),
         views,
         controls: [
-            { key: 'w', label: T('Smoothing'), options: [['5', T('5-yr moving average (paper)')], ['3', T('3-yr')], ['1', T('None')]], when: ['band', 'overlay'] },
-            { key: 'yscale', label: T('Y scale'), options: [['own', T('Own scale in (A) and (B)')], ['same', T('Same scale in (A) and (B)')]], when: ['band', 'bars'] },
-            { key: 'ylog', label: T('Y axis'), options: [['linear', T('Linear')], ['log', T('Log')]], when: ['band', 'bars'] },
+            { key: 'w', label: T('Smoothing'), options: [['5', T('5-yr moving average (paper)')], ['3', T('3-yr')], ['1', T('None')]], when: ['band', 'fraction', 'overlay'] },
+            { key: 'yscale', label: T('Y scale'), options: [['own', T('Own scale in (A) and (B)')], ['same', T('Same scale in (A) and (B)')]], when: ['band', 'fraction', 'bars'] },
+            { key: 'ylog', label: T('Y axis'), options: [['linear', T('Linear')], ['log', T('Log')]], when: ['band', 'fraction', 'bars'] },
         ],
         render(s) {
             const w = Number(s.w), t = [];
-            if (s.view === 'overlay') {
+            const isF = s.view === 'fraction', view = isF ? 'band' : s.view;
+            const { series, bands, decor, windowLabels } = isF ? trajectoryTools(fracD) : base;
+            const yTitle = T(isF ? 'Burned fraction (% of converted area per year)' : 'Mean annual burned area (ha/year)');
+            if (view === 'overlay') {
                 for (const k of TARGETS) {
                     const r = series(k, 'All', w);
                     const mx = Math.max(...valid([...r.pre, ...r.post]));
                     t.push({ x: r.tPre, y: r.pre.map((v) => v / mx * 100), name: `${cap(k)}, pre`, type: 'scatter', mode: 'lines', line: { color: C[k], width: 3 } });
                     t.push({ x: r.tPost, y: r.post.map((v) => v / mx * 100), name: `${cap(k)}, post`, type: 'scatter', mode: 'lines', line: { color: C[k], width: 3, dash: 'dash' } });
                 }
-                return { traces: t, lay: layout({ hovermode: 'x unified', yaxis: { title: T('% of maximum'), ticksuffix: '%' },
-                    xaxis: { title: T('Years relative to transition (t = 0)'), range: [-40, 40], tickvals: [-40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40] },
+                return { traces: t, lay: layout({ hovermode: 'x unified', yaxis: { title: `<b>${T('% of maximum')}</b>`, ticksuffix: '%' },
+                    xaxis: { title: `<b>${T('Years relative to transition (t = 0)')}</b>`, range: [-40, 40], tickvals: [-40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40] },
                     shapes: decor('x', 'y', '#999').slice(2) }) };
             }
             const L = { height: 520, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 100 }, annotations: [], shapes: [],
                         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.22 } };
             TARGETS.forEach((tg, i) => {
                 const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445], post = C[tg];
-                if (s.view === 'band') {
-                    t.push(...bands(series(tg, 'All', w), post, `${cap(tg)} (post-conversion)`, { x: xa, y: ya }, true));
+                if (view === 'band') {
+                    t.push(...bands(series(tg, 'All', w), post, `${T(cap(tg))} (${T('post-conversion')})`, { x: xa, y: ya }, true));
                 } else {
                     const r = series(tg, 'All', 1);
-                    t.push({ x: r.tPre, y: r.rawPre, type: 'bar', name: 'Native vegetation (pre-conversion)', marker: { color: C.native }, xaxis: xa, yaxis: ya, showlegend: i === 0 });
-                    t.push({ x: r.tPost, y: r.rawPost, type: 'bar', name: `${cap(tg)} (post-conversion)`, marker: { color: post }, xaxis: xa, yaxis: ya });
+                    t.push({ x: r.tPre, y: r.rawPre, type: 'bar', name: T('Native vegetation (pre-conversion)'), marker: { color: C.native }, xaxis: xa, yaxis: ya, showlegend: i === 0 });
+                    t.push({ x: r.tPost, y: r.rawPost, type: 'bar', name: `${T(cap(tg))} (${T('post-conversion')})`, marker: { color: post }, xaxis: xa, yaxis: ya });
                 }
                 L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: [-40, 40], tickvals: [-40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40],
-                    title: T('Years relative to transition (t = 0)'), showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false };
-                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, rangemode: 'tozero', title: T('Mean annual burned area (ha/year)'), gridcolor: '#eee',
+                    title: `<b>${T('Years relative to transition (t = 0)')}</b>`, showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false };
+                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, rangemode: 'tozero', title: `<b>${yTitle}</b>`, gridcolor: '#eee',
                     linecolor: '#555', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
-                L.annotations.push(...windowLabels(xa, ya, post, `Post-conversion (${tg})`),
+                L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')} (${T(cap(tg))})`),
                     { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
                       text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
             });
-            if (s.view === 'bars') L.bargap = 0.15;
+            if (view === 'bars') L.bargap = 0.15;
             // de-duplicate legend: native vegetation once
             let seen = false;
-            for (const tr of t) if (tr.name === 'Native vegetation (pre-conversion)' && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
+            for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
             return { traces: t, lay: layout(L) };
         },
     });
@@ -502,19 +514,19 @@ function figure5(d) {
                 TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
                     const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, post = C[tg];
                     const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
-                    t.push(...bands(series(tg, ty, w), post, `${cap(tg)} (post-conversion)`, { x: xa, y: ya }, ci === 0));
+                    t.push(...bands(series(tg, ty, w), post, `${T(cap(tg))} (${T('post-conversion')})`, { x: xa, y: ya }, ci === 0));
                     L['xaxis' + sx] = { domain: dom, anchor: ya, range: [-40, 40], tickvals: [-40, -20, -5, 0, 20, 40], title: T('Years from transition (t = 0)'),
                         showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                     L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
                         separatethousands: true, exponentformat: 'none', title: ci ? '' : 'Mean annual burned area (ha/year)',
                         rangemode: 'tozero', ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
                     L.shapes.push(...decor(xa, ya, post));
-                    L.annotations.push(...windowLabels(xa, ya, post, 'Post').map((a) => ({ ...a, text: a.text.replace('Pre-conversion', 'Pre'), font: { ...a.font, size: 10 } })),
+                    L.annotations.push(...windowLabels(xa, ya, post, T('Post')).map((a) => ({ ...a, text: a.text.replace(T('Pre-conversion'), T('Pre')), font: { ...a.font, size: 10 } })),
                         { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
                           text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty} to ${tg}` });
                 }));
                 let seen = false;
-                for (const tr of t) if (tr.name === 'Native vegetation (pre-conversion)' && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
+                for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
             } else {
                 const rows = ['All', ...TYPES], nr = rows.length, nc = TARGETS.length;
                 const left = 0.16, cg = 0.04, rg = 0.035, cw = (1 - left - cg * (nc - 1)) / nc, rh = (1 - rg * (nr - 1)) / nr;
@@ -904,10 +916,10 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null)]);
+    const [f3, f46, f9, fC] = await Promise.all([getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null), getJSON('figC')]);
     keyMessages(f46);
     figure3(f3);
-    figure4(f46);
+    figure4(f46, fC);
     figure5(f46);
     figure6(f46);
     if (f9) figure9(f9);
