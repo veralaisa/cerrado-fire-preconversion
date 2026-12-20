@@ -25,6 +25,8 @@ function setLang(lang) {
 
 // Translation of strings produced in JavaScript. Key = the English original.
 const DICT = { pt: {
+    "As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * the 95% CI of the increase excludes zero (bootstrap over conversion groups), ns not significant.": "Como no artigo: aumento da área queimada nos 5 anos anteriores à conversão em relação à linha de base histórica (t ≤ −6), com pastagem e agricultura unidas por uma linha. * o IC de 95% do aumento exclui o zero (bootstrap sobre os grupos de conversão), ns = não significativo.",
+    "Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel (\"ns\": the 95% CI of the increase includes zero).": "Área queimada média (ha/ano) na linha de base histórica (t ≤ −6, círculo vazado) e nos 5 anos anteriores à conversão (t −5 a −1, círculo preenchido), unidas por uma seta; um painel por destino, cada um com sua escala. O aumento em % aparece na coluna à direita de cada painel (\"ns\": o IC de 95% do aumento inclui o zero).",
     "Pre-conversion (t −5 to −1)": "Pré-conversão (t −5 a −1)",
     "Increase": "Aumento",
     "Historical baseline (t ≤ −6)": "Linha de base histórica (t ≤ −6)",

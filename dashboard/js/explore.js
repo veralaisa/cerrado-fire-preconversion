@@ -544,17 +544,16 @@ function figure6(d) {
         const cls = r['Native Vegetation Class'].startsWith('Cerrado') ? 'BIOME (Mean)' : r['Native Vegetation Class'];
         s1[`${cls}|${r['Converted To']}`] = r;
     }
-    const sig = (p) => (p < 0.05 ? '*' : 'ns');
     const get = (cls, tg) => inc[`${cls}|${cap(tg)}`];
     const labels = ORDER.map((c) => LABEL[c]);
     const hoverInc = (cls, tg) => {
         const r = get(cls, tg), q = s1[`${cls}|${cap(tg)}`];
-        return `<b>${LABEL[cls]} → ${cap(tg)}</b><br>Increase: ${fmt(r.Increase)}% (${sig(r.p_val)}, p = ${fmt(r.p_val, 3)})` +
+        return `<b>${LABEL[cls]} → ${cap(tg)}</b><br>Increase: ${fmt(r.Increase)}% (95% CI ${fmt(r.CI_lo)}% to ${fmt(r.CI_hi)}%)` +
                (q ? `<br>Baseline: ${fmt(q['Historical Baseline Burned Area (ha/year)'])} ha/yr<br>Pre-conversion: ${fmt(q['Pre-conversion Burned Area (ha/year)'])} ha/yr` : '');
     };
     const views = {
-        dumbbell: { label: T('Dumbbell (paper)'), desc: T('As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * p < 0.05 (Welch t-test), ns not significant.') },
-        arrows: { legend: true, label: T('Before → after arrows, % highlighted'), desc: T('Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel ("ns": not significant, p ≥ 0.05, Welch t-test).') },
+        dumbbell: { label: T('Dumbbell (paper)'), desc: T('As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * the 95% CI of the increase excludes zero (bootstrap over conversion groups), ns not significant.') },
+        arrows: { legend: true, label: T('Before → after arrows, % highlighted'), desc: T('Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel ("ns": the 95% CI of the increase includes zero).') },
         pairedh: { label: T('Paired bars with change labels'), desc: T('Per destination: light bar = historical baseline, dark bar = pre-conversion window (ha/year), labelled with the absolute and relative change. Each destination has its own scale. Layout inspired by Conciani et al. (forest exposure in Brazil), Box 2b.') },
         slope2: { legend: true, label: T('Slope chart, pasture | agriculture'), desc: T('Mean burned area (ha/year) in the historical baseline (left) and the pre-conversion window (right), one line per vegetation type, one panel per destination. The % increase is written at the end of each line. Log axis by default, so the slope compares ratios.') },
         paired: { label: T('Baseline vs pre-conversion bars'), desc: T('Absolute burned area (ha/year) in the two windows side by side, per vegetation type, with conversion to pasture and to agriculture in their own panels.') },
@@ -577,7 +576,7 @@ function figure6(d) {
                 TARGETS.forEach((tg, j) => t.push({
                     x: ORDER.map((c) => get(c, tg).Increase), y: labels, name: `to ${cap(tg)}`, mode: 'markers+text', type: 'scatter',
                     marker: { size: 15, color: C[tg], line: { color: '#000', width: 1.1 } },
-                    text: ORDER.map((c) => sig(get(c, tg).p_val)), textposition: j ? 'bottom center' : 'top center',
+                    text: ORDER.map((c) => (get(c, tg).sig ? '*' : 'ns')), textposition: j ? 'bottom center' : 'top center',
                     textfont: { color: C[tg], size: 13, family: FONT.family }, hovertext: ORDER.map((c) => hoverInc(c, tg)), hoverinfo: 'text' }));
                 L = { ...L, xaxis: { title: T('Burned area increase (%): pre-conversion vs. historical baseline'), ticksuffix: '%', gridcolor: '#ddd', griddash: 'dot', showgrid: true },
                       yaxis: { autorange: 'reversed', showgrid: false }, margin: { l: 170 },
@@ -604,7 +603,7 @@ function figure6(d) {
                         const r = get(c, tg);
                         L.annotations.push({ xref: 'paper', yref: ya, x: (i ? 0.95 : 0.41), y: labels[k], xanchor: 'left', showarrow: false,
                                              font: { size: k ? 12.5 : 14, color: C[tg] },
-                                             text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? '<span style="font-size:10px;color:#888"> ns</span>' : ''}` });
+                                             text: `<b>+${fmt(r.Increase)}%</b>${r.sig ? '' : '<span style="font-size:10px;color:#888"> ns</span>'}` });
                     });
                     L.annotations.push({ xref: 'paper', yref: 'paper', x: (i ? 0.95 : 0.41), y: 1.02, xanchor: 'left', showarrow: false,
                                          font: { size: 10, color: '#666' }, text: T('Increase') });
@@ -638,7 +637,7 @@ function figure6(d) {
                                              arrowhead: 2, arrowsize: 1, arrowwidth: 2.5, arrowcolor: rgba(C[tg], 0.55), standoff: 8, startstandoff: 7 });
                         const r = get(c, tg);
                         L.annotations.push({ xref: 'paper', yref: ya, x: dom[1] + 0.015, y: k, xanchor: 'left', showarrow: false, font: { size: k ? 14 : 16, color: C[tg] },
-                                             text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? '<span style="font-size:11px;color:#888"> ns</span>' : ''}` });
+                                             text: `<b>+${fmt(r.Increase)}%</b>${r.sig ? '' : '<span style="font-size:11px;color:#888"> ns</span>'}` });
                     });
                     const hi = Math.max(...p), lo = Math.min(...b);
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, type: lg ? 'log' : 'linear', title: T('Mean burned area (ha/year)') + (lg ? ', log' : ''),
@@ -669,7 +668,7 @@ function figure6(d) {
                                  marker: { size: [9, 11], color: [ '#fff', col ], line: { color: col, width: 2 } },
                                  hovertemplate: `${labels[k]} → ${tg}: %{y:,.0f} ha/yr<extra></extra>` });
                         L.annotations.push({ xref: xa, yref: ya, x: 1, y: ly[k], xanchor: 'left', xshift: 10, showarrow: false,
-                            font: { size: 12, color: col }, text: `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? ' ns' : ''} <span style="color:#555">${labels[k]}</span>` });
+                            font: { size: 12, color: col }, text: `<b>+${fmt(r.Increase)}%</b>${r.sig ? '' : ' ns'} <span style="color:#555">${labels[k]}</span>` });
                     });
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: [-0.15, 1.05], tickvals: [0, 1], ticktext: XL, showgrid: false, linecolor: '#555', zeroline: false };
                     L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, title: i ? '' : 'Mean burned area (ha/year)', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
@@ -693,7 +692,7 @@ function figure6(d) {
                     t.push({ type: 'bar', x: labels, y: pre, xaxis: xa, yaxis: ya, offsetgroup: 'pre',
                              marker: { color: C[tg] }, name: 'Pre-conversion (t −5 to −1)', cliponaxis: false,
                              text: ORDER.map((c) => { const r = get(c, tg);
-                                 return `<b>+${fmt(r.Increase)}%</b>${r.p_val >= 0.05 ? ' ns' : ''}`; }),
+                                 return `<b>+${fmt(r.Increase)}%</b>${r.sig ? '' : ' ns'}`; }),
                              textposition: 'outside', textfont: { size: 11, color: C[tg] },
                              hovertemplate: `%{x} → ${tg}<br>Pre-conversion: %{y:,.0f} ha/yr<extra></extra>` });
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, linecolor: '#555',

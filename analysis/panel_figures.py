@@ -127,7 +127,9 @@ def increase_table(metric):
             b, p = window_mean(M, BASELINE), window_mean(M, PRE)
             rows.append({'LULC': label if origin is None else LBL[origin], 'Target': target,
                          'Baseline': b, 'Pre': p, 'Increase': (p / b - 1) * 100,
-                         'Groups': len(M), 'CI_lo': (lo - 1) * 100, 'CI_hi': (hi - 1) * 100})
+                         'Groups': len(M), 'CI_lo': (lo - 1) * 100, 'CI_hi': (hi - 1) * 100,
+                         # significant when the 95% CI of the ratio excludes zero increase
+                         'sig': bool(lo > 1)})
     return pd.DataFrame(rows)
 
 
