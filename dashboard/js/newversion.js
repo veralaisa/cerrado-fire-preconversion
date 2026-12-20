@@ -20,10 +20,10 @@ const FIGURES = [
                pt: 'Figura 3 · Conversão anual e área queimada' },
       status: { en: 'unchanged', pt: 'sem alteração' },
       story: {
-        en: ['Figure 3 reads the series by calendar year, not by years relative to conversion, so the zero problem never touched it: every year from 1986 to 2025 is observed for every conversion group. The figure of the manuscript stands.',
-             'What the comments did ask for here is context that the figure does not carry: how much of each native vegetation type was converted, and what share of it burned. The panel grid below answers that without changing Figure 3 itself.'],
-        pt: ['A Figura 3 lê a série por ano de calendário, e não por anos relativos à conversão, então o problema do zero nunca a alcançou: cada ano de 1986 a 2025 é observado para todos os grupos de conversão. A figura do manuscrito fica como está.',
-             'O que os comentários pedem aqui é um contexto que a figura não traz: quanto de cada fitofisionomia foi convertido, e que proporção disso queimou. A grade de painéis abaixo responde a isso sem mexer na Figura 3.'],
+        en: ['The zero problem does not touch Figure 3: it reads calendar years, and every year from 1986 to 2025 is observed for every conversion group. The manuscript figure stands.',
+             'The comments asked for context the figure lacks: how much of each vegetation type was converted, and what share burned. The panels below add that without changing Figure 3.'],
+        pt: ['O problema do zero não atinge a Figura 3: ela lê anos de calendário, e cada ano de 1986 a 2025 é observado para todos os grupos de conversão. A figura do manuscrito permanece.',
+             'Os comentários pediram um contexto que a figura não traz: quanto de cada fitofisionomia foi convertido e que proporção queimou. Os painéis abaixo acrescentam isso sem alterar a Figura 3.'],
       } },
     { n: 4, card: 'fig4',
       title: { en: 'Figure 4 · Fire trajectories before and after conversion',
@@ -117,7 +117,7 @@ async function build(root, manifest) {
     const toc = [];
     for (const f of FIGURES) {
         const sec = el('section', { class: 'section', id: `fig-${f.n}` });
-        sec.append(el('h2', {}, L(f.title), el('span', { class: 'fig-status' }, L(f.status))));
+        sec.append(el('h2', {}, L(f.title), ' ', el('span', { class: 'fig-status' }, L(f.status))));
         L(f.story).forEach((t) => sec.append(html('p', t)));
 
         for (const kind of ['corrected', 'complementary']) {
