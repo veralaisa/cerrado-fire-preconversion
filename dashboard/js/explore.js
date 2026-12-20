@@ -193,7 +193,7 @@ function card({ id, title, intro, controls, views, render }) {
     const howto = el('div', { class: 'chart-read' });
     const plot = el('div', { class: 'plot' });
     sec.append(bar, desc, howto, plot);
-    document.getElementById('cards').append(sec);
+    (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
     const update = () => {
         desc.textContent = views[state.view].desc;
         const r = (READ[id] || {})[state.view];
@@ -859,7 +859,7 @@ function keyMessages(f46) {
                el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, 'Headlines written from the numbers behind Figures 4–6, for discussion with the co-authors.'));
     const grid = el('div', { class: 'story-grid' });
     sec.append(grid);
-    document.getElementById('cards').before(sec); // in the page first, so the charts take the card width
+    (document.getElementById('cards-keymsg') || document.getElementById('cards')).append(sec);
     for (const c of cards) {
         const plot = el('div', { class: 'story-plot' });
         const box = el('div', { class: 'story' }, el('h3', {}, c.h), el('p', {}, c.p), plot);
@@ -880,23 +880,18 @@ async function getJSON(name) {
     return r.json();
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-        const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9')]);
-        keyMessages(f46);
-        figure3(f3);
-        figure4(f46);
-        figure5(f46);
-        figure6(f46);
-        figure9(f9);
-    } catch (err) {
-        console.error(err);
-        const box = document.getElementById('error');
-        box.textContent = 'Could not load the data: ' + err.message;
-        box.style.display = 'block';
-    }
-});
+// Called by the page once its sections exist, so each card mounts inside the
+// section of the paper figure it belongs to.
+async function buildExploreCards() {
+    await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
+    const [f3, f46, f9] = await Promise.all([getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null)]);
+    keyMessages(f46);
+    figure3(f3);
+    figure4(f46);
+    figure5(f46);
+    figure6(f46);
+    if (f9) figure9(f9);
+}
 
 function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);

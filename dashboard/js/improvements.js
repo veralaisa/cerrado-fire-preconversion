@@ -83,25 +83,8 @@ const TEXT = {
         D: { en: 'supplementary', pt: 'suplementar' },
     },
 
-    cTitle: { en: '4. Step C — burned fraction', pt: '4. Passo C — fração queimada' },
-    cWhy: {
-        en: [
-            'Hectares are hard to compare across groups, because the groups are wildly different in size: 1987 converted 2.26 million hectares to pasture, 2016 converted around 300 thousand. An average in hectares across groups is therefore dominated by the big conversion years of the late 1980s, and a curve drawn in hectares partly tracks how much land was converted rather than how intensely it burned.',
-            'Step C divides the hectares burned on a group by the hectares that group converted. The y axis then reads as <b>the share of the converted area that burns per year</b>, which is comparable across groups and across vegetation types, and is the quantity the comment on Figure 4 asked for.',
-            'Everything else is identical to the corrected figures: all 40 groups, same windows, nothing filled with zero.',
-        ],
-        pt: [
-            'Hectares são difíceis de comparar entre grupos, porque os grupos têm tamanhos muito diferentes: 1987 converteu 2,26 milhões de hectares em pastagem, e 2016 converteu cerca de 300 mil. Uma média em hectares entre grupos acaba dominada pelos grandes anos de conversão do fim dos anos 1980, e uma curva em hectares acompanha em parte o quanto de terra foi convertido, e não o quanto aquilo queimou.',
-            'O passo C divide os hectares queimados em um grupo pelos hectares que aquele grupo converteu. O eixo y passa a ser <b>a proporção da área convertida que queima por ano</b>, que é comparável entre grupos e entre fitofisionomias, e é exatamente a grandeza que o comentário da Figura 4 pedia.',
-            'Todo o resto é igual às figuras corrigidas: os 40 grupos, as mesmas janelas, nada preenchido com zero.',
-        ],
-    },
-    cFinding: {
-        en: 'The pasture curve goes from <b>1.23%</b> of the converted area burning per year in the baseline to <b>3.68%</b> in the five years before conversion; agriculture goes from <b>1.16%</b> to <b>9.65%</b>. Those are numbers a reader can picture, which hectares never were. The ordering by vegetation type also becomes readable rather than a reflection of how much of each type was converted: for pasture, Forest leads at 293%, then Grassland at 224%; for agriculture, Savanna leads at 761% and Forest comes last at 466%. Every 95% interval sits far from zero.',
-        pt: 'A curva da pastagem vai de <b>1,23%</b> da área convertida queimando por ano na linha de base para <b>3,68%</b> nos cinco anos anteriores à conversão; a agricultura vai de <b>1,16%</b> para <b>9,65%</b>. São números que o leitor consegue imaginar, o que os hectares nunca foram. A ordem entre as fitofisionomias também passa a ser legível, em vez de refletir o quanto de cada tipo foi convertido: na pastagem, a Floresta lidera com 293%, seguida do Campo com 224%; na agricultura, a Savana lidera com 761% e a Floresta fica por último, com 466%. Todos os intervalos de 95% ficam longe de zero.',
-    },
 
-    dTitle: { en: '5. Step D — balanced panel', pt: '5. Passo D — painel balanceado' },
+    dTitle: { en: '4. The balanced panel', pt: '4. O painel balanceado' },
     dWhy: {
         en: [
             'Step C still has one loose end. Because each relative year averages whatever groups happen to have a value there, the <b>composition of the curve changes along the t axis</b>: the deep end rests on recent conversions only, the shallow end on all of them. Any difference between early and late conversions therefore leaks into the shape of the curve.',
@@ -119,7 +102,7 @@ const TEXT = {
         pt: 'O formato se mantém sobre um conjunto fixo de grupos, e é esse o ponto: o aumento não é artefato de composição mudando. Duas coisas só este passo consegue mostrar. Primeira, a janela pós-conversão: o fogo cai 49% (pastagem) e 77% (agricultura) em relação ao pico pré-conversão, mas em relação à linha de base histórica ele se divide por origem — Floresta → pastagem permanece 149% acima dela, enquanto Campo → pastagem termina 32% abaixo. As duas afirmações são verdadeiras, em momentos diferentes e para fitofisionomias diferentes, o que responde ao comentário que pergunta como se pode dizer que o fogo diminuiu se ele ainda está acima da linha de base. Segunda, o aumento cresce de forma consistente com a profundidade da linha de base mesmo com os grupos fixos, então não existe um degrau em t = −5: existe uma rampa longa, que começa por volta de t = −10, e a janela de cinco anos é uma convenção vinda da literatura, não um limiar que estes dados mostrem.',
     },
 
-    paperTitle: { en: '6. What this changes in the manuscript', pt: '6. O que isso muda no manuscrito' },
+    paperTitle: { en: '5. What this changes in the manuscript', pt: '5. O que isso muda no manuscrito' },
     paperItems: {
         en: [
             'Figures 4, 5 and 6 and Table S1 are already redrawn with the correction; the numbers in sections 3.2 and 3.3 need to follow.',
@@ -137,7 +120,7 @@ const TEXT = {
         ],
     },
 
-    pendingTitle: { en: '7. What still needs reprocessing', pt: '7. O que ainda depende de reprocessamento' },
+    pendingTitle: { en: '6. What still needs reprocessing', pt: '6. O que ainda depende de reprocessamento' },
     pendingIntro: {
         en: 'Everything above was done with the tables already in the repository. Three of the comments cannot be answered that way.',
         pt: 'Tudo o que está acima foi feito com as tabelas que já estão no repositório. Três dos comentários não podem ser respondidos assim.',
@@ -181,6 +164,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 pt: 'Os scripts das melhorias ainda não produziram suas saídas nesta compilação.' }))));
             return;
         }
+        window.__D_ITEMS__ = (manifest.find((nb) => nb.script === 'n2d_balanced.py') || {}).items || [];
         const [c, d] = await Promise.all([
             fetch('data/figC.json', { cache: 'no-store' }).then((r) => r.json()),
             fetch('data/figD.json', { cache: 'no-store' }).then((r) => r.json()),
@@ -225,19 +209,13 @@ function build(root, C, D) {
         ladderTable(C.ladder),
     ]);
 
-    sec('stepc', 'cTitle', [
-        ...L(TEXT.cWhy).map((p) => html('p', p)),
-        finding(L(TEXT.cFinding)),
-        seeFigures('fraction', L({ en: 'See Figures C4 to C6 under New version',
-                                   pt: 'Veja as Figuras C4 a C6 na aba Nova versão' })),
-        cTable(C.table),
-    ], SCRIPT_C);
-
+    const dItems = (window.__D_ITEMS__ || []);
     sec('stepd', 'dTitle', [
         ...L(TEXT.dWhy).map((p) => html('p', p)),
+        ...dItems.map((it) => el('div', {},
+            el('p', { class: 'fig-label' }, LANG === 'pt' && it.title_pt ? it.title_pt : it.title),
+            it.type === 'figure' ? dFigure(it) : null)).filter(Boolean),
         finding(L(TEXT.dFinding)),
-        seeFigures('balanced', L({ en: 'See Figures D0 to D3 under New version',
-                                   pt: 'Veja as Figuras D0 a D3 na aba Nova versão' })),
         dTable(D.table),
     ], SCRIPT_D);
 
@@ -289,18 +267,6 @@ function ladderTable(ladder) {
     return table(head, rows, (r, i) => (i === 1 ? 'highlight' : ''));
 }
 
-function cTable(rows) {
-    const cols = [
-        ['Native Vegetation Class', { en: 'Native vegetation', pt: 'Vegetação nativa' }, vegName],
-        ['Converted To', { en: 'Converted to', pt: 'Convertida em' }, vegName],
-        ['Baseline burned fraction (% yr-1)', { en: 'Baseline (% yr⁻¹)', pt: 'Linha de base (% ano⁻¹)' }, (v) => (+v).toFixed(2)],
-        ['Pre-conversion burned fraction (% yr-1)', { en: 'Pre-conversion (% yr⁻¹)', pt: 'Pré-conversão (% ano⁻¹)' }, (v) => (+v).toFixed(2)],
-        ['Relative increase (%)', { en: 'Increase vs baseline', pt: 'Aumento vs linha de base' }, (v) => pct(+v)],
-        ['95% CI', { en: '95% CI', pt: 'IC 95%' }, (v) => v],
-        ['Conversion groups (n)', { en: 'Groups', pt: 'Grupos' }, (v) => v],
-    ];
-    return table(cols.map((c) => L(c[1])), rows.map((r) => cols.map((c) => c[2](r[c[0]]))));
-}
 
 function dTable(rows) {
     const cols = [
@@ -332,9 +298,34 @@ function table(head, rows, rowClass) {
     return el('div', { class: 'table-container' }, t);
 }
 
-function seeFigures(anchor, label) {
-    return el('p', { class: 'see-figures' },
-        el('a', { class: 'btn', href: `newversion.html#${anchor}` }, label));
+const D_UNITS = { fraction: { en: 'Burned fraction (%)', pt: 'Fração queimada (%)' },
+                  hectares: { en: 'Burned area (ha)', pt: 'Área queimada (ha)' } };
+
+function dFigure(it) {
+    const wrap = el('figure', { class: 'figure' });
+    const base = it.units ? `${it.id}-fraction` : it.id;
+    const img = el('img', { src: `figures/${base}.png`, alt: it.id, loading: 'lazy' });
+    const link = el('a', { href: `figures/${base}.png`, target: '_blank' }, img);
+    const dl = el('a', { class: 'btn', href: `figures/${base}-800dpi.png`, download: '' },
+        L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' }));
+    if (it.units) {
+        const sw = el('div', { class: 'unit-switch', role: 'group' });
+        for (const unit of ['fraction', 'hectares']) {
+            const b = el('button', { type: 'button' }, L(D_UNITS[unit]));
+            if (unit === 'fraction') b.className = 'active';
+            b.addEventListener('click', () => {
+                img.src = `figures/${it.id}-${unit}.png`;
+                link.href = `figures/${it.id}-${unit}.png`;
+                dl.href = `figures/${it.id}-${unit}-800dpi.png`;
+                sw.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
+                b.classList.add('active');
+            });
+            sw.append(b);
+        }
+        wrap.append(sw);
+    }
+    wrap.append(link, el('figcaption', {}, dl));
+    return wrap;
 }
 
 function figure(id) {
