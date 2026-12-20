@@ -25,6 +25,13 @@ function setLang(lang) {
 
 // Translation of strings produced in JavaScript. Key = the English original.
 const DICT = { pt: {
+    "Pre-conversion (t −5 to −1)": "Pré-conversão (t −5 a −1)",
+    "Increase": "Aumento",
+    "Historical baseline (t ≤ −6)": "Linha de base histórica (t ≤ −6)",
+    "Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel (\"ns\": not significant, p ≥ 0.05, Welch t-test).": "Área queimada média (ha/ano) na linha de base histórica (t ≤ −6, círculo vazado) e nos 5 anos anteriores à conversão (t −5 a −1, círculo preenchido), unidas por uma seta; um painel por destino, cada um com sua escala. O aumento em % aparece na coluna à direita de cada painel (\"ns\": não significativo, p ≥ 0,05, teste t de Welch).",
+    "Absolute burned area (ha/year) in the two windows side by side, per vegetation type, with conversion to pasture and to agriculture in their own panels.": "Área queimada absoluta (ha/ano) nas duas janelas lado a lado, por fitofisionomia, com a conversão em pastagem e em agricultura em painéis próprios.",
+    "Compare the two bars of each vegetation type, pasture on the left and agriculture on the right; the label gives the % increase.": "Compare as duas barras de cada fitofisionomia, pastagem à esquerda e agricultura à direita; o rótulo traz o aumento em %.",
+    "Light bar = baseline, dark bar = pre-conversion, each labelled with its own mean in ha/year; the increase is in the column on the right.": "Barra clara = linha de base, barra escura = pré-conversão, cada uma com a sua própria média em ha/ano; o aumento fica na coluna à direita.",
     "converted, 1986\u20132025 total": "convertidos, total de 1986 a 2025",
     "burned in the conversion year": "queimados no ano da conversão",
     "% of maximum": "% do máximo",
