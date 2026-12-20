@@ -34,6 +34,8 @@ const DICT = { pt: {
     "Absolute burned area (ha/year) in the two windows side by side, per vegetation type, with conversion to pasture and to agriculture in their own panels.": "Área queimada absoluta (ha/ano) nas duas janelas lado a lado, por fitofisionomia, com a conversão em pastagem e em agricultura em painéis próprios.",
     "Compare the two bars of each vegetation type, pasture on the left and agriculture on the right; the label gives the % increase.": "Compare as duas barras de cada fitofisionomia, pastagem à esquerda e agricultura à direita; o rótulo traz o aumento em %.",
     "Light bar = baseline, dark bar = pre-conversion, each labelled with its own mean in ha/year; the increase is in the column on the right.": "Barra clara = linha de base, barra escura = pré-conversão, cada uma com a sua própria média em ha/ano; o aumento fica na coluna à direita.",
+    "converted": "convertidos",
+    "burned": "queimados",
     "converted, 1986\u20132025 total": "convertidos, total de 1986 a 2025",
     "burned in the conversion year": "queimados no ano da conversão",
     "% of maximum": "% do máximo",
