@@ -129,7 +129,7 @@ async function build(root, manifest) {
                 const nb = scriptOf[it.id];
                 if (nb.status !== 'ok') { sec.append(pending(nb)); break; }
                 sec.append(el('p', { class: 'fig-label' }, itemTitle(it)));
-                sec.append(it.type === 'figure' ? figure(it) : await table(it.id));
+                sec.append(el('div', { id: it.id }, it.type === 'figure' ? figure(it) : await table(it.id)));
             }
             const nb = scriptOf[items[0].id];
             sec.append(el('p', { class: 'source' }, 'Script: ',
@@ -142,6 +142,18 @@ async function build(root, manifest) {
         root.append(sec);
         toc.push([`fig-${f.n}`, L(f.title)]);
     }
+
+    const tablesSec = el('section', { class: 'section', id: 'tables' });
+    tablesSec.append(el('h2', {}, L({ en: 'Tables', pt: 'Tabelas' })));
+    const tl = el('ul');
+    tl.append(el('li', {}, el('a', { href: 'index.html#table1-summary-transitions-fire' }, L({
+        en: 'Table 1. Statistical summary of land-use transitions and fire metrics (1986–2025)',
+        pt: 'Tabela 1. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' }))));
+    owned.forEach((nb) => nb.items.filter((it) => it.type === 'table').forEach((it) =>
+        tl.append(el('li', {}, el('a', { href: '#' + it.id }, itemTitle(it))))));
+    tablesSec.append(tl);
+    root.append(tablesSec);
+    toc.push(['tables', L({ en: 'Tables', pt: 'Tabelas' })]);
 
     const nav = document.getElementById('toc');
     nav.append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })));
