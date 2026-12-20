@@ -35,7 +35,7 @@ const FIGURES = [
         pt: ['Esta é a figura que a correção mais mudou: anos relativos fora da série de 1985 a 2025 deixam de contar como zero de área queimada, a linha de base fica plana e o aumento antes da conversão cai para os dois destinos.',
              'A Figura S4 propõe uma segunda mudança, ainda em aberto: dividir os hectares queimados em um grupo de conversão pelos hectares que aquele grupo converteu. O eixo y passa a ser a proporção da área da transição que queima por ano, comparável entre grupos de tamanhos muito diferentes.'],
       } },
-    { n: 5, card: 'fig5',
+    { n: 5, card: 'fig5', consolidated: true,
       title: { en: 'Figure 5 · Fire trajectories by native vegetation type',
                pt: 'Figura 5 · Trajetórias de fogo por fitofisionomia' },
       status: { en: 'corrected', pt: 'corrigida' },
@@ -55,7 +55,7 @@ const FIGURES = [
         pt: ['A Figura 6 é a razão entre as duas janelas, então ela herda a correção duas vezes. A ordem entre as fitofisionomias muda junto, e é essa parte que chega na discussão da seção 4.2.',
              'A marca de significância também mudou. O teste de Welch comparava anos relativos, cerca de 5 contra 35, mas anos relativos consecutivos dos mesmos grupos não são observações independentes. Agora é um intervalo de confiança de 95% que reamostra os próprios grupos de conversão, e o asterisco quer dizer que esse intervalo exclui o zero.'],
       } },
-    { n: 7, card: null,
+    { n: 7, card: 'fig7', consolidated: true,
       title: { en: 'Figure 7 · Burned area by fire frequency class',
                pt: 'Figura 7 · Área queimada por classe de frequência de fogo' },
       status: { en: 'unchanged, with a complement', pt: 'sem alteração, com um complemento' },
@@ -65,7 +65,7 @@ const FIGURES = [
         pt: ['A Figura 7 conta os fogos em t = −40 a −1 e em t = +1 a +40. Essas janelas têm o mesmo comprimento no papel, mas não nos dados: um grupo que converteu em 1990 tem 5 anos observados antes e 35 depois, e um que converteu em 2020 tem o contrário. Contar eventos em janelas desiguais faz as classes dependerem de quando o grupo converteu, então parte da queda depois da conversão é só o período observado mais curto.',
              'O export agora traz a mesma contagem nos cinco anos de cada lado da conversão. A Figura S7 usa isso: mesmo comprimento, mesmo número de chances de queimar. A queda se confirma e passa a ser constante entre as classes, em vez de crescer com elas, e o qui-quadrado cai de 542.000 para 33.000 na pastagem.'],
       } },
-    { n: 9, card: 'fig9',
+    { n: 9, card: 'fig9', consolidated: true,
       title: { en: 'Figure 9 · Fire seasonality before and after conversion',
                pt: 'Figura 9 · Sazonalidade do fogo antes e depois da conversão' },
       status: { en: 'unchanged', pt: 'sem alteração' },
@@ -120,8 +120,9 @@ async function build(root, manifest) {
         sec.append(el('h2', {}, L(f.title), ' ', el('span', { class: 'fig-status' }, L(f.status))));
         L(f.story).forEach((t) => sec.append(html('p', t)));
 
-        for (const kind of f.consolidated ? [] : ['corrected', 'complementary']) {
-            const items = byFigure(f.n, kind);
+        for (const kind of ['corrected', 'complementary']) {
+            // consolidated sections keep only their tables here; their figures live in the card
+            const items = byFigure(f.n, kind).filter((it) => !f.consolidated || it.type !== 'figure');
             if (!items.length) continue;
             sec.append(el('h3', { class: 'item-title' }, L(LABELS[kind])));
             for (const it of items) {
