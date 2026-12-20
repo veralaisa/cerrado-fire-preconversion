@@ -15,7 +15,7 @@ const TEXT = {
         ],
         pt: [
             'Três comentários no manuscrito questionaram o desenho amostral por trás das Figuras 4 a 6: se as trajetórias são construídas sobre um conjunto fixo de pixels, se os aumentos relatados estão inflados porque conversões mais antigas têm menos histórico, e se a queda depois da conversão é um artefato de uma janela mais curta. Esta página responde a esses pontos usando apenas os dados que já estão no repositório, sem reprocessar nada no Earth Engine.',
-            'Em resumo: <b>o surto de fogo antes da conversão é real e altamente significativo, mas as magnitudes publicadas estão infladas em cerca de três a dez vezes</b>, e a ordem entre as fitofisionomias muda quando o desenho é corrigido.',
+            'Em resumo: <b>o aumento do fogo antes da conversão é real e altamente significativo, mas as magnitudes publicadas estão infladas em cerca de três a dez vezes</b>, e a ordem entre as fitofisionomias muda quando o desenho é corrigido.',
         ],
     },
     problemTitle: { en: '1. The problem: the baseline window is mostly unobserved', pt: '1. O problema: a janela de referência quase não é observada' },
@@ -26,14 +26,14 @@ const TEXT = {
             'In <code>n2_trajectory.py</code> the matrix of cohorts by relative year is built with <code>unstack(fill_value=0)</code> and <code>reindex(…, fill_value=0)</code>, so <b>a relative year that the series does not cover is treated as a year with zero burned area</b>, and the mean is always divided by 40. The deep baseline (t = −40 to −6) is therefore mostly structural zeros, while the pre-conversion window (t = −5 to −1) is almost fully observed. That alone pushes the baseline down and the ratio up.',
         ],
         pt: [
-            'Cada ano de conversão forma uma <b>coorte</b>: todos os pixels que mudaram de vegetação nativa para pastagem ou agricultura naquele ano. O histórico de fogo de uma coorte é então lido em <b>anos relativos</b> (t), em que t = 0 é o ano da conversão.',
-            'Como a série vai apenas de 1985 a 2025, cada coorte só pode ser observada em parte do eixo t. A coorte de 2025 é a única com dado em t = −40; a coorte de 1986 não tem nenhum dado antes de t = −1. O gráfico abaixo conta, para cada ano relativo, quantas das 40 coortes de fato têm observação.',
-            'No <code>n2_trajectory.py</code>, a matriz de coortes por ano relativo é montada com <code>unstack(fill_value=0)</code> e <code>reindex(…, fill_value=0)</code>. Ou seja, <b>um ano relativo que a série não cobre é tratado como um ano com zero de área queimada</b>, e a média é sempre dividida por 40. A linha de base profunda (t = −40 a −6) fica então composta majoritariamente por zeros estruturais, enquanto a janela pré-conversão (t = −5 a −1) é quase totalmente observada. Só isso já derruba a linha de base e infla a razão.',
+            'Cada ano de conversão forma um <b>grupo de conversão</b> (ou coorte): todos os pixels que mudaram de vegetação nativa para pastagem ou agricultura naquele ano. O histórico de fogo de um grupo é então lido em <b>anos relativos</b> (t), em que t = 0 é o ano da conversão.',
+            'Como a série vai apenas de 1985 a 2025, cada grupo só pode ser observado em parte do eixo t. O grupo de 2025 é o único com dado em t = −40; o grupo de 1986 não tem nenhum dado antes de t = −1. O gráfico abaixo conta, para cada ano relativo, quantos dos 40 grupos de fato têm observação.',
+            'No <code>n2_trajectory.py</code>, a matriz de grupos por ano relativo é montada com <code>unstack(fill_value=0)</code> e <code>reindex(…, fill_value=0)</code>. Ou seja, <b>um ano relativo que a série não cobre é tratado como um ano com zero de área queimada</b>, e a média é sempre dividida por 40. A linha de base profunda (t = −40 a −6) fica então composta majoritariamente por zeros estruturais, enquanto a janela pré-conversão (t = −5 a −1) é quase totalmente observada. Só isso já derruba a linha de base e infla a razão.',
         ],
     },
     coverageCaption: {
         en: 'Number of conversion cohorts with an observation at each relative year. The shaded band is the pre-conversion window (t = −5 to −1); the dashed line is the conversion year.',
-        pt: 'Número de coortes de conversão com observação em cada ano relativo. A faixa sombreada é a janela pré-conversão (t = −5 a −1); a linha tracejada é o ano da conversão.',
+        pt: 'Número de grupos de conversão com observação em cada ano relativo. A faixa sombreada é a janela pré-conversão (t = −5 a −1); a linha tracejada é o ano da conversão.',
     },
     ladderTitle: { en: '2. How much each choice is worth', pt: '2. Quanto cada escolha pesa' },
     ladder: {
@@ -42,7 +42,7 @@ const TEXT = {
     },
     ladderAfter: {
         en: ['Step B removes the structural zeros. Step C replaces hectares with the <b>burned fraction</b>: the hectares burned on a cohort divided by the hectares that cohort converted. This matters because cohorts differ enormously in size, and a mean over cohorts in hectares is dominated by the large conversion years of the late 1980s. Step D keeps only the cohorts observed across every window, with windows of fixed length.'],
-        pt: ['O passo B remove os zeros estruturais. O passo C troca hectares pela <b>fração queimada</b>: os hectares queimados em uma coorte divididos pelos hectares que aquela coorte converteu. Isso importa porque as coortes têm tamanhos muito diferentes, e uma média de hectares entre coortes acaba dominada pelos grandes anos de conversão do fim dos anos 1980. O passo D mantém apenas as coortes observadas em todas as janelas, com janelas de comprimento fixo.'],
+        pt: ['O passo B remove os zeros estruturais. O passo C troca hectares pela <b>fração queimada</b>: os hectares queimados em um grupo divididos pelos hectares que aquele grupo converteu. Isso importa porque os grupos têm tamanhos muito diferentes, e uma média de hectares entre grupos acaba dominada pelos grandes anos de conversão do fim dos anos 1980. O passo D mantém apenas os grupos observados em todas as janelas, com janelas de comprimento fixo.'],
     },
     specTitle: { en: '3. The corrected specification', pt: '3. A especificação corrigida' },
     spec: {
@@ -51,18 +51,18 @@ const TEXT = {
             'The test unit also changes. The published Welch t-test compares relative years (n ≈ 5 against n ≈ 35), but consecutive relative years of the same cohorts are not independent observations. Here the unit is the cohort: a <b>paired Wilcoxon test</b> and a <b>95% confidence interval by bootstrap over cohorts</b>.',
         ],
         pt: [
-            'O painel balanceado mantém apenas as coortes com observação completa nas três janelas, de modo que cada ponto da curva é calculado sobre <b>as mesmas coortes</b>. Nada é preenchido com zero: um ano fora da série simplesmente não entra, em vez de ser contado como ausência de fogo.',
-            'A unidade do teste também muda. O teste t de Welch publicado compara anos relativos (n ≈ 5 contra n ≈ 35), mas anos relativos consecutivos das mesmas coortes não são observações independentes. Aqui a unidade é a coorte: um <b>teste de Wilcoxon pareado</b> e um <b>intervalo de confiança de 95% por bootstrap sobre as coortes</b>.',
+            'O painel balanceado mantém apenas os grupos com observação completa nas três janelas, de modo que cada ponto da curva é calculado sobre <b>os mesmos grupos</b>. Nada é preenchido com zero: um ano fora da série simplesmente não entra, em vez de ser contado como ausência de fogo.',
+            'A unidade do teste também muda. O teste t de Welch publicado compara anos relativos (n ≈ 5 contra n ≈ 35), mas anos relativos consecutivos dos mesmos grupos não são observações independentes. Aqui a unidade é o grupo de conversão: um <b>teste de Wilcoxon pareado</b> e um <b>intervalo de confiança de 95% por bootstrap sobre os grupos</b>.',
         ],
     },
     figATitle: { en: '4. Corrected trajectory', pt: '4. Trajetória corrigida' },
     figARead: {
         en: 'The upper panels show the burned area as a percentage of the area each cohort converted. The coloured line is the balanced panel; the grey dashed line is the same calculation over every observed cohort, for comparison. The lower panels show how many cohorts each point rests on.',
-        pt: 'Os painéis de cima mostram a área queimada como porcentagem da área que cada coorte converteu. A linha colorida é o painel balanceado; a linha cinza tracejada é o mesmo cálculo sobre todas as coortes observadas, para comparação. Os painéis de baixo mostram sobre quantas coortes cada ponto se apoia.',
+        pt: 'Os painéis de cima mostram a área queimada como porcentagem da área que cada grupo converteu. A linha colorida é o painel balanceado; a linha cinza tracejada é o mesmo cálculo sobre todos os grupos observados, para comparação. Os painéis de baixo mostram sobre quantos grupos cada ponto se apoia.',
     },
     figAFind: {
         en: 'The surge survives: pasture goes from <b>1.59%</b> of the cohort area burning per year in the baseline to <b>3.75%</b> in the five years before conversion; agriculture goes from <b>1.99%</b> to <b>10.1%</b>. The peak is at t = −1 for pasture and t = −2 for agriculture, not at t = 0. After conversion the curve falls steeply, but the excess over the baseline is concentrated in t = +1 and +2, which is residual clearing fire, and then crosses below the baseline. That is the answer to the comment asking how fire can be said to decline while still sitting above the baseline: both are true, at different moments and for different vegetation types.',
-        pt: 'O surto sobrevive: a pastagem vai de <b>1,59%</b> da área da coorte queimando por ano na linha de base para <b>3,75%</b> nos cinco anos anteriores à conversão; a agricultura vai de <b>1,99%</b> para <b>10,1%</b>. O pico está em t = −1 na pastagem e em t = −2 na agricultura, e não em t = 0. Depois da conversão a curva cai de forma acentuada, mas o excedente em relação à linha de base se concentra em t = +1 e +2, que é fogo residual de limpeza, e em seguida cruza para baixo da linha de base. Essa é a resposta ao comentário que pergunta como se pode dizer que o fogo diminuiu se ele ainda está acima da linha de base: as duas coisas são verdadeiras, em momentos diferentes e para fitofisionomias diferentes.',
+        pt: 'O aumento se confirma: a pastagem vai de <b>1,59%</b> da área do grupo queimando por ano na linha de base para <b>3,75%</b> nos cinco anos anteriores à conversão; a agricultura vai de <b>1,99%</b> para <b>10,1%</b>. O pico está em t = −1 na pastagem e em t = −2 na agricultura, e não em t = 0. Depois da conversão a curva cai de forma acentuada, mas o excedente em relação à linha de base se concentra em t = +1 e +2, que é fogo residual de limpeza, e em seguida cruza para baixo da linha de base. Essa é a resposta ao comentário que pergunta como se pode dizer que o fogo diminuiu se ele ainda está acima da linha de base: as duas coisas são verdadeiras, em momentos diferentes e para fitofisionomias diferentes.',
     },
     figBTitle: { en: '5. By native vegetation type', pt: '5. Por fitofisionomia' },
     figBRead: {
@@ -71,7 +71,7 @@ const TEXT = {
     },
     figBFind: {
         en: 'This is the result that most affects the text: <b>the ranking of vegetation types changes</b>. Under the current method Forest → pasture (797%) sat just above Savanna (538%); on the balanced panel Forest stands clearly apart and Grassland falls to last. For agriculture, Wetlands move to the top. Forest → agriculture, reported as non-significant (p = 0.099) under the Welch test, becomes highly significant once the test unit is the cohort, so the sentence in section 3.3 about high variance in high-biomass areas no longer applies. The post-conversion behaviour also splits: Forest → pasture stays <b>149% above</b> its baseline, while Grassland → pasture ends <b>32% below</b> it.',
-        pt: 'Este é o resultado que mais afeta o texto: <b>a ordem entre as fitofisionomias muda</b>. Pelo método atual, Floresta → pastagem (797%) ficava logo acima de Savana (538%); no painel balanceado, a Floresta se destaca com clareza e o Campo cai para último. Na agricultura, o Campo alagado passa a liderar. Floresta → agricultura, relatada como não significativa (p = 0,099) no teste de Welch, torna-se altamente significativa quando a unidade do teste é a coorte, de modo que a frase da seção 3.3 sobre alta variância em áreas de alta biomassa deixa de se aplicar. O comportamento pós-conversão também se divide: Floresta → pastagem permanece <b>149% acima</b> da sua linha de base, enquanto Campo → pastagem termina <b>32% abaixo</b> dela.',
+        pt: 'Este é o resultado que mais afeta o texto: <b>a ordem entre as fitofisionomias muda</b>. Pelo método atual, Floresta → pastagem (797%) ficava logo acima de Savana (538%); no painel balanceado, a Floresta se destaca com clareza e o Campo cai para último. Na agricultura, o Campo alagado passa a liderar. Floresta → agricultura, relatada como não significativa (p = 0,099) no teste de Welch, torna-se altamente significativa quando a unidade do teste é o grupo de conversão, de modo que a frase da seção 3.3 sobre alta variância em áreas de alta biomassa deixa de se aplicar. O comportamento pós-conversão também se divide: Floresta → pastagem permanece <b>149% acima</b> da sua linha de base, enquanto Campo → pastagem termina <b>32% abaixo</b> dela.',
     },
     rankCaption: {
         en: 'Increase in burned area in the pre-conversion window relative to the baseline: published estimate against the balanced panel.',
@@ -84,12 +84,12 @@ const TEXT = {
     },
     figCFind: {
         en: 'The increase grows steadily with the depth of the baseline, and it does so even when the set of cohorts is held fixed: with cohorts from 2005 to 2020, a baseline starting at t = −10 gives +109%, at t = −15 gives +146%, at t = −20 gives +170% for pasture. <b>There is no step at t = −5: there is a long ramp that starts around t = −10.</b> The five-year window is a convention taken from the literature, not a threshold observed in these data. Saying so in the methods anticipates the obvious reviewer question about why five years. Whatever the choice, every interval stays far from zero, so the direction of the result does not depend on it.',
-        pt: 'O aumento cresce de forma consistente com a profundidade da linha de base, e isso acontece mesmo mantendo fixo o conjunto de coortes: com as coortes de 2005 a 2020, uma linha de base começando em t = −10 dá +109%, em t = −15 dá +146%, e em t = −20 dá +170% para a pastagem. <b>Não existe um degrau em t = −5: existe uma rampa longa, que começa por volta de t = −10.</b> A janela de cinco anos é uma convenção vinda da literatura, e não um limiar observado nestes dados. Dizer isso nos métodos antecipa a pergunta óbvia do revisor sobre por que cinco anos. Seja qual for a escolha, todos os intervalos ficam longe de zero, então a direção do resultado não depende dela.',
+        pt: 'O aumento cresce de forma consistente com a profundidade da linha de base, e isso acontece mesmo mantendo fixo o conjunto de grupos: com os de 2005 a 2020, uma linha de base começando em t = −10 dá +109%, em t = −15 dá +146%, e em t = −20 dá +170% para a pastagem. <b>Não existe um degrau em t = −5: existe uma rampa longa, que começa por volta de t = −10.</b> A janela de cinco anos é uma convenção vinda da literatura, e não um limiar observado nestes dados. Dizer isso nos métodos antecipa a pergunta óbvia do revisor sobre por que cinco anos. Seja qual for a escolha, todos os intervalos ficam longe de zero, então a direção do resultado não depende dela.',
     },
     tableTitle: { en: '7. Full results of the balanced panel', pt: '7. Resultados completos do painel balanceado' },
     tableRead: {
         en: 'Burned fractions are the percentage of the converted area that burns per year in each window. The p-value is a paired Wilcoxon test over cohorts.',
-        pt: 'As frações queimadas são a porcentagem da área convertida que queima por ano em cada janela. O valor de p é de um teste de Wilcoxon pareado sobre as coortes.',
+        pt: 'As frações queimadas são a porcentagem da área convertida que queima por ano em cada janela. O valor de p é de um teste de Wilcoxon pareado sobre os grupos.',
     },
     paperTitle: { en: '8. What this changes in the manuscript', pt: '8. O que isso muda no manuscrito' },
     paperItems: {
@@ -105,7 +105,7 @@ const TEXT = {
         pt: [
             'As Figuras 4, 5 e 6 e a Tabela S1 continuam onde estão, mas recalculadas no painel balanceado e expressas em fração queimada.',
             'Os números de destaque mudam: +574% passa a cerca de +136% na pastagem, e +1.699% passa a cerca de +410% na agricultura.',
-            'A seção 2.3 ganha um parágrafo descrevendo o painel balanceado, as janelas fixas e o teste no nível da coorte.',
+            'A seção 2.3 ganha um parágrafo descrevendo o painel balanceado, as janelas fixas e o teste no nível do grupo de conversão.',
             'A seção 3.3 é reescrita com os novos valores, e sai a frase que atribui a não significância à alta variância na floresta.',
             'A discussão sobre sensibilidade por fitofisionomia (4.2) acompanha a nova ordem.',
             'A discussão pós-conversão (4.3) separa a queda em relação ao pico pré-conversão da posição em relação à linha de base histórica, que varia conforme a fitofisionomia.',
@@ -226,9 +226,9 @@ function specBox(spec) {
         [L({ en: 'Historical baseline', pt: 'Linha de base histórica' }), win(spec.baseline)],
         [L({ en: 'Pre-conversion window', pt: 'Janela pré-conversão' }), win(spec.pre)],
         [L({ en: 'Post-conversion window', pt: 'Janela pós-conversão' }), win(spec.post)],
-        [L({ en: 'Metric', pt: 'Métrica' }), L({ en: 'burned area ÷ area converted by the cohort', pt: 'área queimada ÷ área convertida pela coorte' })],
-        [L({ en: 'Cohorts kept', pt: 'Coortes mantidas' }), L({ en: 'only those observed in all three windows', pt: 'apenas as observadas nas três janelas' })],
-        [L({ en: 'Test', pt: 'Teste' }), L({ en: 'paired Wilcoxon over cohorts + bootstrap 95% CI', pt: 'Wilcoxon pareado sobre coortes + IC 95% por bootstrap' })],
+        [L({ en: 'Metric', pt: 'Métrica' }), L({ en: 'burned area ÷ area converted by the cohort', pt: 'área queimada ÷ área convertida pelo grupo' })],
+        [L({ en: 'Cohorts kept', pt: 'Grupos mantidos' }), L({ en: 'only those observed in all three windows', pt: 'apenas os observados nas três janelas' })],
+        [L({ en: 'Test', pt: 'Teste' }), L({ en: 'paired Wilcoxon over cohorts + bootstrap 95% CI', pt: 'Wilcoxon pareado sobre os grupos + IC 95% por bootstrap' })],
     ];
     const dl = el('dl', { class: 'spec-box' });
     rows.forEach(([k, v]) => { dl.append(el('dt', {}, k), el('dd', {}, v)); });
@@ -236,7 +236,7 @@ function specBox(spec) {
 }
 
 function coverageChart(cov) {
-    const W = 760, H = 190, PADL = 44, PADB = 32, PADT = 10;
+    const W = 760, H = 200, PADL = 44, PADB = 32, PADT = 26;
     const ts = cov.pasture.t, ns = cov.pasture.n, nmax = cov.pasture.n_total;
     const x = (t) => PADL + ((t + 40) / 80) * (W - PADL - 10);
     const y = (n) => PADT + (1 - n / nmax) * (H - PADT - PADB);
@@ -256,14 +256,14 @@ function coverageChart(cov) {
     });
     svg.append(svgEl('text', { x: PADL, y: H - 4, class: 'cov-axis' },
         L({ en: 'Years relative to conversion (t)', pt: 'Anos relativos à conversão (t)' })));
-    svg.append(svgEl('text', { x: 10, y: PADT + 4, class: 'cov-axis' },
-        L({ en: 'cohorts', pt: 'coortes' })));
+    svg.append(svgEl('text', { x: 4, y: 11, class: 'cov-axis' },
+        L({ en: 'cohorts observed', pt: 'grupos observados' })));
     return el('div', { class: 'cov-wrap' }, svg);
 }
 
 function ladderTable(est) {
     const head = [L({ en: 'Step', pt: 'Passo' }), L({ en: 'What changes', pt: 'O que muda' }),
-        L({ en: 'Cohorts', pt: 'Coortes' }), L({ en: 'To pasture', pt: 'Para pastagem' }),
+        L({ en: 'Cohorts', pt: 'Grupos' }), L({ en: 'To pasture', pt: 'Para pastagem' }),
         L({ en: 'To agriculture', pt: 'Para agricultura' })];
     const names = {
         A: { en: 'Current method: hectares, unobserved relative years filled with 0',
@@ -305,7 +305,7 @@ function balancedTable(rows) {
     const cols = [
         ['Native Vegetation Class', { en: 'Native vegetation', pt: 'Vegetação nativa' }, vegName],
         ['Converted To', { en: 'Converted to', pt: 'Convertida em' }, (v) => L({ en: v, pt: v === 'Pasture' ? 'Pastagem' : 'Agricultura' })],
-        ['Cohorts (n)', { en: 'Cohorts', pt: 'Coortes' }, (v) => v],
+        ['Cohorts (n)', { en: 'Cohorts', pt: 'Grupos' }, (v) => v],
         ['Baseline burned fraction (% yr-1)', { en: 'Baseline (% yr⁻¹)', pt: 'Linha de base (% ano⁻¹)' }, (v) => (+v).toFixed(2)],
         ['Pre-conversion burned fraction (% yr-1)', { en: 'Pre-conversion (% yr⁻¹)', pt: 'Pré-conversão (% ano⁻¹)' }, (v) => (+v).toFixed(2)],
         ['Post-conversion burned fraction (% yr-1)', { en: 'Post-conversion (% yr⁻¹)', pt: 'Pós-conversão (% ano⁻¹)' }, (v) => (+v).toFixed(2)],
