@@ -242,8 +242,8 @@ function figure3(d) {
     };
     const XTICKS = [1986, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
     const views = {
-        stack: { legend: true, label: T('Stacked area (paper)'), desc: T('As in the paper: (a) converted area and (b) burned area in the conversion year, agriculture at the bottom and pasture stacked on top; the top edge is the total.') },
-        stackbar: { legend: true, label: T('Stacked bars'), desc: T('Same panels as bars stacked by destination; the bar height is the year total.') },
+        stack: { legend: true, label: T('Stacked area'), desc: T('Converted area (a) and burned area (b) in the conversion year, agriculture at the bottom and pasture stacked on top; the top edge is the total.') },
+        stackbar: { legend: true, label: T('Stacked bars (paper)'), desc: T('As in the paper: (a) converted area and (b) burned area in the conversion year, as bars stacked by destination (agriculture at the bottom, pasture on top); the bar height is the year total.') },
         origin: { legend: true, label: T('By vegetation type (stacked)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, split by native vegetation type.') },
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
         dualAxis: { legend: true, label: T('Supplement: converted and burned, dual axis'), desc: T('Candidate supplementary figure: for each native vegetation type, the area converted in each year (bars, left axis) and the area burned in that conversion year (line, right axis). Each panel has its own scales, so compare the shapes of the curves rather than their heights across panels.') },
@@ -264,7 +264,7 @@ function figure3(d) {
             L[i ? 'xaxis2' : 'xaxis'] = xAx(dom, ya);
             L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, yTitle ? yTitle(m) : PANEL[m].y, s.yscale === 'same' && i ? { matches: 'y' } : {});
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.04, xanchor: 'center', yanchor: 'bottom', showarrow: false,
-                                 font: { size: 16 }, text: `<b>${PANEL[m].title}</b>` });
+                                 font: { size: 16, color: '#000' }, text: `<b>${PANEL[m].title}</b>` });
         });
         return { traces: t, lay: layout(L) };
     }
@@ -395,7 +395,7 @@ function figure3(d) {
                 stackgroup: 'a', line: { color: '#000', width: 0.8 }, fillcolor: C[k], hovertemplate: hov(cap(k)) })));
             if (s.view === 'stackbar') {
                 const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, y: d[m][k], name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
-                r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
+                r.lay.barmode = 'stack'; r.lay.bargap = 0.15; r.lay.yaxis.title.standoff = 18; r.lay.yaxis2.title.standoff = 18;
                 return r;
             }
             if (s.view === 'dualAxis') return dualAxis();
