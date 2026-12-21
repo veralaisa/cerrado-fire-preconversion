@@ -246,7 +246,6 @@ function figure3(d) {
         stackbar: { legend: true, label: T('Stacked bars (paper)'), desc: T('As in the paper: (a) converted area and (b) burned area in the conversion year, as bars stacked by destination (agriculture at the bottom, pasture on top); the bar height is the year total.') },
         origin: { legend: true, label: T('By vegetation type (stacked)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, split by native vegetation type.') },
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
-        dualAxis: { legend: true, label: T('Supplement: converted and burned, dual axis'), desc: T('Candidate supplementary figure: for each native vegetation type, the area converted in each year (bars, left axis) and the area burned in that conversion year (line, right axis). Each panel has its own scales, so compare the shapes of the curves rather than their heights across panels.') },
         smallmult: { legend: true, label: T('Panel grid by vegetation type (supplement)'), desc: T('Candidate supplementary figure. One column per native vegetation type, with all native vegetation first, set apart by a vertical rule. Rows: (a) annual converted area and (b) annual burned area in the conversion year, agriculture stacked under pasture; (c) share of the converted area burned in the conversion year, with the 1986–2025 mean as a dashed line. Column headers give the 1986–2025 totals.') },
     };
     const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(title), tickfont: { size: 12 },
@@ -359,26 +358,6 @@ function figure3(d) {
     const xAxisSup = (dom, anchor) => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(T('Year')),
         tickfont: { size: 12 }, showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
 
-    function dualAxis() {
-        const t = [], L = { height: 800, hovermode: 'x unified', margin: { l: 95, r: 95, t: 70, b: 80 }, annotations: [] };
-        TYPES.forEach((ty, k) => {
-            const xn = 'x' + (k + 1), yp = 2 * k + 1, ys = 2 * k + 2, dom = DOM[k];
-            L['xaxis' + keyOf(k + 1)] = xAxisSup(dom[0], 'y' + yp);
-            L['yaxis' + keyOf(yp)] = { domain: dom[1], anchor: xn, title: axisTitle(T('Converted (ha)')), tickfont: { size: 12 }, rangemode: 'tozero',
-                gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', zeroline: false };
-            L['yaxis' + keyOf(ys)] = { domain: dom[1], anchor: xn, overlaying: 'y' + yp, side: 'right', title: axisTitle(T('Burned (ha)')), tickfont: { size: 12 },
-                rangemode: 'tozero', showgrid: false, linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', zeroline: false };
-            t.push({ type: 'bar', x: d.years, y: yearTotal('converted', ty), xaxis: xn, yaxis: 'y' + yp, marker: { color: C[ty] }, name: T('Converted (ha)'),
-                     showlegend: k === 0, legendgroup: 'conv', hovertemplate: `${T(ty)} · %{x}: %{y:,.0f} ha converted<extra></extra>` });
-            t.push({ type: 'scatter', mode: 'lines', x: d.years, y: yearTotal('burned', ty), xaxis: xn, yaxis: 'y' + ys, line: { color: '#000', width: 2 },
-                     name: T('Burned (ha)'), showlegend: k === 0, legendgroup: 'burn', hovertemplate: `${T(ty)} · %{x}: %{y:,.0f} ha burned<extra></extra>` });
-            L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0][0] + dom[0][1]) / 2, y: dom[1][1] + 0.03, xanchor: 'center', yanchor: 'bottom', showarrow: false,
-                                 font: { size: 15 }, text: `<b>${T(ty)}</b>` });
-        });
-        L.legend = { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 };
-        return { traces: t, lay: layout(L) };
-    }
-
     card({
         id: 'fig3', title: T('Figure 3 · Annual conversion and burned area'),
         intro: T('As in the paper: (a) area converted from native vegetation each year; (b) area burned in the year of conversion.'),
@@ -398,7 +377,6 @@ function figure3(d) {
                 r.lay.barmode = 'stack'; r.lay.bargap = 0.15; r.lay.yaxis.title.standoff = 18; r.lay.yaxis2.title.standoff = 18;
                 return r;
             }
-            if (s.view === 'dualAxis') return dualAxis();
             return originGrid(s);
         },
     });
