@@ -26,8 +26,6 @@ function setLang(lang) {
 // Translation of strings produced in JavaScript. Key = the English original.
 const DICT = { pt: {
     "Supplement: converted and burned, dual axis": "Suplementar: convertida e queimada, eixo duplo",
-    "Supplement: converted vs burned per year": "Suplementar: convertida × queimada por ano",
-    "Supplement: burned share heatmap": "Suplementar: mapa de calor da fração queimada",
     "Candidate supplementary figure: for each native vegetation type, the area converted in each year (bars, left axis) and the area burned in that conversion year (line, right axis). Each panel has its own scales, so compare the shapes of the curves rather than their heights across panels.": "Figura suplementar candidata: para cada fitofisionomia nativa, a área convertida em cada ano (barras, eixo esquerdo) e a área queimada nesse ano de conversão (linha, eixo direito). Cada painel tem escalas próprias, então compare o formato das curvas, não as alturas entre painéis.",
     "Candidate supplementary figure: each point is one conversion year (1986–2025), with the area converted (x) and the area burned in that year (y), by native vegetation type. It tests whether burning grows with the area converted.": "Figura suplementar candidata: cada ponto é um ano de conversão (1986–2025), com a área convertida (x) e a área queimada nesse ano (y), por fitofisionomia nativa. Testa se a queima cresce com a área convertida.",
     "Candidate supplementary figure: burned area as a percentage of the area converted in the same year, by native vegetation type (rows) and conversion year (columns).": "Figura suplementar candidata: área queimada como porcentagem da área convertida no mesmo ano, por fitofisionomia nativa (linhas) e ano de conversão (colunas).",
