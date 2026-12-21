@@ -154,7 +154,8 @@ async function build(root, manifest) {
         el('p', { class: 'fig-label' }, L({
             en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the transition year (Year0) in the Cerrado (1985–2025).',
             pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' })),
-        table2()));
+        el('div', {}, await table('table1-summary-transitions-fire'),
+            el('p', { class: 'source' }, '* Burning proportion (%) refers to the percentage of the total area converted from native vegetation that experienced burning during the transition year (Year0).'))));
     for (const nb of owned) {
         for (const it of nb.items.filter((x) => x.type === 'table')) {
             if (nb.status !== 'ok') { tablesSec.append(pending(nb)); break; }
@@ -292,23 +293,4 @@ function lulcTable() {
     }
     t.append(tb);
     return el('div', { class: 'table-container' }, t);
-}
-
-// Table 2 (summary of conversion and fire metrics), as given by the author
-function table2() {
-    const rows = [
-        ['Total Converted Area (Mha)', '48.61', '5.19'],
-        ['Mean Annual Transition (ha ± SD)', '1,246,392 ± 554,842', '132,984 ± 70,832'],
-        ['Average Proportion Burned (%)*', '3.02%', '4.62%'],
-        ['Burn Rate Trend (percentage per year)', '+0.013% per year', '-0.066% per year'],
-        ['Conversion Rate Trend (Slope %)', '-3.38% per year', '-2.17% per year'],
-    ];
-    const t = el('table', { class: 'data-table' });
-    t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Metric'), el('th', {}, 'Native to Pasture'), el('th', {}, 'Native to Agriculture'))));
-    const tb = el('tbody');
-    rows.forEach((r) => tb.append(el('tr', {}, ...r.map((c) => el('td', {}, c)))));
-    t.append(tb);
-    return el('div', {},
-        el('div', { class: 'table-container' }, t),
-        el('p', { class: 'source' }, '* Burning proportion (%) refers to the percentage of the total area converted from native vegetation that experienced burning during the transition year (Year0).'));
 }
