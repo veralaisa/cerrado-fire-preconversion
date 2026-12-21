@@ -552,8 +552,10 @@ function figure4(d, dF) {
                     xaxis: { title: `<b>${T('Years relative to transition (t = 0)')}</b>`, range: [-40, 40], tickvals: [-40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40] },
                     shapes: decor('x', 'y', '#999').slice(2) }) };
             }
-            const L = { height: 520, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 100 }, annotations: [], shapes: [],
-                        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.22 } };
+            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 100, b: 105 }, annotations: [], shapes: [],
+                        font: { family: FONT.family, size: 14, color: '#2f3437' },
+                        title: { text: `<b>${T('Fire trajectories associated with native vegetation conversion to pasture and agriculture')}</b>`, x: 0.5, xanchor: 'center', font: { size: 17, color: '#000' } },
+                        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.22, font: { size: 13 } } };
             TARGETS.forEach((tg, i) => {
                 const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445], post = C[tg];
                 if (view === 'band') {
