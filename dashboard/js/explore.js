@@ -246,6 +246,9 @@ function figure3(d) {
         stackbar: { legend: true, label: T('Stacked bars'), desc: T('Same panels as bars stacked by destination; the bar height is the year total.') },
         origin: { legend: true, label: T('By vegetation type (stacked)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, split by native vegetation type.') },
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
+        dualAxis: { legend: true, label: T('Supplement: converted and burned, dual axis'), desc: T('Candidate supplementary figure: for each native vegetation type, the area converted in each year (bars, left axis) and the area burned in that conversion year (line, right axis). Each panel has its own scales, so compare the shapes of the curves rather than their heights across panels.') },
+        yearScatter: { legend: true, label: T('Supplement: converted vs burned per year'), desc: T('Candidate supplementary figure: each point is one conversion year (1986–2025), with the area converted (x) and the area burned in that year (y), by native vegetation type. It tests whether burning grows with the area converted.') },
+        heatFrac: { legend: true, label: T('Supplement: burned share heatmap'), desc: T('Candidate supplementary figure: burned area as a percentage of the area converted in the same year, by native vegetation type (rows) and conversion year (columns).') },
         smallmult: { legend: true, label: T('Panel grid by vegetation type (supplement)'), desc: T('Candidate supplementary figure. One column per native vegetation type, with all native vegetation first, set apart by a vertical rule. Rows: (a) annual converted area and (b) annual burned area in the conversion year, agriculture stacked under pasture; (c) share of the converted area burned in the conversion year, with the 1986–2025 mean as a dashed line. Column headers give the 1986–2025 totals.') },
     };
     const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(title), tickfont: { size: 12 },
@@ -352,6 +355,53 @@ function figure3(d) {
         return { traces: t, lay: layout(L) };
     }
 
+    // Supplement views: converted and burned area per native vegetation type, in the conversion year
+    const yearTotal = (metric, ty) => d.years.map((_, i) => TARGETS.reduce((a, tg) => a + d[metric + '_by_origin'][tg][ty][i], 0));
+    const DOM = [[[0.06, 0.45], [0.56, 0.9]], [[0.55, 0.94], [0.56, 0.9]], [[0.06, 0.45], [0.06, 0.4]], [[0.55, 0.94], [0.06, 0.4]]];
+    const keyOf = (p) => (p === 1 ? '' : String(p));
+    const xAxisSup = (dom, anchor) => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(T('Year')),
+        tickfont: { size: 12 }, showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
+
+    function dualAxis() {
+        const t = [], L = { height: 800, hovermode: 'x unified', margin: { l: 95, r: 95, t: 70, b: 80 }, annotations: [] };
+        TYPES.forEach((ty, k) => {
+            const xn = 'x' + (k + 1), yp = 2 * k + 1, ys = 2 * k + 2, dom = DOM[k];
+            L['xaxis' + keyOf(k + 1)] = xAxisSup(dom[0], 'y' + yp);
+            L['yaxis' + keyOf(yp)] = { domain: dom[1], anchor: xn, title: axisTitle(T('Converted (ha)')), tickfont: { size: 12 }, rangemode: 'tozero',
+                gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', zeroline: false };
+            L['yaxis' + keyOf(ys)] = { domain: dom[1], anchor: xn, overlaying: 'y' + yp, side: 'right', title: axisTitle(T('Burned (ha)')), tickfont: { size: 12 },
+                rangemode: 'tozero', showgrid: false, linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', zeroline: false };
+            t.push({ type: 'bar', x: d.years, y: yearTotal('converted', ty), xaxis: xn, yaxis: 'y' + yp, marker: { color: C[ty] }, name: T('Converted (ha)'),
+                     showlegend: k === 0, legendgroup: 'conv', hovertemplate: `${T(ty)} · %{x}: %{y:,.0f} ha converted<extra></extra>` });
+            t.push({ type: 'scatter', mode: 'lines', x: d.years, y: yearTotal('burned', ty), xaxis: xn, yaxis: 'y' + ys, line: { color: '#000', width: 2 },
+                     name: T('Burned (ha)'), showlegend: k === 0, legendgroup: 'burn', hovertemplate: `${T(ty)} · %{x}: %{y:,.0f} ha burned<extra></extra>` });
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0][0] + dom[0][1]) / 2, y: dom[1][1] + 0.03, xanchor: 'center', yanchor: 'bottom', showarrow: false,
+                                 font: { size: 15 }, text: `<b>${T(ty)}</b>` });
+        });
+        L.legend = { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 };
+        return { traces: t, lay: layout(L) };
+    }
+
+    function yearScatter() {
+        const t = TYPES.map((ty) => ({ type: 'scatter', mode: 'markers', x: yearTotal('converted', ty), y: yearTotal('burned', ty), name: T(ty), text: d.years.map(String),
+            marker: { color: C[ty], size: 10, line: { color: '#000', width: 0.6 } }, hovertemplate: `${T(ty)} · %{text}<br>Converted: %{x:,.0f} ha<br>Burned: %{y:,.0f} ha<extra></extra>` }));
+        return { traces: t, lay: layout({ height: 600, hovermode: 'closest',
+            xaxis: { title: axisTitle(T('Area converted in the conversion year (ha)')), tickfont: { size: 12 }, tickformat: ',.0f', showgrid: false, linecolor: '#555', ticks: 'outside' },
+            yaxis: { title: axisTitle(T('Area burned in the conversion year (ha)')), tickfont: { size: 12 }, tickformat: ',.0f', rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside' },
+            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18 } }) };
+    }
+
+    function heatFrac() {
+        const z = TYPES.map((ty) => { const c = yearTotal('converted', ty), b = yearTotal('burned', ty);
+            return c.map((v, i) => (v > 0 ? (b[i] / v) * 100 : null)); });
+        const t = [{ type: 'heatmap', x: d.years, y: TYPES.map((ty) => T(ty)), z, colorscale: 'YlOrRd', zmin: 0,
+                     colorbar: { title: { text: '%', side: 'right' }, thickness: 14 },
+                     hovertemplate: '%{y} · %{x}: %{z:.1f}% burned<extra></extra>' }];
+        return { traces: t, lay: layout({ height: 380, margin: { l: 110, r: 60, t: 40, b: 70 }, hovermode: 'closest',
+            xaxis: { title: axisTitle(T('Year')), tickfont: { size: 12 }, tickvals: XTICKS, showgrid: false, linecolor: '#555', ticks: 'outside' },
+            yaxis: { tickfont: { size: 13 }, autorange: 'reversed', showgrid: false, linecolor: '#555', ticks: 'outside' } }) };
+    }
+
     card({
         id: 'fig3', title: T('Figure 3 · Annual conversion and burned area'),
         intro: T('As in the paper: (a) area converted from native vegetation each year; (b) area burned in the year of conversion.'),
@@ -371,6 +421,9 @@ function figure3(d) {
                 r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
                 return r;
             }
+            if (s.view === 'dualAxis') return dualAxis();
+            if (s.view === 'yearScatter') return yearScatter();
+            if (s.view === 'heatFrac') return heatFrac();
             return originGrid(s);
         },
     });

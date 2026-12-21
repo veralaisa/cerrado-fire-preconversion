@@ -25,6 +25,18 @@ function setLang(lang) {
 
 // Translation of strings produced in JavaScript. Key = the English original.
 const DICT = { pt: {
+    "Supplement: converted and burned, dual axis": "Suplementar: convertida e queimada, eixo duplo",
+    "Supplement: converted vs burned per year": "Suplementar: convertida × queimada por ano",
+    "Supplement: burned share heatmap": "Suplementar: mapa de calor da fração queimada",
+    "Candidate supplementary figure: for each native vegetation type, the area converted in each year (bars, left axis) and the area burned in that conversion year (line, right axis). Each panel has its own scales, so compare the shapes of the curves rather than their heights across panels.": "Figura suplementar candidata: para cada fitofisionomia nativa, a área convertida em cada ano (barras, eixo esquerdo) e a área queimada nesse ano de conversão (linha, eixo direito). Cada painel tem escalas próprias, então compare o formato das curvas, não as alturas entre painéis.",
+    "Candidate supplementary figure: each point is one conversion year (1986–2025), with the area converted (x) and the area burned in that year (y), by native vegetation type. It tests whether burning grows with the area converted.": "Figura suplementar candidata: cada ponto é um ano de conversão (1986–2025), com a área convertida (x) e a área queimada nesse ano (y), por fitofisionomia nativa. Testa se a queima cresce com a área convertida.",
+    "Candidate supplementary figure: burned area as a percentage of the area converted in the same year, by native vegetation type (rows) and conversion year (columns).": "Figura suplementar candidata: área queimada como porcentagem da área convertida no mesmo ano, por fitofisionomia nativa (linhas) e ano de conversão (colunas).",
+    "Converted (ha)": "Convertida (ha)",
+    "Burned (ha)": "Queimada (ha)",
+    "Area converted in the conversion year (ha)": "Área convertida no ano de conversão (ha)",
+    "Area burned in the conversion year (ha)": "Área queimada no ano de conversão (ha)",
+    "Converted": "Convertida",
+    "Burned": "Queimada",
     "As in the paper: increase in burned area in the 5 years before conversion relative to the historical baseline (t ≤ −6), pasture and agriculture joined by a line. * the 95% CI of the increase excludes zero (bootstrap over conversion groups), ns not significant.": "Como no artigo: aumento da área queimada nos 5 anos anteriores à conversão em relação à linha de base histórica (t ≤ −6), com pastagem e agricultura unidas por uma linha. * o IC de 95% do aumento exclui o zero (bootstrap sobre os grupos de conversão), ns = não significativo.",
     "Mean burned area (ha/year) in the historical baseline (t ≤ −6, open circle) and in the 5 years before conversion (t −5 to −1, filled circle), joined by an arrow; one panel per destination, each with its own scale. The % increase is written in the column on the right of each panel (\"ns\": the 95% CI of the increase includes zero).": "Área queimada média (ha/ano) na linha de base histórica (t ≤ −6, círculo vazado) e nos 5 anos anteriores à conversão (t −5 a −1, círculo preenchido), unidas por uma seta; um painel por destino, cada um com sua escala. O aumento em % aparece na coluna à direita de cada painel (\"ns\": o IC de 95% do aumento inclui o zero).",
     "Pre-conversion (t −5 to −1)": "Pré-conversão (t −5 a −1)",
