@@ -152,7 +152,7 @@ async function build(root, manifest) {
         lulcTable()));
     tablesSec.append(el('div', { id: 'table1-summary-transitions-fire' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the transition year (Year0) in the Cerrado (1985–2025).',
+            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the transition year (Year0) in the Cerrado (1986–2025).',
             pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' })),
         el('div', {}, await table('table1-summary-transitions-fire'),
             el('p', { class: 'source' }, '* Burning proportion (%) refers to the percentage of the total area converted from native vegetation that experienced burning during the transition year (Year0).'))));
