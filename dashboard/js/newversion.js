@@ -47,15 +47,15 @@ const FIGURES = [
         pt: ["As fitofisionomias se comportam de maneiras diferentes antes da conversão. O fogo aumenta claramente na Floresta, onde era raro; na Savana e no Campo, que já queimavam com frequência, muda pouco ou diminui. Depois da conversão ele cai em todas.",
              "Em % da área convertida dá para comparar as fitofisionomias diretamente; em hectares, a Savana domina porque é a maior parte da área convertida."],
       } },
-    { n: 6, card: 'fig6', consolidated: true,
+    { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true,
       title: { en: 'Figure 6 · Pre-conversion fire intensification',
                pt: 'Figura 6 · Intensificação do fogo antes da conversão' },
       status: { en: 'updated: same-year baseline', pt: 'atualizada: linha de base do mesmo ano' },
       story: {
         en: ["Fire before conversion is now compared with the same-year baseline: land of the same vegetation type and destination, still 6 to 15 years from conversion, in the same calendar years. The article compared with all years 6 or more before conversion, which gives extra weight to the high-fire years of 1985–1988.",
-             "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The other charts split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. Forest rises most; Grassland converted to pasture burned less. “Compare” has the 5 years after conversion and the comparison of the article; “ns” means that the 95% interval includes zero."],
+             "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The supplementary Figures S3 and S4, below, split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. Forest rises most; Grassland converted to pasture burned less. “ns” means that the 95% interval includes zero."],
         pt: ["O fogo antes da conversão agora é comparado com a linha de base do mesmo ano: terra da mesma fitofisionomia e do mesmo destino, ainda a 6–15 anos da conversão, nos mesmos anos de calendário. O artigo comparava com todos os anos 6 ou mais antes da conversão, o que dá peso extra aos anos de muito fogo de 1985–1988.",
-             "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. Os outros gráficos separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. A Floresta é a que mais aumenta; o Campo convertido para pastagem queimou menos. “Comparar” traz os 5 anos depois da conversão e a comparação do artigo; “ns” quer dizer que o intervalo de 95% inclui o zero."],
+             "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. As Figuras S3 e S4, suplementares, logo abaixo, separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. A Floresta é a que mais aumenta; o Campo convertido para pastagem queimou menos. “ns” quer dizer que o intervalo de 95% inclui o zero."],
       } },
     { n: 7, card: 'fig7', consolidated: true,
       title: { en: 'Figure 7 · Burned area by fire frequency class',
@@ -140,6 +140,7 @@ async function build(root, manifest) {
         if (f.card) {
             if (!f.consolidated) sec.append(el('h3', { class: 'item-title' }, L(LABELS.interactive)));
             sec.append(el('div', { id: `cards-${f.card}`, class: 'inline-cards' }));
+            if (f.supplement) sec.append(el('h3', { class: 'item-title' }, L(LABELS.complementary)), el('div', { id: `cards-${f.supplement}`, class: 'inline-cards' }));
         }
         root.append(sec);
         toc.push([`fig-${f.n}`, L(f.title)]);

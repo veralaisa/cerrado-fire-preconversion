@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figures 4 (bar options) and 6 of the New version: fire against a same-year baseline.
+"""Figure 6 and Figures S3-S4 of the New version: fire against a same-year baseline.
 
 Every fire counted (GEE script 45), all conversions of 1986-2025.
 
@@ -33,10 +33,19 @@ if annual_missing():
 from same_year import sums
 
 SINGLE = [(t, t) for t in range(-10, 11)]
-WINDOWS = {'pre': (-5, -1), 'pre3': (-3, -1), 'post': (1, 5)}      # Figure 6
+WINDOWS = {'pre': (-5, -1), 'pre3': (-3, -1), 'post': (1, 5)}      # Figure S4
 PERIODS = [(-15, -11), (-10, -6), (-5, -1), (0, 0), (1, 5), (6, 10), (11, 15)]
+
+
+def rows_of(S, windows):
+    change = 100 * (S[:, 0] / S[:, 1] - 1)
+    lo, hi = np.percentile(change[:, 1:], [2.5, 97.5], axis=1)
+    return [{'from': a, 'to': b, 'burned': 100 * S[i, 0, 0] / S[i, 2, 0], 'expected': 100 * S[i, 1, 0] / S[i, 2, 0],
+             'change': change[i, 0], 'lo': lo[i], 'hi': hi[i]} for i, (a, b) in enumerate(windows)]
+
+
 def by_type(B, A):
-    """Figure 6: each window for all native vegetation and for each type, in % and in ha per year."""
+    """Figure S4 and Table: each window for all native vegetation and for each type, in % and in ha per year."""
     res = {k: {} for k in WINDOWS}
     for name, sel in [('All', slice(None))] + [(LBL[o], slice(i, i + 1)) for i, o in enumerate(ORIGINS)]:
         S = sums(B[sel], A[sel], list(WINDOWS.values()))
@@ -53,11 +62,10 @@ out, table, table6 = {}, [], []
 for target, _ in TARGETS:
     B, A = load_annual(target)
     S = sums(B, A, SINGLE + PERIODS)
-    change = 100 * (S[:, 0] / S[:, 1] - 1)
-    lo, hi = np.percentile(change[:, 1:], [2.5, 97.5], axis=1)
-    rows = [{'from': a, 'to': b, 'burned': 100 * S[i, 0, 0] / S[i, 2, 0], 'expected': 100 * S[i, 1, 0] / S[i, 2, 0],
-             'change': change[i, 0], 'lo': lo[i], 'hi': hi[i]} for i, (a, b) in enumerate(SINGLE + PERIODS)]
-    out[target.lower()] = {'years': rows[:len(SINGLE)], 'periods': rows[len(SINGLE):], 'types': by_type(B, A)}
+    rows = rows_of(S, SINGLE + PERIODS)
+    # Figure S3: the same bars for each native vegetation type
+    type_years = {LBL[o]: rows_of(sums(B[i:i + 1], A[i:i + 1], SINGLE), SINGLE) for i, o in enumerate(ORIGINS)}
+    out[target.lower()] = {'years': rows[:len(SINGLE)], 'periods': rows[len(SINGLE):], 'types': by_type(B, A), 'type_years': type_years}
     f = lambda q: f"{q['frac'][0]:.2f} → {q['frac'][1]:.2f}; {q['change']:+.0f} [{q['lo']:+.0f}, {q['hi']:+.0f}]".replace('-', '−')
     for name in ['All'] + [LBL[o] for o in ORIGINS]:
         table6.append({'Native vegetation type': 'All native vegetation' if name == 'All' else name, 'Converted to': target,
