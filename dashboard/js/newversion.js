@@ -8,9 +8,9 @@ const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
 const INTRO = {
     en: ['Checking the co-authors’ comments on the sample design turned up one real problem, and it is fixed. Nothing was renumbered: Figures 3, 4, 5, 6, 7 and 9 are still the figures of the manuscript, redrawn where the correction touched them, and everything added carries an S.',
-         'Each section below takes one figure: what changed in it, the corrected version, the complementary figures proposed for the supplement, and the same numbers drawn in other ways so you can compare representations before choosing.'],
+         'Each section below takes one figure: what changed in it, the corrected version, the complementary figures proposed for the supplement, and at most one or two other views where they add something.'],
     pt: ['A verificação dos comentários dos coautores sobre o desenho amostral encontrou um problema real, e ele está corrigido. Nada foi renumerado: as Figuras 3, 4, 5, 6, 7 e 9 continuam sendo as figuras do manuscrito, redesenhadas onde a correção as alcançou, e tudo o que foi acrescentado leva um S.',
-         'Cada seção abaixo pega uma figura: o que mudou nela, a versão corrigida, as figuras complementares propostas para o suplementar, e os mesmos números desenhados de outras maneiras, para você comparar as representações antes de escolher.'],
+         'Cada seção abaixo pega uma figura: o que mudou nela, a versão corrigida, as figuras complementares propostas para o suplementar, e no máximo uma ou duas outras visualizações, onde acrescentam algo.'],
 };
 
 // One entry per figure of the manuscript, in the order of the paper.
@@ -31,10 +31,10 @@ const FIGURES = [
       status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
       story: {
         en: ["The New version now counts every fire in every year (GEE script 45). The earlier versions counted, for each pixel, only the last fire before conversion and the first one after, and that created most of the rise seen just before conversion.",
-             "What stands is the drop after conversion, strong for both destinations. A short peak remains 1 to 2 years before conversion, much smaller than in the article. Use “Unit” to read the curves in hectares or as % of the converted area, and “Fires counted” to go back to the previous calculation.",
+             "What stands is the drop after conversion, strong for both destinations. A short peak remains 1 to 2 years before conversion, much smaller than in the article. Use “Unit” to read the curves in hectares or as % of the converted area.",
              "The change from the baseline, year by year, is in Figure 6."],
         pt: ["A Nova versão agora conta todos os fogos em todos os anos (script 45 do GEE). As versões anteriores contavam, para cada pixel, só o último fogo antes da conversão e o primeiro depois, e isso criava a maior parte do aumento visto logo antes da conversão.",
-             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Resta um pico curto 1 a 2 anos antes da conversão, bem menor que o do artigo. Use “Unidade” para ler as curvas em hectares ou em % da área convertida, e “Fogos contados” para voltar ao cálculo anterior.",
+             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Resta um pico curto 1 a 2 anos antes da conversão, bem menor que o do artigo. Use “Unidade” para ler as curvas em hectares ou em % da área convertida.",
              "A mudança em relação à linha de base, ano a ano, está na Figura 6."],
       } },
     { n: 5, card: 'fig5', consolidated: true,
@@ -53,19 +53,19 @@ const FIGURES = [
       status: { en: 'updated: same-year baseline', pt: 'atualizada: linha de base do mesmo ano' },
       story: {
         en: ["Fire before conversion is now compared with the same-year baseline: land of the same vegetation type and destination, still 6 to 15 years from conversion, in the same calendar years. The article compared with all years 6 or more before conversion, which gives extra weight to the high-fire years of 1985–1988.",
-             "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The other charts split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. Forest rises most; Grassland converted to pasture burned less. “Compare” has the other windows, including those of the article; “ns” means that the 95% interval includes zero."],
+             "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The other charts split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. Forest rises most; Grassland converted to pasture burned less. “Compare” has the 5 years after conversion and the comparison of the article; “ns” means that the 95% interval includes zero."],
         pt: ["O fogo antes da conversão agora é comparado com a linha de base do mesmo ano: terra da mesma fitofisionomia e do mesmo destino, ainda a 6–15 anos da conversão, nos mesmos anos de calendário. O artigo comparava com todos os anos 6 ou mais antes da conversão, o que dá peso extra aos anos de muito fogo de 1985–1988.",
-             "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. Os outros gráficos separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. A Floresta é a que mais aumenta; o Campo convertido para pastagem queimou menos. “Comparar” traz as outras janelas, inclusive as do artigo; “ns” quer dizer que o intervalo de 95% inclui o zero."],
+             "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. Os outros gráficos separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. A Floresta é a que mais aumenta; o Campo convertido para pastagem queimou menos. “Comparar” traz os 5 anos depois da conversão e a comparação do artigo; “ns” quer dizer que o intervalo de 95% inclui o zero."],
       } },
     { n: 7, card: 'fig7', consolidated: true,
       title: { en: 'Figure 7 · Burned area by fire frequency class',
                pt: 'Figura 7 · Área queimada por classe de frequência de fogo' },
-      status: { en: 'unchanged, with a complement', pt: 'sem alteração, com um complemento' },
+      status: { en: 'updated: windows of equal length', pt: 'atualizada: janelas de mesmo comprimento' },
       story: {
-        en: ['Figure 7 counts fires over t = −40 to −1 and over t = +1 to +40. Those windows are the same length on paper but not in the data: a group that converted in 1990 has 5 observed years before and 35 after, and one that converted in 2020 has the opposite. Counting events over unequal windows makes the classes depend on when the group converted, so part of the post-conversion drop is just the shorter observed period.',
-             'The export now carries the same count over the five years either side of conversion. Figure S7 uses it: same length, same number of chances to burn. The decline survives: −49% to −63% across classes for pasture, and −72% to −85% for 1 to 3 fires for agriculture. In the article it grows with the class up to more than −80%, partly because the windows differ. Classes 4 and 5 cover very little land.', 'The chi-square treats every hectare as an independent observation, so it is significant for any difference. The suggestion for the supplement uses % of the converted area and a confidence interval instead.'],
-        pt: ['A Figura 7 conta os fogos em t = −40 a −1 e em t = +1 a +40. Essas janelas têm o mesmo comprimento no papel, mas não nos dados: um grupo que converteu em 1990 tem 5 anos observados antes e 35 depois, e um que converteu em 2020 tem o contrário. Contar eventos em janelas desiguais faz as classes dependerem de quando o grupo converteu, então parte da queda depois da conversão é só o período observado mais curto.',
-             'O export agora traz a mesma contagem nos cinco anos de cada lado da conversão. A Figura S7 usa isso: mesmo comprimento, mesmo número de chances de queimar. A queda se confirma: −49% a −63% entre as classes na pastagem, e −72% a −85% de 1 a 3 fogos na agricultura. No artigo ela cresce com a classe até passar de −80%, em parte porque as janelas são diferentes. As classes 4 e 5 têm muito pouca área.', 'O qui-quadrado trata cada hectare como uma observação independente, então é significativo para qualquer diferença. A sugestão para o suplemento usa % da área convertida e um intervalo de confiança.'],
+        en: ['The figure of the article counts fires over all observed years before and after conversion. Those periods differ: land converted in 1990 has 5 observed years before and 35 after, and land converted in 2020 has the opposite. The classes then depend on when the land was converted.',
+             'Figure 7 now compares the 5 years before with the 5 years after conversion, as % of the converted area. Land that burned at least once falls from 17.0% to 8.2% for pasture and from 51.0% to 12.6% for agriculture. A confidence interval replaces the chi-square, which treats every hectare as an independent observation and is significant for any difference. The figure of the article stays as an option for the supplement.'],
+        pt: ['A figura do artigo conta os fogos em todos os anos observados antes e depois da conversão. Esses períodos são diferentes: a terra convertida em 1990 tem 5 anos observados antes e 35 depois, e a convertida em 2020 tem o contrário. As classes passam a depender de quando a terra foi convertida.',
+             'A Figura 7 agora compara os 5 anos antes com os 5 anos depois da conversão, em % da área convertida. A área que queimou pelo menos uma vez cai de 17,0% para 8,2% na pastagem e de 51,0% para 12,6% na agricultura. Um intervalo de confiança substitui o qui-quadrado, que trata cada hectare como uma observação independente e é significativo para qualquer diferença. A figura do artigo continua como opção para o suplemento.'],
       } },
     { n: 9, card: 'fig9', consolidated: true,
       title: { en: 'Figure 9 · Fire seasonality before and after conversion',
@@ -73,9 +73,9 @@ const FIGURES = [
       status: { en: 'unchanged', pt: 'sem alteração' },
       story: {
         en: ['Seasonality is a share of each year’s burned area, computed within each conversion year, so it never passed through the relative-year matrix and the correction does not reach it. The figure of the manuscript stands.',
-             'One comment suggested this section as the first candidate to move to the supplement if the paper runs long. That is an editorial call, not a methodological one; the views below are here to help make it.'],
+             'One comment suggested this section as the first candidate to move to the supplement if the paper runs long. That is an editorial call, not a methodological one.'],
         pt: ['A sazonalidade é uma participação na área queimada de cada ano, calculada dentro de cada ano de conversão, então ela nunca passou pela matriz de anos relativos e a correção não a alcança. A figura do manuscrito fica como está.',
-             'Um comentário sugeriu esta seção como a primeira candidata a ir para o suplementar, se o artigo ficar longo. Essa é uma decisão editorial, não metodológica; as visualizações abaixo estão aqui para ajudar a tomá-la.'],
+             'Um comentário sugeriu esta seção como a primeira candidata a ir para o suplementar, se o artigo ficar longo. Essa é uma decisão editorial, não metodológica.'],
       } },
 ];
 
