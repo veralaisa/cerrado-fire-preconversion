@@ -9,8 +9,9 @@ We track native vegetation converted to pasture or agriculture in the Brazilian 
 **Data:** MapBiomas Land Cover Collection 11 and MapBiomas Fire Collection 5.1 (30 m, 1985–2025).
 
 **Dashboard:** https://veralaisa.github.io/cerrado-fire-preconversion/
-- *Current version*: the paper figures and tables, drawn by the analysis scripts.
-- *Explore*: the same results in alternative chart types and colors.
+- *Current version*: the figures and tables of the first version of the manuscript, drawn by the analysis scripts.
+- *New version*: the figures redrawn with the zero correction, plus complementary figures suggested by the co-authors' comments.
+- *Fixed groups*: robustness check of the pre-conversion surge, using the same conversion groups in every window.
 
 ## Contents
 
@@ -24,11 +25,10 @@ We track native vegetation converted to pasture or agriculture in the Brazilian 
 
 ## ⚠️ Missing data
 
-Two outputs are not on the dashboard yet because their input files are not in the repository:
+One output cannot be drawn yet because its input files are not in the repository:
 
 | Output | Files to add |
 |---|---|
 | **Hexagon maps** (relative change in fire frequency, 20-km hexagons) | **Geographic data**, in `data/geo/`: `cerrado_IBGE_2025.geojson`, `estados_cerrado_IBGE_2025.geojson`, `hexagonos_cerrado_20km.geojson` (export with [`gee/15_export-geometrias-geojson.js`](gee/15_export-geometrias-geojson.js)); and `data/raw/csv-period-hex-NatToPast-Fire-Freq-1986-2025-Col11.csv` |
-| **Figure 7** (burned area by fire frequency class) | `data/raw/csv-annual-area-cerrado-NatToPasture-FireMetrics-Col11.csv` and `data/raw/csv-annual-area-cerrado-NatToAgric-FireMetrics-Col11.csv` (with the `freq_before_ha` / `freq_after_ha` columns) |
 
-Once the files are pushed, the figures appear on the dashboard automatically.
+Once the files are pushed, GitHub Actions draws the maps. They are currently switched off on the dashboard: to show them, also remove their entry from `INACTIVE` in [`dashboard/js/app.js`](dashboard/js/app.js).
