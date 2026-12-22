@@ -10,6 +10,7 @@ are not drawn.
 Layout and measure follow Ribeiro et al. (2024), doi 10.1038/s43247-024-01248-3,
 where each observation is a 2.5-degree cell instead of a conversion year.
 
+  fE4  all native vegetation, one panel per destination
   fE5  by native vegetation type (columns) and destination (rows)
   fE5p by period of conversion, so that each curve follows the same land
 """
@@ -53,6 +54,19 @@ def panel(ax, b, a, color, min_n, keep=None):
 def title(ax, letter, text):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
 
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
+    B, A = load_annual(target)
+    panel(ax, B.sum(0), A.sum(0), color, 10)
+    ax.axvline(-5, color='black', lw=.7, ls=':')
+    title(ax, letter, f'Native vegetation to {target.lower()}')
+    ax.set_xticks([-30, -20, -10, -5, 0, 5, 10, 20, 30])
+    ax.set_ylim(0)
+axes[0].set_ylabel('Burned area\n(% of converted area per year)')
+fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+fig.tight_layout()
+save_figure(fig, 'fE4-boxes', bbox_inches='tight', facecolor='white')
 
 fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)
 for i, (target, color) in enumerate(TARGETS):

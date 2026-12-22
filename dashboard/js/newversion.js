@@ -31,9 +31,11 @@ const FIGURES = [
       status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
       story: {
         en: ["The New version now counts every fire in every year (GEE script 45). The earlier versions counted, for each pixel, only the last fire before conversion and the first one after, and that created most of the rise seen just before conversion.",
-             "What stands is the drop after conversion, strong for both destinations. A short peak remains 1 to 2 years before conversion, much smaller than in the article. Use “Unit” to read the curves in hectares or as % of the converted area, and “Fires counted” to go back to the previous calculation."],
+             "What stands is the drop after conversion, strong for both destinations. A short peak remains 1 to 2 years before conversion, much smaller than in the article. Use “Unit” to read the curves in hectares or as % of the converted area, and “Fires counted” to go back to the previous calculation.",
+             "The bar options compare each year with land that was still far from conversion in the same calendar years. Measured this way, fire rises just before conversion, more for agriculture than for pasture, and then drops."],
         pt: ["A Nova versão agora conta todos os fogos em todos os anos (script 45 do GEE). As versões anteriores contavam, para cada pixel, só o último fogo antes da conversão e o primeiro depois, e isso criava a maior parte do aumento visto logo antes da conversão.",
-             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Resta um pico curto 1 a 2 anos antes da conversão, bem menor que o do artigo. Use “Unidade” para ler as curvas em hectares ou em % da área convertida, e “Fogos contados” para voltar ao cálculo anterior."],
+             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Resta um pico curto 1 a 2 anos antes da conversão, bem menor que o do artigo. Use “Unidade” para ler as curvas em hectares ou em % da área convertida, e “Fogos contados” para voltar ao cálculo anterior.",
+             "As opções em barras comparam cada ano com terras que ainda estavam longe da conversão nos mesmos anos de calendário. Medido assim, o fogo aumenta logo antes da conversão, mais para agricultura do que para pastagem, e depois cai."],
       } },
     { n: 5, card: 'fig5', consolidated: true,
       title: { en: 'Figure 5 · Fire trajectories by native vegetation type',

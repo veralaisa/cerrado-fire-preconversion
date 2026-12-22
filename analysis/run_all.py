@@ -65,8 +65,16 @@ OUTPUTS = [
          "title": "Table S1 · every fire counted, in hectares and % of the converted area (conversions 1986–2025)",
          "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (conversões 1986–2025)"},
     ]},
+    {"script": "n2g_same_year.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
+     "page": "new", "items": [
+        {"type": "table", "id": "tableSY-same-year-baseline", "figure": 4, "kind": "corrected",
+         "title": "Table S · fire before and after conversion against the same-year baseline (conversions 1986–2025)",
+         "title_pt": "Tabela S · fogo antes e depois da conversão em relação à linha de base do mesmo ano (conversões 1986–2025)"},
+    ]},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
+        {"type": "figure", "id": "fE4-boxes", "figure": 4, "kind": "complementary",
+         "title": "Figure 4 · distribution per year", "title_pt": "Figura 4 · distribuição por ano"},
         {"type": "figure", "id": "fE5-boxes-by-vegetation", "figure": 5, "kind": "complementary",
          "title": "Figure 5 · distribution per year", "title_pt": "Figura 5 · distribuição por ano"},
         {"type": "figure", "id": "fE5p-boxes-by-period", "figure": 5, "kind": "complementary",

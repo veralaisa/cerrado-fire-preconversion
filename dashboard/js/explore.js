@@ -515,7 +515,53 @@ function splitWindows(r) {
              t_post: post.map((i) => r.t[i]), post_m: post.map((i) => r.mean[i]), post_sd: post.map((i) => r.sd[i]) };
 }
 
-function figure4(dE, d, dF) {
+// Bar options of Figure 4: fire against the same-year baseline (analysis/n2g_same_year.py)
+const BASE_NOTE = X(' Baseline: land of the same native vegetation type and same destination that was still 6 to 15 years away from conversion, in the same calendar years. This removes the effect of years with more or less fire in the whole biome. Every fire is counted; all conversions of 1986–2025 that have a baseline in the same year.',
+    ' Linha de base: terra da mesma fitofisionomia e do mesmo destino que ainda estava a 6–15 anos da conversão, nos mesmos anos de calendário. Isso retira o efeito de anos com mais ou menos fogo em todo o bioma. Todos os fogos contam; todas as conversões de 1986–2025 que têm linha de base no mesmo ano.');
+function figure4Bars(dS, view) {
+    const change = view === 'change', t = [];
+    const L = { height: 540, hovermode: 'closest', barmode: 'overlay', bargap: change ? 0.15 : 0.28, annotations: [], shapes: [],
+        margin: { l: 85, r: 30, t: 95, b: 125 }, font: { family: FONT.family, size: 14, color: '#2f3437' }, separators: '.,',
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.24, font: { size: 13 } } };
+    const range = (r) => (r.from === r.to ? `${r.from}` : `${r.from} to ${r.to}`).replace(/-/g, '−');
+    TARGETS.forEach((tg, i) => {
+        const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
+        const rows = dS[tg][change ? 'years' : 'periods'], P = (a) => dS[tg].periods.find((r) => r.from === a);
+        const x = rows.map((r) => (change ? r.from : range(r)));
+        const groups = [
+            { name: 'Baseline period', color: rgba(C.native, 0.35), keep: (r) => r.to < -5, show: !i },
+            { name: '5 years before conversion', color: C.native, keep: (r) => r.from >= -5 && r.to < 0, show: !i },
+            { name: `Conversion year and after (${tg})`, color: C[tg], keep: (r) => r.from >= 0, show: true }];
+        for (const g of groups) {
+            const k = rows.map((r, j) => j).filter((j) => g.keep(rows[j])), R = k.map((j) => rows[j]);
+            t.push({ type: 'bar', name: g.name, legendgroup: g.name, showlegend: g.show, xaxis: xa, yaxis: ya, marker: { color: g.color },
+                x: k.map((j) => x[j]), y: R.map((r) => (change ? r.change : r.burned)),
+                ...(change ? { error_y: { type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#555', thickness: 1, width: 2 } } : {}),
+                customdata: R.map((r) => [range(r), r.burned, r.expected, `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}]`]),
+                hovertemplate: `t = %{customdata[0]}<br>${X('Burned', 'Queimado')}: %{customdata[1]:.2f}%/yr<br>${X('Baseline', 'Linha de base')}: %{customdata[2]:.2f}%/yr<br><b>%{customdata[3]}</b><extra></extra>` });
+        }
+        if (!change) {
+            t.push({ type: 'scatter', mode: 'markers', name: 'Same-year baseline', legendgroup: 'exp', showlegend: !i, x, y: rows.map((r) => r.expected), xaxis: xa, yaxis: ya, hoverinfo: 'skip',
+                marker: { symbol: 'line-ew', size: 34, line: { width: 2.5, color: '#000' } } });
+            rows.filter((r) => r.from >= -5).forEach((r) => L.annotations.push({ xref: xa, yref: ya, x: range(r), y: Math.max(r.burned, r.expected), yanchor: 'bottom', yshift: 5, showarrow: false,
+                text: `<b>${sg(r.change)}%</b>`, font: { size: 13, color: r.from < 0 ? C.native : '#2f3437' } }));
+        } else {
+            const yd = ya + ' domain', a = P(-5), b = P(1), txt = (r, s) => `<b>${s}: ${sg(r.change)}%</b><br>[${sg(r.lo)}, ${sg(r.hi)}]`;
+            L.shapes.push({ type: 'rect', xref: xa, yref: yd, x0: -5.5, x1: -0.5, y0: 0, y1: 1, fillcolor: rgba(C.native, 0.09), line: { width: 0 }, layer: 'below' },
+                { type: 'line', xref: xa, yref: ya, x0: -10.6, x1: 10.6, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
+            L.annotations.push({ xref: xa, yref: yd, x: -3, y: 0.985, yanchor: 'top', showarrow: false, font: { size: 12, color: C.native }, text: txt(a, '5 yr before') },
+                { xref: xa, yref: yd, x: 5.3, y: 0.985, yanchor: 'top', showarrow: false, font: { size: 12, color: '#2f3437' }, text: txt(b, '5 yr after') });
+        }
+        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: 'outside', tickangle: 0, title: '<b>Years relative to conversion (t = 0)</b>',
+            ...(change ? { range: [-10.6, 10.6], tickvals: [-10, -5, -2, 0, 2, 5, 10], ticktext: ['−10', '−5', '−2', '0', '2', '5', '10'] } : { type: 'category', tickfont: { size: 11 } }) };
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
+            title: `<b>${change ? 'Change from the baseline (%)' : 'Burned area (% of converted area/yr)'}</b>`, ...(change ? { range: [-90, 70], dtick: 20 } : { rangemode: 'tozero' }) };
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 15, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
+    });
+    return { traces: t, lay: layout(L) };
+}
+
+function figure4(dE, d, dF, dS) {
     const source = trajectorySources(dE, d, dF);
     const paper = T('As in the paper: (A) conversion to pasture, (B) conversion to agriculture. 5-year centered moving average of the mean burned area per year relative to conversion, band ±½ standard deviation across conversion cohorts. Dashed line: conversion (t = 0); dotted line: start of the 5-year pre-conversion window (t = −5).');
     const views = {
@@ -527,6 +573,15 @@ function figure4(dE, d, dF) {
             desc: (s) => X('Same panels, unsmoothed mean for each year relative to conversion.', 'Mesmos painéis, média sem suavização para cada ano relativo à conversão.') + (s.calc === 'every' ? X(' The bar at t = 0 is the conversion year.', ' A barra em t = 0 é o ano da conversão.') : X(' The gap at t = 0 is the conversion year (shown in Figure 3).', ' O vazio em t = 0 é o ano da conversão (mostrado na Figura 3).')) + curveNote(s),
             read: () => X('Each bar is one year relative to conversion; compare the green bars (before) with the coloured ones (conversion year and after).', 'Cada barra é um ano relativo à conversão; compare as barras verdes (antes) com as coloridas (ano da conversão e depois).') },
         overlay: { label: T('Pasture vs agriculture (normalized)'), desc: (s) => T('Both destinations on one axis, each scaled to its own maximum (100%), so the shape of the trajectories can be compared regardless of the very different areas. Solid: before conversion; dashed: after.') + curveNote(s) },
+        change: { legend: true, label: X('Bars: change from the baseline', 'Barras: mudança em relação à linha de base'),
+            desc: X('(A) conversion to pasture, (B) conversion to agriculture. How much more (above zero) or less (below zero) the land burned in each year relative to conversion, compared with the baseline. Lines on the bars: 95% confidence interval.', '(A) conversão para pastagem, (B) conversão para agricultura. Quanto a terra queimou a mais (acima de zero) ou a menos (abaixo de zero) em cada ano relativo à conversão, em comparação com a linha de base. Traços nas barras: intervalo de confiança de 95%.') + BASE_NOTE,
+            read: () => X('Dark green bars above zero = more fire than expected before conversion. The peak comes 1 year before conversion to pasture and 2 years before conversion to agriculture; from the conversion year on, fire falls well below the baseline. The light bars are part of the baseline itself, so they stay close to zero.', 'Barras verde-escuras acima de zero = mais fogo que o esperado antes da conversão. O pico vem 1 ano antes da conversão para pastagem e 2 anos antes da conversão para agricultura; a partir do ano da conversão, o fogo cai bem abaixo da linha de base. As barras claras fazem parte da própria linha de base, por isso ficam perto de zero.') },
+        periods: { legend: true, label: X('Bars by 5-year period', 'Barras por período de 5 anos'),
+            desc: X('(A) conversion to pasture, (B) conversion to agriculture. Share of the converted area burned per year in 5-year periods before and after conversion; the conversion year (0) is on its own. Black line: baseline. The % is the difference between the bar and the line.', '(A) conversão para pastagem, (B) conversão para agricultura. Parte da área convertida que queimou por ano em períodos de 5 anos antes e depois da conversão; o ano da conversão (0) fica separado. Traço preto: linha de base. A % é a diferença entre a barra e o traço.') + BASE_NOTE,
+            read: () => X('Compare each bar with its black line: above it, more fire than expected; below it, less.', 'Compare cada barra com o seu traço preto: acima dele, mais fogo que o esperado; abaixo, menos.') },
+        boxes: { image: 'figures/fE4-boxes.png', label: X('Distribution per year (as Ribeiro et al. 2024)', 'Distribuição por ano (como Ribeiro et al. 2024)'),
+            desc: X('Share of the converted area that burns in each year relative to conversion, every fire counted, all conversions of 1986–2025. Each box shows the spread among conversion years; the line is the share for all of them together. Same measure and layout as Ribeiro et al. (2024, Communications Earth & Environment), where each point is a 2.5-degree cell.', 'Parte da área convertida que queima em cada ano relativo à conversão, com todos os fogos contados e todas as conversões de 1986–2025. Cada caixa mostra a variação entre anos de conversão; a linha é a proporção de todos juntos. Mesma medida e mesmo desenho de Ribeiro et al. (2024, Communications Earth & Environment), em que cada ponto é uma célula de 2,5 graus.'),
+            read: () => X('Dashed line = conversion; dotted line = 5 years before. Look for the short peak just before conversion and the fall after it.', 'Linha tracejada = conversão; pontilhada = 5 anos antes. Procure o pico curto logo antes da conversão e a queda depois dela.') },
     };
     card({
         id: 'fig4', title: T('Figure 4 · Fire trajectories before and after conversion'),
@@ -534,11 +589,12 @@ function figure4(dE, d, dF) {
         views,
         controls: [
             unitCtrl(['band', 'bars', 'overlay']), calcCtrl(['band', 'bars', 'overlay']),
-            { key: 'w', label: T('Smoothing'), options: [['5', T('5-yr moving average (paper)')], ['3', T('3-yr')], ['1', T('None')]], when: (s) => s.calc === 'nearest' && s.view !== 'bars' },
+            { key: 'w', label: T('Smoothing'), options: [['5', T('5-yr moving average (paper)')], ['3', T('3-yr')], ['1', T('None')]], when: (s) => s.calc === 'nearest' && ['band', 'overlay'].includes(s.view) },
             { key: 'yscale', label: T('Y scale'), options: [['own', T('Own scale in (A) and (B)')], ['same', T('Same scale in (A) and (B)')]], when: ['band', 'bars'] },
             { key: 'ylog', label: T('Y axis'), options: [['linear', T('Linear')], ['log', T('Log')]], when: ['band', 'bars'] },
         ],
         render(s) {
+            if (s.view === 'change' || s.view === 'periods') return figure4Bars(dS, s.view);
             const w = Number(s.w), t = [];
             const view = s.view, isF = s.unit === 'frac', { hf } = UNIT[s.unit];
             const { series, bands, decor, windowLabels, R, every, ticks } = source(s);
@@ -1145,10 +1201,10 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [fE, fArt, f3, f46, f9, fC, f7] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig4-6'), getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null), getJSON('figC'), getJSON('figB7')]);
+    const [fE, fArt, f3, f46, f9, fC, f7, fS] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig4-6'), getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null), getJSON('figC'), getJSON('figB7'), getJSON('fig4-same-year')]);
     keyMessages(fE, fArt);
     figure3(f3);
-    figure4(fE, f46, fC);
+    figure4(fE, f46, fC, fS);
     figure5(fE, f46, fC);
     figure6(fE, f46, fC);
     figure7(f7);
