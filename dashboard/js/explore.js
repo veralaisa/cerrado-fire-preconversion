@@ -725,6 +725,7 @@ function figure9(d) {
                 return [a - p, b + p];
             };
             const range = [span(['pre', 'post']), span(['delta'])];
+            range[0][1] += 7; // room for the legend above the peak
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
                 const k = r * 2 + c + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, lg = 'legend' + (c ? 2 : '');
                 const add = (q, color, name, show) => t.push(...band(idx, q.c, q.lo, q.hi, color, name, { alpha: 0.18, width: 2.6, xaxis: xa, yaxis: ya, hf: r ? '+.1f' : '.1f', showlegend: show })
@@ -733,15 +734,15 @@ function figure9(d) {
                     L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: 1, x1: 12, y0: 0, y1: 0, line: { color: '#333', width: 1 }, layer: 'below' });
                     add(all[c].delta, C[tg], X('Post minus pre', 'Depois menos antes'), false);
                 } else {
-                    add(all[c].pre, C.native, X('Pre conversion (native vegetation)', 'Pré-conversão (vegetação nativa)'), true);
-                    add(all[c].post, C[tg], `${X('Post conversion', 'Pós-conversão')} (${T(cap(tg)).toLowerCase()})`, true);
+                    add(all[c].pre, C.native, X('Pre conversion', 'Pré-conversão'), true);
+                    add(all[c].post, C[tg], X('Post conversion', 'Pós-conversão'), true);
                     L[lg] = { x: cols[c][0] + 0.01, y: yd[1], xanchor: 'left', yanchor: 'top', orientation: 'v', bgcolor: 'rgba(255,255,255,0.8)', bordercolor: '#ccc', borderwidth: 1, font: { size: 11.5 } };
                 }
                 const axis = { showgrid: false, linecolor: '#000', ticks: 'outside', zeroline: false, tickfont: { size: 12 } };
-                L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: [1, 12], tickvals: idx, ticktext: M, tickangle: 0, title: r ? axisTitle(T('Month')) : '' };
+                L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: [1, 12], tickvals: idx, ticktext: M, tickangle: 'auto', autotickangles: [0, -45, -90], title: r ? axisTitle(T('Month')) : '' };
                 L['yaxis' + sx] = { ...axis, domain: yd, anchor: xa, range: range[r],
                     title: c ? '' : axisTitle(r ? X('Monthly share difference<br>(post minus pre, %)', 'Diferença da proporção mensal<br>(depois menos antes, %)') : X('Monthly share of<br>annual burned area (%)', 'Proporção mensal da<br>área queimada anual (%)')) };
-                text(cols[c][0], yd[1] + 0.012, `<b>(${'ABCD'[k - 1]})</b> ${tg === 'pasture' ? X('Native vegetation converted to pasture', 'Vegetação nativa convertida em pastagem') : X('Native vegetation converted to agriculture', 'Vegetação nativa convertida em agricultura')}`, 13, { xanchor: 'left' });
+                text(cols[c][0], yd[1] + 0.012, `<b>(${'ABCD'[k - 1]})</b> ${X('Native vegetation to', 'Vegetação nativa →')} ${T(cap(tg)).toLowerCase()}`, 13, { xanchor: 'left' });
             }));
             text(0.5, 0.985, `<b>${X('Normalized seasonality within converted pixels', 'Sazonalidade normalizada nos pixels convertidos')}</b>`, 15, { xanchor: 'center' });
             text(0.5, 0.41, `<b>${X('Change in normalized seasonality within converted pixels', 'Mudança na sazonalidade normalizada nos pixels convertidos')}</b>`, 15, { xanchor: 'center' });
