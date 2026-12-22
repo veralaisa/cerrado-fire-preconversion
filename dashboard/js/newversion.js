@@ -152,12 +152,12 @@ async function build(root, manifest) {
         lulcTable()));
     tablesSec.append(el('div', { id: 'table2-conversion-fire-year0' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (Year0) in the Cerrado (1987–2024).',
-            pt: 'Tabela 2. Resumo da conversão da vegetação nativa em pastagem e agricultura e do fogo no ano da conversão (Year0) no Cerrado (1987–2024).' })),
+            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (Year0) in the Cerrado (1986–2025).',
+            pt: 'Tabela 2. Resumo da conversão da vegetação nativa em pastagem e agricultura e do fogo no ano da conversão (Year0) no Cerrado (1986–2025).' })),
         el('div', {}, await table('table2-conversion-fire-year0'),
             el('p', { class: 'source' }, L({
-                en: '* Total area burned in the conversion year divided by the total area converted. Converted area adds up all conversion events, so a pixel converted more than once is counted each time. Conversions of 1986 and 2025 are left out because the first and last maps of the series are affected by the MapBiomas temporal filters. Trends: linear regression over the 38 conversion years; SD: standard deviation among years.',
-                pt: '* Área total queimada no ano da conversão dividida pela área total convertida. A área convertida soma todos os eventos de conversão, então um pixel convertido mais de uma vez conta a cada vez. As conversões de 1986 e 2025 ficam fora porque o primeiro e o último mapa da série sofrem efeito dos filtros temporais do MapBiomas. Tendências: regressão linear sobre os 38 anos de conversão; SD: desvio-padrão entre os anos.' })))));
+                en: '* Total area burned in the conversion year divided by the total area converted. Converted area adds up all conversion events, so a pixel converted more than once is counted each time. Trends: linear regression over the 40 conversion years; SD: standard deviation among years.',
+                pt: '* Área total queimada no ano da conversão dividida pela área total convertida. A área convertida soma todos os eventos de conversão, então um pixel convertido mais de uma vez conta a cada vez. Tendências: regressão linear sobre os 40 anos de conversão; SD: desvio-padrão entre os anos.' })))));
     for (const nb of owned) {
         for (const it of nb.items.filter((x) => x.type === 'table' && x.id !== 'table2-conversion-fire-year0')) {
             if (nb.status !== 'ok') { tablesSec.append(pending(nb)); break; }
