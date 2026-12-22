@@ -212,9 +212,9 @@ All scripts identify transitions from 4 formations:
 
 ---
 
-## v3 scripts (all fires, fire rate)
+## v3 scripts (`gee/v3/`)
 
-These two scripts come from the v3 chain (local numbering kept, so "script 45" in `analysis/paper_*.py` points here). They read the transition masks and fire metrics above and only write new CSVs to Drive (suffix `-v3`); no asset is created or changed.
+The folder `gee/v3/` holds the full v3 chain of Earth Engine scripts, with their own numbering (first digit = stage) and a README in Portuguese with the run order and status of each script. Stages: 10–15 transition masks, 20–23 annual converted area, 30–33 per-pixel fire metrics, 40–41 trajectory CSVs, 45 burned area in every year, 54 hexagon fire rate. Scripts 20–41 are unchanged copies of v2; 10–15 only gained a version header (and a `bounds()` syntax fix in 10–11), with no re-export. Scripts 45 and 54 are new; "script 45" in `analysis/paper_*.py` points to `gee/v3/45_*`. They read the transition masks and fire metrics and only write new CSVs to Drive (suffix `-v3`); no asset is created or changed.
 
 | # | Name | Output | Function |
 |---|------|--------|----------|
