@@ -50,9 +50,9 @@ const FIGURES = [
                pt: 'Figura 6 · Intensificação do fogo antes da conversão' },
       status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
       story: {
-        en: ["With every fire counted, the increase before conversion remains in Forest and is small or absent elsewhere. The baseline is now 10 to 6 years before conversion, observed for the same groups as the other windows.",
+        en: ["With every fire counted, the increase before conversion remains in Forest and does not appear in the biome as a whole. The windows are those of the article (baseline: 6 or more years before), with all conversions of 1986–2025; each comparison uses those with data in both windows.",
              "“Compare” also shows the 5 years after conversion against the 5 years before, where the change is largest. The intervals resample blocks of consecutive conversion years; “ns” means that the 95% interval includes zero."],
-        pt: ["Com todos os fogos contados, o aumento antes da conversão permanece na Floresta e é pequeno ou inexistente nas outras fitofisionomias. A linha de base agora são os 10 a 6 anos antes da conversão, observados nos mesmos grupos das outras janelas.",
+        pt: ["Com todos os fogos contados, o aumento antes da conversão permanece na Floresta e não aparece no bioma como um todo. As janelas são as do artigo (linha de base: 6 anos antes ou mais), com todas as conversões de 1986–2025; cada comparação usa as que têm dado nas duas janelas.",
              "“Comparar” também mostra os 5 anos depois da conversão contra os 5 anos antes, onde a mudança é maior. Os intervalos reamostram blocos de anos de conversão consecutivos; “ns” quer dizer que o intervalo de 95% inclui o zero."],
       } },
     { n: 7, card: 'fig7', consolidated: true,

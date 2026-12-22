@@ -56,8 +56,8 @@ OUTPUTS = [
     {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "table", "id": "tableSE-every-fire", "figure": 6, "kind": "corrected",
-         "title": "Table S1 · every fire counted, in hectares and % of the converted area (groups 1995–2015)",
-         "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (grupos 1995–2015)"},
+         "title": "Table S1 · every fire counted, in hectares and % of the converted area (conversions 1986–2025)",
+         "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (conversões 1986–2025)"},
     ]},
     {"script": "n2b_corrected.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
