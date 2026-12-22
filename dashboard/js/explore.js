@@ -537,7 +537,7 @@ function figure4(dE, d, dF) {
             const view = s.view, isF = s.unit === 'frac', { hf } = UNIT[s.unit];
             const { series, bands, decor, windowLabels, R, every, ticks } = source(s);
             const xr = every ? [-10.6, 10.6] : [-40, 40];
-            const yTitle = T(isF ? 'Burned fraction (% of converted area per year)' : 'Mean annual burned area (ha/year)');
+            const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
             if (view === 'overlay') {
                 for (const k of TARGETS) {
                     const r = series(k, 'All', w);
@@ -610,7 +610,7 @@ function figure5(dE, d, dF) {
             const view = s.view, isF = s.unit === 'frac', { un, d, hf } = UNIT[s.unit];
             const { series, bands, decor, windowLabels, R, every, fewTicks } = source(s);
             const xr = every ? [-10.4, 10.4] : [-40, 40];
-            const yTitle = T(isF ? 'Burned fraction (% of converted area per year)' : 'Mean annual burned area (ha/year)');
+            const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
             if (view === 'small') {
                 const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
                 const rowDom = [[0.58, 1], [0, 0.42]];
@@ -729,7 +729,7 @@ function figure6(dE, d, dF) {
             const wB = every ? 't −10 to −6' : 't ≤ −6';
             const nA = after ? 'Pre-conversion' : 'Historical baseline', nB = after ? 'Post-conversion' : 'Pre-conversion';
             const NA = after ? 'Pre-conversion (t −5 to −1)' : `Historical baseline (${wB})`, NB = after ? 'Post-conversion (t 1 to 5)' : 'Pre-conversion (t −5 to −1)';
-            const fv = (v) => fmt(v, nd);
+            const fv = (v) => fmt(v, nd), changeLabel = X('Change', 'Mudança');
             const axT = s.unit === 'frac' ? T('Burned fraction (% of converted area per year)') : T('Mean burned area (ha/year)');
             const get = (cls, tg) => {
                 const r = inc[`${cls}|${cap(tg)}`];
@@ -779,7 +779,7 @@ function figure6(dE, d, dF) {
                                              text: `<b>${sg(r.Increase)}%</b>${r.sig ? '' : '<span style="font-size:10px;color:#888"> ns</span>'}` });
                     });
                     L.annotations.push({ xref: 'paper', yref: 'paper', x: (i ? 0.95 : 0.41), y: 1.02, xanchor: 'left', showarrow: false,
-                                         font: { size: 10, color: '#666' }, text: X('Change', 'Mudança') });
+                                         font: { size: 10, color: '#666' }, text: changeLabel });
                     L[i ? 'xaxis2' : 'xaxis'] = { domain: i ? [0.54, 0.93] : [0, 0.39], anchor: ya, range: [0, Math.max(...p, ...b) * 1.45], title: axT,
                         showgrid: true, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', separatethousands: true, exponentformat: 'none', nticks: 4 };
                     L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, autorange: 'reversed', showgrid: false, linecolor: '#555', ticks: '', showticklabels: !i,
@@ -820,7 +820,7 @@ function figure6(dE, d, dF) {
                         showticklabels: !i, showgrid: false, showline: false, ticks: '', tickfont: { size: 13 }, zeroline: false };
                     L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], y: 1.1, xanchor: 'left', showarrow: false, font: { size: 15 },
                                          text: `<span style="color:${C[tg]}">▌</span><b>To ${tg}</b>` },
-                                       { xref: 'paper', yref: 'paper', x: dom[1] + 0.015, y: 1.03, xanchor: 'left', showarrow: false, font: { size: 11, color: '#666' }, text: X('Change', 'Mudança') });
+                                       { xref: 'paper', yref: 'paper', x: dom[1] + 0.015, y: 1.03, xanchor: 'left', showarrow: false, font: { size: 11, color: '#666' }, text: changeLabel });
                 });
                 L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, y: -0.27, xanchor: 'center', showarrow: false, font: { size: 12 },
                                      text: `○ ${NA}  →  ● ${NB}, mean ${un}` });
@@ -831,7 +831,8 @@ function figure6(dE, d, dF) {
                     const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.53, 0.78] : [0, 0.25];
                     // label positions at the line ends, pushed apart so they do not overlap
                     const lg = s.ylog === 'log', ends = ORDER.map((c) => s1[`${c}|${cap(tg)}`][KB]);
-                    const pos = ends.map((v) => (lg ? Math.log10(v) : v)), span = Math.max(...pos) - Math.min(...pos, lg ? 1 : 0), gapY = span * 0.075;
+                    const pos = ends.map((v) => (lg ? Math.log10(v) : v)), shared = TARGETS.flatMap((g) => ORDER.flatMap((c) => [KA, KB].map((q) => s1[`${c}|${cap(g)}`][q]))).map((v) => (lg ? Math.log10(v) : v)),
+                          gapY = (Math.max(...shared) - (lg ? Math.min(...shared) : 0)) * 0.055; // both panels share the y axis
                     const ord = pos.map((v, k) => k).sort((a2, b2) => pos[b2] - pos[a2]), ly = pos.slice();
                     ord.forEach((k, j) => { if (j && ly[ord[j - 1]] - ly[k] < gapY) ly[k] = ly[ord[j - 1]] - gapY; });
                     ORDER.forEach((c, k) => {
