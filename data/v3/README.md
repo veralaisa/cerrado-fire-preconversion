@@ -1,6 +1,6 @@
 # data/v3
 
-CSV exports of the v3 Earth Engine scripts ([`gee/v3/`](../../gee/v3)). Upload files here with the names unchanged, as they come from the Google Drive folder `cerrado-estatisticas`.
+CSV exports of the v3 Earth Engine scripts ([`gee/v3/`](../../gee/v3)). Upload files here with the names unchanged, as they come from the Google Drive folder `cerrado-estatisticas`. The GitHub website refuses files over 25 MB; push those with git (limit 100 MB).
 
 ## 1. Files
 
@@ -9,7 +9,7 @@ CSV exports of the v3 Earth Engine scripts ([`gee/v3/`](../../gee/v3)). Upload f
 | 45 | `csv-annual-burned-4origens-NatToPast-{origin}-Col11-v3.csv` (4 files) | 40 | received |
 | 45 | `csv-annual-burned-4origens-NatToAgr-{origin}-Col11-v3.csv` (4 files) | 40 | received |
 | 54 | `csv-period-hex-NatToAgri-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 71,671 | received |
-| 54 | `csv-period-hex-NatToPast-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | – | **missing** |
+| 54 | `csv-period-hex-NatToPast-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 124,891 | received |
 
 `{origin}`: `Formacao_Florestal`, `Formacao_Savanica`, `Formacao_Campestre`, `Campo_Alagado`.
 
@@ -63,4 +63,11 @@ Relative year: `t = calendar year − year_to`. Burned share: `burned_YEAR_ha / 
 
 The two flagged differences are 63.5 ha of 1,011,786 ha (2024 group, 0.006%) and 63.8 ha of 707,087 ha (1988 group, 0.009%). They are consistent with rounding: the fire-count CSVs store whole hectares per number of fires, and the check multiplies them by the count. The script still exits with an error because its tolerance is absolute (60 ha).
 
-The script-54 file has not been validated.
+**Script 54** (totals over all hexagons against the script-45 files, checked by hand on 2026-12-22; not part of `paper_validate.py`):
+
+| Total | Pasture: hexagons | Script 45 | Difference | Agriculture: hexagons | Script 45 | Difference |
+|---|---|---|---|---|---|---|
+| Converted area (ha) | 49,913,941 | 49,974,057 | −0.12% | 5,212,854 | 5,214,905 | −0.04% |
+| Burned in the conversion year (ha) | 1,509,573 | 1,510,271 | −0.05% | 241,452 | 241,557 | −0.04% |
+
+No repeated hexagon `id`; rates are between 0 and 1. `mean_rate_after` is empty in 787 (pasture) and 568 (agriculture) hexagons, `mean_rate_norm` in 6,039 and 16,154.
