@@ -209,3 +209,14 @@ All scripts identify transitions from 4 formations:
 ## Utility: geometries for the maps
 
 `15_export-geometrias-geojson.js` exports the Cerrado limit, the states and the 20-km hexagons as GeoJSON to Google Drive. Put the three files in `data/geo/` so the dashboard can draw the hexagon maps (`analysis/n5_hex_maps.py`). This script is not part of the v1.0 processing chain.
+
+---
+
+## v3 scripts (all fires, fire rate)
+
+These two scripts come from the v3 chain (local numbering kept, so "script 45" in `analysis/paper_*.py` points here). They read the transition masks and fire metrics above and only write new CSVs to Drive (suffix `-v3`); no asset is created or changed.
+
+| # | Name | Output | Function |
+|---|------|--------|----------|
+| 45 | `45_csv-area-queimada-anual_4origens.js` | 8 CSVs → Drive (`csv-annual-burned-4origens-{NatToPast\|NatToAgr}-{origin}-Col11-v3`) | Burned area in **every** year 1985–2025 per origin, destination and conversion year (one row per conversion year: `converted_ha`, `burned_1985_ha` … `burned_2025_ha`). Each pixel counts in every year it burned, replacing the "nearest fire" reading of scripts 07–08 as the source of Figures 4–6. Modes: `CONSOLE` (quick check), `TESTE` (2005 only, with a reference table in the header), `COMPLETO`. |
+| 54 | `54_hexagonos-4origens_periodo-taxa-geometria-real.js` | 2 CSVs → Drive (`csv-period-hex-{NatToPast\|NatToAgri}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3`) | Hexagon maps for 1986–2025, replacing scripts 09–10: reduces over the real hexagon geometry (not its bounding box, which inflated areas by ~33%), uses the annual fire rate (years with fire ÷ years observed, before and after) instead of fire counts, and keeps converted pixels that never burned as 0. Output: `mean_rate_before`, `mean_rate_after`, `mean_rate_diff`, `mean_rate_norm`. |
