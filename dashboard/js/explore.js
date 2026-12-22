@@ -11,6 +11,7 @@ const PAPER_COLORS = {
     fig4:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig5:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig6:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
+    fig7:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figures 4-6
     fig9:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 4
 };
 let C = PAPER_COLORS.fig4;
@@ -1103,7 +1104,7 @@ function figure9(d) {
         ],
         render(s) {
             if (PAIRED.includes(s.view)) return panels(s);
-            const r = single(s);
+            const r = single({ ...s, target: 'pasture' });
             return { traces: r.t, lay: layout(r.L) };
         },
     });
