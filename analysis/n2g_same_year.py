@@ -24,41 +24,17 @@ import numpy as np
 import pandas as pd
 
 from common import MISSING_DATA, save_json, save_table
-from paper_common import COHORTS, LBL, ORIGINS, TARGETS, YEARS, annual_missing, boot_index, load_annual
+from paper_common import LBL, ORIGINS, TARGETS, annual_missing, load_annual
 
 if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
     sys.exit(MISSING_DATA)
 
-BASE = (-15, -6)
+from same_year import sums
+
 SINGLE = [(t, t) for t in range(-10, 11)]
 WINDOWS = {'pre': (-5, -1), 'pre3': (-3, -1), 'post': (1, 5)}      # Figure 6
 PERIODS = [(-15, -11), (-10, -6), (-5, -1), (0, 0), (1, 5), (6, 10), (11, 15)]
-T = YEARS[None, :] - COHORTS[:, None]                       # conversion year x calendar year
-n = len(COHORTS)
-DRAWS = np.vstack([np.ones(n), [np.bincount(i, minlength=n) for i in boot_index(n)]])      # row 0 = data
-
-
-def sums(B, A, windows):
-    """Burned, expected and exposed area of each window, for every draw."""
-    is_base = ((T >= BASE[0]) & (T <= BASE[1])).astype(float)
-    parts = []
-    for m in np.array_split(DRAWS, 16):
-        num = np.einsum('rc,cy,ocy->roy', m, is_base, B, optimize=True)
-        den = np.einsum('rc,cy,oc->roy', m, is_base, A, optimize=True)
-        ok = den > 0
-        rate = np.divide(num, den, out=np.zeros_like(num), where=ok)
-        rows = []
-        for a, b in windows:
-            w = ((T >= a) & (T <= b)).astype(float)
-            rows.append([np.einsum('rc,cy,ocy,roy->r', m, w, B, ok * 1., optimize=True),
-                         np.einsum('rc,cy,oc,roy->r', m, w, A, rate, optimize=True),
-                         np.einsum('rc,cy,oc,roy->r', m, w, A, ok * 1., optimize=True),
-                         np.einsum('rc,cy,ry->r', m, w, ok.any(1) * 1., optimize=True)])
-        parts.append(np.array(rows))
-    return np.concatenate(parts, axis=2)                     # window x (burned, expected, area, group-years) x draw
-
-
 def by_type(B, A):
     """Figure 6: each window for all native vegetation and for each type, in % and in ha per year."""
     res = {k: {} for k in WINDOWS}
