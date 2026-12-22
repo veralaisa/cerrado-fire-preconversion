@@ -241,7 +241,7 @@ function card({ id, title, intro, controls, views, render }) {
     };
     bar.addEventListener('change', update);
     dl.addEventListener('click', () => (views[state.view].image ? window.open(views[state.view].image, '_blank') : Plotly.downloadImage(plot, { format: 'png', scale: 4, filename: `${id}-${state.view}`,
-        width: plot.clientWidth, height: plot.clientHeight })));
+        width: Math.max(plot.clientWidth, 900), height: plot.clientHeight })));
     update();
 }
 function select(label, options, state, key, when) {
