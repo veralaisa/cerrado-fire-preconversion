@@ -150,14 +150,16 @@ async function build(root, manifest) {
             en: 'Table 1. Land-use and land-cover (LULC) aggregation framework for biome-wide and physiognomy-stratified analyses (MapBiomas Collection 11).',
             pt: 'Tabela 1. Estrutura de agregação de uso e cobertura da terra (LULC) para análises por bioma e por fitofisionomia (MapBiomas Coleção 11).' })),
         lulcTable()));
-    tablesSec.append(el('div', { id: 'table1-summary-transitions-fire' },
+    tablesSec.append(el('div', { id: 'table2-conversion-fire-year0' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the transition year (Year0) in the Cerrado (1986–2025).',
-            pt: 'Tabela 2. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)' })),
-        el('div', {}, await table('table1-summary-transitions-fire'),
-            el('p', { class: 'source' }, '* Burning proportion (%) refers to the percentage of the total area converted from native vegetation that experienced burning during the transition year (Year0).'))));
+            en: 'Table 2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (Year0) in the Cerrado (1986–2025).',
+            pt: 'Tabela 2. Resumo da conversão da vegetação nativa em pastagem e agricultura e do fogo no ano da conversão (Year0) no Cerrado (1986–2025).' })),
+        el('div', {}, await table('table2-conversion-fire-year0'),
+            el('p', { class: 'source' }, L({
+                en: '* Total area burned in the conversion year divided by the total area converted. Converted area adds up all conversion events, so a pixel converted more than once is counted each time. Trends: linear regression over the 40 conversion years; SD: standard deviation among years.',
+                pt: '* Área total queimada no ano da conversão dividida pela área total convertida. A área convertida soma todos os eventos de conversão, então um pixel convertido mais de uma vez conta a cada vez. Tendências: regressão linear sobre os 40 anos de conversão; SD: desvio-padrão entre os anos.' })))));
     for (const nb of owned) {
-        for (const it of nb.items.filter((x) => x.type === 'table')) {
+        for (const it of nb.items.filter((x) => x.type === 'table' && x.id !== 'table2-conversion-fire-year0')) {
             if (nb.status !== 'ok') { tablesSec.append(pending(nb)); break; }
             tablesSec.append(el('div', { id: it.id }, el('p', { class: 'fig-label' }, itemTitle(it)), await table(it.id)));
         }
