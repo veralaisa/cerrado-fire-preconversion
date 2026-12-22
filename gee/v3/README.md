@@ -7,8 +7,9 @@ O primeiro dígito é a etapa; o número indica a ordem de execução.
 
 | Rodar? | Arquivo | Por quê |
 |---|---|---|
-| **RODAR 1º** | `45_csv-area-queimada-anual_4origens.js` | Área queimada em todos os anos: fonte das Figuras 4, 5 e 6. Já está em `MODO = 'COMPLETO'` (8 tasks). Amostra conferida no Console em 2026-12-21. |
-| **RODAR 2º** | `54_hexagonos-4origens_periodo-taxa-geometria-real.js` | Hexágonos da Figura 8. Já está em `TESTE = false` (2 tasks: pastagem e agricultura, nativa geral). Teste de 3 hexágonos conferido em 2026-12-21. |
+| **RODAR 1º** | `46_csv-area-queimada-anual_primeira-conversao.js` | Igual ao 45, só com a primeira conversão de cada pixel e conversão que permanece. Começar em `MODO = 'CONSOLE'`, depois `'TESTE'`, depois `'COMPLETO'` (8 tasks). Ainda não rodado. |
+| **RODAR 2º** | `47_csv-area-queimada-anual_nativa-nunca-convertida.js` | Controle: fogo por ano na vegetação nativa que nunca foi convertida (4 tasks). Ainda não rodado. |
+| Já rodado | `45`, `54` | CSVs em `data/v3/`. Consideram qualquer conversão, não só a primeira. |
 | Não rodar | `10`–`15` | Assets de transição já existem. |
 | Não rodar | `20`–`23` | Só revisar o código (B1). |
 | Não rodar | `30`–`33` | Assets de métricas já existem; só revisar o código (B2). Gravam com `overwrite: true`. |
@@ -18,6 +19,7 @@ O primeiro dígito é a etapa; o número indica a ordem de execução.
 - Os arquivos `20` a `41` são cópias da v2. Não foram editados.
 - Os arquivos `10` a `15` têm cabeçalho de registro (v3) e, nos `10` e `11`, correção de sintaxe (`bounds()`). Lógica e assets não mudaram; nada foi reexportado.
 - O arquivo `45` é novo (2026-12-21).
+- Os arquivos `46` e `47` são novos (2026-12-22): primeira conversão estável e controle não convertido.
 - O arquivo `54` (antigo `01`) é novo, renomeado em 2026-12-21 para ficar na etapa a que pertence.
 - Removidos da v3 em 2026-12-21: `42`, `43` (substituídos pelo `45`), `50`–`53` (substituídos pelo `54`) e `44` (teste cumprido). As cópias de `42`, `43` e `50`–`53` continuam nas pastas `v2_*`, para a versão do manuscrito seguir reproduzível. O `44` está no histórico do git.
 
@@ -34,8 +36,10 @@ O primeiro dígito é a etapa; o número indica a ordem de execução.
 | 3 Métricas por pixel | `30`, `31` | Métricas de fogo por pixel, Nativa geral | Mantido (v2). Bandas `freq_*` não normalizadas |
 | 3 Métricas por pixel | `32`, `33` | Métricas de fogo por pixel, 4 origens | Mantido (v2). Bandas `freq_*` não normalizadas |
 | 4 Trajetórias (CSV) | `40`, `41` | Área por ano do fogo mais próximo, Nativa geral | Mantido (v2). Usar só as colunas `freq_*` (Figura 7) |
-| 4 Trajetórias (CSV) | `45_csv-area-queimada-anual_4origens.js` | Área queimada em todos os anos, 4 origens × 2 destinos | Novo; rodar o teste |
-| 5 Hexágonos (v3) | `54_hexagonos-4origens_periodo-taxa-geometria-real.js` | Geometria real, taxa por ano observado, inclui pixels sem fogo; nativa geral e 4 origens | Reescrito em 2026-12-21; rodar o teste |
+| 4 Trajetórias (CSV) | `45_csv-area-queimada-anual_4origens.js` | Área queimada em todos os anos, 4 origens × 2 destinos | Rodado; CSVs em `data/v3/` |
+| 4 Trajetórias (CSV) | `46_csv-area-queimada-anual_primeira-conversao.js` | Como o 45, só primeira conversão estável | Novo; rodar o teste |
+| 4 Trajetórias (CSV) | `47_csv-area-queimada-anual_nativa-nunca-convertida.js` | Controle: nativa nunca convertida | Novo; rodar o teste |
+| 5 Hexágonos (v3) | `54_hexagonos-4origens_periodo-taxa-geometria-real.js` | Geometria real, taxa por ano observado, inclui pixels sem fogo; nativa geral e 4 origens | Rodado; CSVs em `data/v3/` |
 
 ## Ordem de execução
 1. `10`–`15` (transições). Os assets já existem; não precisa reexportar, salvo mudança na legenda.
