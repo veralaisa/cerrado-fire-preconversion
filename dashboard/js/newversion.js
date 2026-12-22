@@ -31,9 +31,9 @@ const FIGURES = [
       status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
       story: {
         en: ["The New version now counts every fire in every year (GEE script 45). The earlier versions counted, for each pixel, only the last fire before conversion and the first one after, and that created most of the rise seen just before conversion.",
-             "What stands is the drop after conversion, strong for both destinations. Use “Unit” to read the curves in hectares or as % of the converted area, and “Fires counted” to go back to the previous calculation."],
+             "What stands is the drop after conversion, strong for both destinations. A short peak remains 1 to 2 years before conversion, much smaller than in the article. Use “Unit” to read the curves in hectares or as % of the converted area, and “Fires counted” to go back to the previous calculation."],
         pt: ["A Nova versão agora conta todos os fogos em todos os anos (script 45 do GEE). As versões anteriores contavam, para cada pixel, só o último fogo antes da conversão e o primeiro depois, e isso criava a maior parte do aumento visto logo antes da conversão.",
-             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Use “Unidade” para ler as curvas em hectares ou em % da área convertida, e “Fogos contados” para voltar ao cálculo anterior."],
+             "O que se mantém é a queda depois da conversão, forte nos dois destinos. Resta um pico curto 1 a 2 anos antes da conversão, bem menor que o do artigo. Use “Unidade” para ler as curvas em hectares ou em % da área convertida, e “Fogos contados” para voltar ao cálculo anterior."],
       } },
     { n: 5, card: 'fig5', consolidated: true,
       title: { en: 'Figure 5 · Fire trajectories by native vegetation type',

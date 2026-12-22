@@ -229,10 +229,11 @@ function card({ id, title, intro, controls, views, render }) {
         }
         C = PAPER_COLORS[id];
         if (views[state.view].image) {
-            plot.innerHTML = '';
+            Plotly.purge(plot); plot.innerHTML = '';
             plot.append(el('img', { src: views[state.view].image, alt: id, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }));
             return;
         }
+        if (plot.querySelector(':scope > img')) plot.innerHTML = '';
         const { traces, lay } = render(state);
         draw(plot, traces, views[state.view].legend ? lay : directLabels(traces, lay), `${id}-${state.view}`);
     };
@@ -483,7 +484,7 @@ function trajectoryTools(d, R = 40, hf = ',.0f') {
     function windowLabels(xa, ya, post, postText) {
         const yd = ya + ' domain';
         return [
-            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Pre-conversion')}</b>`, showarrow: false, font: { size: 11, color: C.native } },
+            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Pre-conversion')}</b>`, showarrow: false, bgcolor: 'rgba(255,255,255,0.75)', font: { size: 11, color: C.native } },
             { xref: xa, yref: yd, x: R / 2, y: 0.97, text: `<b>${postText}</b>`, showarrow: false, font: { size: 11, color: post } },
         ];
     }
@@ -514,7 +515,7 @@ function figure4(dE, d, dF) {
     const views = {
         band: { legend: true, label: X('Trajectory, as in the paper', 'Trajetória, como no artigo'),
             desc: (s) => (s.calc === 'every' ? X('(A) conversion to pasture, (B) conversion to agriculture. Mean burned area in each year relative to conversion, without smoothing; band: 95% confidence interval (block bootstrap over conversion years). Dashed line: conversion (t = 0); dotted line: t = −5.', '(A) conversão para pastagem, (B) conversão para agricultura. Área queimada média em cada ano relativo à conversão, sem suavização; faixa: intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). Linha tracejada: conversão (t = 0); pontilhada: t = −5.') : paper) + noteOf(s),
-            read: (s) => (s.calc === 'every' ? X('Left of the dashed line = before conversion, right = after. The level before conversion changes little; the clear change is the drop from t = 0 onwards, much deeper in (B) agriculture.', 'À esquerda da linha tracejada = antes da conversão; à direita = depois. O nível antes da conversão muda pouco; a mudança clara é a queda a partir de t = 0, bem maior em (B) agricultura.')
+            read: (s) => (s.calc === 'every' ? X('Left of the dashed line = before conversion, right = after. A short peak appears 1 to 2 years before conversion, but the mean of the 5 years before is close to that of the years before them; the clear change is the drop from t = 0 onwards, deeper in (B) agriculture.', 'À esquerda da linha tracejada = antes da conversão; à direita = depois. Há um pico curto 1 a 2 anos antes da conversão, mas a média dos 5 anos antes é próxima da média dos anos anteriores a eles; a mudança clara é a queda a partir de t = 0, maior em (B) agricultura.')
                 : X('The rise next to t = 0 comes largely from counting one fire per pixel; compare it with “Every fire”.', 'A subida perto de t = 0 vem em grande parte de contar um só fogo por pixel; compare com “Todos os fogos”.')) },
         bars: { legend: true, label: T('Bars per year'),
             desc: (s) => X('Same panels, unsmoothed mean for each year relative to conversion.', 'Mesmos painéis, média sem suavização para cada ano relativo à conversão.') + (s.calc === 'every' ? X(' The bar at t = 0 is the conversion year.', ' A barra em t = 0 é o ano da conversão.') : X(' The gap at t = 0 is the conversion year (shown in Figure 3).', ' O vazio em t = 0 é o ano da conversão (mostrado na Figura 3).')) + noteOf(s),
@@ -548,10 +549,10 @@ function figure4(dE, d, dF) {
                     xaxis: { title: `<b>${T('Years relative to transition (t = 0)')}</b>`, range: xr, tickvals: ticks },
                     shapes: decor('x', 'y', '#999').slice(2) }) };
             }
-            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 100, b: 105 }, annotations: [], shapes: [],
+            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 100, b: 125 }, annotations: [], shapes: [],
                         font: { family: FONT.family, size: 14, color: '#2f3437' },
                         title: { text: `<b>${T('Fire trajectories associated with native vegetation conversion to pasture and agriculture')}</b>`, x: 0.5, xanchor: 'center', font: { size: 17, color: '#000' } },
-                        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.22, font: { size: 13 } } };
+                        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.29, font: { size: 13 } } };
             TARGETS.forEach((tg, i) => {
                 const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445], post = C[tg];
                 if (view === 'band') {
@@ -568,7 +569,7 @@ function figure4(dE, d, dF) {
                 L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, type: s.ylog, rangemode: 'tozero', title: `<b>${yTitle}</b>`, gridcolor: '#eee',
                     linecolor: '#555', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
-                L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')} (${T(cap(tg))})`),
+                L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')}<br>(${T(cap(tg))})`),
                     { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
                       text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
             });
@@ -706,7 +707,7 @@ function figure6(dE, d, dF) {
             'Lines going up = more fire in the second window; going down = less.', 'Linhas que sobem = mais fogo na segunda janela; que descem = menos.'),
         paired: v6(T('Baseline vs pre-conversion bars'), 'The two windows side by side, per vegetation type, with conversion to pasture and to agriculture in their own panels.', 'As duas janelas lado a lado, por fitofisionomia, com a conversão para pastagem e para agricultura em painéis próprios.',
             'Compare the two bars of each vegetation type; the label gives the % change.', 'Compare as duas barras de cada fitofisionomia; o rótulo traz a mudança em %.'),
-        paper: { image: 'figures/f6-burned-area-increase-pre-conversion.png', label: T('Article figure (as in the manuscript)'),
+        paper: { image: 'figures/f6-burned-area-increase-pre-conversion.png', label: X('Article figure (as in the manuscript)', 'Figura do artigo (como no manuscrito)'),
                  desc: T('As in the manuscript: burned area in the 5 years before conversion relative to the historical baseline, from the uncorrected series (zeros outside 1985–2025 included).') },
         correctedImg: { image: 'figures/fB6-burned-area-increase-corrected.png', label: X('Previous version (image, nearest fire)', 'Versão anterior (imagem, fogo mais próximo)'),
                  desc: T('Static version of the corrected Figure 6, with the zero problem removed.') + NEAREST_NOTE },
