@@ -65,6 +65,12 @@ OUTPUTS = [
          "title": "Table S1 · every fire counted, in hectares and % of the converted area (conversions 1986–2025)",
          "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (conversões 1986–2025)"},
     ]},
+    {"script": "n3c_frequency_share.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
+     "page": "new", "items": [
+        {"type": "table", "id": "tableS7-frequency-share", "figure": 7, "kind": "complementary",
+         "title": "Table S · converted land by number of fires in the 5 years before and after conversion (conversions 1986–2025)",
+         "title_pt": "Tabela S · terra convertida por número de fogos nos 5 anos antes e depois da conversão (conversões 1986–2025)"},
+    ]},
     {"script": "n2g_same_year.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "table", "id": "tableSY-same-year-baseline", "figure": 4, "kind": "corrected",

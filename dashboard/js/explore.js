@@ -122,7 +122,6 @@ const READ = {
         deltabars: T('Bars above zero: months with more fire after conversion; below: less.'),
         polar: T('The further from the centre, the larger the share of the year burned in that month.'),
         bars: T('Compare the two bars of each month: before vs after conversion.'),
-        absolute: T('Heights are hectares, not shares: they show both when and how much burned.'),
         heatmap: T('Each row is one conversion year; look for columns that stay dark (the usual fire months) and changes down the rows.'),
         compare: T('Compare where each post-conversion curve peaks with the shared pre-conversion curve.'),
     },
@@ -412,10 +411,34 @@ function figure3(d) {
 }
 
 // ---------------------------------------------------------------- Figure 7
-function figure7(b) {
+function figure7Share(d) {
+    const t = [], L = { height: 520, barmode: 'group', bargap: 0.25, margin: { l: 75, r: 20, t: 85, b: 110 }, annotations: [], separators: '.,', hovermode: 'closest',
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
+    const x = d.classes.slice(0, 3), one = (v) => v.toFixed(1);
+    TARGETS.forEach((tg, i) => {
+        const r = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
+        for (const [k, name, color, show] of [['before', '5 years before conversion', C.native, !i], ['after', `5 years after (${tg})`, C[tg], true]]) {
+            t.push({ type: 'bar', x, y: r[k].slice(0, 3), name, showlegend: show, legendgroup: name, marker: { color }, xaxis: xa, yaxis: ya, cliponaxis: false,
+                text: r[k].slice(0, 3).map(one), textposition: 'outside', textfont: { size: 11 }, hovertemplate: `${name}<br>%{x}: %{y:.1f}%<extra></extra>` });
+        }
+        const top = Math.max(...r.before.slice(0, 3)) * 1.32;
+        x.forEach((c, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: Math.max(r.before[k], r.after[k]) + top * 0.055, yanchor: 'bottom', showarrow: false, font: { size: 13 },
+            text: `<b>${sg(r.change[k])}%</b><br><span style="font-size:10px;color:#666">[${sg(r.lo[k])}, ${sg(r.hi[k])}]</span>` }));
+        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, title: '<b>Fires in the five years</b>', linecolor: '#555', ticks: 'outside', showgrid: false };
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, title: i ? '' : '<b>Converted area (%)</b>', range: [0, top], gridcolor: '#eee', linecolor: '#555', ticks: 'outside' };
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.03, xanchor: 'center', yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' },
+            text: `<b>(${'AB'[i]}) Converted to ${tg}</b><br><span style="font-size:11px;color:#555">Burned at least once: ${one(r.before[3])}% → ${one(r.after[3])}%</span>` });
+    });
+    return { traces: t, lay: layout(L) };
+}
+
+function figure7(b, dShare) {
     const views = {
         paper: { image: 'figures/f7-fire-frequency-change-in-conversion-col11.png', label: T('Article figure (windows as observed)'),
-                 desc: T('As in the paper: burned area by number of fires in the window, 5 years before and after conversion, with the relative change below. The windows have the observed length of each conversion group, so they differ in length across groups.') },
+                 desc: X('As in the paper: area by number of fires over all observed years before (up to t = −40) and after (up to t = +40) conversion, with the change below. The observed length differs among conversion years and between the two sides (area-weighted mean for pasture: 16 years before, 24 after).', 'Como no artigo: área por número de fogos em todos os anos observados antes (até t = −40) e depois (até t = +40) da conversão, com a mudança embaixo. O comprimento observado muda entre anos de conversão e entre os dois lados (média ponderada pela área, para pastagem: 16 anos antes, 24 depois).') },
+        share: { legend: true, label: X('Suggestion for the supplement: % of converted area', 'Sugestão para o suplemento: % da área convertida'),
+                 desc: X('Share of the converted area that burned once, twice, or three or more times in the 5 years before and in the 5 years after conversion. The label is the change with its 95% confidence interval (block bootstrap over conversion years). All conversions of 1986–2025; using only those with five observed years on both sides (1990–2020) changes the result by at most 2 percentage points in these classes.', 'Parte da área convertida que queimou uma, duas, ou três ou mais vezes nos 5 anos antes e nos 5 anos depois da conversão. O rótulo é a mudança com seu intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). Todas as conversões de 1986–2025; usar só as que têm cinco anos observados dos dois lados (1990–2020) muda o resultado em no máximo 2 pontos percentuais nessas classes.'),
+                 read: () => X('Compare the two bars of each class. The line under the title gives the land that burned at least once.', 'Compare as duas barras de cada classe. A linha embaixo do título traz a área que queimou pelo menos uma vez.') },
         equal: { legend: true, label: T('Complementary S7: equal windows'), desc: T('Candidate supplementary figure (S7): the same comparison with windows of equal length (5 years on each side of conversion), so each group contributes the same number of chances to burn. Chi-square falls from 541,731 to 33,368 for pasture and from 449,845 to 42,893 for agriculture.') },
         equalImg: { image: 'figures/fB7-fire-frequency-equal-windows.png', label: T('Complementary S7 (image)'), desc: T('Static version of the complementary figure S7, for the supplement.') },
     };
@@ -425,6 +448,7 @@ function figure7(b) {
         views,
         controls: [],
         render(s) {
+            if (s.view === 'share') return figure7Share(dShare);
             const cls = b.classes.map(String), t = [];
             const panels = TARGETS.map((tg, i) => {
                 const r = b.data[cap(tg)];
@@ -790,10 +814,6 @@ function figure6(dE, d, dF, dS) {
             'Lines going up = more fire in the second window; going down = less.', 'Linhas que sobem = mais fogo na segunda janela; que descem = menos.'),
         paired: v6(T('Baseline vs pre-conversion bars'), 'The two windows side by side, per vegetation type, with conversion to pasture and to agriculture in their own panels.', 'As duas janelas lado a lado, por fitofisionomia, com a conversão para pastagem e para agricultura em painéis próprios.',
             'Compare the two bars of each vegetation type; the label gives the % change.', 'Compare as duas barras de cada fitofisionomia; o rótulo traz a mudança em %.'),
-        paper: { image: 'figures/f6-burned-area-increase-pre-conversion.png', label: X('Article figure (as in the manuscript)', 'Figura do artigo (como no manuscrito)'),
-                 desc: T('As in the manuscript: burned area in the 5 years before conversion relative to the historical baseline, from the uncorrected series (zeros outside 1985–2025 included).') },
-        correctedImg: { image: 'figures/fB6-burned-area-increase-corrected.png', label: X('Previous version (image, nearest fire)', 'Versão anterior (imagem, fogo mais próximo)'),
-                 desc: T('Static version of the corrected Figure 6, with the zero problem removed.') + NEAREST_NOTE },
     };
     card({
         id: 'fig6', title: T('Figure 6 · Pre-conversion fire intensification'),
@@ -996,7 +1016,6 @@ function figure9(d) {
         deltabars: { label: T('Change as diverging bars'), desc: T('Same post − pre difference as bars: months gaining share above zero, months losing share below.') },
         polar: { label: T('Circular calendar'), desc: T('Months around a circle (January at the top, clockwise). Makes the shift of the fire season easy to see, and December connects to January.') },
         bars: { label: T('Grouped bars pre vs post'), desc: T('Mean monthly share before and after conversion, side by side.') },
-        absolute: { label: T('Absolute burned area by month'), desc: T('Total burned area (ha) in each month, summed over all conversion years — not normalized, so it also shows how much more fire there was before conversion.') },
         heatmap: { label: T('Heatmap year × month'), desc: T('Each row is a conversion year, each column a month; color is that month\'s share of the year\'s burned area. Shows whether the seasonal pattern changes over the decades.') },
         compare: { label: T('Pasture vs agriculture'), desc: T('Post-conversion seasonality of both destinations and the shared pre-conversion pattern, on one chart.') },
     };
@@ -1028,10 +1047,6 @@ function figure9(d) {
                 t.push({ x: M, y: st.pre, type: 'bar', name: 'Pre conversion', marker: { color: C.native }, error_y: { type: 'data', array: st.preSd, color: '#888', thickness: 1 } });
                 t.push({ x: M, y: st.post, type: 'bar', name: `Post conversion (${s.target})`, marker: { color: post }, error_y: { type: 'data', array: st.postSd, color: '#888', thickness: 1 } });
                 L = { barmode: 'group', yaxis: { title: T('Monthly share of annual burned area (%)'), ticksuffix: '%' }, xaxis: { title: T('Month') } };
-            } else if (s.view === 'absolute') {
-                t.push({ x: M, y: st.preHa, type: 'bar', name: 'Pre conversion', marker: { color: C.native } });
-                t.push({ x: M, y: st.postHa, type: 'bar', name: `Post conversion (${s.target})`, marker: { color: post } });
-                L = { barmode: 'group', yaxis: { title: T('Burned area, all conversion years (ha)') }, xaxis: { title: T('Month') } };
             } else if (s.view === 'heatmap') {
                 const rows = s.period === 'pre' ? st.preRows : st.postRows;
                 const col = s.period === 'pre' ? C.native : post;
@@ -1050,7 +1065,7 @@ function figure9(d) {
     }
 
     // Both destinations always shown: pasture and agriculture as two panels, side by side
-    const PAIRED = ['band', 'delta', 'deltabars', 'bars', 'absolute', 'heatmap', 'polar'];
+    const PAIRED = ['band', 'delta', 'deltabars', 'bars', 'heatmap', 'polar'];
     function panels(s) {
         const parts = TARGETS.map((tg) => single({ ...s, target: tg }));
         const t = [], L = { height: 540, margin: { l: 95, r: 40, t: 90, b: 90 }, annotations: [], shapes: [],
@@ -1215,13 +1230,13 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [fE, fArt, f3, f46, f9, fC, f7, fS] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig4-6'), getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null), getJSON('figC'), getJSON('figB7'), getJSON('fig4-same-year')]);
+    const [fE, fArt, f3, f46, f9, fC, f7, fS, f7s] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig4-6'), getJSON('fig3'), getJSON('fig4-6-corrected'), getJSON('fig9').catch(() => null), getJSON('figC'), getJSON('figB7'), getJSON('fig4-same-year'), getJSON('fig7-share')]);
     keyMessages(fE, fArt, fS);
     figure3(f3);
     figure4(fE, f46, fC);
     figure5(fE, f46, fC);
     figure6(fE, f46, fC, fS);
-    figure7(f7);
+    figure7(f7, f7s);
     if (f9) figure9(f9);
 }
 
