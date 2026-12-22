@@ -7,7 +7,7 @@
 // colors are used for them.
 const TYPE_COLORS = { Forest: '#1f8d49', Savanna: '#7dc975', Grassland: '#d6bc74', Wetlands: '#519799' };
 const PAPER_COLORS = {
-    fig3:  { native: '#3d5a35', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 1
+    fig3:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figures 4-6
     fig4:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig5:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig6:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
@@ -263,33 +263,35 @@ function figure3(d) {
     const x = d.years;
     const METRICS = ['converted', 'burned'];
     const PANEL = {
-        converted: { title: T('(a) Annual area converted<br>from native vegetation'), y: T('Land-use transition area (ha)') },
-        burned: { title: T('(b) Annual burned area on land<br>converted from native vegetation'), y: T('Burned area (ha)') },
+        converted: { title: '(a) Native vegetation converted', y: 'Converted area (Mha)', div: 1e6 },
+        burned: { title: '(b) Area burned in the conversion year', y: 'Burned area (thousand ha)', div: 1e3 },
     };
-    const XTICKS = [1986, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
+    const XTICKS = [1986, 1995, 2005, 2015, 2025];
+    // one trace in the unit of its panel; the hover keeps hectares
+    const inUnit = (ha, div) => ({ y: ha.map((v) => (v == null ? null : v / div)), customdata: ha });
     const views = {
-        stack: { legend: true, label: T('Stacked area'), desc: T('Converted area (a) and burned area (b) in the conversion year, agriculture at the bottom and pasture stacked on top; the top edge is the total.') },
-        stackbar: { legend: true, label: T('Stacked bars (paper)'), desc: T('As in the paper: (a) converted area and (b) burned area in the conversion year, as bars stacked by destination (agriculture at the bottom, pasture on top); the bar height is the year total.') },
+        stackbar: { legend: true, label: T('Stacked bars (paper)'), desc: X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total. The two panels have different units. The first and last years are affected by the temporal filters of MapBiomas.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total. Os dois painéis têm unidades diferentes. O primeiro e o último ano sofrem efeito dos filtros temporais do MapBiomas.`) },
+        stack: { legend: true, label: T('Stacked area'), desc: X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total. The two panels have different units. The first and last years are affected by the temporal filters of MapBiomas.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total. Os dois painéis têm unidades diferentes. O primeiro e o último ano sofrem efeito dos filtros temporais do MapBiomas.`) },
         origin: { legend: true, label: T('By vegetation type (stacked)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, split by native vegetation type.') },
         originshare: { legend: true, label: T('By vegetation type (100%)'), desc: T('Four panels: pasture (top) and agriculture (bottom), each in (a) converted and (b) burned area, as the share of each native vegetation type per year.') },
         smallmult: { legend: true, label: T('Panel grid by vegetation type (supplement)'), desc: T('Candidate supplementary figure. One column per native vegetation type, with all native vegetation first, set apart by a vertical rule. Rows: (a) annual converted area and (b) annual burned area in the conversion year, agriculture stacked under pasture; (c) share of the converted area burned in the conversion year, with the 1986–2025 mean as a dashed line. Column headers give the 1986–2025 totals.') },
     };
-    const xAx = (dom, anchor, title = 'Year') => ({ domain: dom, anchor, range: [1985.5, 2025.5], tickvals: XTICKS, title: axisTitle(title), tickfont: { size: 12 },
+    const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
         showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
     const yAx = (anchor, title, extra = {}) => ({ anchor, title: axisTitle(title), tickfont: { size: 12 }, rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
         zeroline: false, separatethousands: true, exponentformat: 'none', ...extra });
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
-    function twoPanels(s, build, yTitle) {
-        const t = [], L = { height: 520, hovermode: 'x unified', margin: { l: 95, r: 30, t: 90, b: 90 }, annotations: [],
-                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
+    function twoPanels(s, build) {
+        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 75, r: 30, t: 100, b: 70 }, annotations: [], separators: '.,',
+                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.14, yanchor: 'bottom', traceorder: 'reversed' } };
         METRICS.forEach((m, i) => {
-            const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
+            const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 1] : [0, 0.44];
             t.push(...build(m, i).map((tr) => ({ ...tr, xaxis: xa, yaxis: ya, showlegend: i === 0 && tr.showlegend !== false })));
             L[i ? 'xaxis2' : 'xaxis'] = xAx(dom, ya);
-            L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, yTitle ? yTitle(m) : PANEL[m].y, s.yscale === 'same' && i ? { matches: 'y' } : {});
+            L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, s.yscale === 'same' && i ? 'Burned area (Mha)' : PANEL[m].y, s.yscale === 'same' && i ? { matches: 'y' } : {});
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.04, xanchor: 'center', yanchor: 'bottom', showarrow: false,
-                                 font: { size: 16, color: '#000' }, text: `<b>${PANEL[m].title}</b>` });
+                                 font: { size: 14, color: '#000' }, text: `<b>${PANEL[m].title}</b>` });
         });
         return { traces: t, lay: layout(L) };
     }
@@ -357,7 +359,7 @@ function figure3(d) {
         const share = s.view === 'originshare';
         const rowsDom = [[0.56, 0.92], [0.06, 0.42]];
         const colsDom = [[0.08, 0.46], [0.56, 0.94]];
-        const t = [], L = { height: 780, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 80 }, annotations: [],
+        const t = [], L = { height: 780, hovermode: 'x unified', margin: { l: 95, r: 30, t: 70, b: 80 }, annotations: [], separators: '.,',
                             legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
         TARGETS.forEach((tg, r) => METRICS.forEach((m, c) => {
             const k = r * 2 + c, sx = k ? k + 1 : '', xn = 'x' + sx, yn = 'y' + sx;
@@ -365,13 +367,13 @@ function figure3(d) {
             L['yaxis' + sx] = yAx(xn, share ? T('Share of yearly total (%)') : PANEL[m].y, { domain: rowsDom[r] });
             for (const ty of TYPES) {
                 const y = d[m + '_by_origin'][tg][ty];
-                t.push({ x, y, name: ty, legendgroup: ty, showlegend: k === 0, xaxis: xn, yaxis: yn, type: 'scatter', mode: 'lines', stackgroup: 'o' + k,
+                t.push({ x, ...(share ? { y } : inUnit(y, PANEL[m].div)), name: ty, legendgroup: ty, showlegend: k === 0, xaxis: xn, yaxis: yn, type: 'scatter', mode: 'lines', stackgroup: 'o' + k,
                         groupnorm: share ? 'percent' : '', line: { color: '#000', width: 0.5 }, fillcolor: C[ty],
-                        hovertemplate: share ? `${cap(tg)} · ${ty}: %{y:.1f}%<extra></extra>` : `${cap(tg)} · ${ty}: %{y:,.0f} ha<extra></extra>` });
+                        hovertemplate: share ? `${cap(tg)} · ${ty}: %{y:.1f}%<extra></extra>` : `${cap(tg)} · ${ty}: %{customdata:,.0f} ha<extra></extra>` });
             }
         }));
         METRICS.forEach((m, c) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (colsDom[c][0] + colsDom[c][1]) / 2, y: 1.0, xanchor: 'center', yanchor: 'bottom',
-            showarrow: false, font: { size: 16 }, text: `<b>${PANEL[m].title}</b>` }));
+            showarrow: false, font: { size: 14 }, text: `<b>${PANEL[m].title}</b>` }));
         TARGETS.forEach((tg, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: -0.075, y: (rowsDom[r][0] + rowsDom[r][1]) / 2, xanchor: 'center',
             yanchor: 'middle', textangle: -90, showarrow: false, font: { size: 14 }, text: `<b>${cap(tg)}</b>` }));
         return { traces: t, lay: layout(L) };
@@ -395,12 +397,13 @@ function figure3(d) {
         ],
         render(s) {
             if (s.view === 'smallmult') return smallMultiples(s);
-            const hov = (name) => `${name}: %{y:,.0f} ha<extra></extra>`;
-            if (s.view === 'stack') return twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, y: d[m][k], name: cap(k), type: 'scatter', mode: 'lines',
+            const hov = (name) => `${name}: %{customdata:,.0f} ha<extra></extra>`;
+            const div = (m) => (s.yscale === 'same' ? 1e6 : PANEL[m].div);
+            if (s.view === 'stack') return twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], div(m)), name: cap(k), type: 'scatter', mode: 'lines',
                 stackgroup: 'a', line: { color: '#000', width: 0.8 }, fillcolor: C[k], hovertemplate: hov(cap(k)) })));
             if (s.view === 'stackbar') {
-                const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, y: d[m][k], name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
-                r.lay.barmode = 'stack'; r.lay.bargap = 0.15; r.lay.yaxis.title.standoff = 18; r.lay.yaxis2.title.standoff = 18;
+                const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], div(m)), name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
+                r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
                 return r;
             }
             return originGrid(s);
