@@ -523,6 +523,7 @@ function figure4Bars(dS, view) {
     const L = { height: 540, hovermode: 'closest', barmode: 'overlay', bargap: change ? 0.15 : 0.28, annotations: [], shapes: [],
         margin: { l: 85, r: 30, t: 95, b: 125 }, font: { family: FONT.family, size: 14, color: '#2f3437' }, separators: '.,',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.24, font: { size: 13 } } };
+    const ns = (r) => (r.lo <= 0 && r.hi >= 0 ? ' ns' : ''); // the 95% interval includes zero
     const range = (r) => (r.from === r.to ? `${r.from}` : `${r.from} to ${r.to}`).replace(/-/g, '−');
     TARGETS.forEach((tg, i) => {
         const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
@@ -531,22 +532,23 @@ function figure4Bars(dS, view) {
         const groups = [
             { name: 'Baseline period', color: rgba(C.native, 0.35), keep: (r) => r.to < -5, show: !i },
             { name: '5 years before conversion', color: C.native, keep: (r) => r.from >= -5 && r.to < 0, show: !i },
-            { name: `Conversion year and after (${tg})`, color: C[tg], keep: (r) => r.from >= 0, show: true }];
+            { name: `From conversion on (${tg})`, color: C[tg], keep: (r) => r.from >= 0, show: true }];
         for (const g of groups) {
             const k = rows.map((r, j) => j).filter((j) => g.keep(rows[j])), R = k.map((j) => rows[j]);
             t.push({ type: 'bar', name: g.name, legendgroup: g.name, showlegend: g.show, xaxis: xa, yaxis: ya, marker: { color: g.color },
                 x: k.map((j) => x[j]), y: R.map((r) => (change ? r.change : r.burned)),
                 ...(change ? { error_y: { type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#555', thickness: 1, width: 2 } } : {}),
-                customdata: R.map((r) => [range(r), r.burned, r.expected, `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}]`]),
+                customdata: R.map((r) => [range(r), r.burned, r.expected, `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}]${ns(r)}`]),
                 hovertemplate: `t = %{customdata[0]}<br>${X('Burned', 'Queimado')}: %{customdata[1]:.2f}%/yr<br>${X('Baseline', 'Linha de base')}: %{customdata[2]:.2f}%/yr<br><b>%{customdata[3]}</b><extra></extra>` });
         }
         if (!change) {
-            t.push({ type: 'scatter', mode: 'markers', name: 'Same-year baseline', legendgroup: 'exp', showlegend: !i, x, y: rows.map((r) => r.expected), xaxis: xa, yaxis: ya, hoverinfo: 'skip',
+            t.push({ type: 'scatter', mode: 'markers', name: 'Baseline', legendgroup: 'exp', showlegend: !i, x, y: rows.map((r) => r.expected), xaxis: xa, yaxis: ya, hoverinfo: 'skip',
                 marker: { symbol: 'line-ew', size: 34, line: { width: 2.5, color: '#000' } } });
-            rows.filter((r) => r.from >= -5).forEach((r) => L.annotations.push({ xref: xa, yref: ya, x: range(r), y: Math.max(r.burned, r.expected), yanchor: 'bottom', yshift: 5, showarrow: false,
-                text: `<b>${sg(r.change)}%</b>`, font: { size: 13, color: r.from < 0 ? C.native : '#2f3437' } }));
+            // position by index: a category called '0' would be read as the first bar
+            rows.forEach((r, j) => r.from >= -5 && L.annotations.push({ xref: xa, yref: ya, x: j, y: Math.max(r.burned, r.expected), yanchor: 'bottom', yshift: 5, showarrow: false,
+                text: `<b>${sg(r.change)}%</b>${ns(r)}`, font: { size: 13, color: r.from < 0 ? C.native : '#2f3437' } }));
         } else {
-            const yd = ya + ' domain', a = P(-5), b = P(1), txt = (r, s) => `<b>${s}: ${sg(r.change)}%</b><br>[${sg(r.lo)}, ${sg(r.hi)}]`;
+            const yd = ya + ' domain', a = P(-5), b = P(1), txt = (r, s) => `<b>${s}: ${sg(r.change)}%</b><br>[${sg(r.lo)}, ${sg(r.hi)}]${ns(r)}`;
             L.shapes.push({ type: 'rect', xref: xa, yref: yd, x0: -5.5, x1: -0.5, y0: 0, y1: 1, fillcolor: rgba(C.native, 0.09), line: { width: 0 }, layer: 'below' },
                 { type: 'line', xref: xa, yref: ya, x0: -10.6, x1: 10.6, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
             L.annotations.push({ xref: xa, yref: yd, x: -3, y: 0.985, yanchor: 'top', showarrow: false, font: { size: 12, color: C.native }, text: txt(a, '5 yr before') },
@@ -574,10 +576,10 @@ function figure4(dE, d, dF, dS) {
             read: () => X('Each bar is one year relative to conversion; compare the green bars (before) with the coloured ones (conversion year and after).', 'Cada barra é um ano relativo à conversão; compare as barras verdes (antes) com as coloridas (ano da conversão e depois).') },
         overlay: { label: T('Pasture vs agriculture (normalized)'), desc: (s) => T('Both destinations on one axis, each scaled to its own maximum (100%), so the shape of the trajectories can be compared regardless of the very different areas. Solid: before conversion; dashed: after.') + curveNote(s) },
         change: { legend: true, label: X('Bars: change from the baseline', 'Barras: mudança em relação à linha de base'),
-            desc: X('(A) conversion to pasture, (B) conversion to agriculture. How much more (above zero) or less (below zero) the land burned in each year relative to conversion, compared with the baseline. Lines on the bars: 95% confidence interval.', '(A) conversão para pastagem, (B) conversão para agricultura. Quanto a terra queimou a mais (acima de zero) ou a menos (abaixo de zero) em cada ano relativo à conversão, em comparação com a linha de base. Traços nas barras: intervalo de confiança de 95%.') + BASE_NOTE,
+            desc: X('(A) conversion to pasture, (B) conversion to agriculture. How much more (above zero) or less (below zero) the land burned in each year relative to conversion, compared with the baseline. Lines on the bars: 95% confidence interval; ns: the interval includes zero.', '(A) conversão para pastagem, (B) conversão para agricultura. Quanto a terra queimou a mais (acima de zero) ou a menos (abaixo de zero) em cada ano relativo à conversão, em comparação com a linha de base. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + BASE_NOTE,
             read: () => X('Dark green bars above zero = more fire than expected before conversion. The peak comes 1 year before conversion to pasture and 2 years before conversion to agriculture; from the conversion year on, fire falls well below the baseline. The light bars are part of the baseline itself, so they stay close to zero.', 'Barras verde-escuras acima de zero = mais fogo que o esperado antes da conversão. O pico vem 1 ano antes da conversão para pastagem e 2 anos antes da conversão para agricultura; a partir do ano da conversão, o fogo cai bem abaixo da linha de base. As barras claras fazem parte da própria linha de base, por isso ficam perto de zero.') },
         periods: { legend: true, label: X('Bars by 5-year period', 'Barras por período de 5 anos'),
-            desc: X('(A) conversion to pasture, (B) conversion to agriculture. Share of the converted area burned per year in 5-year periods before and after conversion; the conversion year (0) is on its own. Black line: baseline. The % is the difference between the bar and the line.', '(A) conversão para pastagem, (B) conversão para agricultura. Parte da área convertida que queimou por ano em períodos de 5 anos antes e depois da conversão; o ano da conversão (0) fica separado. Traço preto: linha de base. A % é a diferença entre a barra e o traço.') + BASE_NOTE,
+            desc: X('(A) conversion to pasture, (B) conversion to agriculture. Share of the converted area burned per year in 5-year periods before and after conversion; the conversion year (0) is on its own. Black line: baseline. The % is the difference between the bar and the line; ns: its 95% interval includes zero.', '(A) conversão para pastagem, (B) conversão para agricultura. Parte da área convertida que queimou por ano em períodos de 5 anos antes e depois da conversão; o ano da conversão (0) fica separado. Traço preto: linha de base. A % é a diferença entre a barra e o traço; ns: o intervalo de 95% inclui o zero.') + BASE_NOTE,
             read: () => X('Compare each bar with its black line: above it, more fire than expected; below it, less.', 'Compare cada barra com o seu traço preto: acima dele, mais fogo que o esperado; abaixo, menos.') },
         boxes: { image: 'figures/fE4-boxes.png', label: X('Distribution per year (as Ribeiro et al. 2024)', 'Distribuição por ano (como Ribeiro et al. 2024)'),
             desc: X('Share of the converted area that burns in each year relative to conversion, every fire counted, all conversions of 1986–2025. Each box shows the spread among conversion years; the line is the share for all of them together. Same measure and layout as Ribeiro et al. (2024, Communications Earth & Environment), where each point is a 2.5-degree cell.', 'Parte da área convertida que queima em cada ano relativo à conversão, com todos os fogos contados e todas as conversões de 1986–2025. Cada caixa mostra a variação entre anos de conversão; a linha é a proporção de todos juntos. Mesma medida e mesmo desenho de Ribeiro et al. (2024, Communications Earth & Environment), em que cada ponto é uma célula de 2,5 graus.'),
