@@ -1,6 +1,6 @@
 # data/v3 — CSVs from the v3 Earth Engine scripts
 
-Exports of the scripts in `gee/v3/` (Google Drive folder `cerrado-estatisticas`). Upload them here with the names unchanged.
+Exports of the scripts in `gee/v3/` (Google Drive folder `cerrado-estatisticas`). Upload them here with the names unchanged. `analysis/paper_common.py` reads the script-45 files from this folder.
 
 **Script 45** (`gee/v3/45_csv-area-queimada-anual_4origens.js`): burned area in every year, 8 files
 

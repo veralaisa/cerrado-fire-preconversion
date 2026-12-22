@@ -24,7 +24,7 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from common import BUILD, raw
+from common import BUILD, ROOT, raw
 from panel_common import AREA, C_AGRI, C_NAT, C_PAST, FIRE, LBL, parse_gee
 
 import matplotlib.pyplot as plt
@@ -42,9 +42,9 @@ FREQ_FILES = {'Pasture': 'csv-annual-area-cerrado-NatToPasture-FireMetrics-Col11
 MONTH_FILES = {'Pasture': 'csv-monthly-areaHa-prepos-NatToPast.csv',
                'Agriculture': 'csv-monthly-areaHa-prepos-NatToAgric.csv'}
 
-# Script 45. PAPER_ANNUAL_DIR lets a test point at simulated files, and then
-# every figure that uses them is stamped.
-ANNUAL_DIR = os.environ.get('PAPER_ANNUAL_DIR', raw(''))
+# Script 45 (gee/v3/45_*), CSVs in data/v3/. PAPER_ANNUAL_DIR lets a test point at
+# simulated files, and then every figure that uses them is stamped.
+ANNUAL_DIR = os.environ.get('PAPER_ANNUAL_DIR', os.path.join(ROOT, 'data', 'v3'))
 SIMULATED = 'PAPER_ANNUAL_DIR' in os.environ
 ANNUAL_CODE = {'Pasture': 'NatToPast', 'Agriculture': 'NatToAgr'}
 
