@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figure 7, supplementary suggestion: share of the converted land by number of fires.
+"""Figure 7 of the New version: share of the converted land by number of fires.
 
 Same counts as n3b (five years before and five years after conversion, all
 conversions of 1986-2025), shown as % of the converted area instead of
@@ -18,7 +18,7 @@ from panel_common import parse_gee
 from paper_common import COHORTS, FREQ_FILES, TARGETS, boot_index, ci, converted
 
 require(*[raw(f) for f in FREQ_FILES.values()])
-CLASSES = [('1 fire', 1, 1), ('2 fires', 2, 2), ('3 or more', 3, 99), ('At least 1', 1, 99), ('2 or more', 2, 99)]
+CLASSES = [('1', 1, 1), ('2', 2, 2), ('3', 3, 3), ('4 or more', 4, 99), ('1 or more', 1, 99), ('2 or more', 2, 99), ('3 or more', 3, 99)]
 
 
 def by_class(target, col):

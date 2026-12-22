@@ -12,7 +12,7 @@ const PAPER_COLORS = {
     fig5:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig6:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig6s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 6
-    fig7:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figures 4-6
+    fig7:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 3
     fig9:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 4
 };
 let C = PAPER_COLORS.fig4;
@@ -336,32 +336,59 @@ function figure3(d) {
 }
 
 // ---------------------------------------------------------------- Figure 7
+// Smooth curve through the points without inventing peaks (monotone cubic interpolation)
+function monotone(y, n = 40) {
+    const h = y.slice(1).map((v, i) => v - y[i]), m = y.map((_, i) => (i === 0 ? 0 : i === y.length - 1 ? h[i - 1] : h[i - 1] * h[i] <= 0 ? 0 : 2 * h[i - 1] * h[i] / (h[i - 1] + h[i])));
+    const X1 = [], Y1 = [];
+    h.forEach((_, i) => { for (let k = i ? 1 : 0; k <= n; k++) { const u = k / n, u2 = u * u, u3 = u2 * u;
+        X1.push(i + 1 + u); Y1.push((2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * m[i] + (3 * u2 - 2 * u3) * y[i + 1] + (u3 - u2) * m[i + 1]); } });
+    return [X1, Y1];
+}
+// Same four panels as the article (analysis/n3_frequency.py): (a, b) area by number of fires,
+// (c, d) absolute change (bars) and relative change (line), in % of the converted area.
 function figure7Share(d) {
-    const t = [], L = { height: 520, barmode: 'group', bargap: 0.25, margin: { l: 75, r: 20, t: 85, b: 110 }, annotations: [], separators: '.,', hovermode: 'closest',
-        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
-    const x = d.classes.slice(0, 3), one = (v) => v.toFixed(1);
-    TARGETS.forEach((tg, i) => {
-        const r = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
-        for (const [k, name, color, show] of [['before', '5 years before conversion', C.native, !i], ['after', `5 years after (${tg})`, C[tg], true]]) {
-            t.push({ type: 'bar', x, y: r[k].slice(0, 3), name, showlegend: show, legendgroup: name, marker: { color }, xaxis: xa, yaxis: ya, cliponaxis: false,
-                text: r[k].slice(0, 3).map(one), textposition: 'outside', textfont: { size: 11 }, hovertemplate: `${name}<br>%{x}: %{y:.1f}%<extra></extra>` });
+    const x = [1, 2, 3, 4], ticks = ['1', '2', '3', '4+'], one = (v) => v.toFixed(1), cols = [[0, 0.42], [0.56, 0.98]], rows = [[0.58, 0.91], [0, 0.33]], all = d.classes.indexOf('1 or more');
+    const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 45, t: 20, b: 105 }, annotations: [], separators: '.,',
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1, font: { size: 12 } },
+        shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.495, x1: 0.495, y0: 0, y1: 1, line: { color: '#e0e0e0', width: 1.5 } },
+                 { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.475, y1: 0.475, line: { color: '#e0e0e0', width: 1.5 } }] };
+    const axis = { linecolor: '#333', ticks: 'outside', zeroline: false };
+    const xAxis = (dom, anchor) => ({ ...axis, domain: dom, anchor, range: [0.5, 4.5], tickvals: x, ticktext: ticks, showgrid: false, title: '<b>Fire frequency class</b>' });
+    const title = (c, r, letter, text) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (cols[c][0] + cols[c][1]) / 2, y: rows[r][1] + 0.015, xanchor: 'center', yanchor: 'bottom', showarrow: false,
+        font: { size: 13, color: '#000' }, text: `<b>(${letter})</b> ${text}` });
+    TARGETS.forEach((tg, c) => {
+        const q = d[tg], top = Math.max(...q.before.slice(0, 4)) * 1.25, a = c ? 2 : 1, xa = c ? 'x2' : 'x', ya = c ? 'y2' : 'y';
+        // (a, b) curves: the line joins the measured values (dots)
+        for (const [k, name, color, alpha, show] of [['before', '5 years before conversion (native)', C.native, 0.25, !c], ['after', `5 years after conversion (${tg})`, C[tg], 0.4, true]]) {
+            const y = q[k].slice(0, 4), [cx, cy] = monotone(y);
+            t.push({ x: [1, ...cx, 4], y: [0, ...cy, 0], type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(color, alpha), line: { color, width: 2.5 }, name, legendgroup: name, showlegend: show, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
+            t.push({ x, y, type: 'scatter', mode: 'markers+text', marker: { color, size: 7 }, text: y.map((v) => one(v)), textposition: k === 'before' ? 'top right' : 'bottom left', textfont: { size: 11, color: k === 'before' ? color : '#2f3437' },
+                cliponaxis: false, legendgroup: name, showlegend: false, hovertemplate: `${name}<br>%{x} fires: %{y:.2f}%<extra></extra>`, xaxis: xa, yaxis: ya });
         }
-        const top = Math.max(...r.before.slice(0, 3)) * 1.32;
-        x.forEach((c, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: Math.max(r.before[k], r.after[k]) + top * 0.055, yanchor: 'bottom', showarrow: false, font: { size: 13 },
-            text: `<b>${sg(r.change[k])}%</b><br><span style="font-size:10px;color:#666">[${sg(r.lo[k])}, ${sg(r.hi[k])}]</span>` }));
-        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, title: '<b>Fires in the five years</b>', linecolor: '#555', ticks: 'outside', showgrid: false };
-        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, title: i ? '' : '<b>Converted area (%)</b>', range: [0, top], gridcolor: '#eee', linecolor: '#555', ticks: 'outside' };
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.03, xanchor: 'center', yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' },
-            text: `<b>(${'AB'[i]}) Converted to ${tg}</b><br><span style="font-size:11px;color:#555">Burned at least once: ${one(r.before[3])}% → ${one(r.after[3])}%</span>` });
+        L[c ? 'xaxis2' : 'xaxis'] = xAxis(cols[c], ya);
+        L[c ? 'yaxis2' : 'yaxis'] = { ...axis, domain: rows[0], anchor: xa, range: [0, top], gridcolor: '#eee', griddash: 'dash', title: '<b>Converted area (%)</b>' };
+        title(c, 0, 'ab'[c], `Before and after conversion to ${tg}<br><span style="font-size:11px;color:#555">Burned at least once: ${one(q.before[all])}% → ${one(q.after[all])}% (${sg(q.change[all])}% [${sg(q.lo[all])}, ${sg(q.hi[all])}])</span>`);
+        // (c, d) absolute change on the left axis, relative change on the right axis
+        const diff = x.map((_, k) => q.after[k] - q.before[k]), rel = q.change.slice(0, 4), xb = 'x' + (a + 2), yb = 'y' + (a + 2), yr = 'y' + (a + 4);
+        t.push({ type: 'bar', x, y: diff, name: `Absolute change (${tg})`, marker: { color: rgba(C[tg], 0.8) }, xaxis: xb, yaxis: yb, hovertemplate: '%{x} fires: %{y:.2f} p.p.<extra></extra>' });
+        t.push({ type: 'scatter', mode: 'lines+markers', x, y: rel, name: 'Relative change (95% CI)', legendgroup: 'rel', showlegend: !c, line: { color: '#000', width: 1.6 }, marker: { color: '#000', size: 8 }, xaxis: xb, yaxis: yr,
+            error_y: { type: 'data', symmetric: false, array: rel.map((v, k) => q.hi[k] - v), arrayminus: rel.map((v, k) => v - q.lo[k]), color: '#000', thickness: 1.1, width: 4 },
+            customdata: rel.map((v, k) => `${sg(v)}% [${sg(q.lo[k])}, ${sg(q.hi[k])}]`), hovertemplate: '%{x} fires: %{customdata}<extra></extra>' });
+        rel.forEach((v, k) => L.annotations.push({ xref: xb, yref: yr, x: k + 1, y: v, xanchor: 'left', xshift: 8, showarrow: false, font: { size: 12, color: '#000' }, bgcolor: 'rgba(255,255,255,0.75)', borderpad: 1, text: `<b>${sg(v)}%</b>` }));
+        L['xaxis' + (a + 2)] = xAxis(cols[c], yb);
+        L['yaxis' + (a + 2)] = { ...axis, domain: rows[1], anchor: xb, range: [Math.min(...diff) * 1.08, 0], showgrid: false, title: '<b>Absolute change (p.p.)</b>' };
+        L['yaxis' + (a + 4)] = { ...axis, overlaying: yb, side: 'right', anchor: xb, range: [-100, 0], ticksuffix: '%', showgrid: false, title: c ? { text: '<b>Relative change (%)</b>', standoff: 4 } : '' };
+        title(c, 1, 'cd'[c], `Absolute and relative change: conversion to ${tg}`);
     });
     return { traces: t, lay: layout(L) };
 }
 
 function figure7(dShare) {
     const views = {
-        share: { legend: true, label: X('% of converted area, 5 years before and after', '% da área convertida, 5 anos antes e depois'),
-                 desc: X('Share of the converted area that burned once, twice, or three or more times in the 5 years before and in the 5 years after conversion. The label is the change with its 95% confidence interval (block bootstrap over conversion years). All conversions of 1986–2025; using only those with five observed years on both sides (1990–2020) changes the result by at most 2 percentage points in these classes.', 'Parte da área convertida que queimou uma, duas, ou três ou mais vezes nos 5 anos antes e nos 5 anos depois da conversão. O rótulo é a mudança com seu intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). Todas as conversões de 1986–2025; usar só as que têm cinco anos observados dos dois lados (1990–2020) muda o resultado em no máximo 2 pontos percentuais nessas classes.'),
-                 read: () => X('Compare the two bars of each class. The line under the title gives the land that burned at least once.', 'Compare as duas barras de cada classe. A linha embaixo do título traz a área que queimou pelo menos uma vez.') },
+        share: { legend: true, label: X('As in the paper (a–d), 5 years before and after', 'Como no artigo (a–d), 5 anos antes e depois'),
+                 desc: X('(a, b) Share of the converted area by number of fires in the 5 years before and in the 5 years after conversion; the dots are the measured values and the curve only joins them. (c, d) Bars: change in percentage points (left axis, own scale in each panel). Line: change in % of the value before conversion (right axis), with its 95% confidence interval (block bootstrap over conversion years). All conversions of 1986–2025.',
+                     '(a, b) Parte da área convertida por número de fogos nos 5 anos antes e nos 5 anos depois da conversão; os pontos são os valores medidos e a curva só os une. (c, d) Barras: mudança em pontos percentuais (eixo da esquerda, escala própria em cada painel). Linha: mudança em % do valor de antes da conversão (eixo da direita), com seu intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). Todas as conversões de 1986–2025.'),
+                 read: () => X('Above, the distance between the two curves is the area that stopped burning that often. Below, the lower the line, the larger the relative drop.', 'Em cima, a distância entre as duas curvas é a área que deixou de queimar com aquela frequência. Embaixo, quanto mais baixa a linha, maior a queda relativa.') },
         paper: { image: 'figures/f7-fire-frequency-change-in-conversion-col11.png', label: X('Article figure (supplement)', 'Figura do artigo (suplemento)'),
                  desc: X('As in the paper: area by number of fires over all observed years before (up to t = −40) and after (up to t = +40) conversion, with the change below. The observed length differs among conversion years and between the two sides (area-weighted mean for pasture: 16 years before, 24 after).', 'Como no artigo: área por número de fogos em todos os anos observados antes (até t = −40) e depois (até t = +40) da conversão, com a mudança embaixo. O comprimento observado muda entre anos de conversão e entre os dois lados (média ponderada pela área, para pastagem: 16 anos antes, 24 depois).') },
     };
