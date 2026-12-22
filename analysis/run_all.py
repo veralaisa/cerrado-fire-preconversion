@@ -53,6 +53,12 @@ OUTPUTS = [
          "title": "Maps. Relative change in fire frequency per 20-km hexagon",
          "title_pt": "Mapas. Mudança relativa da frequência de fogo por hexágono de 20 km"},
     ]},
+    {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
+     "page": "new", "items": [
+        {"type": "table", "id": "tableSE-every-fire", "figure": 6, "kind": "corrected",
+         "title": "Table S1 · every fire counted, in hectares and % of the converted area (groups 1995–2015)",
+         "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (grupos 1995–2015)"},
+    ]},
     {"script": "n2b_corrected.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "figure", "id": "fB4-burned-area-trajectory-corrected", "figure": 4, "kind": "corrected",
@@ -62,7 +68,7 @@ OUTPUTS = [
         {"type": "figure", "id": "fB6-burned-area-increase-corrected", "figure": 6, "kind": "corrected",
          "title": "Figure 6 · corrected", "title_pt": "Figura 6 · corrigida"},
         {"type": "table", "id": "tableSB-corrected-intensification", "figure": 6, "kind": "corrected",
-         "title": "Table S1 · corrected", "title_pt": "Tabela S1 · corrigida"},
+         "title": "Table S1 · previous version (nearest fire only)", "title_pt": "Tabela S1 · versão anterior (só o fogo mais próximo)"},
     ]},
     {"script": "n2c_fraction.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
@@ -76,8 +82,8 @@ OUTPUTS = [
          "title": "Figure S6 · complementary, burned fraction",
          "title_pt": "Figura S6 · complementar, fração queimada"},
         {"type": "table", "id": "tableSC-burned-fraction-intensification", "figure": 6, "kind": "complementary",
-         "title": "Table S6 · intensification as burned fraction",
-         "title_pt": "Tabela S6 · intensificação em fração queimada"},
+         "title": "Table S6 · previous version (nearest fire only), burned fraction",
+         "title_pt": "Tabela S6 · versão anterior (só o fogo mais próximo), fração queimada"},
     ]},
     {"script": "n3b_frequency_5yr.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
      "page": "new", "items": [
