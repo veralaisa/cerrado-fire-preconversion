@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""Share of the converted area that burns each year, before and after conversion.
+
+Every fire counted (GEE script 45), all conversions of 1986-2025. One box per
+relative year: each observation is one conversion year (hectares burned in that
+relative year / hectares it converted). Line: the same share for all the
+conversion years together. Relative years with fewer than MIN_N observations
+are not drawn.
+
+Layout and measure follow Ribeiro et al. (2024), doi 10.1038/s43247-024-01248-3,
+where each observation is a 2.5-degree cell instead of a conversion year.
+
+  fE5  by native vegetation type (columns) and destination (rows)
+  fE5p by period of conversion, so that each curve follows the same land
+"""
+import sys
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from common import MISSING_DATA, save_figure
+from paper_common import COHORTS, C_NAT, LBL, ORIGINS, TARGETS, annual_missing, load_annual, relative
+
+if annual_missing():
+    print('MISSING DATA: data/v3 (script 45)')
+    sys.exit(MISSING_DATA)
+
+PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
+
+
+def panel(ax, b, a, color, min_n, keep=None):
+    keep = np.ones(len(COHORTS), bool) if keep is None else keep
+    H, a = relative(b)[keep], a[keep]
+    F = H.div(a, axis=0) * 100
+    n = F.notna().sum()
+    t = np.array([c for c in F.columns if n[c] >= min_n])
+    for x in t:
+        c = C_NAT if x < 0 else color
+        ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
+                   boxprops=dict(fc=c, ec=c, alpha=.35, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
+                   medianprops=dict(color=c, lw=.8), showcaps=False,
+                   flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6))
+    line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
+    for m, c in [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
+        ax.plot(m, line[m], color=c, lw=2, zorder=5)
+    ax.axvspan(-60, 0, color=C_NAT, alpha=.06, lw=0)
+    ax.axvspan(0, 60, color=color, alpha=.07, lw=0)
+    ax.axvline(0, color='black', lw=.8, ls='--')
+    ax.set_xlim(min(t.min(), -1) - 1, max(t.max(), 1) + 1)
+    return line, t
+
+
+def title(ax, letter, text):
+    ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
+
+
+fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)
+for i, (target, color) in enumerate(TARGETS):
+    B, A = load_annual(target)
+    for j, o in enumerate(ORIGINS):
+        line, _ = panel(axes[i, j], B[j], A[j], color, 10)
+        title(axes[i, j], 'abcdefgh'[4 * i + j], f'{LBL[o]} to {target.lower()}')
+        print(target, LBL[o], {k: round(float(line[k]), 1) for k in (-30, -20, -10, -5, -3, -2, -1, 0, 1, 2, 5, 10, 20, 30)})
+        axes[i, j].set_xticks([-30, -20, -10, 0, 10, 20, 30])
+    axes[i, 0].set_ylim(0)
+    axes[i, 0].set_ylabel('Burned area\n(% of converted area per year)')
+fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+fig.tight_layout()
+save_figure(fig, 'fE5-boxes-by-vegetation', bbox_inches='tight', facecolor='white')
+
+rows = [(t, c, None) for t, c in TARGETS] + [(t, c, 0) for t, c in TARGETS]
+fig, axes = plt.subplots(4, 5, figsize=(12, 9.5), sharey='row')
+for i, (target, color, o) in enumerate(rows):
+    B, A = load_annual(target)
+    b, a = (B.sum(0), A.sum(0)) if o is None else (B[o], A[o])
+    for j, (y0, y1) in enumerate(PERIODS):
+        ax = axes[i, j]
+        line, t = panel(ax, b, a, color, 4, (COHORTS >= y0) & (COHORTS <= y1))
+        title(ax, 'abcdefghijklmnopqrst'[5 * i + j], f'{y0}–{y1}')
+        print(target, 'All' if o is None else 'Forest', y0, y1, {int(k): round(float(line[k]), 1) for k in (-10, -5, -3, -2, -1, 0, 1, 5) if k in t})
+    axes[i, 0].set_ylim(0)
+    axes[i, 0].set_ylabel(f"{'All types' if o is None else 'Forest'} to {target.lower()}\n(% burned per year)", fontsize=9)
+fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+fig.tight_layout()
+save_figure(fig, 'fE5p-boxes-by-period', bbox_inches='tight', facecolor='white')
