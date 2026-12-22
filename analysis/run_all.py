@@ -70,6 +70,9 @@ OUTPUTS = [
         {"type": "table", "id": "tableSY-same-year-baseline", "figure": 4, "kind": "corrected",
          "title": "Table S · fire before and after conversion against the same-year baseline (conversions 1986–2025)",
          "title_pt": "Tabela S · fogo antes e depois da conversão em relação à linha de base do mesmo ano (conversões 1986–2025)"},
+        {"type": "table", "id": "tableSY6-same-year-by-type", "figure": 6, "kind": "corrected",
+         "title": "Table S · same-year baseline → observed burned area (% of the converted area per year) and change in % [95% CI], by native vegetation type",
+         "title_pt": "Tabela S · linha de base do mesmo ano → área queimada observada (% da área convertida por ano) e mudança em % [IC 95%], por fitofisionomia"},
     ]},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
