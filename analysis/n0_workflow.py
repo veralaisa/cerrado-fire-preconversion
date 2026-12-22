@@ -60,8 +60,8 @@ arrow(88, 68, 88, 60.3)
 step(46, '4  Analyses')
 W, G = 22, 2.67
 cols = [('Conversion year', ['Converted area and', 'area burned at t = 0', 'Proportion burned', 'Linear trends', '', 'Table 2, Figure 3']),
-        ('Before and after', ['Trajectory by year (t)', 'Change (%) from the', 'same-year baseline', 'By vegetation type', '', 'Figures 4, 5 and 6']),
-        ('Fire frequency', ['Number of fires in 5 years', 'before and after', 'Normalized change (NFFC)', 'in 20 km² hexagons', '', 'Figures 7 and 8']),
+        ('Before and after', ['Trajectory by year (t)', 'Change (%) from the', 'same-year baseline', 'By vegetation type', '', 'Figures 4, 5, 6, S3, S4']),
+        ('Fire frequency', ['Number of fires (1 to 4+)', '5 years before and after', 'Normalized change (NFFC)', 'in 20 km² hexagons', '', 'Figures 7 and 8']),
         ('Seasonality', ['Monthly share of', 'burned area', 'After minus before', '(percentage points)', 'All observed years', 'Figure 9'])]
 for k, (title, lines) in enumerate(cols):
     x = 2 + k * (W + G)
@@ -69,8 +69,8 @@ for k, (title, lines) in enumerate(cols):
     arrow(x + W * .8, 49, x + W * .8, 42.3)
 
 step(16.5, '5  Uncertainty and robustness')
-box(4, 2, 44, 11.5, '95% confidence intervals', ['Figures 4 to 7. Block bootstrap: 4,000 replicates,', 'blocks of 3 consecutive conversion years'], ec=GREY)
-box(52, 2, 44, 11.5, 'Fixed groups (supplement)', ['Figure 6 repeated with the same 20 conversion', 'years (1995–2014) at every t'], ec=GREY)
+box(4, 2, 44, 11.5, '95% confidence intervals', ['Figures 4 to 7 and S2 to S4. Block bootstrap:', '4,000 replicates, blocks of 3 conversion years'], ec=GREY)
+box(52, 2, 44, 11.5, 'Fixed groups (Figure S2)', ['Figure 6 repeated with the same 20 conversion', 'years (1995–2014) at every t'], ec=GREY)
 arrow(42, 22, 42, 13.8)
 arrow(46, 22, 56, 13.8)
 save_figure(fig, 'm2-workflow', bbox_inches='tight', facecolor='white')
