@@ -115,7 +115,7 @@ for t in (-15, -6, -5, -1, 0, 1, 5):
     txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
-txt(507, 588, 'Same-year baseline: similar land still 6 to 15 years from conversion, in the same calendar year.', 12, MUTED)
+txt(507, 588, 'Same-year baseline: native vegetation still 6 to 15 years from conversion, in the same calendar year.', 12, MUTED)
 line([506, 1207], [609, 609], LINE)
 
 # 2b. trajectories and levels of analysis

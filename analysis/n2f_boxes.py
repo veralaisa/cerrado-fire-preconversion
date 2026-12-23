@@ -4,8 +4,8 @@
 Every fire counted (GEE script 45), all conversions of 1986-2025. One box per
 relative year: each observation is one conversion year (hectares burned in that
 relative year / hectares it converted). Line: the same share for all the
-conversion years together. Relative years with fewer than MIN_N observations
-are not drawn.
+conversion years together. fE4 shows every relative year; the other figures need
+a minimum number of conversion years.
 
   fE4  all native vegetation, one panel per destination
   fE5  by native vegetation type (columns) and destination (rows)
@@ -55,10 +55,10 @@ def title(ax, letter, text):
 fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
 for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
     B, A = load_annual(target)
-    panel(ax, B.sum(0), A.sum(0), color, 10)
+    panel(ax, B.sum(0), A.sum(0), color, 1)
     ax.axvline(-5, color='black', lw=.7, ls=':')
     title(ax, letter, f'Native vegetation to {target.lower()}')
-    ax.set_xticks([-30, -20, -10, -5, 0, 5, 10, 20, 30])
+    ax.set_xticks([-40, -30, -20, -10, 0, 10, 20, 30, 40])
     ax.set_ylim(0)
 axes[0].set_ylabel('Burned area\n(% of converted area per year)')
 fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')

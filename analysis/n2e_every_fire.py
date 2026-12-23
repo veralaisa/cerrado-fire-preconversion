@@ -9,8 +9,8 @@ it burned. All conversion groups, 1986-2025, as in the article.
   frac  hectares burned / hectares converted, % per year
 
 Curves: each relative year averages the groups observed in it (years outside
-1985-2025 are absent, never zero) and is drawn where at least 10 groups are
-observed (t = -31 to +30); beyond that one or two groups would set the scale.
+1985-2025 are absent, never zero), over the whole record (t = -40 to +39). The
+95% CI is given where at least 10 groups are observed (t = -31 to +30).
 
 Windows, as in the article: baseline t <= -6, before t = -5 to -1, after
 t = 1 to 5. Each group is averaged over the years it has in the window, and a
@@ -48,7 +48,9 @@ def curve(ha, area, unit):
     with np.errstate(invalid='ignore', divide='ignore'):
         point = k * H.sum(0) / D.sum(0)
         lo, hi = ci(k * H[idx].sum(1) / D[idx].sum(1))
-    return point, lo, hi, seen.sum(0) >= MIN_GROUPS
+    n = seen.sum(0)
+    few = n < MIN_GROUPS
+    return point, np.where(few, np.nan, lo), np.where(few, np.nan, hi), n > 0
 
 
 out = {u: {'trajectories': {}, 'table_s1': [], 'table_post': []} for u in ('ha', 'frac')}
