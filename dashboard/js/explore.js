@@ -197,6 +197,7 @@ function card({ id, title, intro, controls = [], views, render }) {
     const plot = el('div', { class: 'plot' });
     sec.append(bar, desc, howto, plot);
     (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
+    const imageOf = () => { const { image } = views[state.view]; return typeof image === 'function' ? image(state) : image; };
     const update = () => {
         const v = views[state.view];
         desc.textContent = typeof v.desc === 'function' ? v.desc(state) : v.desc;
@@ -208,9 +209,10 @@ function card({ id, title, intro, controls = [], views, render }) {
             node.style.display = node.dataset.when.split(',').includes(state.view) ? '' : 'none';
         }
         C = PAPER_COLORS[id];
-        if (views[state.view].image) {
+        const src = imageOf();
+        if (src) {
             Plotly.purge(plot); plot.innerHTML = '';
-            plot.append(el('img', { src: views[state.view].image, alt: id, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }));
+            plot.append(el('img', { src, alt: id, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }));
             return;
         }
         if (plot.querySelector(':scope > img')) plot.innerHTML = '';
@@ -218,7 +220,7 @@ function card({ id, title, intro, controls = [], views, render }) {
         draw(plot, traces, views[state.view].legend ? lay : directLabels(traces, lay), `${id}-${state.view}`);
     };
     bar.addEventListener('change', update);
-    dl.addEventListener('click', () => (views[state.view].image ? window.open(views[state.view].image, '_blank') : Plotly.downloadImage(plot, { format: 'png', scale: 4, filename: `${id}-${state.view}`,
+    dl.addEventListener('click', () => (imageOf() ? window.open(imageOf(), '_blank') : Plotly.downloadImage(plot, { format: 'png', scale: 4, filename: `${id}-${state.view}`,
         width: Math.max(plot.clientWidth, 900), height: plot.clientHeight })));
     update();
 }
@@ -598,9 +600,10 @@ function figure4(dE) {
     };
     card({
         id: 'fig4s', title: X('Figure S2. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S2. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
-        views: { boxes: { image: 'figures/fE4-boxes.png', label: '',
+        views: { boxes: { image: (s) => `figures/fE4-boxes${s.yscale === 'same' ? '-same-scale' : ''}.png`, label: '',
             desc: X('Distribution, among conversion years, of the percentage of the converted area that burned in each year relative to conversion (t), for conversion to (a) pasture and (b) agriculture. Each observation is one conversion year. Boxes: median and interquartile range (IQR); whiskers: values within 1.5 × IQR; dots: values beyond this limit. Solid line: aggregate percentage (total burned area divided by total converted area of all conversion years observed at t). Dashed line: conversion (t = 0); dotted line: t = −5. The farther from t = 0, the fewer conversion years are observed.',
                 'Distribuição, entre os anos de conversão, da porcentagem da área convertida que queimou em cada ano relativo à conversão (t), para conversão em (a) pastagem e (b) agricultura. Cada observação é um ano de conversão. Caixas: mediana e intervalo interquartil (IIQ); hastes: valores até 1,5 × IIQ; pontos: valores além desse limite. Linha contínua: porcentagem agregada (soma da área queimada dividida pela soma da área convertida de todos os anos de conversão observados em t). Linha tracejada: conversão (t = 0); pontilhada: t = −5. Quanto mais longe de t = 0, menos anos de conversão são observados.') } },
+        controls: [{ key: 'yscale', label: T('Y scale'), options: [['own', X('Own scale in (a) and (b)', 'Escala própria em (a) e (b)')], ['same', X('Same scale in (a) and (b)', 'Mesma escala em (a) e (b)')]] }],
         render() {},
     });
     card({

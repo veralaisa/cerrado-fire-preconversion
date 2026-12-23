@@ -7,9 +7,9 @@ relative year / hectares it converted). Line: the same share for all the
 conversion years together. fE4 shows every relative year; the other figures need
 a minimum number of conversion years.
 
-  fE4  all native vegetation, one panel per destination
+  fE4  all native vegetation, one panel per destination (own y scale, and -same-scale)
   fE5  by native vegetation type (columns) and destination (rows)
-  fE5p by period of conversion, so that each curve follows the same land
+  fE5p by period of conversion, so that each curve follows the same areas
 """
 import sys
 
@@ -64,6 +64,10 @@ axes[0].set_ylabel('Burned area\n(% of converted area per year)')
 fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
 fig.tight_layout()
 save_figure(fig, 'fE4-boxes', bbox_inches='tight', facecolor='white')
+top = max(ax.get_ylim()[1] for ax in axes)
+for ax in axes:
+    ax.set_ylim(0, top)
+save_figure(fig, 'fE4-boxes-same-scale', bbox_inches='tight', facecolor='white')
 
 fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)
 for i, (target, color) in enumerate(TARGETS):
