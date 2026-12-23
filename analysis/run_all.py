@@ -137,7 +137,7 @@ OUTPUTS = [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
         {"type": "figure", "id": "m3-same-year-baseline",
-         "title": "Figure S1. Same-year baseline", "title_pt": "Figura S1. Linha de base do mesmo ano"},
+         "title": "Figure S8. Same-year baseline", "title_pt": "Figura S8. Linha de base do mesmo ano"},
     ]},
 ]
 

@@ -258,6 +258,15 @@ function figure3(d) {
         return { traces: t, lay: layout(L) };
     }
 
+    // Supplement, fewer panels: the same two panels as Figure 3, stacked by native vegetation type
+    function stackedTypes(s) {
+        const r = twoPanels(s, (m) => TYPES.map((ty) => {
+            const by = d[m + '_by_origin'];
+            return { x, ...inUnit(x.map((_, i) => sum(TARGETS.map((tg) => by[tg][ty][i]))), PANEL[m].div), name: ty, legendgroup: ty, type: 'bar', marker: { color: C[ty] }, hovertemplate: `${ty}: %{customdata:,.0f} ha<extra></extra>` };
+        }));
+        r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
+        return r;
+    }
     // Supplementary panel grid
     function smallMultiples(s) {
         const cols = ['All', ...TYPES];
@@ -325,11 +334,13 @@ function figure3(d) {
         },
     });
     card({
-        id: 'fig3s', title: X('Figure S5. Annual conversion and burned area by native vegetation type', 'Figura S5. Conversão anual e área queimada por fitofisionomia'),
-        views: { smallmult: { legend: true, label: '', desc: X('One column per native vegetation type, with all native vegetation first. (a) Area converted each year and (b) area burned in the conversion year, agriculture stacked under pasture; (c) % of the converted area that burned in the conversion year, with the 1986–2025 mean as a dashed line.',
-            'Uma coluna por fitofisionomia, com toda a vegetação nativa primeiro. (a) Área convertida em cada ano e (b) área queimada no ano da conversão, agricultura embaixo e pastagem em cima; (c) % da área convertida que queimou no ano da conversão, com a média de 1986–2025 tracejada.') } },
-        controls: [{ key: 'yshare', label: T('Y scale'), options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
-        render: smallMultiples,
+        id: 'fig3s', title: X('Figure S1. Annual conversion and burned area by native vegetation type', 'Figura S1. Conversão anual e área queimada por fitofisionomia'),
+        views: { smallmult: { legend: true, label: X('Panel by vegetation type', 'Painel por fitofisionomia'), desc: X('One column per native vegetation type, with all native vegetation first. (a) Area converted each year and (b) area burned in the conversion year, agriculture stacked under pasture; (c) % of the converted area that burned in the conversion year, with the 1986–2025 mean as a dashed line.',
+            'Uma coluna por fitofisionomia, com toda a vegetação nativa primeiro. (a) Área convertida em cada ano e (b) área queimada no ano da conversão, agricultura embaixo e pastagem em cima; (c) % da área convertida que queimou no ano da conversão, com a média de 1986–2025 tracejada.') },
+            types: { legend: true, label: X('Two panels, types stacked', 'Dois painéis, fitofisionomias empilhadas'), desc: X('(a) Area converted each year and (b) area burned in the conversion year, pasture and agriculture together, stacked by native vegetation type.',
+                '(a) Área convertida em cada ano e (b) área queimada no ano da conversão, pastagem e agricultura juntas, empilhadas por fitofisionomia.') } },
+        controls: [{ key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
+        render: (s) => (s.view === 'smallmult' ? smallMultiples(s) : stackedTypes(s)),
     });
 }
 
@@ -393,7 +404,7 @@ function twoTargets(build, { height = 520, xaxis = {}, yaxis = {}, yTitle = '', 
     });
     return { t, L };
 }
-// Figure S7: burned at least once, by conversion year
+// Figure S5: burned at least once, by conversion year
 function freqByYear(d) {
     const r = twoTargets((tg, i) => [['before', '5 years before', C.native, !i], ['after', `5 years after (${tg})`, C[tg], true]].map(([k, name, color, show]) => ({
         type: 'scatter', mode: 'lines+markers', x: d.years, y: d[tg].by_year[k], name, showlegend: show, line: { color, width: 2.5 }, marker: { color, size: 6 }, hovertemplate: `${name}: %{y:.1f}%<extra></extra>` })),
@@ -403,7 +414,7 @@ function freqByYear(d) {
         r.L.shapes.push({ type: 'rect', xref: ya[1] === '2' ? 'x2' : 'x', yref: ya, x0, x1, y0: 0, y1: 1, fillcolor: 'rgba(120,120,120,0.13)', line: { width: 0 }, layer: 'below' });
     return { traces: r.t, lay: layout(r.L) };
 }
-// Figure S8: of the land that burned, how many times
+// Figure S6: of the land that burned, how many times
 function freqRecurrence(d) {
     const names = ['1', '2', '3', '4+'], alpha = [0.3, 0.55, 0.8, 1], one = d.classes.indexOf('1 or more');
     const r = twoTargets((tg, i) => names.map((n, k) => {
@@ -415,7 +426,7 @@ function freqRecurrence(d) {
     r.L.legend.traceorder = 'normal';
     return { traces: r.t, lay: layout(r.L) };
 }
-// Figure S9: fire rotation = 100 / (% of the area burned per year), from the rates of Figure S4
+// Figure S7: fire rotation = 100 / (% of the area burned per year), from the rates of Figure S4
 function fireRotation(dS) {
     const rows = ['All', ...TYPES], names = ['All native<br>vegetation', ...TYPES];
     const r = twoTargets((tg, i) => [['Same-year baseline', rgba(C.native, 0.35), (v) => dS[tg].types.pre[v].frac[0], !i], ['5 years before', C.native, (v) => dS[tg].types.pre[v].frac[1], !i], [`5 years after (${tg})`, C[tg], (v) => dS[tg].types.post[v].frac[1], true]]
@@ -437,15 +448,15 @@ function figure7(dShare, dS) {
         render: () => figure7Share(dShare),
     });
     card({
-        id: 'fig7s', title: X('Figures S7 to S9. More on fire frequency', 'Figuras S7 a S9. Mais sobre a frequência do fogo'),
+        id: 'fig7s', title: X('Figures S5 to S7. More on fire frequency', 'Figuras S5 a S7. Mais sobre a frequência do fogo'),
         views: {
-            year: { legend: true, label: X('Figure S7: by conversion year', 'Figura S7: por ano de conversão'),
+            year: { legend: true, label: X('Figure S5: by conversion year', 'Figura S5: por ano de conversão'),
                 desc: X('% of the land converted in each year that burned at least once in the 5 years before and in the 5 years after conversion. Grey: conversion years with fewer than 5 observed years on one side, so their values are lower by construction.', '% da área convertida em cada ano que queimou pelo menos uma vez nos 5 anos antes e nos 5 anos depois da conversão. Cinza: anos de conversão com menos de 5 anos observados em um dos lados, por isso os valores são menores por construção.'),
                 read: () => X('The distance between the lines is the drop in fire. It shows whether the result holds over the four decades.', 'A distância entre as linhas é a queda do fogo. Mostra se o resultado se mantém ao longo das quatro décadas.') },
-            again: { legend: true, label: X('Figure S8: how many times burned land burned', 'Figura S8: quantas vezes queimou a terra que queimou'),
+            again: { legend: true, label: X('Figure S6: how many times burned land burned', 'Figura S6: quantas vezes queimou a terra que queimou'),
                 desc: X('Only the land that burned at least once in each period: how much of it burned 1, 2, 3 and 4 or more times in 5 years.', 'Só a terra que queimou pelo menos uma vez em cada período: quanto dela queimou 1, 2, 3 e 4 ou mais vezes em 5 anos.'),
                 read: () => X('Darker = more fires. Figure 7 shows that less land burns after conversion; this one shows whether the land that still burns does so repeatedly.', 'Mais escuro = mais fogos. A Figura 7 mostra que menos terra queima depois da conversão; esta mostra se a terra que ainda queima queima repetidamente.') },
-            rotation: { legend: true, label: X('Figure S9: fire rotation by vegetation type', 'Figura S9: rotação do fogo por fitofisionomia'),
+            rotation: { legend: true, label: X('Figure S7: fire rotation by vegetation type', 'Figura S7: rotação do fogo por fitofisionomia'),
                 desc: X('Fire rotation: years needed to burn an area equal to the whole converted area, at the rate of each period (100 / % burned per year). Each panel has its own scale.', 'Rotação do fogo: anos necessários para queimar uma área igual a toda a área convertida, no ritmo de cada período (100 / % queimada por ano). Cada painel tem sua escala.') + BASE_NOTE,
                 read: () => X('Lower bar = more frequent fire. In Forest, the 5 years before conversion are shorter than the baseline: fire comes back sooner.', 'Barra mais baixa = fogo mais frequente. Na Floresta, os 5 anos antes da conversão ficam abaixo da linha de base: o fogo volta mais cedo.') },
         },
@@ -561,7 +572,7 @@ function figure4(dE) {
             read: () => X('Left of the dashed line = before conversion, right = after. Look for the peak 1 to 2 years before conversion and the drop from t = 0 onwards.', 'À esquerda da linha tracejada = antes da conversão; à direita = depois. Procure o pico 1 a 2 anos antes da conversão e a queda a partir de t = 0.') },
     };
     card({
-        id: 'fig4s', title: X('Figure S6. Distribution of the burned area per year relative to conversion', 'Figura S6. Distribuição da área queimada por ano relativo à conversão'),
+        id: 'fig4s', title: X('Figure S2. Distribution of the burned area per year relative to conversion', 'Figura S2. Distribuição da área queimada por ano relativo à conversão'),
         views: { boxes: { image: 'figures/fE4-boxes.png', label: '',
             desc: X('% of the converted area that burned in each year relative to conversion. Each box shows the spread among conversion years; the line is the value for all of them together. Dashed line: conversion; dotted line: 5 years before.', '% da área convertida que queimou em cada ano relativo à conversão. Cada caixa mostra a variação entre anos de conversão; a linha é o valor de todos juntos. Linha tracejada: conversão; pontilhada: 5 anos antes.') } },
         render() {},

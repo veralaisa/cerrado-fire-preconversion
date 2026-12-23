@@ -18,14 +18,14 @@ const TX = {
                  '<b>Teste.</b> Repetir a Figura 6 com os mesmos 20 anos de conversão (1995–2014) em todos os pontos, de t = −10 a +5. Eles têm 45% da área convertida em pastagem e 58% da convertida em agricultura.',
                  '<b>Resposta.</b> Não. O resultado é o mesmo: um pequeno aumento logo antes da conversão e uma queda grande a partir do ano da conversão.'] },
     figure: { en: 'Fixed groups and all conversions', pt: 'Grupos fixos e todas as conversões' },
-    caption: '<b>Figure S2.</b> Change in burned area from the same-year baseline when the same 20 conversion years (1995–2014) are used at every relative year (bars, with 95% confidence intervals), compared with all conversions of 1986–2025 (circles), for native vegetation converted to (A) pasture and (B) agriculture.',
+    caption: '<b>Figure S9.</b> Change in burned area from the same-year baseline when the same 20 conversion years (1995–2014) are used at every relative year (bars, with 95% confidence intervals), compared with all conversions of 1986–2025 (circles), for native vegetation converted to (A) pasture and (B) agriculture.',
     numbers: { en: 'Numbers', pt: 'Números' },
     numbersIntro: { en: 'Change from the same-year baseline (%), with the 95% confidence interval. For all native vegetation the two columns nearly coincide. By type, the largest differences are in conversion to agriculture from forest, grassland and wetlands, where the converted area is small.',
                     pt: 'Mudança em relação à linha de base do mesmo ano (%), com intervalo de confiança de 95%. Para toda a vegetação nativa, as duas colunas quase coincidem. Por tipo, as maiores diferenças estão na conversão para agricultura a partir de floresta, campo e áreas úmidas, em que a área convertida é pequena.' },
     use: { en: 'Use in the paper', pt: 'Uso no artigo' },
-    useText: { en: ['Suggestion: one supplementary figure (S2) and one sentence in the Results. It answers a reviewer’s question about the method and adds no new finding, so it does not belong in the main text.'],
-               pt: ['Sugestão: uma figura no material suplementar (S2) e uma frase nos Resultados. Ela responde a uma dúvida de método que um revisor pode ter e não traz um resultado novo, por isso não cabe no texto principal.'] },
-    sentence: 'Results were similar when the same conversion years (1995–2014) were used at every relative year: in the five years before conversion, burned area was 11% above the baseline for agriculture (95% CI 6 to 20%) and did not differ significantly from it for pasture (+2%, −1 to +5%); in the five years after conversion, it was 51% (48 to 53%) and 79% (75 to 82%) below the baseline for pasture and agriculture, respectively (Figure S2).',
+    useText: { en: ['Suggestion: one supplementary figure (S9) and one sentence in the Results. It answers a reviewer’s question about the method and adds no new finding, so it does not belong in the main text.'],
+               pt: ['Sugestão: uma figura no material suplementar (S9) e uma frase nos Resultados. Ela responde a uma dúvida de método que um revisor pode ter e não traz um resultado novo, por isso não cabe no texto principal.'] },
+    sentence: 'Results were similar when the same conversion years (1995–2014) were used at every relative year: in the five years before conversion, burned area was 11% above the baseline for agriculture (95% CI 6 to 20%) and did not differ significantly from it for pasture (+2%, −1 to +5%); in the five years after conversion, it was 51% (48 to 53%) and 79% (75 to 82%) below the baseline for pasture and agriculture, respectively (Figure S9).',
     note: { en: 'The earlier version of this page counted only the fire nearest to conversion. That counting concentrates fire close to conversion, and fixing the groups did not correct it, so the large increases shown before were removed.',
             pt: 'A versão anterior desta página contava só o fogo mais próximo da conversão. Essa contagem concentra o fogo perto da conversão, e fixar os grupos não corrigia isso; por isso os aumentos grandes que apareciam aqui foram retirados.' },
 };
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         add('d-figure', L(TX.figure),
             el('figure', { class: 'figure' },
-                el('a', { href: 'figures/fS-fixed-groups.png', target: '_blank' }, el('img', { src: 'figures/fS-fixed-groups.png', alt: 'Figure S2' })),
+                el('a', { href: 'figures/fS-fixed-groups.png', target: '_blank' }, el('img', { src: 'figures/fS-fixed-groups.png', alt: 'Figure S9' })),
                 rich('p', TX.caption, { class: 'caption', lang: 'en' }),
                 el('figcaption', {}, el('a', { class: 'btn', href: 'figures/fS-fixed-groups-800dpi.png', download: '' }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' })))));
 

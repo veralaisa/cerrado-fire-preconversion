@@ -29,7 +29,7 @@ def by_class(target, col):
 
 
 def by_year(b, a, area):
-    """Figure S7: % of the land converted in each year that burned at least once in the five years before and after."""
+    """Figure S5: % of the land converted in each year that burned at least once in the five years before and after."""
     k = [n for n, *_ in CLASSES].index('1 or more')
     pre, post = 100 * b[:, k] / area, 100 * a[:, k] / area
     post[COHORTS == 2025] = np.nan      # no year observed after conversion
