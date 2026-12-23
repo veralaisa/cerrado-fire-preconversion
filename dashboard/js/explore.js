@@ -30,7 +30,7 @@ function rgba(hex, a) {
 
 // ---------------------------------------------------------------- numbers
 const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? '–'
-    : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
+    : Number(v).toLocaleString(LANG === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
 const sum = (a) => a.reduce((s, v) => s + (v ?? 0), 0);
 const cumsum = (a) => { let s = 0; return a.map((v) => (s += v ?? 0)); };
 const valid = (a) => a.filter((v) => v != null && !Number.isNaN(v));
@@ -64,7 +64,7 @@ function layout(extra = {}) {
                  separatethousands: true, exponentformat: 'none' },
         separators: ',.',
     };
-    return deepMerge(base, extra);
+    return { ...deepMerge(base, extra), separators: LANG === 'pt' ? ',.' : '.,' }; // numbers follow the page language
 }
 function deepMerge(a, b) {
     const out = { ...a };
@@ -348,7 +348,7 @@ function monotone(y, n = 40) {
 // Same four panels as the article (analysis/n3_frequency.py): (a, b) area by number of fires,
 // (c, d) absolute change (bars) and relative change (line), in % of the converted area.
 function figure7Share(d) {
-    const x = [1, 2, 3, 4], ticks = ['1', '2', '3', '4+'], one = (v) => v.toFixed(1), cols = [[0, 0.42], [0.56, 0.98]], rows = [[0.58, 0.91], [0, 0.33]], all = d.classes.indexOf('1 or more');
+    const x = [1, 2, 3, 4], ticks = ['1', '2', '3', '4+'], one = (v) => fmt(v, 1), cols = [[0, 0.42], [0.56, 0.98]], rows = [[0.58, 0.91], [0, 0.33]], all = d.classes.indexOf('1 or more');
     const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 45, t: 20, b: 105 }, annotations: [], separators: '.,',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1, font: { size: 12 } },
         shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.495, x1: 0.495, y0: 0, y1: 1, line: { color: '#e0e0e0', width: 1.5 } },
@@ -658,7 +658,7 @@ function figure5(dE, dS) {
             ['Same-year baseline', rgba(C.native, 0.35), (ty) => dS[tg].types.pre[ty][k][0], !i],
             ['5 years before', C.native, (ty) => dS[tg].types.pre[ty][k][1], !i],
             [`5 years after (${tg})`, C[tg], (ty) => dS[tg].types.post[ty][k][1], true],
-        ].map(([name, color, f, show]) => ({ type: 'bar', name, showlegend: show, marker: { color }, x: TYPES, y: TYPES.map(f), text: TYPES.map((ty) => fmt(f(ty), d)), textposition: 'outside', constraintext: 'none', textangle: 0,
+        ].map(([name, color, f, show]) => ({ type: 'bar', name, showlegend: show, marker: { color }, x: TYPES, y: TYPES.map(f), text: TYPES.map((ty) => (k === 'ha' ? `${fmt(f(ty) / 1000, 1)}k` : fmt(f(ty), d))), textposition: 'outside', constraintext: 'none', textangle: 0,
             textfont: { size: 10.5 }, cliponaxis: false, hovertemplate: `%{x}, ${name}: %{y:${k === 'frac' ? '.1f' : ',.0f'}} ${UNIT[k].un}<extra></extra>` })), {}, '');
         return { traces: r.t, lay: layout({ ...r.L, barmode: 'group', bargap: 0.2, hovermode: 'closest' }) };
     }
