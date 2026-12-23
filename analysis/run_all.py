@@ -82,6 +82,8 @@ OUTPUTS = [
     ]},
     {"script": "n2h_own_baseline.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": []},
+    {"script": "n2i_did_baseline.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
+     "page": "new", "items": []},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "figure", "id": "fE4-boxes", "figure": 4, "kind": "complementary",

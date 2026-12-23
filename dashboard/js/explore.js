@@ -455,8 +455,8 @@ function fireRotation(dS, s) {
     return { traces: r.t, lay: layout(r.L) };
 }
 
-function figure7(dShare, dSame, dOwn) {
-    const src = (s) => (s.base === 'own' ? dOwn : dSame);
+function figure7(dShare, bases) {
+    const src = (s) => bases[s.base || 'same'];
     const once = dShare.classes.indexOf('1 or more'), drop = (tg) => { const q = dShare[tg]; return `${fmt(-q.change[once])}% [${fmt(-q.hi[once])}, ${fmt(-q.lo[once])}]`; };
     card({
         id: 'fig7',
@@ -550,9 +550,12 @@ const BASE_NOTE = X(' Baseline: fire in the same calendar year in native vegetat
 // second option: the baseline of the article (analysis/n2h_own_baseline.py)
 const OWN_NOTE = X(' Baseline: the mean annual burned area of the same converted areas in all the years observed up to 6 years before conversion (t ≤ −6). Example: for areas converted in 2010, the mean of 1985 to 2004. Conversions from 1991 on have this baseline. The two periods fall in different calendar years, so the change also includes differences between years and the long-term trend of fire in the Cerrado.',
     ' Linha de base: a área queimada média por ano das próprias áreas convertidas, em todos os anos observados até 6 anos antes da conversão (t ≤ −6). Exemplo: para a área convertida em 2010, a média de 1985 a 2004. As conversões a partir de 1991 têm essa linha de base. Os dois períodos caem em anos diferentes do calendário, então a mudança também inclui a diferença entre anos e a tendência do fogo no Cerrado ao longo do tempo.');
-const baseCtrl = (when) => ({ when, key: 'base', label: X('Baseline', 'Linha de base'), options: [['same', X('Same calendar year', 'Mesmo ano do calendário')], ['own', X('Same areas, all years up to 6 years before conversion', 'Mesmas áreas, todos os anos até 6 anos antes da conversão')]] });
-const baseName = (s) => (s.base === 'own' ? 'Baseline (all years, t ≤ −6)' : 'Baseline (same calendar year)');
-const baseNote = (s) => (s.base === 'own' ? OWN_NOTE : BASE_NOTE);
+const baseCtrl = (when) => ({ when, key: 'base', label: X('Baseline', 'Linha de base'), options: [['same', X('Same calendar year', 'Mesmo ano do calendário')], ['own', X('Same areas, all years up to 6 years before conversion', 'Mesmas áreas, todos os anos até 6 anos antes da conversão')], ['did', X('Same areas, corrected for the calendar year', 'Mesmas áreas, corrigidas pelo ano do calendário')]] });
+const baseName = (s) => ({ own: 'Baseline (all years, t ≤ −6)', did: 'Baseline (same areas, year-corrected)' }[s.base] || 'Baseline (same calendar year)');
+// third option: own past corrected for the calendar year, difference in differences (analysis/n2i_did_baseline.py)
+const DID_NOTE = X(' Baseline: the past of the same areas (all years up to 6 years before conversion) corrected for the calendar year. The correction is how much fire changed, between the same years, in native vegetation of the same type still 6 to 15 years from conversion. Example: if fire in 2008 was 20% above the past in those areas, the baseline of the areas converted in 2010 also rises 20% in 2008. This method is known as difference in differences.',
+    ' Linha de base: o passado das próprias áreas (todos os anos até 6 anos antes da conversão), corrigido pelo ano do calendário. A correção é quanto o fogo mudou, entre os mesmos anos, na vegetação nativa da mesma fitofisionomia ainda a 6–15 anos da conversão. Exemplo: se em 2008 o fogo ficou 20% acima do passado nessas áreas, a linha de base da área convertida em 2010 também sobe 20% em 2008. O método é conhecido como diferença em diferenças.');
+const baseNote = (s) => ({ own: OWN_NOTE, did: DID_NOTE }[s.base] || BASE_NOTE);
 function baselineBars(dS) {
     const t = [];
     const L = { height: 540, hovermode: 'closest', barmode: 'overlay', bargap: 0.15, annotations: [], shapes: [], separators: '.,',
@@ -657,7 +660,7 @@ function figure4(dE) {
 }
 
 // ---------------------------------------------------------------- Figure 5
-function figure5(dE, dSame, dOwn) {
+function figure5(dE, bases) {
     const source = trajectorySources(dE);
     const views = {
         small: { legend: true, label: X('Trajectory, as in the paper', 'Trajetória, como no artigo'),
@@ -693,7 +696,7 @@ function figure5(dE, dSame, dOwn) {
         return { t, L };
     }
     function means(s) {
-        const k = s.unit, d = k === 'frac' ? 1 : 0, dS = s.base === 'own' ? dOwn : dSame;
+        const k = s.unit, d = k === 'frac' ? 1 : 0, dS = bases[s.base || 'same'];
         const r = pairOf(s, (tg, i) => [
             [baseName(s), rgba(C.native, 0.35), (ty) => dS[tg].types.pre[ty][k][0], !i],
             ['5 years before', C.native, (ty) => dS[tg].types.pre[ty][k][1], !i],
@@ -755,8 +758,8 @@ function figure5(dE, dSame, dOwn) {
 }
 
 // ================================================================ Figure 6
-function figure6(dSame, dOwn) {
-    const src = (s) => (s.base === 'own' ? dOwn : dSame);
+function figure6(bases) {
+    const src = (s) => bases[s.base || 'same'];
     card({
         id: 'fig6',
         views: { change: { legend: true, label: '',
@@ -1000,13 +1003,14 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [fE, f3, f9, fS, f7s, fO] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig4-same-year'), getJSON('fig7-share'), getJSON('fig6-own-baseline')]);
+    const [fE, f3, f9, fS, f7s, fO, fD] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig4-same-year'), getJSON('fig7-share'), getJSON('fig6-own-baseline'), getJSON('fig6-did-baseline')]);
+    const bases = { same: fS, own: fO, did: fD };
     keyMessages(fE, fS, f7s);
     figure3(f3);
     figure4(fE);
-    figure5(fE, fS, fO);
-    figure6(fS, fO);
-    figure7(f7s, fS, fO);
+    figure5(fE, bases);
+    figure6(bases);
+    figure7(f7s, bases);
     if (f9) figure9(f9);
 }
 
