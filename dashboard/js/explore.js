@@ -434,13 +434,13 @@ function twoTargets(build, { height = 520, xaxis = {}, yaxis = {}, yTitle = '', 
     });
     return { t, L };
 }
-// Figure S4: fire rotation = 100 / (% of the area burned per year), from the rates of Figure S3
-function fireRotation(dS, s) {
+// Figure S4: % of the converted area burned per year, the rates behind Figure S3
+function burnedPerYear(dS, s) {
     const rows = ['All', ...TYPES], names = ['All native<br>vegetation', ...TYPES];
     const r = twoTargets((tg, i) => [[baseName(s), rgba(C.native, 0.35), (v) => dS[tg].types.pre[v].frac[0], !i], ['5 years before', C.native, (v) => dS[tg].types.pre[v].frac[1], !i], [`5 years after (${tg})`, C[tg], (v) => dS[tg].types.post[v].frac[1], true]]
-        .map(([name, color, f, show]) => { const y = rows.map((v) => 100 / f(v));
-            return { type: 'bar', name, showlegend: show, marker: { color }, x: names, y, text: y.map((v) => fmt(v)), textposition: 'outside', constraintext: 'none', textangle: 0, cliponaxis: false, textfont: { size: 11.5 }, hovertemplate: `${name}: %{y:.1f} ${X('years', 'anos')}<extra></extra>` }; }),
-        { barmode: 'group', bargap: 0.22, hovermode: 'closest', yTitle: X('Years to burn 100% of the area', 'Anos para queimar 100% da área'), xaxis: { ticks: '', tickangle: 'auto', autotickangles: [0, -45], tickfont: { size: 12 } } });
+        .map(([name, color, f, show]) => { const y = rows.map((v) => f(v));
+            return { type: 'bar', name, showlegend: show, marker: { color }, x: names, y, text: y.map((v) => fmt(v, 1)), textposition: 'outside', constraintext: 'none', textangle: 0, cliponaxis: false, textfont: { size: 10 }, hovertemplate: `${name}: %{y:.1f}% ${X('of the area per year', 'da área por ano')}<extra></extra>` }; }),
+        { barmode: 'group', bargap: 0.22, hovermode: 'closest', yTitle: 'Burned area (% of converted area per year)', xaxis: { ticks: '', tickangle: 'auto', autotickangles: [0, -45], tickfont: { size: 12 } } });
     return { traces: r.t, lay: layout(r.L) };
 }
 
@@ -458,15 +458,15 @@ function figure7(dShare, bases) {
         render: () => figure7Share(dShare),
     });
     card({
-        id: 'fig7s', title: X('Figure S4. Fire rotation before and after conversion, by native vegetation type', 'Figura S4. Rotação do fogo antes e depois da conversão, por fitofisionomia'),
+        id: 'fig7s', title: X('Figure S4. Area burned per year before and after conversion, by native vegetation type', 'Figura S4. Área queimada por ano antes e depois da conversão, por fitofisionomia'),
         views: {
-            rotation: { legend: true, label: '',
-                desc: (s) => { const f = src(s).pasture.types.pre.All.frac[1], rate = fmt(f, 1), yr = fmt(100 / f); return X(`Fire rotation is the time, in years, that fire would take to burn an area equal to the whole converted area if it kept the pace of each period. Example: in the 5 years before conversion to pasture, ${rate}% of the area burned per year; at that pace, it takes about ${yr} years to add up to 100% (100 / ${rate}). It is an average pace: some areas burn several times and others do not burn. The term is common in fire ecology and is also called fire cycle. Each panel has its own scale.`,
-                    `Rotação do fogo é o tempo, em anos, que o fogo levaria para queimar uma área igual a toda a área convertida, se mantivesse o ritmo de cada período. Exemplo: nos 5 anos antes da conversão para pastagem, queimou ${rate}% da área por ano; nesse ritmo, leva cerca de ${yr} anos para somar 100% (100 / ${rate}). É um ritmo médio: algumas áreas queimam várias vezes e outras não queimam. O termo é usado em ecologia do fogo (fire rotation) e também é chamado de ciclo do fogo. Cada painel tem sua escala.`); },
-                read: () => X('Low bar = frequent fire; high bar = rare fire. The coloured bars are higher than the dark green ones because fire becomes rarer after conversion. In Forest, the bar of the 5 years before is lower than the baseline: fire becomes more frequent close to conversion.', 'Barra baixa = fogo frequente; barra alta = fogo raro. As barras coloridas são mais altas que as verde-escuras porque o fogo fica mais raro depois da conversão. Na Floresta, a barra dos 5 anos antes é mais baixa que a linha de base: o fogo fica mais frequente perto da conversão.') },
+            rate: { legend: true, label: '',
+                desc: (s) => { const rate = fmt(src(s).pasture.types.pre.All.frac[1], 1); return X(`Percentage of the converted area that burned per year (mean of each period). Example: ${rate} means that, in the 5 years before conversion to pasture, ${rate} of every 100 hectares burned per year. Light bar: baseline of the 5 years before. (A) conversion to pasture, (B) conversion to agriculture. Each panel has its own scale. Figure S3 shows the same data as a change in %.`,
+                    `Porcentagem da área convertida que queimou por ano (média de cada período). Exemplo: ${rate} quer dizer que, nos 5 anos antes da conversão para pastagem, queimaram ${rate} de cada 100 hectares por ano. Barra clara: linha de base dos 5 anos antes. (A) conversão para pastagem, (B) conversão para agricultura. Cada painel tem sua escala. A Figura S3 mostra os mesmos dados como mudança em %.`); },
+                read: () => X('Higher bar = more fire. Dark green above light green: fire increased before conversion, as in Forest. Coloured bar below dark green: fire decreased after conversion.', 'Barra mais alta = mais fogo. Verde-escuro acima do verde-claro: o fogo aumentou antes da conversão, como na Floresta. Barra colorida abaixo do verde-escuro: o fogo diminuiu depois da conversão.') },
         },
         controls: [baseCtrl()], help: baseHelp,
-        render: (s) => fireRotation(src(s), s),
+        render: (s) => burnedPerYear(src(s), s),
     });
 }
 

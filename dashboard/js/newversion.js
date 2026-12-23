@@ -31,7 +31,7 @@ const FIGURES = [
       short: { en: 'Figure 7 · Fire frequency', pt: 'Figura 7 · Frequência do fogo' },
       title: { en: 'Figure 7. Shifts in fire-frequency distributions associated with land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 7. Mudanças na distribuição da frequência do fogo associadas à conversão no Cerrado (1985–2025)' },
       purpose: { en: 'whether the converted areas burn more or fewer times after conversion.', pt: 'se as áreas convertidas queimam mais ou menos vezes depois da conversão.' },
-      news: { en: '% of the converted area, in windows of the same length (5 years before and 5 years after), with 95% confidence interval. Supplement: fire rotation by vegetation type (Figure S4).', pt: '% da área convertida, em janelas de mesmo comprimento (5 anos antes e 5 anos depois), com intervalo de confiança de 95%. Suplemento: rotação do fogo por fitofisionomia (Figura S4).' } },
+      news: { en: '% of the converted area, in windows of the same length (5 years before and 5 years after), with 95% confidence interval. Supplement: area burned per year by vegetation type (Figure S4).', pt: '% da área convertida, em janelas de mesmo comprimento (5 anos antes e 5 anos depois), com intervalo de confiança de 95%. Suplemento: área queimada por ano, por fitofisionomia (Figura S4).' } },
     { n: 9, card: 'fig9', consolidated: true,
       short: { en: 'Figure 9 · Fire seasonality', pt: 'Figura 9 · Sazonalidade do fogo' },
       title: { en: 'Figure 9. Monthly distribution and seasonal shifts of burned area associated with land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 9. Distribuição mensal e mudanças sazonais da área queimada associadas à conversão no Cerrado (1985–2025)' },
