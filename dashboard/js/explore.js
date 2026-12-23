@@ -867,7 +867,7 @@ function figure9(d) {
             t.push({ type: 'heatmap', x: M, y: d[tg].years, z: d[tg][w].map((row) => row.map((v) => (v == null ? null : v * 100))), xaxis: 'x' + sx, yaxis: 'y' + sx, zmin: 0, zmax: 45, showscale: k === 2,
                 colorscale: [[0, '#ffffff'], [0.25, '#d9e2d4'], [0.6, '#7f9c76'], [1, '#2c4526']], xgap: 1, ygap: 1, colorbar: { title: { text: '%', side: 'top' }, thickness: 14, len: 0.45, y: 0.76, x: 1.02 }, hovertemplate: `%{y}, %{x}, ${name}: %{z:.1f}%<extra></extra>` });
             L['xaxis' + sx] = { domain: cols[c], anchor: 'y' + sx, showgrid: false, ticks: '', tickangle: 'auto', autotickangles: [0, -45, -90], tickfont: { size: 11 } };
-            L['yaxis' + sx] = { domain: rows[r], anchor: 'x' + sx, autorange: 'reversed', showgrid: false, zeroline: false, tickvals: [1986, 1995, 2005, 2015, 2025], title: c ? '' : `<b>${T('Conversion year')}</b>` };
+            L['yaxis' + sx] = { domain: rows[r], anchor: 'x' + sx, autorange: 'reversed', tickformat: 'd', showgrid: false, zeroline: false, tickvals: [1986, 1995, 2005, 2015, 2025], title: c ? '' : `<b>${T('Conversion year')}</b>` };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: cols[c][0], xanchor: 'left', y: rows[r][1] + 0.008, yanchor: 'bottom', showarrow: false, font: { size: 13, color: '#000' }, text: `<b>(${'ABCD'[k - 1]})</b> ${X('To', 'Para')} ${T(cap(tg)).toLowerCase()}, ${name}` });
         }));
         return { traces: t, lay: layout(L) };

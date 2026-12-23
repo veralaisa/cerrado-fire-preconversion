@@ -155,7 +155,7 @@ sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S3, S4
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the same-year baseline, for each year (t = −10 to +10)',
               '>and for the five years before and after conversion'])
 line([1287, R], [454, 454], LINE)
-sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7 and 8')
+sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7, 8 and S7 to S9')
 bullets(514, ['Number of fires in the five years before and the five years after conversion', '% of the converted area burned 1, 2, 3 and 4 or more times'])
 clip = FancyBboxPatch((1296, 574), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)

@@ -25,7 +25,7 @@ const FIGURES = [
     { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true,
       short: { en: 'Figure 6 · Change relative to the baseline', pt: 'Figura 6 · Mudança em relação à linha de base' },
       title: { en: 'Figure 6. Percentage change in burned area before and after conversion relative to the same-year baseline (1985–2025)', pt: 'Figura 6. Mudança percentual da área queimada antes e depois da conversão em relação à linha de base do mesmo ano (1985–2025)' },
-      purpose: { en: 'how much more, or less, the land burned because it was close to conversion, compared with similar land still far from it.', pt: 'quanto a mais, ou a menos, a terra perto da conversão queimou, comparada com terras parecidas ainda longe dela.' },
+      purpose: { en: 'how much more, or less, land close to conversion burned than similar land still far from it.', pt: 'quanto a mais, ou a menos, queimou a terra perto da conversão, comparada com terras parecidas ainda longe dela.' },
       news: { en: 'change in % for each year, with 95% confidence interval. The results by native vegetation type go to the supplement (Figures S3 and S4).', pt: 'mudança em % para cada ano, com intervalo de confiança de 95%. Os resultados por fitofisionomia vão para o suplemento (Figuras S3 e S4).' } },
     { n: 7, card: 'fig7', supplement: 'fig7s', consolidated: true,
       short: { en: 'Figure 7 · Fire frequency', pt: 'Figura 7 · Frequência do fogo' },

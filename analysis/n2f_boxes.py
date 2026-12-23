@@ -7,9 +7,6 @@ relative year / hectares it converted). Line: the same share for all the
 conversion years together. Relative years with fewer than MIN_N observations
 are not drawn.
 
-Layout and measure follow Ribeiro et al. (2024), doi 10.1038/s43247-024-01248-3,
-where each observation is a 2.5-degree cell instead of a conversion year.
-
   fE4  all native vegetation, one panel per destination
   fE5  by native vegetation type (columns) and destination (rows)
   fE5p by period of conversion, so that each curve follows the same land
