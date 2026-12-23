@@ -52,7 +52,7 @@ def title(ax, letter, text):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
 
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
 for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
     B, A = load_annual(target)
     panel(ax, B.sum(0), A.sum(0), color, 10)
@@ -80,7 +80,7 @@ fig.tight_layout()
 save_figure(fig, 'fE5-boxes-by-vegetation', bbox_inches='tight', facecolor='white')
 
 rows = [(t, c, None) for t, c in TARGETS] + [(t, c, 0) for t, c in TARGETS]
-fig, axes = plt.subplots(4, 5, figsize=(12, 9.5), sharey='row')
+fig, axes = plt.subplots(4, 5, figsize=(9.6, 8.2), sharey='row')
 for i, (target, color, o) in enumerate(rows):
     B, A = load_annual(target)
     b, a = (B.sum(0), A.sum(0)) if o is None else (B[o], A[o])

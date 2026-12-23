@@ -244,11 +244,10 @@ function L(obj) {
 // ----------------------------------------------------------- static page text
 const STATIC = {
     en: {
-        eyebrow: 'Cerrado · MapBiomas · 1985–2025',
         siteTitle: 'Fire before and after native vegetation conversion in the Cerrado',
         subtitleIndex: 'Figures and tables of the paper, drawn automatically from the data and scripts in the repository.',
         subtitleExplore: 'Exploratory views of the corrected numbers, drawn in other ways. Change the chart type to compare representations; colors are those of the paper.',
-        subtitleNew: 'The figures of the manuscript with every fire counted, in hectares and as % of the converted area, plus the complementary figures suggested by the co-authors\u2019 comments.',
+        subtitleNew: 'New figures for the article, with new analyses and new ways of showing the results: in hectares or as % of the converted area, as change from the baseline, and by native vegetation type.',
         subtitleImprove: 'Fixed groups: Figure 6 repeated with the same conversion years at every point, as a robustness check for the supplement.',
         subtitleIndexV1: 'The figures of the first version of the manuscript, exactly as submitted to the co-authors. The corrected and complementary versions are under Results.',
         tabCurrent: 'Version 1 (old)',
@@ -258,7 +257,7 @@ const STATIC = {
         tabMethods: 'Methods',
         subtitleMethods: 'Materials and methods of the paper, updated to the analyses of the Results page, with the workflow and the baseline scheme.',
         noticeStrong: 'Article in preparation.',
-        noticeBody: ' These analyses are shared only so the co-authors can review the results. Please do not use, cite or redistribute the data or figures.',
+        noticeBody: 'These analyses are shared only so the co-authors can review the results. Please do not use, cite or redistribute the data or figures.',
         contents: 'Contents',
         figures: 'Figures',
         tables: 'Tables',
@@ -272,11 +271,10 @@ const STATIC = {
         langLabel: 'Language',
     },
     pt: {
-        eyebrow: 'Cerrado · MapBiomas · 1985–2025',
         siteTitle: 'Fogo antes e depois da conversão da vegetação nativa no Cerrado',
         subtitleIndex: 'Figuras e tabelas do artigo, geradas automaticamente a partir dos dados e dos scripts do repositório.',
         subtitleExplore: 'Visualizações exploratórias dos números corrigidos, desenhadas de outras maneiras. Troque o tipo de gráfico para comparar as representações; as cores são as do artigo.',
-        subtitleNew: 'As figuras do manuscrito com todos os fogos contados, em hectares e em % da área convertida, mais as figuras complementares sugeridas pelos comentários dos coautores.',
+        subtitleNew: 'Novas figuras para o artigo, com novas análises e novas formas de visualização: em hectares ou em % da área convertida, como mudança em relação à linha de base e por fitofisionomia.',
         subtitleImprove: 'Grupos fixos: a Figura 6 repetida com os mesmos anos de conversão em todos os pontos, como teste de robustez para o suplementar.',
         subtitleIndexV1: 'As figuras da primeira versão do manuscrito, exatamente como foram enviadas aos coautores. As versões corrigidas e complementares estão em Resultados.',
         tabCurrent: 'Versão 1 (antiga)',
@@ -286,7 +284,7 @@ const STATIC = {
         tabMethods: 'Metodologia',
         subtitleMethods: 'Material e métodos do artigo, atualizado com as análises da página Resultados, com o fluxograma e o esquema da linha de base.',
         noticeStrong: 'Artigo em preparação.',
-        noticeBody: ' Estas análises estão disponíveis apenas para revisão dos coautores. Não utilize, cite ou redistribua os dados ou as figuras.',
+        noticeBody: 'Estas análises estão disponíveis apenas para revisão dos coautores. Não utilize, cite ou redistribua os dados ou as figuras.',
         contents: 'Conteúdo',
         figures: 'Figuras',
         tables: 'Tabelas',

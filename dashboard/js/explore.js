@@ -74,7 +74,22 @@ function deepMerge(a, b) {
     }
     return out;
 }
+// Larger type in every figure: scales all the font sizes of a chart, its margins and its height.
+const TYPE_SCALE = 1.25;
+function larger(node, k = TYPE_SCALE, key = '') {
+    if (typeof node === 'string') return node.replace(/font-size:([\d.]+)px/g, (_, v) => `font-size:${+(v * k).toFixed(1)}px`);
+    if (Array.isArray(node)) return node.length && (typeof node[0] === 'object' || typeof node[0] === 'string') ? node.map((v) => larger(v, k)) : node;
+    if (!node || typeof node !== 'object') return node;
+    return Object.fromEntries(Object.entries(node).map(([q, v]) => [q, q === 'size' && /font$/i.test(key) ? v * k : larger(v, k, q)]));
+}
+function largerChart(traces, lay) {
+    const L = larger(lay), m = lay.margin;
+    L.margin = { ...m, l: m.l * 1.2, t: m.t * 1.2, b: m.b * 1.2 };
+    if (L.height) L.height *= 1.08;
+    return [traces.map((t) => ({ ...t, ...(t.textfont ? { textfont: larger(t.textfont, TYPE_SCALE, 'font') } : {}) })), L];
+}
 function draw(div, traces, lay, name) {
+    [traces, lay] = largerChart(traces, lay);
     Plotly.react(div, traces, lay, {
         responsive: true, displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d'],
@@ -163,11 +178,9 @@ const UNIT = {
     frac: { un: '%/yr', d: 1, hf: ',.1f' },
 };
 const sg = (v) => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r)); };
-const EVERY_NOTE = X(' Every fire is counted, in every year it happened. All conversions of 1986–2025.', ' Todos os fogos contam, em cada ano em que ocorreram. Todas as conversões de 1986–2025.');
-const CURVE_NOTE = X(' The curve is drawn where at least 10 conversion years are observed (t = −31 to +30). Points far from t = 0 rest on fewer conversion years, so measure the change in Figure 6, which compares the same land in both windows.',
-    ' A curva é desenhada onde há pelo menos 10 anos de conversão observados (t = −31 a +30). Pontos longe de t = 0 usam menos anos de conversão, então meça a mudança na Figura 6, que compara as mesmas áreas nas duas janelas.');
-
-const curveNote = EVERY_NOTE + CURVE_NOTE;
+// far from t = 0 few conversion years are observed, so the ends of the curve are cut
+const curveNote = X(' Only relative years with at least 10 conversion years observed are shown (−31 to +30), so no mean rests on a few of them.',
+    ' Só aparecem os anos relativos com pelo menos 10 anos de conversão observados (de −31 a +30), para nenhuma média depender de poucos anos.');
 
 // ---------------------------------------------------------------- cards
 function card({ id, title, intro, controls = [], views, render }) {
@@ -521,8 +534,8 @@ function trajectorySources(dE) {
 
 // ---------------------------------------------------------------- Figure 4
 // Figure 6, change per year: fire against the same-year baseline (analysis/n2g_same_year.py)
-const BASE_NOTE = X(' Baseline: land of the same native vegetation type and same destination that was still 6 to 15 years away from conversion, in the same calendar years. This removes the effect of years with more or less fire in the whole biome. Every fire is counted; all conversions of 1986–2025 that have a baseline in the same year.',
-    ' Linha de base: terra da mesma fitofisionomia e do mesmo destino que ainda estava a 6–15 anos da conversão, nos mesmos anos de calendário. Isso retira o efeito de anos com mais ou menos fogo em todo o bioma. Todos os fogos contam; todas as conversões de 1986–2025 que têm linha de base no mesmo ano.');
+const BASE_NOTE = X(' Baseline: land of the same native vegetation type and same destination that was still 6 to 15 years away from conversion, in the same calendar years. This removes the effect of years with more or less fire in the whole biome. ',
+    ' Linha de base: terra da mesma fitofisionomia e do mesmo destino que ainda estava a 6–15 anos da conversão, nos mesmos anos de calendário. Isso retira o efeito de anos com mais ou menos fogo em todo o bioma. ');
 function baselineBars(dS) {
     const t = [];
     const L = { height: 540, hovermode: 'closest', barmode: 'overlay', bargap: 0.15, annotations: [], shapes: [], separators: '.,',
@@ -638,7 +651,7 @@ function figure5(dE, dS) {
             desc: () => X('(A) conversion to pasture, (B) conversion to agriculture. Mean per year for each native vegetation type: same-year baseline, 5 years before and 5 years after conversion. Each panel has its own scale.', '(A) conversão para pastagem, (B) conversão para agricultura. Média por ano de cada fitofisionomia: linha de base do mesmo ano, 5 anos antes e 5 anos depois da conversão. Cada painel tem sua escala.') + BASE_NOTE,
             read: () => X('Dark green above light green = more fire before conversion than in similar land still far from it. Confidence intervals of the change are in Figure S4.', 'Verde-escuro acima do verde-claro = mais fogo antes da conversão que em terras parecidas ainda longe dela. Os intervalos de confiança da mudança estão na Figura S4.') },
         together: { legend: true, label: X('All types in the same panel', 'Fitofisionomias no mesmo painel'),
-            desc: (s) => X('(A) conversion to pasture, (B) conversion to agriculture. One line per native vegetation type, from 15 years before to 15 years after conversion.', '(A) conversão para pastagem, (B) conversão para agricultura. Uma linha por fitofisionomia, de 15 anos antes a 15 anos depois da conversão.') + smoothNote(s) + EVERY_NOTE,
+            desc: (s) => X('(A) conversion to pasture, (B) conversion to agriculture. One line per native vegetation type, from 15 years before to 15 years after conversion.', '(A) conversão para pastagem, (B) conversão para agricultura. Uma linha por fitofisionomia, de 15 anos antes a 15 anos depois da conversão.') + smoothNote(s),
             read: () => X('Use % of the converted area to compare the types: Forest burns least far from conversion and rises just before it.', 'Use % da área convertida para comparar as fitofisionomias: a Floresta é a que menos queima longe da conversão e sobe logo antes dela.') },
         periods: { image: 'figures/fE5p-boxes-by-period.png', label: X('By period of conversion, % of converted area', 'Por período de conversão, % da área convertida'),
             desc: X('Same measure, with the conversions split into five periods of 8 years, so each curve follows nearly the same land from start to end. Rows: all native vegetation and Forest, to pasture and to agriculture. Each point needs at least 4 conversion years.', 'Mesma medida, com as conversões divididas em cinco períodos de 8 anos, então cada curva acompanha quase as mesmas áreas do começo ao fim. Linhas: toda a vegetação nativa e Floresta, para pastagem e para agricultura. Cada ponto exige pelo menos 4 anos de conversão.'),
