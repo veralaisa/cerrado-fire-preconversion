@@ -9,8 +9,8 @@ We track native vegetation converted to pasture or agriculture in the Brazilian 
 **Data:** MapBiomas Land Cover Collection 11 and MapBiomas Fire Collection 5.1 (30 m, 1985–2025).
 
 **Dashboard:** https://veralaisa.github.io/cerrado-fire-preconversion/
-- *Current version*: the figures and tables of the first version of the manuscript, drawn by the analysis scripts.
-- *New version*: the figures redrawn with every fire counted and a same-year baseline, plus complementary figures.
+- *Version 1 (old)*: the figures and tables of the first version of the manuscript, drawn by the analysis scripts.
+- *Results* (home page): the figures redrawn with every fire counted and a same-year baseline, plus complementary figures.
 - *Fixed groups*: robustness check for the supplement: Figure 6 repeated with the same conversion years (1995–2014) at every point.
 - *Methods*: Materials and methods text for the paper, with the updated workflow.
 
