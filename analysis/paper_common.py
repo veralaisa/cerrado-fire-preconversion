@@ -142,7 +142,7 @@ plt.rcParams.update({
     'axes.labelsize': 8.5, 'axes.labelweight': 'semibold', 'xtick.labelsize': 8, 'ytick.labelsize': 8,
     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': .7, 'axes.edgecolor': '#555555',
     'xtick.major.width': .7, 'ytick.major.width': .7, 'legend.frameon': False, 'legend.fontsize': 8,
-    'text.color': INK, 'axes.labelcolor': INK, 'xtick.color': INK, 'ytick.color': INK,
+    'text.color': 'black', 'axes.labelcolor': 'black', 'xtick.color': INK, 'ytick.color': INK,
     'pdf.fonttype': 42, 'axes.axisbelow': True})
 OUT = os.path.join(BUILD, 'article')
 os.makedirs(OUT, exist_ok=True)

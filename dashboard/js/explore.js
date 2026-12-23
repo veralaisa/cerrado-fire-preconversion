@@ -88,8 +88,16 @@ function largerChart(traces, lay) {
     if (L.height) L.height *= 1.08;
     return [traces.map((t) => ({ ...t, ...(t.textfont ? { textfont: larger(t.textfont, TYPE_SCALE, 'font') } : {}) })), L];
 }
+// Titles of figures, panels and axes in black
+function blackTitles(lay) {
+    const L = { ...lay }, black = (t, f) => (typeof t === 'object' && t ? { ...t, font: { ...f, ...t.font, color: '#000' } } : { text: t, font: { ...f, color: '#000' } });
+    if (L.title) L.title = black(L.title);
+    for (const k of Object.keys(L)) if (/^[xy]axis/.test(k) && L[k].title) { const { titlefont, ...ax } = L[k]; L[k] = { ...ax, title: black(ax.title, titlefont) }; }
+    L.annotations = (L.annotations || []).map((q) => (/^<b[^>]*>(\(\w\)|Years|All native|Forest|Savanna|Grassland|Wetlands|Normalized|Change in|Sazonalidade|Mudança)/.test(q.text) ? { ...q, font: { ...q.font, color: '#000' } } : q));
+    return L;
+}
 function draw(div, traces, lay, name) {
-    [traces, lay] = largerChart(traces, lay);
+    [traces, lay] = largerChart(traces, blackTitles(lay));
     Plotly.react(div, traces, lay, {
         responsive: true, displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d'],
