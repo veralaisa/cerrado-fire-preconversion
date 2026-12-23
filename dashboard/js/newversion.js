@@ -1,6 +1,5 @@
-// New version: one section per figure of the manuscript. Each section tells
-// what changed in that figure, shows the corrected version, then the
-// complementary figures, then the interactive views of the same numbers.
+// Results page: one section per figure of the manuscript, with its title, what it
+// shows, what is new, the figure itself and its supplementary figures.
 // The figure count and the numbering of the manuscript are kept; everything
 // added carries an S.
 
@@ -8,73 +7,41 @@ const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
 // One entry per figure of the manuscript, in the order of the paper.
 const FIGURES = [
-    { n: 3, card: 'fig3',
-      title: { en: 'Figure 3 · Annual conversion and burned area',
-               pt: 'Figura 3 · Conversão anual e área queimada' },
-      status: { en: 'same data, clearer layout', pt: 'mesmos dados, desenho mais claro' },
-      story: {
-        en: ['Figure 3 shows how much native vegetation was converted each year and how much of it burned in the conversion year. The data are those of the manuscript; the titles, units and layout were revised.',
-             'The comments asked for context the figure lacks: how much of each vegetation type was converted, and what share burned. The other chart types add that.'],
-        pt: ['A Figura 3 mostra quanto de vegetação nativa foi convertido em cada ano e quanto dela queimou no ano da conversão. Os dados são os do manuscrito; os títulos, as unidades e o desenho foram revisados.',
-             'Os comentários pediram um contexto que a figura não traz: quanto de cada fitofisionomia foi convertido e que proporção queimou. Os outros tipos de gráfico acrescentam isso.'],
-      } },
-    { n: 4, card: 'fig4', consolidated: true,
-      title: { en: 'Figure 4 · Fire trajectories before and after conversion',
-               pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' },
-      status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
-      story: {
-        en: ["The curves count every fire in every year, in hectares or as % of the converted area.",
-             "Fire rises before conversion, with a peak 1 year before for pasture (5.4% of the area burned, against about 4.9% ten to six years before) and 2 years before for agriculture (18.8% against about 14.5%). After conversion, fire drops strongly for both destinations. Use “Unit” to read the curves in hectares or as % of the converted area.",
-             "The change from the baseline, year by year, is in Figure 6."],
-        pt: ["As curvas contam todos os fogos em todos os anos, em hectares ou em % da área convertida.",
-             "O fogo aumenta antes da conversão, com pico 1 ano antes na pastagem (5,4% da área queimada, contra cerca de 4,9% dez a seis anos antes) e 2 anos antes na agricultura (18,8% contra cerca de 14,5%). Depois da conversão, o fogo cai muito nos dois destinos. Use “Unidade” para ler as curvas em hectares ou em % da área convertida.",
-             "A mudança em relação à linha de base, ano a ano, está na Figura 6."],
-      } },
+    { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true,
+      short: { en: 'Figure 3 · Annual conversion and burned area', pt: 'Figura 3 · Conversão anual e área queimada' },
+      title: { en: 'Figure 3. Land-use and land-cover transitions and burned area in the Cerrado (1986–2025)', pt: 'Figura 3. Transições de uso e cobertura da terra e área queimada no Cerrado (1986–2025)' },
+      purpose: { en: 'how much native vegetation was converted each year, and how much of it burned in the conversion year.', pt: 'quanto de vegetação nativa foi convertido em cada ano e quanto dela queimou no ano da conversão.' },
+      news: { en: 'bars instead of lines. The panel by native vegetation type goes to the supplement (Figure S5).', pt: 'barras no lugar de linhas. O painel por fitofisionomia vai para o suplemento (Figura S5).' } },
+    { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true,
+      short: { en: 'Figure 4 · Fire trajectories before and after conversion', pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' },
+      title: { en: 'Figure 4. Temporal trajectories of burned area relative to land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 4. Trajetórias temporais da área queimada em relação à conversão no Cerrado (1985–2025)' },
+      purpose: { en: 'when fire increases before conversion and how much it falls after it.', pt: 'quando o fogo aumenta antes da conversão e quanto cai depois.' },
+      news: { en: 'every fire counts; bars per year; values in hectares or % of the converted area; 95% confidence interval and optional smoothing in the trajectory. The distribution per year goes to the supplement (Figure S6).', pt: 'todos os fogos contam; barras por ano; valores em hectares ou em % da área convertida; intervalo de confiança de 95% e suavização opcional na trajetória. A distribuição por ano vai para o suplemento (Figura S6).' } },
     { n: 5, card: 'fig5', consolidated: true,
-      title: { en: 'Figure 5 · Fire trajectories by native vegetation type',
-               pt: 'Figura 5 · Trajetórias de fogo por fitofisionomia' },
-      status: { en: 'updated: every fire counted', pt: 'atualizada: todos os fogos contados' },
-      story: {
-        en: ["The vegetation types behave differently before conversion. Fire rises clearly in Forest, where it was rare, for both destinations. In Savanna, which already burned often, it rises before conversion to agriculture (peak 2 years before) but not before pasture. In Grassland and Wetlands it falls before conversion to pasture. After conversion, fire is lower than in the 5 years before in all types.",
-             "In % of the converted area the types can be compared directly; in hectares, Savanna dominates because it is most of the converted area."],
-        pt: ["As fitofisionomias se comportam de maneiras diferentes antes da conversão. O fogo aumenta claramente na Floresta, onde era raro, nos dois destinos. Na Savana, que já queimava com frequência, aumenta antes da conversão para agricultura (pico 2 anos antes), mas não antes da pastagem. No Campo e nas Áreas úmidas, diminui antes da conversão para pastagem. Depois da conversão, o fogo é menor que nos 5 anos antes em todas.",
-             "Em % da área convertida dá para comparar as fitofisionomias diretamente; em hectares, a Savana domina porque é a maior parte da área convertida."],
-      } },
+      short: { en: 'Figure 5 · Fire trajectories by native vegetation type', pt: 'Figura 5 · Trajetórias de fogo por fitofisionomia' },
+      title: { en: 'Figure 5. Temporal trajectories of fire activity associated with native vegetation conversion to pasture and agriculture, by native vegetation type (1985–2025)', pt: 'Figura 5. Trajetórias temporais do fogo associado à conversão da vegetação nativa para pastagem e agricultura, por fitofisionomia (1985–2025)' },
+      purpose: { en: 'in which native vegetation types fire increases before conversion.', pt: 'em quais fitofisionomias o fogo aumenta antes da conversão.' },
+      news: { en: '% of the converted area, which makes the types comparable; bars, mean per period and all types in the same panel.', pt: '% da área convertida, que permite comparar as fitofisionomias; barras, média por período e todas as fitofisionomias no mesmo painel.' } },
     { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true,
-      title: { en: 'Figure 6 · Pre-conversion fire intensification',
-               pt: 'Figura 6 · Intensificação do fogo antes da conversão' },
-      status: { en: 'updated: same-year baseline', pt: 'atualizada: linha de base do mesmo ano' },
-      story: {
-        en: ["Fire before conversion is now compared with the same-year baseline: land of the same vegetation type and destination, still 6 to 15 years from conversion, in the same calendar years.",
-             "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The supplementary Figures S3 and S4, below, split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. In the last 3 years before conversion the increase is significant for both: 5% for pasture and 14% for agriculture. Forest rises most; Grassland and Wetlands converted to pasture burned less. “ns” means that the 95% interval includes zero."],
-        pt: ["O fogo antes da conversão agora é comparado com a linha de base do mesmo ano: terra da mesma fitofisionomia e do mesmo destino, ainda a 6–15 anos da conversão, nos mesmos anos de calendário.",
-             "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. As Figuras S3 e S4, suplementares, logo abaixo, separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. Nos últimos 3 anos antes da conversão o aumento é significativo nos dois: 5% para pastagem e 14% para agricultura. A Floresta é a que mais aumenta; Campo e Áreas úmidas convertidos para pastagem queimaram menos. “ns” quer dizer que o intervalo de 95% inclui o zero."],
-      } },
-    { n: 7, card: 'fig7', consolidated: true,
-      title: { en: 'Figure 7 · Burned area by fire frequency class',
-               pt: 'Figura 7 · Área queimada por classe de frequência de fogo' },
-      status: { en: 'updated: windows of equal length', pt: 'atualizada: janelas de mesmo comprimento' },
-      story: {
-        en: ['Figure 7 compares the 5 years before with the 5 years after conversion, as % of the converted area. Land that burned at least once falls from 17.0% to 8.2% for pasture and from 51.0% to 12.6% for agriculture. Changes come with 95% confidence intervals. The figure of version 1 stays as an option for the supplement.',
-             'Both periods have the same length, so land converted in any year has the same number of chances to burn before and after.'],
-        pt: ['A Figura 7 compara os 5 anos antes com os 5 anos depois da conversão, em % da área convertida. A área que queimou pelo menos uma vez cai de 17,0% para 8,2% na pastagem e de 51,0% para 12,6% na agricultura. As mudanças vêm com intervalos de confiança de 95%. A figura da versão 1 continua como opção para o suplemento.',
-             'Os dois períodos têm o mesmo comprimento, então a terra convertida em qualquer ano tem o mesmo número de chances de queimar antes e depois.'],
-      } },
+      short: { en: 'Figure 6 · Change relative to the baseline', pt: 'Figura 6 · Mudança em relação à linha de base' },
+      title: { en: 'Figure 6. Percentage change in burned area before and after conversion relative to the same-year baseline (1985–2025)', pt: 'Figura 6. Mudança percentual da área queimada antes e depois da conversão em relação à linha de base do mesmo ano (1985–2025)' },
+      purpose: { en: 'how much more, or less, the land burned because it was close to conversion, compared with similar land still far from it.', pt: 'quanto a mais, ou a menos, a terra perto da conversão queimou, comparada com terras parecidas ainda longe dela.' },
+      news: { en: 'change in % for each year, with 95% confidence interval. The results by native vegetation type go to the supplement (Figures S3 and S4).', pt: 'mudança em % para cada ano, com intervalo de confiança de 95%. Os resultados por fitofisionomia vão para o suplemento (Figuras S3 e S4).' } },
+    { n: 7, card: 'fig7', supplement: 'fig7s', consolidated: true,
+      short: { en: 'Figure 7 · Fire frequency', pt: 'Figura 7 · Frequência do fogo' },
+      title: { en: 'Figure 7. Shifts in fire-frequency distributions associated with land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 7. Mudanças na distribuição da frequência do fogo associadas à conversão no Cerrado (1985–2025)' },
+      purpose: { en: 'whether the land burns more or fewer times after conversion.', pt: 'se a terra queima mais ou menos vezes depois da conversão.' },
+      news: { en: '% of the converted area, in windows of the same length (5 years before and 5 years after), with 95% confidence interval. Supplement: by conversion year (S7), repeated burning (S8) and fire rotation by vegetation type (S9).', pt: '% da área convertida, em janelas de mesmo comprimento (5 anos antes e 5 anos depois), com intervalo de confiança de 95%. Suplemento: por ano de conversão (S7), queima repetida (S8) e rotação do fogo por fitofisionomia (S9).' } },
     { n: 9, card: 'fig9', consolidated: true,
-      title: { en: 'Figure 9 · Fire seasonality before and after conversion',
-               pt: 'Figura 9 · Sazonalidade do fogo antes e depois da conversão' },
-      status: { en: 'unchanged', pt: 'sem alteração' },
-      story: {
-        en: ['After conversion to pasture, fire moves later in the year (more in October and November); after conversion to agriculture, it moves earlier (more from March to June). The figure of the manuscript stands.',
-             'One comment suggested this section as the first candidate to move to the supplement if the paper runs long. That is an editorial call, not a methodological one.'],
-        pt: ['Depois da conversão para pastagem, o fogo fica mais tardio no ano (mais em outubro e novembro); depois da conversão para agricultura, fica mais cedo (mais de março a junho). A figura do manuscrito fica como está.',
-             'Um comentário sugeriu esta seção como a primeira candidata a ir para o suplementar, se o artigo ficar longo. Essa é uma decisão editorial, não metodológica.'],
-      } },
+      short: { en: 'Figure 9 · Fire seasonality', pt: 'Figura 9 · Sazonalidade do fogo' },
+      title: { en: 'Figure 9. Monthly distribution and seasonal shifts of burned area associated with land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 9. Distribuição mensal e mudanças sazonais da área queimada associadas à conversão no Cerrado (1985–2025)' },
+      purpose: { en: 'whether conversion changes the months in which fire happens.', pt: 'se a conversão muda os meses em que o fogo acontece.' },
+      news: { en: 'same analysis as the article, with other ways to see it: bars per month or quarter, circular calendar and month by conversion year.', pt: 'mesma análise do artigo, com outras formas de ver: barras por mês ou trimestre, calendário circular e mês por ano de conversão.' } },
 ];
 
 const LABELS = {
     corrected: { en: 'Corrected', pt: 'Corrigida' },
-    complementary: { en: 'Complementary (supplement)', pt: 'Complementar (suplementar)' },
+    complementary: { en: 'Supplement', pt: 'Suplemento' },
     interactive: { en: 'Other ways of drawing the same numbers',
                    pt: 'Outras maneiras de desenhar os mesmos números' },
     unitFraction: { en: 'Burned fraction (%)', pt: 'Fração queimada (%)' },
@@ -112,8 +79,8 @@ async function build(root, manifest) {
     const toc = [];
     for (const f of FIGURES) {
         const sec = el('section', { class: 'section', id: `fig-${f.n}` });
-        sec.append(el('h2', {}, L(f.title), ' ', el('span', { class: 'fig-status' }, L(f.status))));
-        L(f.story).forEach((t) => sec.append(html('p', t)));
+        sec.append(el('h2', {}, L(f.title)));
+        sec.append(html('p', `<b>${L({ en: 'Shows:', pt: 'Mostra:' })}</b> ${L(f.purpose)}<br><b>${L({ en: 'New:', pt: 'Novidade:' })}</b> ${L(f.news)}`));
 
         for (const kind of ['corrected', 'complementary']) {
             // consolidated sections keep only their tables here; their figures live in the card
@@ -136,7 +103,7 @@ async function build(root, manifest) {
             if (f.supplement) sec.append(el('h3', { class: 'item-title' }, L(LABELS.complementary)), el('div', { id: `cards-${f.supplement}`, class: 'inline-cards' }));
         }
         root.append(sec);
-        toc.push([`fig-${f.n}`, L(f.title)]);
+        toc.push([`fig-${f.n}`, L(f.short)]);
     }
 
     const tablesSec = el('section', { class: 'section', id: 'tables' });

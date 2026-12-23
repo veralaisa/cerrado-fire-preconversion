@@ -148,10 +148,10 @@ txt(507, 1060, 'All analyses use all native vegetation; step 3b is also run for 
 
 # 3. analyses
 R = 1963
-sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figure 3')
+sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 3 and S5')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and linear trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
-sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4, 5, 6, S3 and S4')
+sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S3, S4 and S6')
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the same-year baseline, for each year (t = −10 to +10)',
               '>and for the five years before and after conversion'])
 line([1287, R], [454, 454], LINE)

@@ -28,6 +28,14 @@ def by_class(target, col):
     return np.array([[sum(v for k, v in c.items() if lo <= int(float(k)) <= hi) for _, lo, hi in CLASSES] for c in counts])
 
 
+def by_year(b, a, area):
+    """Figure S7: % of the land converted in each year that burned at least once in the five years before and after."""
+    k = [n for n, *_ in CLASSES].index('1 or more')
+    pre, post = 100 * b[:, k] / area, 100 * a[:, k] / area
+    post[COHORTS == 2025] = np.nan      # no year observed after conversion
+    return {'before': pre, 'after': post}
+
+
 out, table = {}, []
 for target, _ in TARGETS:
     b, a, area = by_class(target, 'freq_before_5_year_ha'), by_class(target, 'freq_after_5_year_ha'), converted(target).to_numpy()
@@ -39,8 +47,8 @@ for target, _ in TARGETS:
         before, after = 100 * B.sum(0) / W, 100 * A.sum(0) / W
         print(target, label, [f'{n}: {x:.1f} -> {y:.1f}% ({c:+.0f} [{l:+.0f}, {h:+.0f}])' for (n, *_), x, y, c, l, h in zip(CLASSES, before, after, change, lo, hi)])
         if label == 'all':
-            out[target.lower()] = {'before': before, 'after': after, 'change': change, 'lo': lo, 'hi': hi}
+            out[target.lower()] = {'before': before, 'after': after, 'change': change, 'lo': lo, 'hi': hi, 'by_year': by_year(b, a, area)}
             table += [{'Converted to': target, 'Fires in the five years': n, 'Before (% of converted area)': f'{x:.1f}', 'After (% of converted area)': f'{y:.1f}',
                        'Change [95% CI] (%)': f'{c:+.0f} [{l:+.0f}, {h:+.0f}]'.replace('-', '−')} for (n, *_), x, y, c, l, h in zip(CLASSES, before, after, change, lo, hi)]
-save_json({'classes': [n for n, *_ in CLASSES], **out}, 'fig7-share')
+save_json({'classes': [n for n, *_ in CLASSES], 'years': COHORTS.tolist(), **out}, 'fig7-share')
 save_table(pd.DataFrame(table), 'tableS7-frequency-share')
