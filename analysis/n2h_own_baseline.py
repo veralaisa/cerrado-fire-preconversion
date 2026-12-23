@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figure 6 and Figures S3-S4 with the baseline of the article: the converted areas
+"""Figures 5, 6, S3 and S4 with the baseline of the article: the converted areas
 themselves, six or more years before their conversion (t <= -6).
 
   baseline  mean hectares burned per year in t <= -6 (all observed years)

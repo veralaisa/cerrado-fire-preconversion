@@ -94,7 +94,7 @@ for y, a, b, c in [(634, 'MapBiomas Land Cover and Land Use', 'Collection 11', '
     txt(231, y + 65, c, 13.5, MUTED, ha='center')
 
 # 2a. time relative to conversion, drawn to scale
-sub(506, 1206, 216, 'a. Time relative to conversion', 'Figure S8')
+sub(506, 1206, 216, 'a. Time relative to conversion', 'Figure S5')
 X = lambda t: 541 + (t + 15) * 31.9
 line([X(0)] * 2, [280, 498], T0, 1.6)
 box(X(0) - 102, 255, X(0) + 102, 297, T0, 'none')
@@ -115,7 +115,7 @@ for t in (-15, -6, -5, -1, 0, 1, 5):
     txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
-txt(507, 588, 'Same-year baseline: native vegetation still 6 to 15 years from conversion, in the same calendar year.', 12, MUTED)
+txt(507, 588, 'Baseline: past of the same areas (t ≤ −6), corrected for the calendar year with areas converted later.', 12, MUTED)
 line([506, 1207], [609, 609], LINE)
 
 # 2b. trajectories and levels of analysis
@@ -151,11 +151,11 @@ R = 1963
 sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 3 and S1')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and linear trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
-sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S2 to S4')
-bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the same-year baseline, for each year (t = −10 to +10)',
+sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S2 and S3')
+bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the year-corrected baseline, for each year (t = −10 to +10)',
               '>and for the five years before and after conversion'])
 line([1287, R], [454, 454], LINE)
-sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7, 8 and S5 to S7')
+sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7, 8 and S4')
 bullets(514, ['Number of fires in the five years before and the five years after conversion', '% of the converted area burned 1, 2, 3 and 4 or more times'])
 clip = FancyBboxPatch((1296, 574), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
@@ -183,9 +183,9 @@ line([1287, R], [806, 806], LINE)
 sub(1287, R, 834, 'd. Fire seasonality', 'Figure 9')
 bullets(866, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
 line([1287, R], [924, 924], LINE)
-sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7, S3, S4 and S9')
+sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7, S3 and S6')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Fixed groups: Figure 6 repeated with the same 20 conversion years', '>(1995–2014) at every relative year (Figure S9)'], 28)
+              'Fixed groups: Figure 6 repeated with the same 20 conversion years', '>(1995–2014) at every relative year (Figure S6)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
@@ -207,7 +207,7 @@ for c in conv:
         ax.add_patch(Rectangle((y - .5, c - .5), 1, 1, fc=fc, ec='white', lw=1.2))
 ax.add_patch(Rectangle((2007.5, 2013.5), 1, 10, fill=False, ec=INK, lw=2.2))
 ax.add_patch(Rectangle((2007.5, 2009.5), 1, 1, fill=False, ec=INK, lw=2.2))
-ax.annotate('Fire in 2008 in areas converted in 2010 (t = −2)\nis compared with fire in 2008 in areas\nconverted only in 2014–2023',
+ax.annotate('The baseline of 2008 for areas converted in 2010\n(t = −2) is corrected by the change of fire in\nareas converted only in 2014–2023',
             xy=(2008, 2009.5), xytext=(2008, 2006.6), fontsize=9.5, color=INK, va='center', ha='center',
             arrowprops=dict(arrowstyle='-', color=INK, lw=1.4),
             bbox=dict(fc='white', ec=INK, lw=1, boxstyle='round,pad=0.45'))
@@ -220,6 +220,6 @@ ax.set_ylabel('Year of conversion', fontsize=11, weight='bold')
 ax.spines[:].set_visible(False)
 ax.tick_params(length=0, labelsize=10)
 ax.legend(handles=[Patch(color=NAT, label='Before (t = −5 to −1)'), Patch(color=INK, label='Conversion year (t = 0)'),
-                   Patch(color=AGRI, label='After (t = 1 to 5)'), Patch(color='#b9c6b3', label='Same-year baseline')],
+                   Patch(color=AGRI, label='After (t = 1 to 5)'), Patch(color='#b9c6b3', label='Comparison areas')],
           loc='upper center', bbox_to_anchor=(.5, -.12), ncol=4, frameon=False, fontsize=9.5)
 save_figure(fig, 'm3-same-year-baseline', bbox_inches='tight', facecolor='white')
