@@ -765,14 +765,16 @@ function keyMessages(dE, dS, d7, d9) {
     };
     const ha = index(dE.ha), inc = ha.inc, share = ha.share;
 
+    const typeName = (ty) => X(ty, { Forest: 'Floresta', Savanna: 'Savana', Grassland: 'Campo', Wetlands: 'Áreas úmidas' }[ty]);
+    const destName = (tg) => X(cap(tg), { pasture: 'Pastagem', agriculture: 'Agricultura' }[tg]);
     // mini dumbbell: rows = destinations, from a (open) to b (filled)
     const mini = (a, b, fmtv, axisTitle, logx) => {
-        const yl = TARGETS.map(cap), t = [];
+        const yl = TARGETS.map(destName), t = [];
         t.push({ x: TARGETS.flatMap((tg) => [a[tg], b[tg], null]), y: yl.flatMap((y) => [y, y, null]), mode: 'lines', line: { color: '#c9c9c9', width: 4 }, hoverinfo: 'skip' });
         for (const tg of TARGETS) {
-            t.push({ x: [a[tg]], y: [cap(tg)], mode: 'markers+text', marker: { size: 13, color: '#fff', line: { color: a.color ? a.color : C[tg], width: 2.5 } },
+            t.push({ x: [a[tg]], y: [destName(tg)], mode: 'markers+text', marker: { size: 13, color: '#fff', line: { color: a.color ? a.color : C[tg], width: 2.5 } },
                      text: [fmtv(a[tg])], textposition: 'bottom center', textfont: { size: 11, color: '#666' }, hoverinfo: 'skip', cliponaxis: false });
-            t.push({ x: [b[tg]], y: [cap(tg)], mode: 'markers+text', marker: { size: 14, color: C[tg] },
+            t.push({ x: [b[tg]], y: [destName(tg)], mode: 'markers+text', marker: { size: 14, color: C[tg] },
                      text: [`<b>${fmtv(b[tg])}</b>`], textposition: 'top center', textfont: { size: 11, color: C[tg] }, hoverinfo: 'skip', cliponaxis: false });
         }
         const vals = TARGETS.flatMap((tg) => [a[tg], b[tg]]);
@@ -784,7 +786,8 @@ function keyMessages(dE, dS, d7, d9) {
     };
     // before conversion: against the same-year baseline (Figures 6, S3 and S4); ns = the 95% interval includes zero
     const win = (veg, tg, w = 'pre') => dS[tg].types[w][veg];
-    const ci = (r) => `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}${r.lo <= 0 && r.hi >= 0 ? '; ns' : ''}]`;
+    const lim = (v) => (Math.abs(v) < 0.5 ? (v < 0 ? '−' : '+') + fmt(Math.abs(v), 1) : sg(v)); // −0.2 instead of 0
+    const ci = (r) => `${sg(r.change)}% [${lim(r.lo)}, ${lim(r.hi)}${r.lo <= 0 && r.hi >= 0 ? '; ns' : ''}]`;
     const at = (rows, t) => rows.find((r) => r.from === t);
     const peak = (tg) => dS[tg].years.filter((r) => r.from < 0).reduce((a, r) => (r.change > a.change ? r : a));
     const pair = (f) => Object.fromEntries(TARGETS.map((tg) => [tg, f(tg)]));
@@ -798,7 +801,7 @@ function keyMessages(dE, dS, d7, d9) {
     const allP = inc['All|Pasture'], allA = inc['All|Agriculture'];
     const bars = (x, series, L, key) => ({ key, L: layout({ height: 230, barmode: 'group', bargap: 0.25, showlegend: false, hovermode: false, margin: { l: 10, r: 10, t: 20, b: 45 }, ...L }),
         t: TARGETS.map((tg, i) => ({ type: 'bar', x, y: series[i], marker: { color: C[tg] }, hoverinfo: 'skip', cliponaxis: false,
-            text: series[i].map((v) => (Math.abs(v) >= 4.5 ? `${sg(v)}%` : '')), textposition: 'outside', textfont: { size: 10.5 } })) });
+            text: series[i].map((v) => (Math.abs(v) >= 4.5 ? `${sg(v)}%` : '')), textposition: 'outside', constraintext: 'none', textfont: { size: 11 } })) });
     const cards = [
         { tag: X('Figures 6 and S4 · Section 3.3', 'Figuras 6 e S4 · Seção 3.3'),
           h: X('Fire increases in the years before conversion', 'O fogo aumenta nos anos antes da conversão'),
@@ -827,7 +830,7 @@ function keyMessages(dE, dS, d7, d9) {
           chart: () => {
               const v = TARGETS.map((tg) => TYPES.map((ty) => win(ty, tg).change)), all = v.flat();
               return { key: X('5 years before conversion vs same-year baseline (%): pasture (gold), agriculture (purple); ns: not significant', '5 anos antes da conversão vs linha de base do mesmo ano (%): pastagem (dourado), agricultura (roxo); ns: não significativo'),
-                       t: TARGETS.map((tg, i) => ({ type: 'bar', orientation: 'h', y: TYPES.map(T), x: v[i], marker: { color: C[tg] }, text: TYPES.map((ty) => `${sg(win(ty, tg).change)}%${nsOf(win(ty, tg))}`), textposition: 'outside', cliponaxis: false, hoverinfo: 'skip' })),
+                       t: TARGETS.map((tg, i) => ({ type: 'bar', orientation: 'h', y: TYPES.map(typeName), x: v[i], marker: { color: C[tg] }, text: TYPES.map((ty) => `${sg(win(ty, tg).change)}%${nsOf(win(ty, tg))}`), textposition: 'outside', cliponaxis: false, hoverinfo: 'skip' })),
                        L: layout({ height: 230, barmode: 'group', bargap: 0.3, showlegend: false, hovermode: false, margin: { l: 95, r: 15, t: 10, b: 10 },
                            xaxis: { visible: false, zeroline: true, range: [Math.min(...all) - 75, Math.max(...all) + 60] }, yaxis: { autorange: 'reversed', showgrid: false, showline: false, ticks: '', tickfont: { size: 12 } },
                            shapes: [{ type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: { color: '#333', width: 1 } }] }) };

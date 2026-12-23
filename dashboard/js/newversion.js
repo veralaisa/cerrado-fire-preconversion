@@ -6,13 +6,6 @@
 
 const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
-const INTRO = {
-    en: ['Checking the co-authors’ comments on the sample design turned up one real problem, and it is fixed. Nothing was renumbered: Figures 3, 4, 5, 6, 7 and 9 are still the figures of the manuscript, redrawn where the correction touched them, and everything added carries an S.',
-         'Each section below takes one figure: what changed in it, the corrected version, the complementary figures proposed for the supplement, and at most one or two other views where they add something.'],
-    pt: ['A verificação dos comentários dos coautores sobre o desenho amostral encontrou um problema real, e ele está corrigido. Nada foi renumerado: as Figuras 3, 4, 5, 6, 7 e 9 continuam sendo as figuras do manuscrito, redesenhadas onde a correção as alcançou, e tudo o que foi acrescentado leva um S.',
-         'Cada seção abaixo pega uma figura: o que mudou nela, a versão corrigida, as figuras complementares propostas para o suplementar, e no máximo uma ou duas outras visualizações, onde acrescentam algo.'],
-};
-
 // One entry per figure of the manuscript, in the order of the paper.
 const FIGURES = [
     { n: 3, card: 'fig3',
@@ -20,9 +13,9 @@ const FIGURES = [
                pt: 'Figura 3 · Conversão anual e área queimada' },
       status: { en: 'same data, clearer layout', pt: 'mesmos dados, desenho mais claro' },
       story: {
-        en: ['The zero problem does not touch Figure 3: it only uses the conversion year itself. The data are those of the manuscript; the titles, units and layout were revised.',
+        en: ['Figure 3 shows how much native vegetation was converted each year and how much of it burned in the conversion year. The data are those of the manuscript; the titles, units and layout were revised.',
              'The comments asked for context the figure lacks: how much of each vegetation type was converted, and what share burned. The other chart types add that.'],
-        pt: ['O problema do zero não atinge a Figura 3: ela usa só o próprio ano da conversão. Os dados são os do manuscrito; os títulos, as unidades e o desenho foram revisados.',
+        pt: ['A Figura 3 mostra quanto de vegetação nativa foi convertido em cada ano e quanto dela queimou no ano da conversão. Os dados são os do manuscrito; os títulos, as unidades e o desenho foram revisados.',
              'Os comentários pediram um contexto que a figura não traz: quanto de cada fitofisionomia foi convertido e que proporção queimou. Os outros tipos de gráfico acrescentam isso.'],
       } },
     { n: 4, card: 'fig4', consolidated: true,
@@ -52,9 +45,9 @@ const FIGURES = [
                pt: 'Figura 6 · Intensificação do fogo antes da conversão' },
       status: { en: 'updated: same-year baseline', pt: 'atualizada: linha de base do mesmo ano' },
       story: {
-        en: ["Fire before conversion is now compared with the same-year baseline: land of the same vegetation type and destination, still 6 to 15 years from conversion, in the same calendar years. The article compared with all years 6 or more before conversion, which gives extra weight to the high-fire years of 1985–1988.",
+        en: ["Fire before conversion is now compared with the same-year baseline: land of the same vegetation type and destination, still 6 to 15 years from conversion, in the same calendar years.",
              "The first chart shows the change year by year: fire peaks 1 year before conversion to pasture (+10%) and 2 years before conversion to agriculture (+30%), then drops. The supplementary Figures S3 and S4, below, split it by vegetation type. For all native vegetation, the 5 years before conversion burned 10% more than the baseline on land converted to agriculture; for pasture the change is small and not significant. In the last 3 years before conversion the increase is significant for both: 5% for pasture and 14% for agriculture. Forest rises most; Grassland and Wetlands converted to pasture burned less. “ns” means that the 95% interval includes zero."],
-        pt: ["O fogo antes da conversão agora é comparado com a linha de base do mesmo ano: terra da mesma fitofisionomia e do mesmo destino, ainda a 6–15 anos da conversão, nos mesmos anos de calendário. O artigo comparava com todos os anos 6 ou mais antes da conversão, o que dá peso extra aos anos de muito fogo de 1985–1988.",
+        pt: ["O fogo antes da conversão agora é comparado com a linha de base do mesmo ano: terra da mesma fitofisionomia e do mesmo destino, ainda a 6–15 anos da conversão, nos mesmos anos de calendário.",
              "O primeiro gráfico mostra a mudança ano a ano: o fogo tem um pico 1 ano antes da conversão para pastagem (+10%) e 2 anos antes da conversão para agricultura (+30%), e depois cai. As Figuras S3 e S4, suplementares, logo abaixo, separam por fitofisionomia. Para toda a vegetação nativa, os 5 anos antes da conversão queimaram 10% mais que a linha de base na terra convertida para agricultura; para pastagem a mudança é pequena e não significativa. Nos últimos 3 anos antes da conversão o aumento é significativo nos dois: 5% para pastagem e 14% para agricultura. A Floresta é a que mais aumenta; Campo e Áreas úmidas convertidos para pastagem queimaram menos. “ns” quer dizer que o intervalo de 95% inclui o zero."],
       } },
     { n: 7, card: 'fig7', consolidated: true,
@@ -62,19 +55,19 @@ const FIGURES = [
                pt: 'Figura 7 · Área queimada por classe de frequência de fogo' },
       status: { en: 'updated: windows of equal length', pt: 'atualizada: janelas de mesmo comprimento' },
       story: {
-        en: ['The figure of the article counts fires over all observed years before and after conversion. Those periods differ: land converted in 1990 has 5 observed years before and 35 after, and land converted in 2020 has the opposite. The classes then depend on when the land was converted.',
-             'Figure 7 now compares the 5 years before with the 5 years after conversion, as % of the converted area. Land that burned at least once falls from 17.0% to 8.2% for pasture and from 51.0% to 12.6% for agriculture. A confidence interval replaces the chi-square, which treats every hectare as an independent observation and is significant for any difference. The figure of the article stays as an option for the supplement.'],
-        pt: ['A figura do artigo conta os fogos em todos os anos observados antes e depois da conversão. Esses períodos são diferentes: a terra convertida em 1990 tem 5 anos observados antes e 35 depois, e a convertida em 2020 tem o contrário. As classes passam a depender de quando a terra foi convertida.',
-             'A Figura 7 agora compara os 5 anos antes com os 5 anos depois da conversão, em % da área convertida. A área que queimou pelo menos uma vez cai de 17,0% para 8,2% na pastagem e de 51,0% para 12,6% na agricultura. Um intervalo de confiança substitui o qui-quadrado, que trata cada hectare como uma observação independente e é significativo para qualquer diferença. A figura do artigo continua como opção para o suplemento.'],
+        en: ['Figure 7 compares the 5 years before with the 5 years after conversion, as % of the converted area. Land that burned at least once falls from 17.0% to 8.2% for pasture and from 51.0% to 12.6% for agriculture. Changes come with 95% confidence intervals. The figure of version 1 stays as an option for the supplement.',
+             'Both periods have the same length, so land converted in any year has the same number of chances to burn before and after.'],
+        pt: ['A Figura 7 compara os 5 anos antes com os 5 anos depois da conversão, em % da área convertida. A área que queimou pelo menos uma vez cai de 17,0% para 8,2% na pastagem e de 51,0% para 12,6% na agricultura. As mudanças vêm com intervalos de confiança de 95%. A figura da versão 1 continua como opção para o suplemento.',
+             'Os dois períodos têm o mesmo comprimento, então a terra convertida em qualquer ano tem o mesmo número de chances de queimar antes e depois.'],
       } },
     { n: 9, card: 'fig9', consolidated: true,
       title: { en: 'Figure 9 · Fire seasonality before and after conversion',
                pt: 'Figura 9 · Sazonalidade do fogo antes e depois da conversão' },
       status: { en: 'unchanged', pt: 'sem alteração' },
       story: {
-        en: ['Seasonality is a share of each year’s burned area, computed within each conversion year, so it never passed through the relative-year matrix and the correction does not reach it. The figure of the manuscript stands.',
+        en: ['After conversion to pasture, fire moves later in the year (more in October and November); after conversion to agriculture, it moves earlier (more from March to June). The figure of the manuscript stands.',
              'One comment suggested this section as the first candidate to move to the supplement if the paper runs long. That is an editorial call, not a methodological one.'],
-        pt: ['A sazonalidade é uma participação na área queimada de cada ano, calculada dentro de cada ano de conversão, então ela nunca passou pela matriz de anos relativos e a correção não a alcança. A figura do manuscrito fica como está.',
+        pt: ['Depois da conversão para pastagem, o fogo fica mais tardio no ano (mais em outubro e novembro); depois da conversão para agricultura, fica mais cedo (mais de março a junho). A figura do manuscrito fica como está.',
              'Um comentário sugeriu esta seção como a primeira candidata a ir para o suplementar, se o artigo ficar longo. Essa é uma decisão editorial, não metodológica.'],
       } },
 ];
