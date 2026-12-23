@@ -189,13 +189,14 @@ const UNIT = {
 const sg = (v) => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r)); };
 
 // ---------------------------------------------------------------- cards
-function card({ id, title, intro, controls = [], views, render, help }) {
+// proposal: the options chosen for the final figure; the card opens with them and its chart type is marked
+function card({ id, title, intro, controls = [], views, render, help, proposal }) {
     const sec = el('section', { class: 'section', id });
     if (title) sec.append(el('h2', {}, title)); // main figures take the title of their section
     if (intro) sec.append(el('p', { class: 'source', style: 'margin:-0.4rem 0 1rem' }, intro));
-    const state = { view: Object.keys(views)[0] };
+    const state = { view: Object.keys(views)[0], ...proposal };
     const bar = el('div', { class: 'controls' });
-    if (Object.keys(views).length > 1) bar.append(select(T('Chart type'), Object.entries(views).map(([k, v]) => [k, v.label]), state, 'view'));
+    if (Object.keys(views).length > 1) bar.append(select(T('Chart type'), Object.entries(views).map(([k, v]) => [k, v.label + (proposal && k === proposal.view ? X(' (proposal)', ' (proposta)') : '')]), state, 'view'));
     for (const c of controls) bar.append(select(c.label, c.options, state, c.key, c.when));
     state._bar = bar;
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
@@ -707,6 +708,7 @@ function figure5(dE, bases) {
     card({
         id: 'fig5',
         views,
+        proposal: { view: 'small', unit: 'frac', smooth: '3', ylim: 'same' },
         help: (s) => (s.view === 'means' ? baseHelp(s) : ''),
         controls: [
             unitCtrl(['small', 'bars', 'means', 'together']),
