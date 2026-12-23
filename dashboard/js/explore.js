@@ -856,14 +856,13 @@ function figure9(d) {
     };
     const WHAT = X('(A, B) Mean share of the annual burned area in each month, before and after conversion. (C, D) Share after minus share before, in percentage points (p.p.). Left: conversion to pasture; right: conversion to agriculture. ',
         '(A, B) Proporção média da área queimada do ano em cada mês, antes e depois da conversão. (C, D) Proporção depois menos proporção antes, em pontos percentuais (p.p.). Esquerda: conversão para pastagem; direita: conversão para agricultura. ');
-    const COLORS = X(' In (C, D), the colour of the new use marks the months that gained share and green the months that lost share.', ' Em (C, D), a cor do novo uso marca os meses que ganharam proporção e o verde os meses que perderam.');
     const read = () => X('Above, compare the peaks: a shifted peak means that the fire season changed. Below, above zero = months with a larger share of the year’s fire after conversion; below zero = smaller share.',
         'Em cima, compare os picos: um pico deslocado quer dizer que a estação do fogo mudou. Embaixo, acima de zero = meses com proporção maior do fogo do ano depois da conversão; abaixo de zero = proporção menor.');
     const views = {
         mixed: { legend: true, label: X('Lines (A, B) and bars (C, D)', 'Linhas (A, B) e barras (C, D)'), read,
-            desc: WHAT + X('Lines: 3-month moving average; band: ±0.6 standard deviation across conversion years. Bars: each month, without smoothing; thin lines: ±0.6 standard deviation.', 'Linhas: média móvel de 3 meses; faixa: ±0,6 desvio-padrão entre os anos de conversão. Barras: cada mês, sem suavização; traços: ±0,6 desvio-padrão.') + COLORS },
+            desc: WHAT + X('Lines: 3-month moving average; band: ±0.6 standard deviation across conversion years. Bars: each month, without smoothing; thin lines: ±0.6 standard deviation.', 'Linhas: média móvel de 3 meses; faixa: ±0,6 desvio-padrão entre os anos de conversão. Barras: cada mês, sem suavização; traços: ±0,6 desvio-padrão.') },
         bars: { legend: true, label: X('Bars in the four panels', 'Barras nos quatro painéis'), read,
-            desc: WHAT + X('Each month without smoothing; thin lines: ±0.6 standard deviation across conversion years.', 'Cada mês sem suavização; traços: ±0,6 desvio-padrão entre os anos de conversão.') + COLORS },
+            desc: WHAT + X('Each month without smoothing; thin lines: ±0.6 standard deviation across conversion years.', 'Cada mês sem suavização; traços: ±0,6 desvio-padrão entre os anos de conversão.') },
         paper: { legend: true, label: X('Lines, as in the paper', 'Linhas, como no artigo'), read,
             desc: WHAT + X('3-month moving average; band: ±0.6 standard deviation across conversion years.', 'Média móvel de 3 meses; faixa: ±0,6 desvio-padrão entre os anos de conversão.') },
     };
@@ -893,7 +892,7 @@ function figure9(d) {
                 const add = barRow[r] ? bar : line;
                 if (r) {
                     L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: barRow[1] ? 0.4 : 1, x1: barRow[1] ? 12.6 : 12, y0: 0, y1: 0, line: { color: '#333', width: 1 }, layer: barRow[1] ? 'above' : 'below' });
-                    add(Q.delta, barRow[1] ? Q.delta.c.map((v) => (v >= 0 ? C[tg] : C.native)) : C[tg], X('Post minus pre', 'Depois menos antes'), false);
+                    add(Q.delta, C[tg], X('Post minus pre', 'Depois menos antes'), false);
                     if (barRow[1]) Q.delta.c.forEach((v, i) => { if (Math.abs(v) >= 2) // value of the months that changed most
                         L.annotations.push({ xref: xa, yref: ya, x: i + 1, y: v > 0 ? Q.delta.hi[i] : Q.delta.lo[i], yanchor: v > 0 ? 'bottom' : 'top', showarrow: false, font: { size: 10.5, color: '#2f3437' }, text: `<b>${sg(v)}</b>` }); });
                 } else {
