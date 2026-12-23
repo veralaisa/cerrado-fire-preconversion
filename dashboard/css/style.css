@@ -31,7 +31,7 @@ body {
     column-gap: 2rem;
     align-items: center;
     padding: 0.8rem 1.5rem;
-    background: #c6d9ca;
+    background: #dcebdf;
     border-bottom: 1px solid #a3b9a8;
 }
 .hero > * { grid-column: 1; }

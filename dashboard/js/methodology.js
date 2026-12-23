@@ -51,7 +51,7 @@ const PAPER = [
     ] },
     { id: 'm25', title: '2.5. Fire seasonality', parts: [
         { p: 'The month of burning was obtained from the monthly burned area maps. For each conversion year, the area burned in each month was summed over all years observed before and over all years observed after conversion, and divided by the total burned area of the same period. This monthly share describes when fire occurs regardless of how much area burns.' },
-        { p: 'Monthly shares were averaged across conversion years, and seasonal change was the difference between the shares after and before conversion, in percentage points (Figure 9). For display, curves were smoothed with a three-month centered moving average, and shaded bands show ±0.6 standard deviation across conversion years. This analysis is descriptive.' },
+        { p: 'Monthly shares were averaged across conversion years, and seasonal change was the difference between the shares after and before conversion, in percentage points (Figure 9). For display, curves were smoothed with a three-month centered moving average, bars show each month without smoothing, and shaded bands and error lines show ±0.6 standard deviation across conversion years. This analysis is descriptive.' },
     ] },
 ];
 

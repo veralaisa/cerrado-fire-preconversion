@@ -36,7 +36,7 @@ const FIGURES = [
       short: { en: 'Figure 9 · Fire seasonality', pt: 'Figura 9 · Sazonalidade do fogo' },
       title: { en: 'Figure 9. Monthly distribution and seasonal shifts of burned area associated with land-use conversion in the Cerrado (1985–2025)', pt: 'Figura 9. Distribuição mensal e mudanças sazonais da área queimada associadas à conversão no Cerrado (1985–2025)' },
       purpose: { en: 'whether conversion changes the months in which fire happens.', pt: 'se a conversão muda os meses em que o fogo acontece.' },
-      news: { en: 'same analysis as the article, with other ways to see it: bars per month or quarter, circular calendar and month by conversion year.', pt: 'mesma análise do artigo, com outras formas de ver: barras por mês ou trimestre, calendário circular e mês por ano de conversão.' } },
+      news: { en: 'same four panels as the article, with the monthly change in bars and the value of the months that changed most.', pt: 'mesmos quatro painéis do artigo, com a mudança mensal em barras e o valor dos meses que mais mudaram.' } },
 ];
 
 const LABELS = {
