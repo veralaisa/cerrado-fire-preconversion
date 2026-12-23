@@ -59,8 +59,8 @@ function layout(extra = {}) {
         margin: { l: 95, r: 30, t: 30, b: 70 },
         hovermode: 'x unified',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18 },
-        xaxis: { showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false },
-        yaxis: { gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
+        xaxis: { showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false },
+        yaxis: { gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false,
                  separatethousands: true, exponentformat: 'none' },
         separators: ',.',
     };
@@ -242,18 +242,24 @@ function figure3(d) {
     const x = d.years;
     const METRICS = ['converted', 'burned'];
     const PANEL = {
-        converted: { title: '(a) Native vegetation converted', y: 'Converted area (Mha)', div: 1e6 },
-        burned: { title: '(b) Area burned in the conversion year', y: 'Burned area (thousand ha)', div: 1e3 },
+        converted: { title: '(a) Native vegetation converted', y: 'Converted area (Mha)' },
+        burned: { title: '(b) Area burned in the conversion year', y: 'Burned area (thousand ha)' },
     };
     const XTICKS = [1986, 1995, 2005, 2015, 2025];
+    // panel (b): own scale, same scale as (a), or % of the area converted in the year
+    const burnedCtrl = (when) => ({ key: 'burned', label: X('Panel (b)', 'Painel (b)'), when, options: [['own', X('Hectares, own scale', 'Hectares, escala própria')],
+        ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]] });
+    const burnedNote = (s) => (s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
+        : s.burned === 'same' ? X(' Both panels have the same scale.', ' Os dois painéis têm a mesma escala.') : X(' The two panels have different units.', ' Os dois painéis têm unidades diferentes.'));
+    const yearTotal = x.map((_, i) => sum(TARGETS.map((tg) => d.converted[tg][i])));
     // one trace in the unit of its panel; the hover keeps hectares
-    const inUnit = (ha, div) => ({ y: ha.map((v) => (v == null ? null : v / div)), customdata: ha });
+    const inUnit = (ha, m, s) => ({ y: ha.map((v, i) => (v == null ? null : m === 'converted' || s.burned === 'same' ? v / 1e6 : s.burned === 'pct' ? 100 * v / yearTotal[i] : v / 1e3)), customdata: ha });
     const views = {
-        stackbar: { legend: true, label: '', desc: X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total. The two panels have different units.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total. Os dois painéis têm unidades diferentes.`) },
+        stackbar: { legend: true, label: '', desc: (s) => X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total.`) + burnedNote(s) },
     };
     const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
-        showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
-    const yAx = (anchor, title, extra = {}) => ({ anchor, title: axisTitle(title), tickfont: { size: 12 }, rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside',
+        showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false });
+    const yAx = (anchor, title, extra = {}) => ({ anchor, title: axisTitle(title), tickfont: { size: 12 }, rangemode: 'tozero', gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside',
         zeroline: false, separatethousands: true, exponentformat: 'none', ...extra });
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
@@ -264,7 +270,7 @@ function figure3(d) {
             const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 1] : [0, 0.44];
             t.push(...build(m, i).map((tr) => ({ ...tr, xaxis: xa, yaxis: ya, showlegend: i === 0 && tr.showlegend !== false })));
             L[i ? 'xaxis2' : 'xaxis'] = xAx(dom, ya);
-            L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, PANEL[m].y);
+            L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, i && s.burned === 'same' ? 'Burned area (Mha)' : i && s.burned === 'pct' ? 'Burned (% of converted area)' : PANEL[m].y, i && s.burned === 'same' ? { matches: 'y' } : {});
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, y: 1.04, xanchor: 'center', yanchor: 'bottom', showarrow: false,
                                  font: { size: 14, color: '#000' }, text: `<b>${PANEL[m].title}</b>` });
         });
@@ -275,7 +281,7 @@ function figure3(d) {
     function stackedTypes(s) {
         const r = twoPanels(s, (m) => TYPES.map((ty) => {
             const by = d[m + '_by_origin'];
-            return { x, ...inUnit(x.map((_, i) => sum(TARGETS.map((tg) => by[tg][ty][i]))), PANEL[m].div), name: ty, legendgroup: ty, type: 'bar', marker: { color: C[ty] }, hovertemplate: `${ty}: %{customdata:,.0f} ha<extra></extra>` };
+            return { x, ...inUnit(x.map((_, i) => sum(TARGETS.map((tg) => by[tg][ty][i]))), m, s), name: ty, legendgroup: ty, type: 'bar', marker: { color: C[ty] }, hovertemplate: `${ty}: %{customdata:,.0f} ha<extra></extra>` };
         }));
         r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
         return r;
@@ -301,16 +307,16 @@ function figure3(d) {
                 const segs = [[0.975, 1.08], ...rowDom.map((yd, r) => [yd[0] - (r === 2 ? 0.05 : 0.01), yd[1] + 0.005])];
                 const xr = dom[1] + sep * 0.55;
                 segs.forEach(([y0, y1]) => L.shapes.push({ type: 'line', xref: 'paper', yref: 'paper', x0: xr, x1: xr, y0, y1,
-                    line: { color: '#555', width: 1.4 } }));
+                    line: { color: '#333', width: 1.4 } }));
             }
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 0.975, yanchor: 'bottom', showarrow: false,
                 font: { size: 13, color: c === 'All' ? C.native : '#2f3437' },
-                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha ${T('converted, 1986–2025')}<br>${fmt(totB / 1e6, 2)} Mha ${T('burned, 1986–2025')}</span>` });
+                text: `<b>${c === 'All' ? 'All native vegetation' : c}</b><br><span style="font-size:11px;color:#666">${fmt(totC / 1e6, 1)} Mha ${X('converted', 'convertidos')}<br>${fmt(totB / 1e6, 2)} Mha ${X('burned', 'queimados')}</span>` });
             rowDom.forEach((yd, r) => {
                 const k = ax(r, ci), sx = k > 1 ? k : '', xn = 'x' + sx, yn = 'y' + sx;
-                L['xaxis' + sx] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#999', tickvals: [1986, 2005, 2025], range: [1985.5, 2025.5],
+                L['xaxis' + sx] = { domain: dom, anchor: yn, showgrid: false, linecolor: '#5c625e', tickvals: [1986, 2005, 2025], range: [1985.5, 2025.5],
                                     showticklabels: r === 2, ticks: 'outside', ticklen: 3, tickfont: { size: 10 }, zeroline: false };
-                L['yaxis' + sx] = { domain: yd, anchor: xn, gridcolor: '#eee', linecolor: '#999', rangemode: 'tozero', zeroline: false,
+                L['yaxis' + sx] = { domain: yd, anchor: xn, gridcolor: '#d5dad6', linecolor: '#5c625e', rangemode: 'tozero', zeroline: false,
                     tickformat: r === 2 ? '' : '~s', tickfont: { size: 10 }, nticks: r === 2 ? 3 : 5, ticks: 'outside', ticklen: 3,
                     ...(s.yshare === 'shared' && ci > 0 ? { matches: 'y' + (ax(r, 0) > 1 ? ax(r, 0) : '') } : {}),
                     ...(r === 2 ? { ticksuffix: '%' } : {}) };
@@ -338,10 +344,10 @@ function figure3(d) {
     }
 
     card({
-        id: 'fig3', views,
+        id: 'fig3', views, controls: [burnedCtrl()],
         render(s) {
             const hov = (name) => `${name}: %{customdata:,.0f} ha<extra></extra>`;
-            const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], PANEL[m].div), name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
+            const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], m, s), name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
             r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
             return r;
         },
@@ -350,9 +356,9 @@ function figure3(d) {
         id: 'fig3s', title: X('Figure S1. Annual conversion and burned area by native vegetation type', 'Figura S1. Conversão anual e área queimada por fitofisionomia'),
         views: { smallmult: { legend: true, label: X('Panel by vegetation type', 'Painel por fitofisionomia'), desc: X('One column per native vegetation type, with all native vegetation first. (a) Area converted each year and (b) area burned in the conversion year, agriculture stacked under pasture; (c) % of the converted area that burned in the conversion year, with the 1986–2025 mean as a dashed line.',
             'Uma coluna por fitofisionomia, com toda a vegetação nativa primeiro. (a) Área convertida em cada ano e (b) área queimada no ano da conversão, agricultura embaixo e pastagem em cima; (c) % da área convertida que queimou no ano da conversão, com a média de 1986–2025 tracejada.') },
-            types: { legend: true, label: X('Two panels, types stacked', 'Dois painéis, fitofisionomias empilhadas'), desc: X('(a) Area converted each year and (b) area burned in the conversion year, pasture and agriculture together, stacked by native vegetation type.',
-                '(a) Área convertida em cada ano e (b) área queimada no ano da conversão, pastagem e agricultura juntas, empilhadas por fitofisionomia.') } },
-        controls: [{ key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
+            types: { legend: true, label: X('Two panels, types stacked', 'Dois painéis, fitofisionomias empilhadas'), desc: (s) => X('(a) Area converted each year and (b) area burned in the conversion year, pasture and agriculture together, stacked by native vegetation type.',
+                '(a) Área convertida em cada ano e (b) área queimada no ano da conversão, pastagem e agricultura juntas, empilhadas por fitofisionomia.') + burnedNote(s) } },
+        controls: [burnedCtrl(['types']), { key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
         render: (s) => (s.view === 'smallmult' ? smallMultiples(s) : stackedTypes(s)),
     });
 }
@@ -372,8 +378,8 @@ function figure7Share(d) {
     const x = [1, 2, 3, 4], ticks = ['1', '2', '3', '4+'], one = (v) => fmt(v, 1), cols = [[0, 0.42], [0.56, 0.98]], rows = [[0.58, 0.91], [0, 0.33]], all = d.classes.indexOf('1 or more');
     const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 45, t: 20, b: 105 }, annotations: [], separators: '.,',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1, font: { size: 12 } },
-        shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.495, x1: 0.495, y0: 0, y1: 1, line: { color: '#e0e0e0', width: 1.5 } },
-                 { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.475, y1: 0.475, line: { color: '#e0e0e0', width: 1.5 } }] };
+        shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.495, x1: 0.495, y0: 0, y1: 1, line: { color: '#bcc4be', width: 1.5 } },
+                 { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.475, y1: 0.475, line: { color: '#bcc4be', width: 1.5 } }] };
     const axis = { linecolor: '#333', ticks: 'outside', zeroline: false };
     const xAxis = (dom, anchor) => ({ ...axis, domain: dom, anchor, range: [0.5, 4.5], tickvals: x, ticktext: ticks, showgrid: false, title: '<b>Fire frequency class</b>' });
     const title = (c, r, letter, text) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (cols[c][0] + cols[c][1]) / 2, y: rows[r][1] + 0.015, xanchor: 'center', yanchor: 'bottom', showarrow: false,
@@ -388,7 +394,7 @@ function figure7Share(d) {
                 cliponaxis: false, legendgroup: name, showlegend: false, hovertemplate: `${name}<br>%{x} fires: %{y:.2f}%<extra></extra>`, xaxis: xa, yaxis: ya });
         }
         L[c ? 'xaxis2' : 'xaxis'] = xAxis(cols[c], ya);
-        L[c ? 'yaxis2' : 'yaxis'] = { ...axis, domain: rows[0], anchor: xa, range: [0, top], gridcolor: '#eee', griddash: 'dash', title: '<b>Converted area (%)</b>' };
+        L[c ? 'yaxis2' : 'yaxis'] = { ...axis, domain: rows[0], anchor: xa, range: [0, top], gridcolor: '#d5dad6', griddash: 'dash', title: '<b>Converted area (%)</b>' };
         title(c, 0, 'ab'[c], `Before and after conversion to ${tg}<br><span style="font-size:11px;color:#555">Burned at least once: ${one(q.before[all])}% → ${one(q.after[all])}% (${sg(q.change[all])}% [${sg(q.lo[all])}, ${sg(q.hi[all])}])</span>`);
         // (c, d) absolute change on the left axis, relative change on the right axis
         const diff = x.map((_, k) => q.after[k] - q.before[k]), rel = q.change.slice(0, 4), xb = 'x' + (a + 2), yb = 'y' + (a + 2), yr = 'y' + (a + 4);
@@ -411,8 +417,8 @@ function twoTargets(build, { height = 520, xaxis = {}, yaxis = {}, yTitle = '', 
     TARGETS.forEach((tg, i) => {
         const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y';
         t.push(...build(tg, i).map((q) => ({ ...q, xaxis: xa, yaxis: ya })));
-        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom[i], anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: 'outside', tickangle: 0, ...xaxis };
-        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false, rangemode: 'tozero', title: i ? '' : `<b>${yTitle}</b>`, ...yaxis };
+        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom[i], anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: 'outside', tickangle: 0, ...xaxis };
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, rangemode: 'tozero', title: i ? '' : `<b>${yTitle}</b>`, ...yaxis };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[i][0] + dom[i][1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 14, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
     });
     return { t, L };
@@ -553,7 +559,7 @@ function baselineBars(dS) {
             const R = dS[tg].years.filter(g.keep);
             t.push({ type: 'bar', name: g.name, legendgroup: g.name, showlegend: g.show, xaxis: xa, yaxis: ya, marker: { color: g.color },
                 x: R.map((r) => r.from), y: R.map((r) => r.change),
-                error_y: { type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#555', thickness: 1, width: 2 },
+                error_y: { type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#333', thickness: 1, width: 2 },
                 customdata: R.map((r) => [label(r), r.burned, r.expected, `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}]${ns(r)}`]),
                 hovertemplate: `t = %{customdata[0]}<br>${X('Burned', 'Queimado')}: %{customdata[1]:.2f}%/yr<br>${X('Baseline', 'Linha de base')}: %{customdata[2]:.2f}%/yr<br><b>%{customdata[3]}</b><extra></extra>` });
         }
@@ -563,10 +569,10 @@ function baselineBars(dS) {
             L.annotations.push({ xref: xa, yref: yd, x, y: 0.985, yanchor: 'top', showarrow: false, font: { size: 12, color },
                 text: `${what}<br><b style="font-size:15px">${sg(r.change)}%</b>${ns(r)}<br><span style="font-size:11px">[${sg(r.lo)}, ${sg(r.hi)}]</span>` });
         }
-        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: 'outside', tickangle: 0,
+        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: 'outside', tickangle: 0,
             range: [-10.6, 10.6], tickvals: [-10, -5, 0, 5, 10], ticktext: ['−10', '−5', '0', '5', '10'] };
         // same range in both panels, so one axis title is enough
-        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false, range: [-90, 80], dtick: 20,
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, range: [-90, 80], dtick: 20,
             title: i ? '' : '<b>Change from the baseline (%)</b>' };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
     });
@@ -585,9 +591,10 @@ function figure4(dE) {
             read: () => X('Left of the dashed line = before conversion, right = after. Look for the peak 1 to 2 years before conversion and the drop from t = 0 onwards.', 'À esquerda da linha tracejada = antes da conversão; à direita = depois. Procure o pico 1 a 2 anos antes da conversão e a queda a partir de t = 0.') },
     };
     card({
-        id: 'fig4s', title: X('Figure S2. Distribution of the burned area per year relative to conversion', 'Figura S2. Distribuição da área queimada por ano relativo à conversão'),
+        id: 'fig4s', title: X('Figure S2. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S2. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
         views: { boxes: { image: 'figures/fE4-boxes.png', label: '',
-            desc: X('% of the converted area that burned in each year relative to conversion. Each box shows the spread among conversion years; the line is the value for all of them together. Dashed line: conversion; dotted line: 5 years before.', '% da área convertida que queimou em cada ano relativo à conversão. Cada caixa mostra a variação entre anos de conversão; a linha é o valor de todos juntos. Linha tracejada: conversão; pontilhada: 5 anos antes.') } },
+            desc: X('Distribution, among conversion years, of the percentage of the converted area that burned in each year relative to conversion (t), for conversion to (a) pasture and (b) agriculture. Each observation is one conversion year. Boxes: median and interquartile range (IQR); whiskers: values within 1.5 × IQR; dots: values beyond this limit. Solid line: aggregate percentage (total burned area divided by total converted area of all conversion years observed at t). Dashed line: conversion (t = 0); dotted line: t = −5. Only relative years with at least 10 conversion years are shown.',
+                'Distribuição, entre os anos de conversão, da porcentagem da área convertida que queimou em cada ano relativo à conversão (t), para conversão em (a) pastagem e (b) agricultura. Cada observação é um ano de conversão. Caixas: mediana e intervalo interquartil (IIQ); hastes: valores até 1,5 × IIQ; pontos: valores além desse limite. Linha contínua: porcentagem agregada (soma da área queimada dividida pela soma da área convertida de todos os anos de conversão observados em t). Linha tracejada: conversão (t = 0); pontilhada: t = −5. São mostrados apenas os anos relativos com pelo menos 10 anos de conversão.') } },
         render() {},
     });
     card({
@@ -620,9 +627,9 @@ function figure4(dE) {
                     t.push({ x: r.tPost, y: r.post, hovertemplate, type: 'bar', name: `${T(cap(tg))} (${T('post-conversion')})`, marker: { color: post }, xaxis: xa, yaxis: ya });
                 }
                 L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: xr, tickvals: ticks,
-                    title: `<b>${T('Years relative to transition (t = 0)')}</b>`, showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false };
-                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: `<b>${yTitle}</b>`, gridcolor: '#eee',
-                    linecolor: '#555', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
+                    title: `<b>${T('Years relative to transition (t = 0)')}</b>`, showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false };
+                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: `<b>${yTitle}</b>`, gridcolor: '#d5dad6',
+                    linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
                 L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')}<br>(${T(cap(tg))})`),
                     { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
@@ -664,8 +671,8 @@ function figure5(dE, dS) {
         TARGETS.forEach((tg, i) => {
             const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445];
             t.push(...build(tg, i).map((q) => ({ ...q, xaxis: xa, yaxis: ya })));
-            L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: 'outside', tickangle: 0, title: xTitle ? `<b>${xTitle}</b>` : '', ...xaxis };
-            L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none',
+            L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: 'outside', tickangle: 0, title: xTitle ? `<b>${xTitle}</b>` : '', ...xaxis };
+            L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none',
                 title: i ? '' : `<b>${isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)')}</b>`, ...(s.ylim === 'same' && i ? { matches: 'y' } : {}) };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 14, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
             if (xTitle) L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0, x1: 0, y0: 0, y1: 1, line: { color: '#000', width: 1.5, dash: 'dash' } },
@@ -718,8 +725,8 @@ function figure5(dE, dS) {
                 else t.push({ x: r.tPre.slice(0, -1), y: r.pre.slice(0, -1), type: 'bar', name: T('Native vegetation (pre-conversion)'), marker: { color: C.native }, xaxis: xa, yaxis: ya, showlegend: ci === 0, hovertemplate: `%{y:${hf}}` },
                     { x: r.tPost, y: r.post, type: 'bar', name: postName, marker: { color: post }, xaxis: xa, yaxis: ya, showlegend: ci === 0, hovertemplate: `%{y:${hf}}` });
                 L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: fewTicks, title: T('Years from transition (t = 0)'),
-                    showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
-                L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false,
+                    showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
+                L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false,
                     separatethousands: true, exponentformat: 'none', title: ci ? '' : yTitle,
                     rangemode: 'tozero', ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
@@ -761,7 +768,7 @@ function figure6(dS) {
     });
 }
 const nsOf = (r) => (r.lo <= 0 && r.hi >= 0 ? ' ns' : ''); // the 95% interval includes zero
-const ciBars = (R) => ({ type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#555', thickness: 1, width: 2 });
+const ciBars = (R) => ({ type: 'data', symmetric: false, array: R.map((r) => r.hi - r.change), arrayminus: R.map((r) => r.change - r.lo), color: '#333', thickness: 1, width: 2 });
 
 // Figure S3: the bars of Figure 6 for each native vegetation type
 function typeYears(dS) {
@@ -781,8 +788,8 @@ function typeYears(dS) {
                 hovertemplate: `${ty} → ${tg}, t = %{customdata[0]}<br>${X('Burned', 'Queimado')}: %{customdata[1]:.2f}%/yr<br>${X('Baseline', 'Linha de base')}: %{customdata[2]:.2f}%/yr<br><b>%{customdata[3]}</b><extra></extra>` });
         }
         const lo = Math.min(...all.map((r) => r.lo)), hi = Math.max(...all.map((r) => r.hi));
-        L['xaxis' + sx] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: 'outside', tickangle: 0, range: [-10.6, 10.6], tickvals: [-10, -5, 0, 5, 10], ticktext: ['−10', '−5', '0', '5', '10'], tickfont: { size: 11 } };
-        L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false, tickfont: { size: 11 },
+        L['xaxis' + sx] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: 'outside', tickangle: 0, range: [-10.6, 10.6], tickvals: [-10, -5, 0, 5, 10], ticktext: ['−10', '−5', '0', '5', '10'], tickfont: { size: 11 } };
+        L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, tickfont: { size: 11 },
             range: own ? [lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.28] : [-100, 100], ...(own ? { nticks: 7 } : { dtick: 50 }), title: ci ? '' : '<b>Change from the baseline (%)</b>' };
         L.shapes.push({ type: 'rect', xref: xa, yref: yd, x0: -5.5, x1: -0.5, y0: 0, y1: 1, fillcolor: rgba(C.native, 0.09), line: { width: 0 }, layer: 'below' },
             { type: 'line', xref: xa, yref: ya, x0: -10.6, x1: 10.6, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
@@ -813,10 +820,10 @@ function typeWindows(dS) {
             R.forEach((r, k) => { const up = r.change >= 0;
                 L.annotations.push({ xref: xa, yref: ya, x: k + dx, y: up ? Math.max(r.hi, 0) : Math.min(r.lo, 0), yanchor: up ? 'bottom' : 'top', yshift: up ? 2 : -2, showarrow: false, font: { size: 11.5, color: '#2f3437' }, text: `<b>${sg(r.change)}%</b>${nsOf(r) ? '<br>ns' : ''}` }); });
         }
-        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#555', ticks: '', range: [-0.55, rows.length - 0.45], tickvals: rows.map((_, k) => k), ticktext: names, tickangle: 'auto', autotickangles: [0, -45], tickfont: { size: 12 } };
-        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#eee', linecolor: '#555', ticks: 'outside', zeroline: false, range: [lo - span * 0.13, hi + span * 0.1], title: i ? '' : '<b>Change from the baseline (%)</b>' };
+        L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: '', range: [-0.55, rows.length - 0.45], tickvals: rows.map((_, k) => k), ticktext: names, tickangle: 'auto', autotickangles: [0, -45], tickfont: { size: 12 } };
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, range: [lo - span * 0.13, hi + span * 0.1], title: i ? '' : '<b>Change from the baseline (%)</b>' };
         L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: -0.55, x1: rows.length - 0.45, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } },
-            { type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#999', width: 1, dash: 'dot' } });
+            { type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
         L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
     });
     return { traces: t, lay: layout(L) };
@@ -874,8 +881,8 @@ function figure9(d) {
                 const v = share(tg, w);
                 t.push({ type: 'scatterpolar', subplot: sp, mode: 'lines+markers', r: [...v, v[0]], theta: [...M, M[0]], fill: 'toself', fillcolor: rgba(color, 0.22), line: { color, width: 2.5 }, marker: { color, size: 5 }, name, showlegend: show, hovertemplate: `%{theta}, ${name}: %{r:.1f}%<extra></extra>` });
             }
-            L[sp] = { domain: { x: dom, y: [0, 0.95] }, bgcolor: 'rgba(0,0,0,0)', angularaxis: { direction: 'clockwise', rotation: 90, gridcolor: '#e3e3e3', linecolor: '#999', tickfont: { size: 13 } },
-                radialaxis: { range: [0, top * 1.05], dtick: 10, ticksuffix: '%', angle: 90, tickangle: 90, gridcolor: '#e3e3e3', showline: false, tickfont: { size: 10, color: '#777' } } };
+            L[sp] = { domain: { x: dom, y: [0, 0.95] }, bgcolor: 'rgba(0,0,0,0)', angularaxis: { direction: 'clockwise', rotation: 90, gridcolor: '#cdd3ce', linecolor: '#5c625e', tickfont: { size: 13 } },
+                radialaxis: { range: [0, top * 1.05], dtick: 10, ticksuffix: '%', angle: 90, tickangle: 90, gridcolor: '#cdd3ce', showline: false, tickfont: { size: 10, color: '#777' } } };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.06, yanchor: 'bottom', showarrow: false, font: { size: 14, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
         });
         return { traces: t, lay: layout(L) };
