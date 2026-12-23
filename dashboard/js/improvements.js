@@ -14,7 +14,7 @@ const TX = {
     lead: { en: ['<b>Question.</b> Each year relative to conversion rests on a different set of conversion years: land converted in 1986 has no t = −5, and land converted in 2025 has no t = +5. Could this alone create the change seen around conversion?',
                  '<b>Test.</b> Repeat Figure 6 with the same 20 conversion years (1995–2014) at every point from t = −10 to +5. They hold 45% of the area converted to pasture and 58% of the area converted to agriculture.',
                  '<b>Answer.</b> No. The result is the same: a small rise just before conversion and a large drop from the conversion year on.'],
-            pt: ['<b>Pergunta.</b> Cada ano relativo à conversão se apoia em um conjunto diferente de anos de conversão: a terra convertida em 1986 não tem t = −5, e a convertida em 2025 não tem t = +5. Só isso poderia criar a mudança vista em torno da conversão?',
+            pt: ['<b>Pergunta.</b> Cada ano relativo à conversão se apoia em um conjunto diferente de anos de conversão: a área convertida em 1986 não tem t = −5, e a convertida em 2025 não tem t = +5. Só isso poderia criar a mudança vista em torno da conversão?',
                  '<b>Teste.</b> Repetir a Figura 6 com os mesmos 20 anos de conversão (1995–2014) em todos os pontos, de t = −10 a +5. Eles têm 45% da área convertida em pastagem e 58% da convertida em agricultura.',
                  '<b>Resposta.</b> Não. O resultado é o mesmo: um pequeno aumento logo antes da conversão e uma queda grande a partir do ano da conversão.'] },
     figure: { en: 'Fixed groups and all conversions', pt: 'Grupos fixos e todas as conversões' },

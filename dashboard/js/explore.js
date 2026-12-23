@@ -96,9 +96,6 @@ function band(x, y, lo, hi, color, name, opts = {}) {
 // ---------------------------------------------------------------- reading aids
 // One line per view telling the reader what to look at (shown under the description).
 const READ = {
-    fig3: {
-        stackbar: T('Bar height = year total; the purple part is agriculture. Compare (a) and (b) year by year.'),
-    },
     fig3s: {
         smallmult: T('Read down a column for one vegetation type: (a) how much was converted, (b) how much of it burned, (c) what fraction burned. Read across a row to compare types.'),
     },
@@ -239,7 +236,7 @@ function figure3(d) {
     // one trace in the unit of its panel; the hover keeps hectares
     const inUnit = (ha, div) => ({ y: ha.map((v) => (v == null ? null : v / div)), customdata: ha });
     const views = {
-        stackbar: { legend: true, label: '', desc: X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total. The two panels have different units. The first and last years are affected by the temporal filters of MapBiomas.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total. Os dois painéis têm unidades diferentes. O primeiro e o último ano sofrem efeito dos filtros temporais do MapBiomas.`) },
+        stackbar: { legend: true, label: '', desc: X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total. The two panels have different units.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total. Os dois painéis têm unidades diferentes.`) },
     };
     const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
         showgrid: false, linecolor: '#555', ticks: 'outside', zeroline: false });
@@ -443,7 +440,7 @@ function figure7(dShare, dS) {
         id: 'fig7s', title: X('Figures S7 to S9. More on fire frequency', 'Figuras S7 a S9. Mais sobre a frequência do fogo'),
         views: {
             year: { legend: true, label: X('Figure S7: by conversion year', 'Figura S7: por ano de conversão'),
-                desc: X('% of the land converted in each year that burned at least once in the 5 years before and in the 5 years after conversion. Grey: conversion years with fewer than 5 observed years on one side, so their values are lower by construction.', '% da terra convertida em cada ano que queimou pelo menos uma vez nos 5 anos antes e nos 5 anos depois da conversão. Cinza: anos de conversão com menos de 5 anos observados em um dos lados, por isso os valores são menores por construção.'),
+                desc: X('% of the land converted in each year that burned at least once in the 5 years before and in the 5 years after conversion. Grey: conversion years with fewer than 5 observed years on one side, so their values are lower by construction.', '% da área convertida em cada ano que queimou pelo menos uma vez nos 5 anos antes e nos 5 anos depois da conversão. Cinza: anos de conversão com menos de 5 anos observados em um dos lados, por isso os valores são menores por construção.'),
                 read: () => X('The distance between the lines is the drop in fire. It shows whether the result holds over the four decades.', 'A distância entre as linhas é a queda do fogo. Mostra se o resultado se mantém ao longo das quatro décadas.') },
             again: { legend: true, label: X('Figure S8: how many times burned land burned', 'Figura S8: quantas vezes queimou a terra que queimou'),
                 desc: X('Only the land that burned at least once in each period: how much of it burned 1, 2, 3 and 4 or more times in 5 years.', 'Só a terra que queimou pelo menos uma vez em cada período: quanto dela queimou 1, 2, 3 e 4 ou mais vezes em 5 anos.'),
@@ -939,7 +936,7 @@ function keyMessages(dE, dS, d7) {
          X('Figures 4 and 6', 'Figuras 4 e 6')],
         [X(`Forest has the largest increase: ${sg(win('Forest', 'pasture').change)}% before pasture and ${sg(win('Forest', 'agriculture').change)}% before agriculture`, `A Floresta tem o maior aumento: ${sg(win('Forest', 'pasture').change)}% antes da pastagem e ${sg(win('Forest', 'agriculture').change)}% antes da agricultura`),
          X('5 years before conversion (Figures 5, S3 and S4)', '5 anos antes da conversão (Figuras 5, S3 e S4)')],
-        [X('Half of the land converted to agriculture burned in the 5 years before conversion', 'Metade da terra convertida para agricultura queimou nos 5 anos antes da conversão'),
+        [X('Half of the land converted to agriculture burned in the 5 years before conversion', 'Metade da área convertida para agricultura queimou nos 5 anos antes da conversão'),
          X(`Burned at least once: agriculture ${once('agriculture', 'before')}% before and ${once('agriculture', 'after')}% after; pasture ${once('pasture', 'before')}% and ${once('pasture', 'after')}% (Figure 7)`, `Queimou pelo menos uma vez: agricultura ${once('agriculture', 'before')}% antes e ${once('agriculture', 'after')}% depois; pastagem ${once('pasture', 'before')}% e ${once('pasture', 'after')}% (Figura 7)`)],
         [X(`After conversion, burned area falls by ${fmt(-post('pasture').Post)}% in pasture and ${fmt(-post('agriculture').Post)}% in agriculture`, `Depois da conversão, a área queimada cai ${fmt(-post('pasture').Post)}% na pastagem e ${fmt(-post('agriculture').Post)}% na agricultura`),
          X('5 years after compared with 5 years before (Figure 4)', '5 anos depois comparados com 5 anos antes (Figura 4)')],
