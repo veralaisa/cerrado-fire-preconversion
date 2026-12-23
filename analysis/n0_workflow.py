@@ -110,9 +110,9 @@ for a, b, fc, t in [(-15, -6, '#5b80aa', 'Baseline period'), (-5, -1, '#db4241',
     box(X(a - .5) + 3, 447, X(b + .5) - 3, 483, fc, 'none', 14)
     txt((X(a) + X(b)) / 2, 465, t, 13.5, 'white', 'bold', 'center')
 line([X(-15), X(5)], [498, 498], INK)
-for t in (-15, -6, -5, -1, 0, 1, 5):
+for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -40, start of the record
     line([X(t)] * 2, [498, 507], INK)
-    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
+    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(40 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
 txt(507, 588, 'Baseline: past of the same areas (t ≤ −6), corrected for the calendar year with areas converted later.', 12, MUTED)

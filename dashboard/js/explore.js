@@ -888,13 +888,13 @@ function keyMessages(dE, dS, d7) {
     const ty = TARGETS.map((tg) => TYPES.map((v) => win(v, tg)));
     const charts = [
         { h: X('Fire rises before conversion and falls after it', 'O fogo sobe antes da conversão e cai depois'),
-          key: X('Years from conversion (0 = conversion year)', 'Anos em relação à conversão (0 = ano da conversão)'),
+          key: X('Change (%) in burned area relative to the baseline: the fire expected in the same areas, given their past (6 or more years before conversion) and the fire of each calendar year. Horizontal axis: years from conversion (0 = conversion year).', 'Mudança (%) na área queimada em relação à linha de base: o fogo esperado nas mesmas áreas, dado o seu passado (6 anos ou mais antes da conversão) e o fogo de cada ano do calendário. Eixo horizontal: anos em relação à conversão (0 = ano da conversão).'),
           t: TARGETS.map((tg, k) => barsOf({ x: ts, y: yr[k], marker: { color: C[tg] }, text: yr[k].map((v, n) => (ts[n] < 0 && v >= 4.5 ? `${sg(v)}%` : '')) })),
           L: { margin: { l: 10, r: 10, t: 22, b: 28 }, yaxis: { visible: false, range: [-86, 45] },
                xaxis: { tickvals: ts, ticktext: ts.map((t) => (t < 0 ? `−${-t}` : t > 0 ? `+${t}` : '<b>0</b>')), showgrid: false, showline: false, ticks: '', tickfont: { size: 12 } },
                shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#333', width: 1 } }] } },
         { h: X('The increase is largest in Forest', 'O aumento é maior na Floresta'),
-          key: X('5 years before conversion, by native vegetation type (ns: not significant)', '5 anos antes da conversão, por fitofisionomia (ns: não significativo)'),
+          key: X('Change (%) relative to the same baseline, mean of the 5 years before conversion, by native vegetation type (ns: not significant).', 'Mudança (%) em relação à mesma linha de base, média dos 5 anos antes da conversão, por fitofisionomia (ns: não significativo).'),
           t: TARGETS.map((tg, k) => barsOf({ orientation: 'h', y: TYPES.map(typeName), x: ty[k].map((r) => r.change), marker: { color: C[tg] }, text: ty[k].map((r) => `${sg(r.change)}%${nsOf(r)}`) })),
           L: { margin: { l: 95, r: 15, t: 10, b: 10 }, xaxis: { visible: false, range: [-90, 285] }, yaxis: { autorange: 'reversed', showgrid: false, showline: false, ticks: '', tickfont: { size: 12 } },
                shapes: [{ type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: { color: '#333', width: 1 } }] } },
