@@ -207,7 +207,7 @@ for c in conv:
         ax.add_patch(Rectangle((y - .5, c - .5), 1, 1, fc=fc, ec='white', lw=1.2))
 ax.add_patch(Rectangle((2007.5, 2013.5), 1, 10, fill=False, ec=INK, lw=2.2))
 ax.add_patch(Rectangle((2007.5, 2009.5), 1, 1, fill=False, ec=INK, lw=2.2))
-ax.annotate('Fire in 2008 on land converted in 2010 (t = −2)\nis compared with fire in 2008 on similar land\nconverted only in 2014–2023',
+ax.annotate('Fire in 2008 in areas converted in 2010 (t = −2)\nis compared with fire in 2008 in areas\nconverted only in 2014–2023',
             xy=(2008, 2009.5), xytext=(2008, 2006.6), fontsize=9.5, color=INK, va='center', ha='center',
             arrowprops=dict(arrowstyle='-', color=INK, lw=1.4),
             bbox=dict(fc='white', ec=INK, lw=1, boxstyle='round,pad=0.45'))

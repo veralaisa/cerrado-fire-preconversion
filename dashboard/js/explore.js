@@ -374,7 +374,7 @@ function monotone(y, n = 40) {
 // (c, d) absolute change (bars) and relative change (line), in % of the converted area.
 function figure7Share(d) {
     const x = [1, 2, 3, 4], ticks = ['1', '2', '3', '4+'], one = (v) => fmt(v, 1), cols = [[0, 0.42], [0.56, 0.98]], rows = [[0.58, 0.91], [0, 0.33]], all = d.classes.indexOf('1 or more');
-    const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 45, t: 20, b: 105 }, annotations: [], separators: '.,',
+    const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 85, t: 20, b: 105 }, annotations: [], separators: '.,',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1, font: { size: 12 } },
         shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.495, x1: 0.495, y0: 0, y1: 1, line: { color: '#bcc4be', width: 1.5 } },
                  { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.475, y1: 0.475, line: { color: '#bcc4be', width: 1.5 } }] };
@@ -541,6 +541,11 @@ function trajectorySources(dE) {
 // Figure 6, change per year: fire against the same-year baseline (analysis/n2g_same_year.py)
 const BASE_NOTE = X(' Baseline: fire in the same calendar year in native vegetation of the same type, converted to the same use 6 to 15 years later. Example: for areas converted in 2010, the fire of 2008 is compared with the fire of 2008 in areas converted between 2014 and 2023. So a year with much or little fire in the whole Cerrado does not change the result.',
     ' Linha de base: o fogo do mesmo ano do calendário em áreas de vegetação nativa da mesma fitofisionomia, convertidas para o mesmo uso 6 a 15 anos depois. Exemplo: para a área convertida em 2010, o fogo de 2008 é comparado com o fogo de 2008 nas áreas convertidas entre 2014 e 2023. Assim, um ano com muito ou pouco fogo em todo o Cerrado não altera o resultado.');
+// second option: the baseline of the article (analysis/n2h_own_baseline.py)
+const OWN_NOTE = X(' Baseline: the mean annual burned area of the same converted areas from 6 years before conversion backwards (t ≤ −6). The two periods fall in different calendar years, so the change also includes differences between years and the long-term trend of fire in the Cerrado.',
+    ' Linha de base: a área queimada média por ano das próprias áreas convertidas, de 6 anos antes da conversão para trás (t ≤ −6). Os dois períodos caem em anos diferentes do calendário, então a mudança também inclui a diferença entre anos e a tendência do fogo no Cerrado ao longo do tempo.');
+const baseCtrl = () => ({ key: 'base', label: X('Baseline', 'Linha de base'), options: [['same', X('Same calendar year', 'Mesmo ano do calendário')], ['own', X('Same areas, 6 or more years before', 'Mesmas áreas, 6 anos ou mais antes')]] });
+const baseNote = (s) => (s.base === 'own' ? OWN_NOTE : BASE_NOTE);
 function baselineBars(dS) {
     const t = [];
     const L = { height: 540, hovermode: 'closest', barmode: 'overlay', bargap: 0.15, annotations: [], shapes: [], separators: '.,',
@@ -575,7 +580,7 @@ function baselineBars(dS) {
             title: i ? '' : '<b>Change from the baseline (%)</b>' };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
     });
-    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -28, showarrow: false, font: { size: 14 }, text: '<b>Years relative to conversion (t = 0)</b>' });
+    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -38, showarrow: false, font: { size: 14 }, text: '<b>Years relative to conversion (t = 0)</b>' });
     return { traces: t, lay: layout(L) };
 }
 
@@ -686,7 +691,7 @@ function figure5(dE, dS) {
             ['5 years before', C.native, (ty) => dS[tg].types.pre[ty][k][1], !i],
             [`5 years after (${tg})`, C[tg], (ty) => dS[tg].types.post[ty][k][1], true],
         ].map(([name, color, f, show]) => ({ type: 'bar', name, showlegend: show, marker: { color }, x: TYPES, y: TYPES.map(f), text: TYPES.map((ty) => (k === 'ha' ? `${fmt(f(ty) / 1000, 1)}k` : fmt(f(ty), d))), textposition: 'outside', constraintext: 'none', textangle: 0,
-            textfont: { size: 10.5 }, cliponaxis: false, hovertemplate: `%{x}, ${name}: %{y:${k === 'frac' ? '.1f' : ',.0f'}} ${UNIT[k].un}<extra></extra>` })), {}, '');
+            textfont: { size: 9 }, cliponaxis: false, hovertemplate: `%{x}, ${name}: %{y:${k === 'frac' ? '.1f' : ',.0f'}} ${UNIT[k].un}<extra></extra>` })), {}, '');
         return { traces: r.t, lay: layout({ ...r.L, barmode: 'group', bargap: 0.2, hovermode: 'closest' }) };
     }
     function together(s) {
@@ -741,29 +746,32 @@ function figure5(dE, dS) {
 }
 
 // ================================================================ Figure 6
-function figure6(dS) {
+function figure6(dSame, dOwn) {
+    const src = (s) => (s.base === 'own' ? dOwn : dSame);
     card({
         id: 'fig6',
         views: { change: { legend: true, label: '',
-            desc: X('(A) conversion to pasture, (B) conversion to agriculture. How much more (above zero) or less (below zero) the converted areas burned in each year relative to conversion, compared with the baseline. Lines on the bars: 95% confidence interval; ns: the interval includes zero.', '(A) conversão para pastagem, (B) conversão para agricultura. Quanto as áreas convertidas queimaram a mais (acima de zero) ou a menos (abaixo de zero) em cada ano relativo à conversão, em comparação com a linha de base. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + BASE_NOTE,
-            read: () => X('Dark green bars above zero = more fire than expected before conversion. The peak comes 1 year before conversion to pasture and 2 years before conversion to agriculture; from the conversion year on, fire falls well below the baseline. The light bars are part of the baseline itself, so they stay close to zero.', 'Barras verde-escuras acima de zero = mais fogo que o esperado antes da conversão. O pico vem 1 ano antes da conversão para pastagem e 2 anos antes da conversão para agricultura; a partir do ano da conversão, o fogo cai bem abaixo da linha de base. As barras claras fazem parte da própria linha de base, por isso ficam perto de zero.') },
+            desc: (s) => X('(A) conversion to pasture, (B) conversion to agriculture. How much more (above zero) or less (below zero) the converted areas burned in each year relative to conversion, compared with the baseline. Lines on the bars: 95% confidence interval; ns: the interval includes zero.', '(A) conversão para pastagem, (B) conversão para agricultura. Quanto as áreas convertidas queimaram a mais (acima de zero) ou a menos (abaixo de zero) em cada ano relativo à conversão, em comparação com a linha de base. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + baseNote(s),
+            read: (s) => (s.base === 'own' ? X('Bars above zero = more fire than the same areas had 6 or more years before conversion. For agriculture, fire is above the baseline only 2 years before conversion, and its interval includes zero; for pasture, it is below the baseline in all the years before conversion. From the conversion year on, it falls sharply in both.', 'Barras acima de zero = mais fogo do que as mesmas áreas tinham 6 anos ou mais antes da conversão. Na agricultura, o fogo só fica acima da linha de base 2 anos antes da conversão, e o intervalo inclui o zero; na pastagem, fica abaixo em todos os anos antes da conversão. A partir do ano da conversão, cai muito nas duas.') : X('Dark green bars above zero = more fire than expected before conversion. The peak comes 1 year before conversion to pasture and 2 years before conversion to agriculture; from the conversion year on, fire falls well below the baseline. The light bars are part of the baseline itself, so they stay close to zero.', 'Barras verde-escuras acima de zero = mais fogo que o esperado antes da conversão. O pico vem 1 ano antes da conversão para pastagem e 2 anos antes da conversão para agricultura; a partir do ano da conversão, o fogo cai bem abaixo da linha de base. As barras claras fazem parte da própria linha de base, por isso ficam perto de zero.')) },
         },
-        render: () => baselineBars(dS),
+        controls: [baseCtrl()],
+        render: (s) => baselineBars(src(s)),
     });
     card({
         id: 'fig6s', title: X('Figures S3 and S4. Change from the baseline by native vegetation type', 'Figuras S3 e S4. Mudança em relação à linha de base por fitofisionomia'),
         views: {
             years: { legend: true, label: X('Figure S3: change per year, by vegetation type', 'Figura S3: mudança por ano, por fitofisionomia'),
-                desc: X('Same measure as Figure 6 for each native vegetation type. Top row: conversion to pasture; bottom row: conversion to agriculture. Forest (a, e) has its own scale in each panel, because its change is much larger; the other panels share one scale. The numbers are the mean change in the 5 years before and in the 5 years after conversion. Lines on the bars: 95% confidence interval; ns: the interval includes zero.',
-                    'Mesma medida da Figura 6 para cada fitofisionomia. Linha de cima: conversão para pastagem; linha de baixo: conversão para agricultura. A Floresta (a, e) tem escala própria em cada painel, porque a mudança é muito maior; os outros painéis usam a mesma escala. Os números são a mudança média nos 5 anos antes e nos 5 anos depois da conversão. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + BASE_NOTE,
-                read: () => X('Look at the dark green bars (5 years before). They rise strongly in Forest and, for agriculture, 2 years before conversion in Savanna; in Grassland and Wetlands converted to pasture they fall. Forest burned little in the baseline, so a large % there is a small area.',
-                    'Olhe as barras verde-escuras (5 anos antes). Elas sobem muito na Floresta e, para agricultura, 2 anos antes da conversão na Savana; no Campo e nas Áreas úmidas convertidos para pastagem elas caem. A Floresta queimava pouco na linha de base, então uma % grande ali é uma área pequena.') },
+                desc: (s) => X('Same measure as Figure 6 for each native vegetation type. Top row: conversion to pasture; bottom row: conversion to agriculture. Forest (a, e) has its own scale in each panel, because its change is much larger; the other panels share one scale. The numbers are the mean change in the 5 years before and in the 5 years after conversion. Lines on the bars: 95% confidence interval; ns: the interval includes zero.',
+                    'Mesma medida da Figura 6 para cada fitofisionomia. Linha de cima: conversão para pastagem; linha de baixo: conversão para agricultura. A Floresta (a, e) tem escala própria em cada painel, porque a mudança é muito maior; os outros painéis usam a mesma escala. Os números são a mudança média nos 5 anos antes e nos 5 anos depois da conversão. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + baseNote(s),
+                read: (s) => (s.base === 'own' ? X('Look at the dark green bars (5 years before). Only Forest burns clearly more than in the baseline; Forest burned little there, so a large % is a small area.', 'Olhe as barras verde-escuras (5 anos antes). Só a Floresta queima claramente mais que na linha de base; ela queimava pouco ali, então uma % grande é uma área pequena.') : X('Look at the dark green bars (5 years before). They rise strongly in Forest and, for agriculture, 2 years before conversion in Savanna; in Grassland and Wetlands converted to pasture they fall. Forest burned little in the baseline, so a large % there is a small area.',
+                    'Olhe as barras verde-escuras (5 anos antes). Elas sobem muito na Floresta e, para agricultura, 2 anos antes da conversão na Savana; no Campo e nas Áreas úmidas convertidos para pastagem elas caem. A Floresta queimava pouco na linha de base, então uma % grande ali é uma área pequena.')) },
             windows: { legend: true, label: X('Figure S4: 5 years before and after, by vegetation type', 'Figura S4: 5 anos antes e depois, por fitofisionomia'),
-                desc: X('(A) conversion to pasture, (B) conversion to agriculture. Mean change from the baseline in the 5 years before and in the 5 years after conversion, for all native vegetation and for each type. Each panel has its own scale. Lines on the bars: 95% confidence interval; ns: the interval includes zero.',
-                    '(A) conversão para pastagem, (B) conversão para agricultura. Mudança média em relação à linha de base nos 5 anos antes e nos 5 anos depois da conversão, para toda a vegetação nativa e para cada fitofisionomia. Cada painel tem sua escala. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + BASE_NOTE,
+                desc: (s) => X('(A) conversion to pasture, (B) conversion to agriculture. Mean change from the baseline in the 5 years before and in the 5 years after conversion, for all native vegetation and for each type. Each panel has its own scale. Lines on the bars: 95% confidence interval; ns: the interval includes zero.',
+                    '(A) conversão para pastagem, (B) conversão para agricultura. Mudança média em relação à linha de base nos 5 anos antes e nos 5 anos depois da conversão, para toda a vegetação nativa e para cada fitofisionomia. Cada painel tem sua escala. Traços nas barras: intervalo de confiança de 95%; ns: o intervalo inclui o zero.') + baseNote(s),
                 read: () => X('Green = 5 years before, yellow or purple = 5 years after. Above zero = more fire than the baseline; below = less.', 'Verde = 5 anos antes; amarelo ou roxo = 5 anos depois. Acima de zero = mais fogo que a linha de base; abaixo = menos.') },
         },
-        render: (s) => (s.view === 'years' ? typeYears(dS) : typeWindows(dS)),
+        controls: [baseCtrl()],
+        render: (s) => (s.view === 'years' ? typeYears : typeWindows)(src(s)),
     });
 }
 const nsOf = (r) => (r.lo <= 0 && r.hi >= 0 ? ' ns' : ''); // the 95% interval includes zero
@@ -799,7 +807,7 @@ function typeYears(dS) {
         L.annotations.push({ xref: xa + ' domain', yref: yd, x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13, color: '#000' },
             text: `<b>(${'abcdefgh'[k - 1]}) ${ty}</b><br><span style="font-size:11px">to ${tg}${own ? ' · own scale' : ''}</span>` });
     }));
-    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -26, showarrow: false, font: { size: 14 }, text: '<b>Years relative to conversion (t = 0)</b>' });
+    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -34, showarrow: false, font: { size: 14 }, text: '<b>Years relative to conversion (t = 0)</b>' });
     return { traces: t, lay: layout(L) };
 }
 
@@ -1026,12 +1034,12 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [fE, f3, f9, fS, f7s] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig4-same-year'), getJSON('fig7-share')]);
+    const [fE, f3, f9, fS, f7s, fO] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig4-same-year'), getJSON('fig7-share'), getJSON('fig6-own-baseline')]);
     keyMessages(fE, fS, f7s);
     figure3(f3);
     figure4(fE);
     figure5(fE, fS);
-    figure6(fS);
+    figure6(fS, fO);
     figure7(f7s, fS);
     if (f9) figure9(f9);
 }

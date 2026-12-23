@@ -11,7 +11,7 @@ const el = (tag, attrs = {}, ...kids) => {
 const rich = (tag, markup, attrs = {}) => { const n = el(tag, attrs); n.innerHTML = markup; return n; };
 
 const TX = {
-    lead: { en: ['<b>Question.</b> Each year relative to conversion rests on a different set of conversion years: areas converted in 1986 have no t = −5, and areas converted in 2025 has no t = +5. Could this alone create the change seen around conversion?',
+    lead: { en: ['<b>Question.</b> Each year relative to conversion rests on a different set of conversion years: areas converted in 1986 have no t = −5, and areas converted in 2025 have no t = +5. Could this alone create the change seen around conversion?',
                  '<b>Test.</b> Repeat Figure 6 with the same 20 conversion years (1995–2014) at every point from t = −10 to +5. They hold 45% of the area converted to pasture and 58% of the area converted to agriculture.',
                  '<b>Answer.</b> No. The result is the same: a small rise just before conversion and a large drop from the conversion year on.'],
             pt: ['<b>Pergunta.</b> Cada ano relativo à conversão se apoia em um conjunto diferente de anos de conversão: a área convertida em 1986 não tem t = −5, e a convertida em 2025 não tem t = +5. Só isso poderia criar a mudança vista em torno da conversão?',

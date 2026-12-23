@@ -62,14 +62,14 @@ OUTPUTS = [
     {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "table", "id": "tableSE-every-fire", "figure": 6, "kind": "corrected",
-         "title": "Table S1 · every fire counted, in hectares and % of the converted area (conversions 1986–2025)",
-         "title_pt": "Tabela S1 · todos os fogos contados, em hectares e em % da área convertida (conversões 1986–2025)"},
+         "title": "Table S1 · mean annual burned area, in hectares and % of the converted area (conversions 1986–2025)",
+         "title_pt": "Tabela S1 · área queimada média anual, em hectares e em % da área convertida (conversões 1986–2025)"},
     ]},
     {"script": "n3c_frequency_share.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
      "page": "new", "items": [
         {"type": "table", "id": "tableS7-frequency-share", "figure": 7, "kind": "complementary",
-         "title": "Table S · converted land by number of fires in the 5 years before and after conversion (conversions 1986–2025)",
-         "title_pt": "Tabela S · terra convertida por número de fogos nos 5 anos antes e depois da conversão (conversões 1986–2025)"},
+         "title": "Table S · converted area by number of fires in the 5 years before and after conversion (conversions 1986–2025)",
+         "title_pt": "Tabela S · área convertida por número de fogos nos 5 anos antes e depois da conversão (conversões 1986–2025)"},
     ]},
     {"script": "n2g_same_year.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
@@ -80,6 +80,8 @@ OUTPUTS = [
          "title": "Table S · same-year baseline → observed burned area (% of the converted area per year) and change in % [95% CI], by native vegetation type",
          "title_pt": "Tabela S · linha de base do mesmo ano → área queimada observada (% da área convertida por ano) e mudança em % [IC 95%], por fitofisionomia"},
     ]},
+    {"script": "n2h_own_baseline.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
+     "page": "new", "items": []},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "figure", "id": "fE4-boxes", "figure": 4, "kind": "complementary",
