@@ -146,6 +146,11 @@ OUTPUTS = [
          "title": "Fixed groups and all conversions",
          "title_pt": "Grupos fixos e todas as conversões"},
     ]},
+    {"script": "n2k_event_study.py", "notebook": "", "page": "new", "items": [
+        {"type": "table", "id": "tableES-event-study", "figure": 6, "kind": "corrected",
+         "title": "Table S · segmented regression of fire from 5 years before to 5 years after conversion, with placebo test (conversions 1990–2012)",
+         "title_pt": "Tabela S · regressão segmentada do fogo de 5 anos antes a 5 anos depois da conversão, com teste placebo (conversões 1990–2012)"},
+    ]},
     {"script": "n6_tests.py", "notebook": "", "page": "new", "items": []},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",

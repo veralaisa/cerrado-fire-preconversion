@@ -195,6 +195,24 @@ for fig, names in [('fig6', ['All']), ('fig6s', NAMES[1:])]:
     add(fig, L('5 years after compared with 5 years before, without baseline', '5 anos depois comparados com 5 anos antes, sem linha de base'), [H_DEST, H_TYPE, H_CH], rows, ps,
         L('Conversions of 1990–2020, observed in all the years of both windows.', 'Conversões de 1990–2020, observadas em todos os anos das duas janelas.'))
 
+# ---------- Figures 6 and S3: segmented regression close to conversion (n2k) ----------
+with open(os.path.join(DATA, 'fig6-event-study.json'), encoding='utf-8') as f:
+    ES = json.load(f)
+PARTS = [('before', L('Yearly change before conversion', 'Mudança por ano antes da conversão')), ('jump', L('Change at conversion', 'Mudança na conversão')),
+         ('after', L('Yearly change after conversion', 'Mudança por ano depois da conversão'))]
+for fig, names in [('fig6', ['All']), ('fig6s', NAMES[1:])]:
+    rows, ps = [], []
+    for key, lab in PARTS:
+        for t, _ in TARGETS:
+            for name in names:
+                r, q = (x[key] for x in (ES[t.lower()][name], ES[t.lower()][name]['placebo']))
+                rows.append([lab, DEST[t], *([TYPE[name]] if fig == 'fig6s' else []), rng(q['change'], q['lo'], q['hi'], 1), rng(r['change'], r['lo'], r['hi'], 1)])
+                ps.append(r['p'])
+    add(fig, L('Segmented regression, 5 years before to 5 years after', 'Regressão segmentada, de 5 anos antes a 5 anos depois'),
+        [L('Part', 'Parte'), H_DEST, *([H_TYPE] if fig == 'fig6s' else []), L('Placebo (%) [95% CI]', 'Placebo (%) [IC 95%]'), H_CH], rows, ps,
+        L('Conversions of 1990–2012, compared with areas of the same type and new use converted 11 to 20 years later. Placebo: the same model with a false conversion 11 years earlier; it should be close to zero. The conversion year is left out.',
+          'Conversões de 1990–2012, comparadas com áreas da mesma fitofisionomia e do mesmo novo uso convertidas 11 a 20 anos depois. Placebo: o mesmo modelo com uma conversão falsa 11 anos antes; deve ficar perto de zero. O ano da conversão fica de fora.'))
+
 # ---------- Figure 7: number of fires ----------
 AIDX = np.vstack([np.arange(len(COHORTS)), boot_index(len(COHORTS))])
 CLS = {'1': '1', '2': '2', '3': '3', '4 or more': L('4 or more', '4 ou mais'), '1 or more': L('1 or more', '1 ou mais')}
