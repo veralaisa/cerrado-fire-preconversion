@@ -388,3 +388,13 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 .base-help li { padding: 0.45rem 0.7rem; border-left: 3px solid var(--line); margin-top: 0.4rem; }
 .base-help li.on { border-left-color: var(--sage-dark); background: #e8efe9; border-radius: 0 6px 6px 0; }
 .base-help em { font-style: normal; font-size: 0.75rem; color: #fff; background: var(--sage-dark); border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.3rem; }
+
+/* statistical tests below a figure */
+.tests { margin-top: 1rem; font-size: .9rem; }
+.tests h4 { margin: 1rem 0 .4rem; }
+.tests p { color: #5c625e; margin: .4rem 0; }
+.tests .table-wrap { overflow-x: auto; }
+.tests table { border-collapse: collapse; width: 100%; }
+.tests th, .tests td { padding: .3rem .6rem; text-align: left; border-bottom: 1px solid #e3e7e3; }
+.tests th { border-bottom: 1.5px solid #333; }
+.tests tr.sig td { font-weight: 600; }

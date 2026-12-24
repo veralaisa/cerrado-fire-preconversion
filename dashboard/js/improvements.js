@@ -18,14 +18,14 @@ const TX = {
                  '<b>Teste.</b> Repetir a Figura 6 com os mesmos 20 anos de conversão (1995–2014) em todos os pontos, de t = −10 a +5. Eles têm 45% da área convertida em pastagem e 58% da convertida em agricultura.',
                  '<b>Resposta.</b> Não. O resultado é o mesmo: um pequeno aumento logo antes da conversão e uma queda grande a partir do ano da conversão.'] },
     figure: { en: 'Fixed groups and all conversions', pt: 'Grupos fixos e todas as conversões' },
-    caption: '<b>Figure S6.</b> Change in burned area from the baseline when the same 20 conversion years (1995–2014) are used at every relative year (bars, with 95% confidence intervals), compared with all conversions of 1991–2025 (circles), for native vegetation converted to (A) pasture and (B) agriculture.',
+    caption: '<b>Figure S5.</b> Change in burned area from the baseline when the same 20 conversion years (1995–2014) are used at every relative year (bars, with 95% confidence intervals), compared with all conversions of 1991–2025 (circles), for native vegetation converted to (A) pasture and (B) agriculture.',
     numbers: { en: 'Numbers', pt: 'Números' },
     numbersIntro: { en: 'Change from the baseline (%), with the 95% confidence interval. For all native vegetation the two columns nearly coincide. By type, the direction of the change before conversion is the same; the values differ most in Forest.',
                     pt: 'Mudança em relação à linha de base (%), com intervalo de confiança de 95%. Para toda a vegetação nativa, as duas colunas quase coincidem. Por fitofisionomia, a direção da mudança antes da conversão é a mesma; os valores diferem mais na Floresta.' },
     use: { en: 'Use in the paper', pt: 'Uso no artigo' },
-    useText: { en: ['Suggestion: one supplementary figure (S6) and one sentence in the Results. It answers a reviewer’s question about the method and adds no new finding, so it does not belong in the main text.'],
-               pt: ['Sugestão: uma figura no material suplementar (S6) e uma frase nos Resultados. Ela responde a uma dúvida de método que um revisor pode ter e não traz um resultado novo, por isso não cabe no texto principal.'] },
-    sentence: 'Results were similar when the same conversion years (1995–2014) were used at every relative year: in the five years before conversion, burned area was 7% above the baseline for pasture (95% CI 3 to 11%) and 13% above it for agriculture (8 to 19%); in the five years after conversion, it was 46% (43 to 49%) and 79% (76 to 82%) below the baseline, respectively (Figure S6).',
+    useText: { en: ['Suggestion: one supplementary figure (S5) and one sentence in the Results. It answers a reviewer’s question about the method and adds no new finding, so it does not belong in the main text.'],
+               pt: ['Sugestão: uma figura no material suplementar (S5) e uma frase nos Resultados. Ela responde a uma dúvida de método que um revisor pode ter e não traz um resultado novo, por isso não cabe no texto principal.'] },
+    sentence: 'Results were similar when the same conversion years (1995–2014) were used at every relative year: in the five years before conversion, burned area was 7% above the baseline for pasture (95% CI 3 to 11%) and 13% above it for agriculture (8 to 19%); in the five years after conversion, it was 46% (43 to 49%) and 79% (76 to 82%) below the baseline, respectively (Figure S5).',
     note: { en: 'The earlier version of this page counted only the fire nearest to conversion. That counting concentrates fire close to conversion, and fixing the groups did not correct it, so the large increases shown before were removed.',
             pt: 'A versão anterior desta página contava só o fogo mais próximo da conversão. Essa contagem concentra o fogo perto da conversão, e fixar os grupos não corrigia isso; por isso os aumentos grandes que apareciam aqui foram retirados.' },
 };
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         add('d-figure', L(TX.figure),
             el('figure', { class: 'figure' },
-                el('a', { href: 'figures/fS-fixed-groups.png', target: '_blank' }, el('img', { src: 'figures/fS-fixed-groups.png', alt: 'Figure S6' })),
+                el('a', { href: 'figures/fS-fixed-groups.png', target: '_blank' }, el('img', { src: 'figures/fS-fixed-groups.png', alt: 'Figure S5' })),
                 rich('p', TX.caption, { class: 'caption', lang: 'en' }),
                 el('figcaption', {}, el('a', { class: 'btn', href: 'figures/fS-fixed-groups-800dpi.png', download: '' }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' })))));
 

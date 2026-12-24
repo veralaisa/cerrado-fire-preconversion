@@ -94,7 +94,7 @@ for y, a, b, c in [(634, 'MapBiomas Land Cover and Land Use', 'Collection 11', '
     txt(231, y + 65, c, 13.5, MUTED, ha='center')
 
 # 2a. time relative to conversion, drawn to scale
-sub(506, 1206, 216, 'a. Time relative to conversion', 'Figure S5')
+sub(506, 1206, 216, 'a. Time relative to conversion', 'Figure S4')
 X = lambda t: 541 + (t + 15) * 31.9
 line([X(0)] * 2, [280, 498], T0, 1.6)
 box(X(0) - 102, 255, X(0) + 102, 297, T0, 'none')
@@ -155,7 +155,7 @@ sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S2 and
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the year-corrected baseline, for each year (t = −10 to +10)',
               '>and for the five years before and after conversion'])
 line([1287, R], [454, 454], LINE)
-sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7, 8 and S4')
+sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7, 8 and S3')
 bullets(514, ['Number of fires in the five years before and the five years after conversion', '% of the converted area burned 1, 2, 3 and 4 or more times'])
 clip = FancyBboxPatch((1296, 574), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
@@ -183,9 +183,9 @@ line([1287, R], [806, 806], LINE)
 sub(1287, R, 834, 'd. Fire seasonality', 'Figure 9')
 bullets(866, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
 line([1287, R], [924, 924], LINE)
-sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7, S3 and S6')
+sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7, S3 and S5')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Fixed groups: Figure 6 repeated with the same 20 conversion years', '>(1995–2014) at every relative year (Figure S6)'], 28)
+              'Fixed groups: Figure 6 repeated with the same 20 conversion years', '>(1995–2014) at every relative year (Figure S5)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')

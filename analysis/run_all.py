@@ -87,6 +87,12 @@ OUTPUTS = [
          "title": "Table S · change before conversion with the three baselines, in % [95% CI]",
          "title_pt": "Tabela S · mudança antes da conversão com as três linhas de base, em % [IC 95%]"},
     ]},
+    {"script": "n2j_before_after.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
+     "page": "new", "items": [
+        {"type": "table", "id": "tableBA-before-after", "figure": 6, "kind": "corrected",
+         "title": "Table S · burned area in the 5 years before and the 5 years after conversion, without a baseline (conversions 1990–2020)",
+         "title_pt": "Tabela S · área queimada nos 5 anos antes e nos 5 anos depois da conversão, sem linha de base (conversões 1990–2020)"},
+    ]},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "figure", "id": "fE4-boxes", "figure": 4, "kind": "complementary",
@@ -140,11 +146,12 @@ OUTPUTS = [
          "title": "Fixed groups and all conversions",
          "title_pt": "Grupos fixos e todas as conversões"},
     ]},
+    {"script": "n6_tests.py", "notebook": "", "page": "new", "items": []},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
         {"type": "figure", "id": "m3-same-year-baseline",
-         "title": "Figure S5. Comparison areas of the baseline", "title_pt": "Figura S5. Áreas de comparação da linha de base"},
+         "title": "Figure S4. Comparison areas of the baseline", "title_pt": "Figura S4. Áreas de comparação da linha de base"},
     ]},
 ]
 
