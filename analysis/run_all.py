@@ -146,6 +146,13 @@ OUTPUTS = [
          "title": "Fixed groups and all conversions",
          "title_pt": "Grupos fixos e todas as conversões"},
     ]},
+    {"script": "n2l_fixed_groups_31.py", "notebook": "", "page": "improvements", "items": [
+        {"type": "figure", "id": "fS-fixed-groups-31",
+         "title": "Fire 5 years before and after conversion with fixed conversion groups (1990–2020)",
+         "title_pt": "Fogo 5 anos antes e depois da conversão com grupos fixos de conversão (1990–2020)"},
+        {"type": "table", "id": "tableSD-fixed-groups-31",
+         "title": "Fixed groups, 1990–2020", "title_pt": "Grupos fixos, 1990–2020"},
+    ]},
     {"script": "n2k_event_study.py", "notebook": "", "page": "new", "items": [
         {"type": "table", "id": "tableES-event-study", "figure": 6, "kind": "corrected",
          "title": "Table S · segmented regression of fire from 5 years before to 5 years after conversion, with placebo test (conversions 1990–2012)",

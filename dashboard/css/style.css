@@ -398,3 +398,12 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 .tests th, .tests td { padding: .3rem .6rem; text-align: left; border-bottom: 1px solid #e3e7e3; }
 .tests th { border-bottom: 1.5px solid #333; }
 .tests tr.sig td { font-weight: 600; }
+.test-summary { border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; line-height: 1.5; }
+.test-summary h4 { margin: 0 0 .5rem; }
+.test-summary ul { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.test-summary li { display: flex; gap: .7rem; align-items: baseline; padding: .3rem 0; }
+.test-summary li > span:first-child { flex: 0 0 9.2rem; text-align: center; font-size: .75rem; font-weight: 600; border-radius: 999px; padding: .1rem .5rem; }
+.test-summary .yes { color: #fff; background: var(--sage-dark); }
+.test-summary .no { color: #2f3437; background: #e3e7e3; }
+.test-summary .note { color: #5c625e; border: 1px solid var(--line); }
+@media (max-width: 600px) { .test-summary li { flex-direction: column; gap: .2rem; } .test-summary li > span:first-child { flex: none; } }

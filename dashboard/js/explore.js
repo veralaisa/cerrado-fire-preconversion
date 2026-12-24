@@ -191,6 +191,13 @@ const sg = (v) => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−'
 // proposal: the options chosen for the final figure; the card opens with them and its chart type is marked
 // Statistical tests of each figure (analysis/n6_tests.py), shown below the chart when selected
 let TESTS = {};
+function testSummary(rows) {
+    const say = (c) => { const v = X(c.en, c.pt); return LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v; };
+    const tag = (m) => (m === null ? ['note', X('Note', 'Nota')] : m ? ['yes', X('Significant', 'Significativo')] : ['no', X('Not significant', 'Não significativo')]);
+    return `<div class="test-summary"><h4>${X('What is significant?', 'O que é significativo?')}</h4><ul>`
+        + rows.map((r) => { const [c, w] = tag(r.significant); return `<li><span class="${c}">${w}</span><span>${say(r)}</span></li>`; }).join('')
+        + `</ul><p>${X('Significant: a change this large would be unlikely by chance (corrected p below 0.05). Not significant: the data do not allow us to say that there was a change; it does not prove that there was none.', 'Significativo: uma mudança desse tamanho seria improvável por acaso (p corrigido menor que 0,05). Não significativo: os dados não permitem afirmar que houve mudança; isso não prova que não houve.')}</p></div>`;
+}
 function testTables(tabs) {
     const say = (c) => { const v = typeof c === 'object' ? X(c.en, c.pt) : c; return LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v; };
     return tabs.map((q) => `<h4>${say(q.title)}</h4><div class="table-wrap"><table><thead><tr>${q.head.map((h) => `<th>${say(h)}</th>`).join('')}</tr></thead><tbody>`
@@ -207,7 +214,7 @@ function card({ id, title, intro, controls = [], views, render, help, proposal }
     const bar = el('div', { class: 'controls' });
     if (Object.keys(views).length > 1) bar.append(select(T('Chart type'), Object.entries(views).map(([k, v]) => [k, v.label + (proposal && k === proposal.view ? X(' (proposal)', ' (proposta)') : '')]), state, 'view'));
     for (const c of controls) bar.append(select(c.label, c.options, state, c.key, c.when));
-    if (TESTS[id]) bar.append(select(X('Statistical tests', 'Testes estatísticos'), [['no', X('Hide', 'Ocultar')], ['yes', X('Show', 'Mostrar')]], state, 'tests'));
+    if (TESTS[id]) bar.append(select(X('Statistical tests', 'Testes estatísticos'), [['summary', X('Summary', 'Resumo')], ['yes', X('Summary and tables', 'Resumo e tabelas')], ['no', X('Hide', 'Ocultar')]], state, 'tests'));
     state._bar = bar;
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     bar.append(dl);
@@ -216,13 +223,12 @@ function card({ id, title, intro, controls = [], views, render, help, proposal }
     const plot = el('div', { class: 'plot' });
     const helpBox = el('div', { class: 'base-help' }); // explains the options of a selector (baselines)
     const testBox = el('div', { class: 'tests' });
-    if (TESTS[id]) testBox.innerHTML = testTables(TESTS[id]);
     sec.append(bar, helpBox, desc, howto, plot, testBox);
     (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
     const imageOf = () => { const { image } = views[state.view]; return typeof image === 'function' ? image(state) : image; };
     const update = () => {
         const v = views[state.view];
-        testBox.style.display = state.tests === 'yes' ? '' : 'none';
+        if (TESTS[id]) testBox.innerHTML = state.tests === 'no' ? '' : testSummary(TESTS.summary[id]) + (state.tests === 'yes' ? testTables(TESTS[id]) : '');
         const h = help ? help(state) : '';
         helpBox.innerHTML = h; helpBox.style.display = h ? '' : 'none';
         desc.textContent = typeof v.desc === 'function' ? v.desc(state) : v.desc;
@@ -632,9 +638,8 @@ function figure4(dE) {
             const { series, bands, decor, windowLabels, ticks } = source(s);
             const near = s.span === '15', xr = near ? [-15.6, 15.6] : [-40.6, 40.6];
             const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
-            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 100, b: 125 }, annotations: [], shapes: [],
+            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 60, b: 125 }, annotations: [], shapes: [],
                         font: { family: FONT.family, size: 14, color: '#2f3437' },
-                        title: { text: `<b>${T('Fire trajectories associated with native vegetation conversion to pasture and agriculture')}</b>`, x: 0.5, xanchor: 'center', font: { size: 17, color: '#000' } },
                         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.29, font: { size: 13 } } };
             TARGETS.forEach((tg, i) => {
                 const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445], post = C[tg];
@@ -648,8 +653,8 @@ function figure4(dE) {
                     t.push({ x: r.tPost, y: r.post, hovertemplate, type: 'bar', name: `${T(cap(tg))} (${T('post-conversion')})`, marker: { color: post }, xaxis: xa, yaxis: ya });
                 }
                 L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: xr, tickvals: near ? spanTicks : ticks.filter((v) => Math.abs(v) !== 5), tickangle: 0,
-                    title: `<b>${T('Years relative to transition (t = 0)')}</b>`, showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false };
-                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: `<b>${yTitle}</b>`, gridcolor: '#d5dad6',
+                    title: { text: `<b>${T('Years relative to transition (t = 0)')}</b>`, font: { size: 12.5 } }, showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false };
+                L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: i ? '' : { text: `<b>${yTitle}</b>`, font: { size: 13 } }, gridcolor: '#d5dad6',
                     linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
                 L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')}<br>(${T(cap(tg))})`).map((a) => ({ ...a, x: near ? a.x * 0.4 : a.x })),
@@ -741,8 +746,8 @@ function figure5(dE, bases) {
             const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
             const rowDom = [[0.58, 1], [0, 0.42]];
-            const L = { height: 760, hovermode: 'x unified', margin: { l: 80, r: 20, t: 50, b: 100 }, annotations: [], shapes: [],
-                  legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 }, bargap: 0.12, barmode: 'overlay' };
+            const L = { height: 760, hovermode: 'x unified', margin: { l: 95, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
+                  legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14 }, bargap: 0.12, barmode: 'overlay' };
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
                 const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, post = C[tg];
                 const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
@@ -750,16 +755,17 @@ function figure5(dE, bases) {
                 if (s.view === 'small') t.push(...bands(r, post, postName, { x: xa, y: ya }, ci === 0));
                 else t.push({ x: r.tPre.slice(0, -1), y: r.pre.slice(0, -1), type: 'bar', name: T('Native vegetation (pre-conversion)'), marker: { color: C.native }, xaxis: xa, yaxis: ya, showlegend: ci === 0, hovertemplate: `%{y:${hf}}` },
                     { x: r.tPost, y: r.post, type: 'bar', name: postName, marker: { color: post }, xaxis: xa, yaxis: ya, showlegend: ci === 0, hovertemplate: `%{y:${hf}}` });
-                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? [-15, -5, 5, 15] : fewTicks, title: T('Years from transition (t = 0)'),
+                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? [-15, -5, 5, 15] : fewTicks, 
                     showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                 L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false,
-                    separatethousands: true, exponentformat: 'none', title: ci ? '' : yTitle,
+                    separatethousands: true, exponentformat: 'none', title: ci ? '' : { text: `<b>To ${tg}</b><br>${yTitle}`, font: { size: 12 } },
                     rangemode: 'tozero', ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post));
                 L.annotations.push(...windowLabels(xa, ya, post, T('Post')).map((a) => ({ ...a, x: near ? a.x * 0.4 : a.x, text: a.text.replace(T('Pre-conversion'), T('Pre')), font: { ...a.font, size: 10 } })),
                     { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
-                      text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty} to ${tg}` });
+                      text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty}` });
             }));
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -34, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${T('Years from transition (t = 0)')}</b>` });
             let seen = false;
             for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
             return { traces: t, lay: layout(L) };
@@ -786,7 +792,7 @@ function figure6(bases, dB, dV) {
             [X('Uncertainty and check', 'Incerteza e verificação'), X(`95% intervals from a bootstrap in blocks of three conversion years. Placebo: with a false conversion 11 years earlier, the yearly change before it is ${e1(EV('pasture', 'All').placebo.before, 1)} (pasture) and ${e1(EV('agriculture', 'All').placebo.before, 1)} (agriculture), so the increase does not appear where it should not. All tests are in “Statistical tests”.`,
                 `Intervalos de 95% por bootstrap em blocos de três anos de conversão. Placebo: com uma conversão falsa 11 anos antes, a mudança por ano antes dela é ${e1(EV('pasture', 'All').placebo.before, 1)} (pastagem) e ${e1(EV('agriculture', 'All').placebo.before, 1)} (agricultura), ou seja, o aumento não aparece onde não deveria. Todos os testes estão em “Testes estatísticos”.`)]]
             .map(([h, x]) => `<li><b>${h}.</b> ${x}</li>`).join('') + '</ul>';
-    const DIRECT = X('5 years before × 5 years after, without baseline', '5 anos antes × 5 anos depois, sem linha de base');
+    const DIRECT = X('Fixed groups 1990–2020: 5 years before × 5 after, without baseline', 'Grupos fixos 1990–2020: 5 anos antes × 5 depois, sem linha de base');
     const directHelp = (s) => (s.view === 'event' ? evHelp : s.view === 'direct' ? '' : baseHelp(s));
     const src = (s) => bases[s.base || 'did'];
     card({
@@ -829,6 +835,7 @@ const ciBars = (R) => ({ type: 'data', symmetric: false, array: R.map((r) => r.h
 
 // Figures 6 and S3, years close to conversion (analysis/n2k_event_study.py): one row per
 // destination when there is more than one vegetation type, else two panels side by side
+const span5 = (Y) => { const lo = Math.min(0, ...Y.map((r) => r.lo)), hi = Math.max(0, ...Y.map((r) => r.hi)), w = hi - lo; return [lo - w * 0.06, hi + w * 0.14]; }; // room for the numbers
 function eventPanels(dV, names) {
     const one = names.length === 1, nc = one ? 2 : names.length, t = [], gap = one ? 0.1 : 0.06, w = (1 - gap * (nc - 1)) / nc;
     const L = { height: one ? 540 : 760, hovermode: 'closest', annotations: [], shapes: [], separators: '.,', margin: { l: 90, r: 15, t: 50, b: 110 },
@@ -843,9 +850,9 @@ function eventPanels(dV, names) {
         }
         t.push({ type: 'scatter', mode: 'lines', name: 'Segmented regression', legendgroup: 'fit', showlegend: !i && first, xaxis: xa, yaxis: ya, x: d.years.map((r) => r.t), y: d.line, connectgaps: false, line: { color: '#000', width: 2 }, hoverinfo: 'skip' });
         L['xaxis' + sx] = { domain: [x0, x0 + w], anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ticks: 'outside', tickangle: 0, range: [-5.6, 5.6], tickvals: [-5, -3, -1, 1, 3, 5], ticktext: ['−5', '−3', '−1', '1', '3', '5'] };
-        L['yaxis' + sx] = { domain: yd, anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: true, zerolinecolor: '#000', zerolinewidth: 1.2, nticks: one ? 8 : 6, title: c ? '' : one ? '<b>Change in burned area (%)</b>' : `<b>To ${tg}: change (%)</b>`, ...(one ? { range: [-95, 80] } : {}) };
+        L['yaxis' + sx] = { domain: yd, anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: true, zerolinecolor: '#000', zerolinewidth: 1.2, nticks: one ? 8 : 6, title: c ? '' : one ? '<b>Change in burned area (%)</b>' : `<b>To ${tg}: change (%)</b>`, range: one ? [-95, 80] : span5(d.years) };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: x0 + w / 2, xanchor: 'center', y: yd[1] + 0.02, yanchor: 'bottom', showarrow: false, font: { size: one ? 13.5 : 12, color: '#000' }, text: one ? `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` : `<b>(${'abcdefgh'[i * nc + j]})</b> ${name}` });
-        for (const r of d.years) if (r.t < 0 && r.lo > 0) L.annotations.push({ xref: xa, yref: ya, x: r.t, y: r.change, xanchor: 'right', xshift: one ? -8 : -6, showarrow: false, font: { size: one ? 13 : 11, color: C.native }, text: `<b>${sg(r.change)}%</b>` });
+        for (const r of d.years) if (r.t < 0 && r.lo > 0) L.annotations.push({ xref: xa, yref: ya, x: r.t, y: r.hi, yanchor: 'bottom', showarrow: false, font: { size: one ? 13 : 11, color: C.native }, text: `<b>${sg(r.change)}%</b>` });
         if (one) [[d.before, -3, 'before', '%/yr'], [d.jump, 0, 'at conversion', '%'], [d.after, 3.3, 'after', '%/yr']].forEach(([r, x, lab, u]) => L.annotations.push({ xref: xa, yref: ya, x, y: 78, yanchor: 'top', showarrow: false, font: { size: 11, color: '#2f3437' },
             text: `${lab}<br><b style="font-size:13.5px">${sg(r.change)}${u}</b>${nsOf(r)}` }));
     }));

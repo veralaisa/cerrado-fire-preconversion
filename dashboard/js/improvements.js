@@ -1,5 +1,6 @@
-// Fixed groups: one robustness check for the supplement. Numbers and figure come
-// from analysis/n2d_balanced.py (every fire, year-corrected baseline, as in Figure 6).
+// Fixed groups, two options:
+//   31  every conversion year with 5 years before and 5 after (1990-2020), analysis/n2l_fixed_groups_31.py
+//   20  conversions of 1995-2014 against the year-corrected baseline, analysis/n2d_balanced.py
 
 const REPO_I = 'https://github.com/veralaisa/cerrado-fire-preconversion/blob/main/';
 const el = (tag, attrs = {}, ...kids) => {
@@ -32,18 +33,121 @@ const TX = {
 const NAMES = { 'All native vegetation': 'Toda a vegetação nativa', Forest: 'Floresta', Savanna: 'Savana', Grassland: 'Campo', Wetlands: 'Áreas úmidas', Pasture: 'Pastagem', Agriculture: 'Agricultura' };
 const name = (v) => (LANG === 'pt' && NAMES[v]) || v;
 
+
+// Option with every conversion year that has 5 years before and 5 after
+const T31 = {
+    lead: { en: ['<b>Question.</b> Does the result change when every year is compared using exactly the same areas?',
+                 '<b>How.</b> We keep only the conversion years with the 5 years before and the 5 years after inside the fire record (1985–2025). They are 31, from 1990 to 2020, and hold 72% of the area converted to pasture and 84% of the area converted to agriculture.'],
+            pt: ['<b>Pergunta.</b> O resultado muda quando todos os anos são comparados com exatamente as mesmas áreas?',
+                 '<b>Como.</b> Ficam só os anos de conversão que têm os 5 anos antes e os 5 anos depois dentro do registro de fogo (1985–2025). São 31, de 1990 a 2020, com 72% da área convertida em pastagem e 84% da convertida em agricultura.'] },
+    scheme: { en: 'Which conversion years are compared', pt: 'Quais anos de conversão são comparados' },
+    results: { en: 'Results', pt: 'Resultados' },
+    points: { en: ['<b>Forest burns more in the 3 years before conversion:</b> +88% [+51, +131] before pasture (in 28 of the 31 conversion years) and +227% [+134, +363] before agriculture (30 of 31), compared with 5 and 4 years before.',
+                   '<b>All native vegetation:</b> +4% before pasture and +10% before agriculture, but the intervals include zero. Here the values are not corrected for the calendar year, so dry and wet years add noise. With the correction (Figure 6), the increase is significant.',
+                   '<b>After conversion, fire falls</b> by 53% in pasture and 77% in agriculture, in all the 31 conversion years.'],
+              pt: ['<b>A Floresta queima mais nos 3 anos antes da conversão:</b> +88% [+51, +131] antes da pastagem (em 28 dos 31 anos de conversão) e +227% [+134, +363] antes da agricultura (30 de 31), em comparação com 5 e 4 anos antes.',
+                   '<b>Toda a vegetação nativa:</b> +4% antes da pastagem e +10% antes da agricultura, mas os intervalos incluem o zero. Aqui os valores não são corrigidos pelo ano do calendário, então anos secos e chuvosos aumentam a variação. Com a correção (Figura 6), o aumento é significativo.',
+                   '<b>Depois da conversão, o fogo cai</b> 53% na pastagem e 77% na agricultura, em todos os 31 anos de conversão.'] },
+    caption: '<b>Figure S5.</b> Fire in the five years before and after conversion, for the same 31 conversion years (1990–2020) at every relative year. (A–D) Percentage of the converted area burned in each year, for all native vegetation and for Forest; black lines: mean of the five years; error bars: 95% confidence intervals; values: change after conversion compared with before. (E, F) Mean of the five years before (green) and after (colored) for each conversion year. Values are not corrected for the calendar year.',
+    numbersIntro: { en: 'Burned % per year, and changes with the 95% confidence interval (ns: the interval includes zero). In parentheses: in how many of the 31 conversion years the change has this direction.',
+                    pt: '% queimada por ano e mudanças com intervalo de confiança de 95% (ns: o intervalo inclui o zero). Entre parênteses: em quantos dos 31 anos de conversão a mudança tem essa direção.' },
+};
+
+// Diagram: one row per conversion year, one cell per calendar year from t = -5 to +5
+function scheme() {
+    const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#c98b2b', GREY = '#8f9692';
+    const W = 860, x0 = 96, cw = 13.2, rh = 9.4, y0 = 62, xOf = (y) => x0 + (y - 1981) * cw, yOf = (g) => y0 + (g - 1986) * rh;
+    const o = [], txt = (x, y, t, a = '') => o.push(`<text x="${x}" y="${y}" ${a}>${t}</text>`);
+    o.push(`<rect x="${xOf(1985)}" y="${y0 - 6}" width="${41 * cw}" height="${40 * rh + 10}" fill="#f1f5f1"/>`);
+    txt(xOf(2005.5), 18, tr('Fire record: 1985 to 2025', 'Registro de fogo: 1985 a 2025'), 'text-anchor="middle" font-weight="700"');
+    for (let y = 1985; y <= 2025; y += 5) { txt(xOf(y) + cw / 2, 40, y, 'text-anchor="middle"'); o.push(`<line x1="${xOf(y) + cw / 2}" x2="${xOf(y) + cw / 2}" y1="45" y2="${y0 - 6}" stroke="#8f9692"/>`); }
+    for (let g = 1986; g <= 2025; g++) {
+        const ok = g >= 1990 && g <= 2020;
+        for (let t = -5; t <= 5; t++) {
+            const y = g + t, seen = y >= 1985 && y <= 2025, c = t < 0 ? G : t > 0 ? POST : GREY;
+            o.push(`<rect x="${(xOf(y) + 0.7).toFixed(1)}" y="${yOf(g).toFixed(1)}" width="${cw - 1.4}" height="${rh - 1.6}" ${seen ? `fill="${c}" opacity="${ok ? 1 : 0.28}"` : 'fill="#fff" stroke="#b3261e" stroke-dasharray="2 1.5"'}/>`);
+        }
+        if (g % 5 === 0 || g === 1986) txt(x0 - 8, yOf(g) + rh - 1.6, g, `text-anchor="end"${ok ? ' font-weight="700"' : ''}`);
+    }
+    o.push(`<text transform="translate(20 ${yOf(2005)}) rotate(-90)" text-anchor="middle" font-weight="700">${tr('Conversion year', 'Ano da conversão')}</text>`);
+    const xb = xOf(2031) + 12;
+    for (const [a, b, col, l] of [[1986, 1989, '#b3261e', tr(['Out: 4 years', 'years before', 'are missing'], ['Fora: 4 anos', 'faltam anos', 'antes'])],
+        [1990, 2020, '#1f2321', tr(['In: 31 years', '5 before and', '5 after, all', 'observed'], ['Entram: 31 anos', '5 antes e', '5 depois, todos', 'observados'])],
+        [2021, 2025, '#b3261e', tr(['Out: 5 years', 'years after', 'are missing'], ['Fora: 5 anos', 'faltam anos', 'depois'])]]) {
+        const ya = yOf(a), yb = yOf(b) + rh - 2, m = (ya + yb) / 2;
+        o.push(`<path d="M${xb} ${ya}h6V${yb}h-6" fill="none" stroke="${col}" stroke-width="1.5"/>`);
+        l.forEach((q, i) => txt(xb + 13, m + 5 + (i - (l.length - 1) / 2) * 15, q, `fill="${col}"${i ? '' : ' font-weight="700"'}`));
+    }
+    const yl = yOf(2026) + 26;
+    [[G, tr('5 years before', '5 anos antes')], [GREY, tr('conversion year', 'ano da conversão')], [POST, tr('5 years after', '5 anos depois')], [null, tr('outside the record', 'fora do registro')]].forEach(([c, l], i) => {
+        const x = x0 + 20 + i * 165;
+        o.push(`<rect x="${x}" y="${yl - 11}" width="14" height="12" ${c ? `fill="${c}"` : 'fill="#fff" stroke="#b3261e" stroke-dasharray="2 1.5"'}/>`);
+        txt(x + 20, yl, l);
+    });
+    // second part: conversion years behind each relative year
+    const yt = yl + 40, cx = (t) => 330 + (t + 5) * 46;
+    txt(20, yt, tr('Conversion years behind each year relative to conversion', 'Anos de conversão em cada ano relativo à conversão'), 'font-weight="700"');
+    for (let t = -5; t <= 5; t++) txt(cx(t) + 21, yt + 24, t === 0 ? 't = 0' : t > 0 ? `+${t}` : `−${-t}`, 'text-anchor="middle"');
+    [[tr('All conversions', 'Todas as conversões'), tr('the set changes', 'o conjunto muda'), (t) => 40 - (t < 0 ? -t - 1 : t), 0.45],
+        [tr('Fixed groups', 'Grupos fixos'), tr('always the same 31', 'sempre os mesmos 31'), () => 31, 1]].forEach(([l, sub, f, op], r) => {
+        const y = yt + 34 + r * 46;
+        txt(300, y + 16, l, 'text-anchor="end" font-weight="700"'); txt(300, y + 32, sub, 'text-anchor="end" fill="#5c625e"');
+        for (let t = -5; t <= 5; t++) {
+            o.push(`<rect x="${cx(t)}" y="${y}" width="42" height="36" rx="3" fill="${t < 0 ? G : t > 0 ? POST : GREY}" opacity="${op}"/>`);
+            txt(cx(t) + 21, y + 23, f(t), `text-anchor="middle" font-weight="700" fill="${op === 1 ? '#fff' : '#1f2321'}"`);
+        }
+    });
+    const H = yt + 34 + 2 * 46 + 6;
+    const box = rich('div', `<svg viewBox="0 0 ${W} ${H}" role="img" style="width:100%;min-width:720px;height:auto;font:13px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Conversion years with 5 years before and 5 years after inside the fire record', 'Anos de conversão com 5 anos antes e 5 depois dentro do registro de fogo')}</title>${o.join('')}</svg>`);
+    box.style.overflowX = 'auto';
+    return box;
+}
+
+function option31(add, D) {
+    add('d-scheme', L(T31.scheme),
+        el('p', {}, L({ en: 'Each row is one conversion year. Example: areas converted in 2000 are observed from 1995 to 2005. Areas converted in 1987 would need fire data from 1982, which do not exist, so they are left out.', pt: 'Cada linha é um ano de conversão. Exemplo: as áreas convertidas em 2000 são observadas de 1995 a 2005. As convertidas em 1987 precisariam de dados de fogo desde 1982, que não existem, por isso ficam de fora.' })), scheme(),
+        el('p', { class: 'source' }, L({ en: 'With all conversions, a change between two years could come from the set of areas and not from fire. With fixed groups, the 31 conversion years are the same in every column, so only fire can change.', pt: 'Com todas as conversões, uma mudança entre dois anos pode vir do conjunto de áreas, e não do fogo. Com grupos fixos, os 31 anos de conversão são os mesmos em todas as colunas, então só o fogo pode mudar.' })));
+    add('d-figure', L(T31.results), el('ul', { class: 'spaced' }, ...L(T31.points).map((p) => rich('li', p))),
+        el('figure', { class: 'figure' }, el('a', { href: 'figures/fS-fixed-groups-31.png', target: '_blank' }, el('img', { src: 'figures/fS-fixed-groups-31.png', alt: 'Figure S5' })),
+            rich('p', T31.caption, { class: 'caption', lang: 'en' }),
+            el('figcaption', {}, el('a', { class: 'btn', href: 'figures/fS-fixed-groups-31-800dpi.png', download: '' }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' })))));
+    const dec = (v) => (LANG === 'pt' ? v.replace('.', ',') : v);
+    const head = [L({ en: 'Native vegetation', pt: 'Vegetação nativa' }), L({ en: 'Converted to', pt: 'Convertida em' }), L({ en: '5 years before (%/year)', pt: '5 anos antes (%/ano)' }), L({ en: '5 years after (%/year)', pt: '5 anos depois (%/ano)' }),
+        L({ en: 'Rise before: last 3 years vs 5 and 4 before, %', pt: 'Aumento antes: últimos 3 anos × 5 e 4 antes, %' }), L({ en: 'After vs before, %', pt: 'Depois × antes, %' })];
+    add('d-numbers', L(TX.numbers), el('p', {}, L(T31.numbersIntro)), el('div', { class: 'table-container' }, el('table', { class: 'data-table' }, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', {}, h)))),
+        el('tbody', {}, ...D.table.map((d) => el('tr', d['Native vegetation type'].startsWith('All') ? { class: 'highlight' } : {},
+            ...[name(d['Native vegetation type']), name(d['Converted to']), dec(d.pre), dec(d.post), `${d.rise} (${d.rise.startsWith('−') ? 31 - d.n_rise : d.n_rise}/31)`, `${d.change} (${d.n_fall}/31)`].map((v) => el('td', {}, v))))))),
+        el('p', { class: 'source' }, 'Script: ', el('a', { href: REPO_I + 'analysis/n2l_fixed_groups_31.py' }, 'analysis/n2l_fixed_groups_31.py')));
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     try {
-        const r = await fetch('data/fixed-groups.json', { cache: 'no-store' });
-        if (!r.ok) throw new Error('fixed-groups.json: ' + r.status);
-        const D = await r.json();
+        const get = async (f) => { const r = await fetch(`data/${f}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); };
+        const [D, D31] = await Promise.all([get('fixed-groups'), get('fixed-groups-31')]);
+        const pick = el('select', {}, el('option', { value: '31' }, L({ en: '1990–2020 (31 years): every one with 5 years before and 5 after', pt: '1990–2020 (31 anos): todos com 5 anos antes e 5 depois' })),
+            el('option', { value: '20' }, L({ en: '1995–2014 (20 years): change from the baseline', pt: '1995–2014 (20 anos): mudança em relação à linha de base' })));
+        const body = el('div'), toc = document.getElementById('toc');
+        root.append(el('section', { class: 'section' }, el('div', { class: 'controls', style: 'margin:0' }, el('span', { class: 'control' }, el('label', {}, L({ en: 'Conversion years in the group', pt: 'Anos de conversão no grupo' })), pick))), body);
+        const show = () => { body.innerHTML = ''; toc.innerHTML = ''; build(body, toc, pick.value === '31' ? null : D, D31); };
+        pick.addEventListener('change', show);
+        show();
+    } catch (err) {
+        const box = document.getElementById('error');
+        box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;
+        box.style.display = 'block';
+    }
+});
+
+function build(root, toc, D, D31) {
         const list = el('ol');
         const add = (id, title, ...kids) => {
             root.append(el('section', { class: 'section', id }, el('h2', {}, title), ...kids));
             list.append(el('li', {}, el('a', { href: '#' + id }, title)));
         };
-        root.append(el('section', { class: 'section lead' }, ...L(TX.lead).map((p) => rich('p', p))));
+        root.append(el('section', { class: 'section lead' }, ...L((D ? TX : T31).lead).map((p) => rich('p', p))));
+        const contents = () => toc.append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);
+        if (!D) { option31(add, D31); contents(); return; }
 
         add('d-figure', L(TX.figure),
             el('figure', { class: 'figure' },
@@ -63,10 +167,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         add('d-use', L(TX.use), ...L(TX.useText).map((p) => el('p', {}, p)),
             el('div', { class: 'finding' }, el('h3', {}, L({ en: 'Sentence for the Results', pt: 'Frase para os Resultados' })), el('p', { lang: 'en' }, TX.sentence)),
             el('p', { class: 'source' }, L(TX.note)));
-        document.getElementById('toc').append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);
-    } catch (err) {
-        const box = document.getElementById('error');
-        box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;
-        box.style.display = 'block';
-    }
-});
+        contents();
+}

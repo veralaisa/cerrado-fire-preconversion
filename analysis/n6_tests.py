@@ -273,7 +273,44 @@ add('fig9', L('Did the fire season change?', 'A estação do fogo mudou?'), [H_D
 add('fig9', L('Did the share of each month change?', 'A proporção de cada mês mudou?'), [H_DEST, L('Month', 'Mês'), L('Before (%)', 'Antes (%)'), L('After (%)', 'Depois (%)'),
     L('Difference, percentage points [95% CI]', 'Diferença, pontos percentuais [IC 95%]')], mrows, mps, L('', ''))
 
-save_json(out, 'tests')
+# ---------- interpreted summary ----------
+# mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
+# row of the tables: if a result changes, the script stops and the text has to be reviewed.
+PATTERN = {'fig3': ['110110'], 'fig3s': ['1010010010101100'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '11', '111110'],
+           'fig6s': ['1011111001110110', '11111111', '101010001111110011000000'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
+SUMMARY = {
+    'fig3': [(1, L('Converted area and burned area both decreased from 1986 to 2025, in pasture and in agriculture.', 'A área convertida e a área queimada diminuíram de 1986 a 2025, na pastagem e na agricultura.')),
+             (0, L('The percentage that burns in the conversion year has no trend. Less area burns because less area is converted, not because a smaller part of it burns.', 'A porcentagem que queima no ano da conversão não tem tendência. Queima menos área porque se converte menos, e não porque uma parte menor queima.'))],
+    'fig3s': [(1, L('Converted area decreased in Forest and Savanna (both destinations) and in Grassland to agriculture.', 'A área convertida diminuiu na Floresta e na Savana (nos dois destinos) e no Campo para agricultura.')),
+              (1, L('The percentage that burns in the conversion year decreased only in Grassland.', 'A porcentagem que queima no ano da conversão diminuiu só no Campo.')),
+              (0, L('Forest, Savanna and Wetlands: no trend in the percentage burned. Wetlands: no trend in the converted area either.', 'Floresta, Savana e Áreas úmidas: sem tendência na porcentagem queimada. Áreas úmidas: também sem tendência na área convertida.'))],
+    'fig4': [(1, L('Pasture: fire rises year by year in the 5 years before conversion, with the peak 1 year before.', 'Pastagem: o fogo sobe ano a ano nos 5 anos antes da conversão, com pico 1 ano antes.')),
+             (0, L('Agriculture: the rise is not a steady line, because fire peaks 2 years before and drops 1 year before. The peak itself is stable: it falls in the same year in all the replicates.', 'Agricultura: a subida não é uma linha contínua, porque o fogo tem o pico 2 anos antes e cai 1 ano antes. O pico em si é estável: cai no mesmo ano em todas as réplicas.')),
+             (None, L('This test does not remove differences between calendar years. The test that does is in Figure 6, and there the rise is significant in both.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na Figura 6, e nele o aumento é significativo nos dois destinos.'))],
+    'fig5': [(1, L('Forest: fire rises before conversion to pasture and to agriculture.', 'Floresta: o fogo sobe antes da conversão para pastagem e para agricultura.')),
+             (1, L('Grassland to pasture: the opposite, fire decreases before conversion.', 'Campo para pastagem: o contrário, o fogo diminui antes da conversão.')),
+             (0, L('Savanna, Wetlands, and Grassland to agriculture: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana, Áreas úmidas e Campo para agricultura: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
+    'fig6': [(1, L('Fire increases before conversion: about 5% per year in pasture and in agriculture. The result is the same in direction with the baseline (+6% and +10% in the 5 years before).', 'O fogo aumenta antes da conversão: cerca de 5% por ano na pastagem e na agricultura. Com a linha de base, o resultado vai na mesma direção (+6% e +10% nos 5 anos antes).')),
+             (1, L('Fire drops at conversion: 53% in pasture and 83% in agriculture, compared with the previous trend.', 'O fogo cai na conversão: 53% na pastagem e 83% na agricultura, em relação à tendência anterior.')),
+             (1, L('In pasture, it keeps decreasing after conversion (8% per year).', 'Na pastagem, continua caindo depois da conversão (8% por ano).')),
+             (0, L('In agriculture, there is no trend after conversion: fire stays low.', 'Na agricultura, não há tendência depois da conversão: o fogo continua baixo.')),
+             (None, L('Placebo with a false conversion: no change, as expected. This supports the increase as linked to the real conversion.', 'Placebo com uma conversão falsa: sem mudança, como esperado. Isso apoia que o aumento está ligado à conversão real.'))],
+    'fig6s': [(1, L('Forest has the clearest increase before conversion: 33% per year before pasture and 82% per year before agriculture.', 'A Floresta tem o aumento mais claro antes da conversão: 33% por ano antes da pastagem e 82% por ano antes da agricultura.')),
+              (1, L('Savanna to agriculture: 11% above the baseline in the 5 years before. The yearly rise alone (+4% per year) is not significant after the correction for multiple tests.', 'Savana para agricultura: 11% acima da linha de base nos 5 anos antes. A subida por ano, sozinha (+4% por ano), não é significativa depois da correção para vários testes.')),
+              (1, L('Grassland (both destinations) and Wetlands to pasture: less fire than the baseline before conversion.', 'Campo (nos dois destinos) e Áreas úmidas para pastagem: menos fogo que a linha de base antes da conversão.')),
+              (0, L('Savanna to pasture and Wetlands to agriculture: no change before conversion.', 'Savana para pastagem e Áreas úmidas para agricultura: sem mudança antes da conversão.')),
+              (1, L('Every type burns less in the 5 years after than in the 5 years before.', 'Todas as fitofisionomias queimam menos nos 5 anos depois do que nos 5 anos antes.')),
+              (0, L('Forest after conversion is not different from the baseline: fire returns to the level it had before the increase.', 'A Floresta, depois da conversão, não difere da linha de base: o fogo volta ao nível que tinha antes do aumento.'))],
+    'fig7': [(1, L('All the frequency classes decreased after conversion, in pasture and in agriculture: the areas burn less often.', 'Todas as classes de frequência diminuíram depois da conversão, na pastagem e na agricultura: as áreas queimam menos vezes.')),
+             (1, L('The largest change is in agriculture: the area burned at least once in 5 years goes from 51.0% to 12.6%. In pasture, from 17.0% to 8.2%.', 'A maior mudança é na agricultura: a área queimada pelo menos uma vez em 5 anos passa de 51.0% para 12.6%. Na pastagem, de 17.0% para 8.2%.'))],
+    'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
+             (1, L('Agriculture: 14 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 14 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),
+             (0, L('No change in June and September (pasture) or in July, October and November (agriculture).', 'Sem mudança em junho e setembro (pastagem) nem em julho, outubro e novembro (agricultura).'))],
+}
+for fig, tabs in out.items():
+    got = [''.join('01'[s] for s in q['significant']) for q in tabs]
+    assert got == PATTERN[fig], f'{fig}: significance changed, review SUMMARY and PATTERN: {got}'
+save_json({**out, 'summary': {fig: [{'significant': m if m is None else bool(m), **t} for m, t in rows] for fig, rows in SUMMARY.items()}}, 'tests')
 en = lambda c: c['en'] if isinstance(c, dict) else c
 for fig, tabs in out.items():
     for k, q in enumerate(tabs):
