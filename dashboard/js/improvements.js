@@ -56,7 +56,7 @@ const T31 = {
 // Diagram: one row per conversion year, one cell per calendar year from t = -5 to +5
 function scheme() {
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#c98b2b', GREY = '#8f9692';
-    const W = 860, x0 = 96, cw = 13.2, rh = 9.4, y0 = 62, xOf = (y) => x0 + (y - 1981) * cw, yOf = (g) => y0 + (g - 1986) * rh;
+    const W = 900, x0 = 86, cw = 12.9, rh = 9.4, y0 = 62, xOf = (y) => x0 + (y - 1981) * cw, yOf = (g) => y0 + (g - 1986) * rh;
     const o = [], txt = (x, y, t, a = '') => o.push(`<text x="${x}" y="${y}" ${a}>${t}</text>`);
     o.push(`<rect x="${xOf(1985)}" y="${y0 - 6}" width="${41 * cw}" height="${40 * rh + 10}" fill="#f1f5f1"/>`);
     txt(xOf(2005.5), 18, tr('Fire record: 1985 to 2025', 'Registro de fogo: 1985 a 2025'), 'text-anchor="middle" font-weight="700"');
