@@ -428,3 +428,7 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 html { overflow-y: scroll; } /* the charts are measured with the scroll bar already there */
 @media (min-width: 761px) { .plot-scroll, .story-scroll { overflow-x: hidden; } } /* widths round up by 1 px: no scroll bar when the chart fits */
 .finding p + h3 { margin-top: 0.9rem; }
+.card-top .options { flex: 1; }
+.proposal { flex: none; font-size: 0.8rem; font-weight: 600; color: #3d5a35; border: 1px solid #3d5a35; border-radius: 999px; padding: 0.25rem 0.75rem; }
+.proposal.other { color: #6b7280; border-color: #c4c9c6; font-weight: 500; }
+@media (max-width: 760px) { .card-top { flex-wrap: wrap; } .card-top .options { flex: 1 1 100%; } }

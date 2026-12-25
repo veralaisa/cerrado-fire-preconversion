@@ -9,8 +9,6 @@ const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 const FIGURES = [
     { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true,
       short: { en: 'Figure 3 · Annual conversion and burned area', pt: 'Figura 3 · Conversão anual e área queimada' }, },
-    { n: 'S2', card: 'figP', consolidated: true,
-      short: { en: 'Figure S2 · Length of the period: how many years are enough', pt: 'Figura S2 · Tamanho do período: quantos anos bastam' }, },
     { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true,
       short: { en: 'Figure 4 · Fire trajectories before and after conversion', pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' }, },
     { n: 5, card: 'fig5', consolidated: true,

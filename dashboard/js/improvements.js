@@ -1,5 +1,5 @@
 // Fixed groups: the 31 conversion years with 5 years before and 5 after (analysis/n2l_fixed_groups_31.py).
-// The test of the length of the period is Figure S2: the same chart of the Results page (figureP in explore.js, loaded before this file).
+// The test of the length of the period is Figure S2: the same chart of the Methods page (figureP in explore.js, loaded before this file).
 
 const REPO_I = 'https://github.com/veralaisa/cerrado-fire-preconversion/blob/main/';
 const TX = {
