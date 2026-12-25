@@ -4,10 +4,11 @@
 const REPO_I = 'https://github.com/veralaisa/cerrado-fire-preconversion/blob/main/';
 const TX = {
     lead: { en: ['<b>Fixed groups.</b> To compare fire before and after conversion, the areas have to be the same on both sides. Only conversion years with every year of the period observed enter. With 5 years on each side they are 31, from 1990 to 2020, and hold 72% of the area converted to pasture and 84% of the area converted to agriculture.',
-                 '<b>Why five years?</b> It is the shortest period that detects the increase before conversion and the decrease after it: <a href="#d-why">comparison of periods of 3 to 15 years</a>.'],
+                 '<b>Why five years?</b> It is the shortest period that detects the increase before conversion and the decrease after it: <a href="#d-why">figure below</a>.'],
             pt: ['<b>Grupos fixos.</b> Para comparar o fogo antes e depois da conversão, as áreas precisam ser as mesmas nos dois lados. Só entram os anos de conversão com todos os anos do período observados. Com 5 anos de cada lado são 31, de 1990 a 2020, com 72% da área convertida em pastagem e 84% da convertida em agricultura.',
-                 '<b>Por que cinco anos?</b> É o menor período que detecta o aumento antes da conversão e a queda depois dela: <a href="#d-why">comparação dos períodos de 3 a 15 anos</a>.'] },
-    scheme: { en: 'Which conversion years are compared', pt: 'Quais anos de conversão são comparados' },
+                 '<b>Por que cinco anos?</b> É o menor período que detecta o aumento antes da conversão e a queda depois dela: <a href="#d-why">figura abaixo</a>.'] },
+    why: { en: 'Why 5 years before and after, and why 31 conversion years', pt: 'Por que 5 anos antes e depois, e por que 31 anos de conversão' },
+    tests: { en: 'Results of the tests for 3 to 15 years', pt: 'Resultados dos testes de 3 a 15 anos' },
     results: { en: 'Result with 5 years', pt: 'Resultado com 5 anos' },
     result: { en: 'After conversion, burned area falls by 53% in pasture (A) and 77% in agriculture (B). These are the values of Figure 6A, B.', pt: 'Depois da conversão, a área queimada cai 53% na pastagem (A) e 77% na agricultura (B). São os valores da Figura 6A, B.' },
     caption: 'Percentage of the converted area that burned in each year relative to conversion to (A) pasture and (B) agriculture, for the 31 conversion years of 1990–2020. Black lines: means of the five years before and after conversion. Error bars: 95% confidence intervals. *: p < 0.05 (block bootstrap over conversion years, with Holm correction for multiple tests).',
@@ -40,9 +41,7 @@ function ranges(P, W) {
     txt(x(0) + cw / 2, ya + 20, tr('Years relative to conversion', 'Anos relativos à conversão'), bold);
     const items = [[EARLY, tr('earlier years', 'anos anteriores')], [G, tr('last 3 years before', '3 últimos anos antes')], [GREY, tr('conversion year', 'ano da conversão')], [POST, tr('years after', 'anos depois')]];
     items.forEach(([c, l], i) => { o.push(`<rect x="${92 + i * 185}" y="${ya + 38}" width="13" height="13" fill="${c}"/>`); txt(111 + i * 185, ya + 49, l); });
-    const box = rich('div', `<svg viewBox="0 0 900 ${ya + 58}" role="img" style="width:100%;min-width:760px;height:auto;font:13.5px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Periods of 3 to 15 years: years compared, conversion years included and results', 'Períodos de 3 a 15 anos: anos comparados, anos de conversão incluídos e resultados')}</title>${o.join('')}</svg>`);
-    box.style.overflowX = 'auto';
-    return box;
+    return [o.join(''), ya + 58];
 }
 
 // Diagram: one row per conversion year, one cell per calendar year from t = -5 to +5
@@ -77,8 +76,8 @@ function scheme() {
         txt(x + 20, yl, l);
     });
     // second part: conversion years behind each relative year
-    const yt = yl + 40, cx = (t) => 330 + (t + 5) * 46;
-    txt(20, yt, tr('Conversion years behind each year relative to conversion', 'Anos de conversão em cada ano relativo à conversão'), 'font-weight="700"');
+    const yt = yl + 50, cx = (t) => 330 + (t + 5) * 46;
+    txt(4, yt, tr('(C) Conversion years behind each year relative to conversion', '(C) Anos de conversão em cada ano relativo à conversão'), 'font-size="15.5" font-weight="700"');
     for (let t = -5; t <= 5; t++) txt(cx(t) + 21, yt + 24, t === 0 ? 't = 0' : t > 0 ? `+${t}` : `−${-t}`, 'text-anchor="middle"');
     [[tr('All conversions', 'Todas as conversões'), tr('the set changes', 'o conjunto muda'), (t) => 40 - (t < 0 ? -t - 1 : t), 0.45],
         [tr('Fixed groups', 'Grupos fixos'), tr('always the same 31', 'sempre os mesmos 31'), () => 31, 1]].forEach(([l, sub, f, op], r) => {
@@ -90,7 +89,18 @@ function scheme() {
         }
     });
     const H = yt + 34 + 2 * 46 + 6;
-    const box = rich('div', `<svg viewBox="0 0 ${W} ${H}" role="img" style="width:100%;min-width:720px;height:auto;font:13px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Conversion years with 5 years before and 5 years after inside the fire record', 'Anos de conversão com 5 anos antes e 5 depois dentro do registro de fogo')}</title>${o.join('')}</svg>`);
+    return [o.join(''), H];
+}
+
+// One figure: (A) length of the period, (B) conversion years that fit it, (C) the same conversion years in every relative year
+function diagram(P, W) {
+    const tr = (en, pt) => (LANG === 'pt' ? pt : en), [a, ha] = ranges(P, W), [b, hb] = scheme(), top = 40, gap = 36;
+    const head = (y, t) => `<text x="4" y="${y}" font-size="15.5" font-weight="700">${t}</text>`;
+    const yb = top + ha + gap, H = yb + top + hb;
+    const box = rich('div', `<svg viewBox="0 0 900 ${H}" role="img" style="width:100%;min-width:760px;height:auto;font:13.5px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Why 5 years before and after conversion, and why 31 conversion years', 'Por que 5 anos antes e depois da conversão, e por que 31 anos de conversão')}</title>
+        ${head(18, tr('(A) Why 5 years before and 5 after: comparison of periods of 3 to 15 years', '(A) Por que 5 anos antes e 5 depois: comparação de períodos de 3 a 15 anos'))}<g transform="translate(0 ${top})">${a}</g>
+        <line x1="4" x2="896" y1="${yb - gap / 2 - 4}" y2="${yb - gap / 2 - 4}" stroke="#d5dad6"/>
+        ${head(yb + 18, tr('(B) Why 31 conversion years: those with 5 years before and 5 after inside the record', '(B) Por que 31 anos de conversão: os que têm 5 anos antes e 5 depois dentro do registro'))}<g transform="translate(0 ${yb + top})">${b}</g></svg>`);
     box.style.overflowX = 'auto';
     return box;
 }
@@ -104,17 +114,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             list.append(el('li', {}, el('a', { href: '#' + id }, title)));
         };
         root.append(el('section', { class: 'section lead' }, ...L(TX.lead).map((p) => rich('p', p))));
-        add('d-scheme', L(TX.scheme),
-            el('p', {}, L({ en: 'Each row is one conversion year. Example: areas converted in 2000 are observed from 1995 to 2005. Areas converted in 1987 would need fire data from 1982, which do not exist, so they are left out.', pt: 'Cada linha é um ano de conversão. Exemplo: as áreas convertidas em 2000 são observadas de 1995 a 2005. As convertidas em 1987 precisariam de dados de fogo desde 1982, que não existem, por isso ficam de fora.' })), scheme(),
-            el('p', { class: 'source' }, L({ en: 'With all conversions, a change between two years could come from the set of areas and not from fire. With fixed groups, the 31 conversion years are the same in every column, so only fire can change.', pt: 'Com todas as conversões, uma mudança entre dois anos pode vir do conjunto de áreas, e não do fogo. Com grupos fixos, os 31 anos de conversão são os mesmos em todas as colunas, então só o fogo pode mudar.' })));
-        add('d-figure', L(TX.results), el('p', {}, L(TX.result)), png('fS-fixed-groups-31', TX.caption, 'Fire five years before and after conversion'),
-            el('p', { class: 'source' }, 'Script: ', el('a', { href: `${REPO_I}analysis/n2l_fixed_groups_31.py` }, 'analysis/n2l_fixed_groups_31.py')));
         const get = async (f) => { const r = await fetch(`data/${f}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); };
         const [P, W] = await Promise.all([get('period-length'), get('window-choice')]);
-        add('d-why', L({ en: 'Why five years? Comparison of periods of 3 to 15 years', pt: 'Por que cinco anos? Comparação de períodos de 3 a 15 anos' }),
-            el('p', {}, L({ en: 'The same two tests were repeated with 3, 5, 7, 10 and 15 years on each side of conversion. Longer periods leave out conversion years, because the fire record starts in 1985 and ends in 2025. Shorter periods leave few years to detect a change.', pt: 'Os mesmos dois testes foram repetidos com 3, 5, 7, 10 e 15 anos de cada lado da conversão. Períodos mais longos deixam de fora anos de conversão, porque o registro de fogo começa em 1985 e termina em 2025. Períodos mais curtos deixam poucos anos para detectar uma mudança.' })), ranges(P, W),
-            el('p', { class: 'source' }, L({ en: 'Increase before: last three years before conversion compared with the earlier years of the period (with 3 years, the last two with the first), corrected for the calendar year; only conversions up to 2012 enter this test. Decrease after: years after compared with years before. “Yes”: significant in pasture and in agriculture.', pt: 'Aumento antes: três últimos anos antes da conversão em comparação com os anos anteriores do período (com 3 anos, os dois últimos com o primeiro), com correção pelo ano do calendário; só conversões até 2012 entram nesse teste. Queda depois: anos depois em comparação com anos antes. “Sim”: significativo na pastagem e na agricultura.' })),
-            el('h3', { class: 'item-title' }, L({ en: 'Results of the tests', pt: 'Resultados dos testes' })), el('div', { id: 'cards-figP', class: 'inline-cards' }));
+        add('d-why', L(TX.why),
+            el('p', {}, L({ en: 'The number of years on each side defines which conversion years can be compared, because the fire record goes from 1985 to 2025. Long periods leave out many conversion years, and three years are too few to detect the increase before conversion. With 5 years, both changes are detected and 31 conversion years remain, from 1990 to 2020.', pt: 'O número de anos de cada lado define quais anos de conversão podem ser comparados, porque o registro de fogo vai de 1985 a 2025. Períodos longos deixam de fora muitos anos de conversão, e três anos são poucos para detectar o aumento antes da conversão. Com 5 anos, as duas mudanças são detectadas e ficam 31 anos de conversão, de 1990 a 2020.' })), diagram(P, W),
+            rich('p', L({ en: '<b>(A)</b> Increase before: last three years before conversion compared with the earlier years of the period (with 3 years, the last two with the first), corrected for the calendar year; only conversions up to 2012 enter this test. Decrease after: years after compared with years before. “Yes”: significant in pasture and in agriculture.', pt: '<b>(A)</b> Aumento antes: três últimos anos antes da conversão em comparação com os anos anteriores do período (com 3 anos, os dois últimos com o primeiro), com correção pelo ano do calendário; só conversões até 2012 entram nesse teste. Queda depois: anos depois em comparação com anos antes. “Sim”: significativo na pastagem e na agricultura.' }), { class: 'source' }),
+            rich('p', L({ en: '<b>(B)</b> Each row is one conversion year. Areas converted in 2000 are observed from 1995 to 2005. Areas converted in 1987 would need fire data from 1982, which do not exist, so they are left out.', pt: '<b>(B)</b> Cada linha é um ano de conversão. As áreas convertidas em 2000 são observadas de 1995 a 2005. As convertidas em 1987 precisariam de dados de fogo desde 1982, que não existem, por isso ficam de fora.' }), { class: 'source' }),
+            rich('p', L({ en: '<b>(C)</b> With all conversions, a change between two years could come from the set of areas and not from fire. With fixed groups, the 31 conversion years are the same in every column.', pt: '<b>(C)</b> Com todas as conversões, uma mudança entre dois anos pode vir do conjunto de áreas, e não do fogo. Com grupos fixos, os 31 anos de conversão são os mesmos em todas as colunas.' }), { class: 'source' }));
+        add('d-tests', L(TX.tests), el('div', { id: 'cards-figP', class: 'inline-cards' }));
+        add('d-figure', L(TX.results), el('p', {}, L(TX.result)), png('fS-fixed-groups-31', TX.caption, 'Fire five years before and after conversion'),
+            el('p', { class: 'source' }, 'Script: ', el('a', { href: `${REPO_I}analysis/n2l_fixed_groups_31.py` }, 'analysis/n2l_fixed_groups_31.py')));
         await document.fonts.ready;
         figureP(P, W);
         document.getElementById('toc').append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);

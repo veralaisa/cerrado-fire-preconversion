@@ -144,7 +144,7 @@ function miniScheme() {
     });
     const f = node('figure', { class: 'figure' }), box = rich('div', `<svg viewBox="0 0 740 186" role="img" style="width:100%;min-width:640px;max-width:900px;height:auto;font:13px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Conversion years with five years before and after inside the fire record', 'Anos de conversão com cinco anos antes e depois dentro do registro de fogo')}</title>${o.join('')}</svg>`);
     box.style.overflowX = 'auto';
-    f.append(box, rich('figcaption', tr('Conversion years with the five years before and after observed: 31, from 1990 to 2020. Full diagram: <a href="improvements.html#d-scheme">Fixed groups</a>.', 'Anos de conversão com os cinco anos antes e depois observados: 31, de 1990 a 2020. Esquema completo: <a href="improvements.html#d-scheme">Grupos fixos</a>.')));
+    f.append(box, rich('figcaption', tr('Conversion years with the five years before and after observed: 31, from 1990 to 2020. Full diagram: <a href="improvements.html#d-why">Fixed groups</a>.', 'Anos de conversão com os cinco anos antes e depois observados: 31, de 1990 a 2020. Esquema completo: <a href="improvements.html#d-why">Grupos fixos</a>.')));
     return f;
 }
 function lengthTable() {
