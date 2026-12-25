@@ -407,3 +407,15 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 .test-summary .no { color: #2f3437; background: #e3e7e3; }
 .test-summary .note { color: #5c625e; border: 1px solid var(--line); }
 @media (max-width: 600px) { .test-summary li { flex-direction: column; gap: .2rem; } .test-summary li > span:first-child { flex: none; } }
+
+/* figure cards: proposed chart first, options folded, caption of the paper below */
+.title-pt { color: var(--muted); font-size: 0.88rem; margin: -0.5rem 0 1rem; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
+.options { flex: 1; min-width: 0; }
+.options summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); padding: 0.25rem 0; }
+.options[open] summary { margin-bottom: 0.7rem; }
+.plot.image { min-height: 0; }
+.paper-caption { font-size: 0.9rem; line-height: 1.55; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.8rem 0; margin: 0.8rem 0; }
+.paper-caption p { margin: 0 0 0.6rem; }
+.notes { font-size: 0.88rem; line-height: 1.55; }
+.notes p { margin: 0 0 0.6rem; }

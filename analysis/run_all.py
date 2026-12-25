@@ -56,7 +56,7 @@ OUTPUTS = [
     {"script": "n1b_table2.py", "notebook": "1_analises_transicoes_cerrado.py",
      "page": "new", "items": [
         {"type": "table", "id": "table2-conversion-fire-year0",
-         "title": "Table 2. Native vegetation conversion and burned area in the conversion year (1986–2025)",
+         "title": "Table 2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025",
          "title_pt": "Tabela 2. Conversão da vegetação nativa e área queimada no ano da conversão (1986–2025)"},
     ]},
     {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",

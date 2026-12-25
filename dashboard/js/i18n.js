@@ -16,7 +16,7 @@ function detectLang() {
     return (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 }
 
-const LANG = detectLang();
+let LANG = detectLang(); // the charts of the paper are drawn with it set to English (explore.js)
 
 function setLang(lang) {
     localStorage.setItem(LANG_KEY, lang);

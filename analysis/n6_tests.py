@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Statistical tests shown as an option under each figure of the New version.
 
-  Figures 3, S1  trend over the conversion years: Mann-Kendall with the Hamed-Rao
+  Figure S1      trend over the conversion years (Figure 3: Table 2, n1b_table2.py): Mann-Kendall with the Hamed-Rao
                  correction for autocorrelation, and Sen's slope
   Figures 4, 5   slope of the burned % from t = -5 to t = -1, and year of the peak
   Figure 6       change from the year-corrected baseline (all and by native vegetation type), with a check on t = -10 to -6, and 5 years after x 5 years before
@@ -22,11 +22,11 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 from common import DATA, MISSING_DATA, raw, save_json, save_table
 from n2i_did_baseline import did
 from n3c_frequency_share import CLASSES, by_class
+from trends import holm, mann_kendall
 from paper_common import COHORTS, LBL, MAIN, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, converted, load_annual, relative
 
 if annual_missing():
@@ -51,30 +51,6 @@ def boot(point, draws):
     return point, *np.percentile(d, [2.5, 97.5]), p
 
 
-def holm(ps):
-    ps = np.asarray(ps, float)
-    o = np.argsort(ps)
-    out = np.empty(len(ps))
-    out[o] = np.minimum(1, np.maximum.accumulate(ps[o] * (len(ps) - np.arange(len(ps)))))
-    return out
-
-
-def mann_kendall(y):
-    """Two-sided p with the variance corrected for autocorrelation (Hamed & Rao 1998), and Sen's slope."""
-    y = np.asarray(y, float)
-    n, x = len(y), np.arange(len(y))
-    s = np.sign(y[None, :] - y[:, None])[np.triu_indices(n, 1)].sum()
-    slope, _, lo, hi = stats.theilslopes(y, x)
-    r = stats.rankdata(y - slope * x)
-    r = r - r.mean()
-    k = np.arange(1, n - 1)
-    rho = np.array([(r[:-i] * r[i:]).sum() for i in k]) / (r ** 2).sum()
-    rho[np.abs(rho) < 1.96 / np.sqrt(n)] = 0
-    f = max(1, 1 + 2 / (n * (n - 1) * (n - 2)) * ((n - k) * (n - k - 1) * (n - k - 2) * rho).sum())   # never below the usual variance
-    z = (s - np.sign(s)) / np.sqrt(n * (n - 1) * (2 * n + 5) / 18 * f)
-    return slope, lo, hi, 2 * stats.norm.sf(abs(z))
-
-
 out = {}
 
 
@@ -93,34 +69,31 @@ ANNUAL = {t: load_annual(t) for t, _ in TARGETS}
 NAMES = ['All', *[LBL[o] for o in ORIGINS]]
 pick = lambda X, name: X.sum(0) if name == 'All' else X[NAMES.index(name) - 1]
 
-# ---------- Figures 3 and S1: trends ----------
+# ---------- Figure S1: trends ----------
 MK = L('Mann–Kendall test with correction for autocorrelation; the slope is the median change per year (Sen). Hectares are divided by the mean of the 40 years.',
        'Teste de Mann–Kendall com correção de autocorrelação; a inclinação é a mudança mediana por ano (Sen). Os hectares são divididos pela média dos 40 anos.')
 SLOPE = L('Slope per year [95% CI]', 'Inclinação por ano [IC 95%]')
-WHAT = [('conv', L('Converted area (% of the mean)', 'Área convertida (% da média)')), ('burn', L('Burned in the conversion year (% of the mean)', 'Queimada no ano da conversão (% da média)')),
-        ('share', L('Burned / converted (percentage points)', 'Queimada / convertida (pontos percentuais)'))]
+WHAT = [('conv', L('Converted area (% of the mean)', 'Área convertida (% da média)')), ('share', L('Burned / converted (percentage points)', 'Queimada / convertida (pontos percentuais)'))]
 
 
 def series(t, name):
     one = lambda m, t: np.array(F3[m][t.lower()] if name == 'All' else F3[m + '_by_origin'][t.lower()][name], float)
     g = lambda m: one(m, t) if t else sum(one(m, q) for q, _ in TARGETS)          # t = None: both destinations
     c, b = g('converted'), g('burned')
-    return {'conv': 100 * c / c.mean(), 'burn': 100 * b / b.mean(), 'share': 100 * b / c}
+    return {'conv': 100 * c / c.mean(), 'share': 100 * b / c}
 
-
-for fig, names in [('fig3', ['All']), ('fig3s', NAMES[1:])]:
-    rows, ps = [], []
-    for t, _ in TARGETS:
-        for name in names:
-            for key, lab in WHAT if fig == 'fig3' else WHAT[::2]:
-                e, lo, hi, p = mann_kendall(series(t, name)[key])
-                rows.append([DEST[t], *([TYPE[name]] if fig == 'fig3s' else []), lab, rng(e, lo, hi, 2)])
-                ps.append(p)
-    add(fig, L('Trend from 1986 to 2025', 'Tendência de 1986 a 2025'), [H_DEST, *([H_TYPE] if fig == 'fig3s' else []), L('Series', 'Série'), SLOPE], rows, ps, MK)
 
 rows, ps = [], []
+for t, _ in TARGETS:
+    for name in NAMES[1:]:
+        for key, lab in WHAT:
+            e, lo, hi, p = mann_kendall(series(t, name)[key])
+            rows.append([DEST[t], TYPE[name], lab, rng(e, lo, hi, 2)])
+            ps.append(p)
+add('fig3s', L('Trend from 1986 to 2025', 'Tendência de 1986 a 2025'), [H_DEST, H_TYPE, L('Series', 'Série'), SLOPE], rows, ps, MK)
+rows, ps = [], []
 for name in NAMES[1:]:                                                    # the series drawn in Figure S1
-    for key, lab in WHAT[::2]:
+    for key, lab in WHAT:
         e, lo, hi, p = mann_kendall(series(None, name)[key])
         rows.append([TYPE[name], lab, rng(e, lo, hi, 2)])
         ps.append(p)
@@ -219,7 +192,7 @@ for typed, names in [(False, ['All']), (True, NAMES[1:])]:
                 ps.append(r['p'])
     add('fig6s', L('Segmented regression, 5 years before to 5 years after' + (', by native vegetation type' if typed else ''), 'Regressão segmentada, de 5 anos antes a 5 anos depois' + (', por fitofisionomia' if typed else '')),
         [L('Part', 'Parte'), H_DEST, *([H_TYPE] if typed else []), L('Placebo (%) [95% CI]', 'Placebo (%) [IC 95%]'), H_CH], rows, ps,
-        L('Conversions of 1990–2012, compared with areas of the same type and new use converted 11 to 20 years later. Placebo: the same model with a false conversion 11 years earlier; it should be close to zero. The conversion year is left out.',
+        L('Conversions of 1990–2012, compared with areas of the same type and destination converted 11 to 20 years later. Placebo: the same model with a false conversion 11 years earlier; it should be close to zero. The conversion year is left out.',
           'Conversões de 1990–2012, comparadas com áreas da mesma fitofisionomia e do mesmo novo uso convertidas 11 a 20 anos depois. Placebo: o mesmo modelo com uma conversão falsa 11 anos antes; deve ficar perto de zero. O ano da conversão fica de fora.'))
 
 # ---------- Figure 7: number of fires ----------
@@ -285,7 +258,7 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
-PATTERN = {'fig3': ['110110'], 'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '1011111001110110', '11', '11111111'],
+PATTERN = {'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '1011111001110110', '11', '11111111'],
            'fig6s': ['111110', '101010001111110011000000'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
     """Slope, interval and corrected p of one row, as written in a paper."""
@@ -296,21 +269,16 @@ def stat(fig, table, row, en, pt):
 
 
 YM, YP = ('% of the mean per year', '% da média por ano'), (' p.p. per year', ' p.p. por ano')
-f3 = [stat('fig3', 0, r, *(YP if r % 3 == 2 else YM)) for r in range(6)]
 fs = [stat('fig3s', 1, r, *(YP if r % 2 else YM)) for r in range(8)]
 CAPTION = 'Trends (1986–2025) were assessed with the Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998) and Sen’s slope; asterisks indicate p < 0.05 after Holm correction.'
 HOW = lambda more: L('Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998); Sen’s slope [95% CI]; p corrected with the Holm method.' + more[0],
                      'Teste de Mann–Kendall corrigido para autocorrelação (Hamed e Rao 1998); inclinação de Sen [IC 95%]; p corrigido pelo método de Holm.' + more[1])
 SUMMARY = {
-    'fig3': [(1, L(f'Converted area declined from 1986 to 2025 for pasture ({f3[0][0]}) and agriculture ({f3[3][0]}).', f'A área convertida diminuiu de 1986 a 2025 para pastagem ({f3[0][1]}) e para agricultura ({f3[3][1]}).')),
-             (1, L(f'Area burned in the conversion year also declined, for pasture ({f3[1][0]}) and agriculture ({f3[4][0]}).', f'A área queimada no ano da conversão também diminuiu, para pastagem ({f3[1][1]}) e para agricultura ({f3[4][1]}).')),
-             (0, L(f'The proportion of the converted area that burned in the conversion year had no significant trend, for pasture ({f3[2][0]}) or agriculture ({f3[5][0]}). The decline in burned area therefore followed the decline in conversion.', f'A proporção da área convertida que queimou no ano da conversão não teve tendência significativa, para pastagem ({f3[2][1]}) nem para agricultura ({f3[5][1]}). A queda da área queimada acompanhou, portanto, a queda da conversão.')),
-             (None, HOW((f' Sentence for the caption: “{CAPTION}”', f' Frase para a legenda: “{CAPTION}”')))],
     'fig3s': [(1, L(f'Converted area declined in Forest ({fs[0][0]}), Savanna ({fs[2][0]}) and Wetlands ({fs[6][0]}).', f'A área convertida diminuiu na Floresta ({fs[0][1]}), na Savana ({fs[2][1]}) e nas Áreas úmidas ({fs[6][1]}).')),
               (1, L(f'The proportion burned in the conversion year declined only in Grassland ({fs[5][0]}).', f'A proporção queimada no ano da conversão diminuiu só no Campo ({fs[5][1]}).')),
               (0, L(f'No significant trend in the converted area of Grassland ({fs[4][0]}) or in the proportion burned in Forest, Savanna and Wetlands.', f'Sem tendência significativa na área convertida de Campo ({fs[4][1]}) nem na proporção queimada na Floresta, na Savana e nas Áreas úmidas.')),
               (None, L('By destination, two results differ: converted area of Grassland declined for agriculture but not for pasture, and the decline in Wetlands is not significant in either destination alone. See “Summary and tables”.', 'Por destino, dois resultados mudam: a área convertida de Campo diminuiu para agricultura, mas não para pastagem, e a queda nas Áreas úmidas não é significativa em cada destino separado. Veja “Resumo e tabelas”.')),
-              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetland, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetland, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”')))],
+              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”')))],
     'fig4': [(1, L('Pasture: fire rises year by year in the 5 years before conversion, with the peak 1 year before.', 'Pastagem: o fogo sobe ano a ano nos 5 anos antes da conversão, com pico 1 ano antes.')),
              (0, L('Agriculture: the rise is not a steady line, because fire peaks 2 years before and drops 1 year before. The peak itself is stable: it falls in the same year in all the replicates.', 'Agricultura: a subida não é uma linha contínua, porque o fogo tem o pico 2 anos antes e cai 1 ano antes. O pico em si é estável: cai no mesmo ano em todas as réplicas.')),
              (None, L('This test does not remove differences between calendar years. The test that does is in Figure S3, and there the rise is significant in both.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na Figura S3, e nele o aumento é significativo nos dois destinos.'))],
