@@ -425,3 +425,5 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 @media (max-width: 760px) { .plot-scroll > .plot { min-width: 720px; } }
 .story-scroll { overflow-x: auto; }
 @media (max-width: 760px) { .story-scroll > .story-plot { min-width: 640px; } }
+html { overflow-y: scroll; } /* the charts are measured with the scroll bar already there */
+.finding p + h3 { margin-top: 0.9rem; }
