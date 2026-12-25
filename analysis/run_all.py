@@ -128,8 +128,8 @@ OUTPUTS = [
     ]},
     {"script": "n6_tests.py", "notebook": "", "page": "new", "items": [
         {"type": "table", "id": "tableS10-slope-before-conversion",
-         "title": "Table S10. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 4 and 5; conversions of 1995–2015)",
-         "title_pt": "Tabela S10. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 4 e 5; conversões de 1995–2015)"},
+         "title": "Table S10. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 4 and 5; conversions of 1990–2020)",
+         "title_pt": "Tabela S10. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 4 e 5; conversões de 1990–2020)"},
     ]},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",

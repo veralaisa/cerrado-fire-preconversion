@@ -68,12 +68,11 @@ for j, (target, color) in enumerate(TARGETS):
         top = r['hi'].max()
         for x0, x1, v in [(-5.45, -.55, r['pre']), (.55, 5.45, r['post'])]:
             ax.plot([x0, x1], [v, v], color='black', lw=1.8)
-            ax.text((x0 + x1) / 2, top * 1.2, f'mean {v:.1f}% per year', ha='center', va='center', fontsize=10, weight='bold')
+            ax.text((x0 + x1) / 2, top * 1.2, f'mean {v:.1f}% per year', ha='center', va='center', fontsize=10, weight='semibold')
         ax.text(3, r['hi'][T > 0].max() + top * .1, f"{num(r['change'][0])}% [{num(r['change'][1])}, {num(r['change'][2])}]", ha='center', va='center', fontsize=10.5)
         ax.set(xticks=T, ylim=(0, top * 1.3), xlabel='Years relative to conversion (t = 0)')
-        ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='bold')
+        ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='semibold')
 for ax in axes.flat:
-    ax.grid(axis='y', color='#eee', lw=.7)
     ax.tick_params(labelsize=10)
     ax.xaxis.label.set_size(10.5)
 axes[0].set_ylabel('Burned (% of converted area per year)', fontsize=10.5)

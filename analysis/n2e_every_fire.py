@@ -36,6 +36,7 @@ if miss:
 warnings.filterwarnings('ignore', message='All-NaN slice')
 
 MIN_GROUPS = 10
+FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)      # observed in every year from t = -5 to +5
 WIN = {'base': (-40, -6), 'pre': (-5, -1), 'post': (1, 5)}
 
 
@@ -53,7 +54,7 @@ def curve(ha, area, unit):
     return point, np.where(few, np.nan, lo), np.where(few, np.nan, hi), n > 0
 
 
-out = {u: {'trajectories': {}, 'table_s1': [], 'table_post': []} for u in ('ha', 'frac')}
+out = {u: {'trajectories': {}, 'trajectories_fixed': {}, 'table_s1': [], 'table_post': []} for u in ('ha', 'frac')}
 increase, table = [], []
 C1, C2, C3 = ('Historical Baseline Burned Area (ha/year)', 'Pre-conversion Burned Area (ha/year)',
               'Post-conversion Burned Area (ha/year)')
@@ -61,16 +62,17 @@ C1, C2, C3 = ('Historical Baseline Burned Area (ha/year)', 'Pre-conversion Burne
 for target, _ in TARGETS:
     B, A = load_annual(target)
     for u in out:
-        out[u]['trajectories'][target.lower()] = {}
+        out[u]['trajectories'][target.lower()], out[u]['trajectories_fixed'][target.lower()] = {}, {}
     for key, b, a in [('All', B.sum(0), A.sum(0))] + [(LBL[o], B[i], A[i]) for i, o in enumerate(ORIGINS)]:
         ha, name = relative(b), 'Cerrado (Native Vegetation Aggregate)' if key == 'All' else key
         t = ha.columns.to_numpy()
         for u in out:
-            p, lo, hi, drawn = curve(ha, a, u)
-            s = {}
-            for half, m in [('pre', drawn & (t <= 0)), ('post', drawn & (t >= 0))]:      # t = 0 closes both halves
-                s.update({f't_{half}': t[m], f'{half}_m': p[m], f'{half}_lo': lo[m], f'{half}_hi': hi[m]})
-            out[u]['trajectories'][target.lower()][key] = s
+            for tab, keep in [('trajectories', np.ones(len(COHORTS), bool)), ('trajectories_fixed', FIXED)]:
+                p, lo, hi, drawn = curve(ha[keep], a[keep], u)
+                s = {}
+                for half, m in [('pre', drawn & (t <= 0)), ('post', drawn & (t >= 0))]:      # t = 0 closes both halves
+                    s.update({f't_{half}': t[m], f'{half}_m': p[m], f'{half}_lo': lo[m], f'{half}_hi': hi[m]})
+                out[u][tab][target.lower()][key] = s
 
         W = pd.DataFrame({k: ha.loc[:, w[0]:w[1]].mean(axis=1) for k, w in WIN.items()})
         res = {}

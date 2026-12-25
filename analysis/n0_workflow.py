@@ -7,9 +7,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Patch, Polygon, Rectangle, RegularPolygon
 
-from common import save_figure
+from common import FONTS, save_figure
 
-plt.rcParams.update({'font.family': 'DejaVu Sans', 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
+plt.rcParams.update({'font.family': FONTS, 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
 NAT, PAST, AGRI, INK, GREY = '#3d5a35', '#d4a328', '#b574b1', '#222222', '#6b6b6b'
 
 # ------------------------------------------------ Figure 2: workflow

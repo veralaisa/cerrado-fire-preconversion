@@ -12,6 +12,11 @@ import matplotlib
 
 matplotlib.use("Agg")  # no screen in GitHub Actions; plt.show() becomes a no-op
 
+from matplotlib import font_manager
+
+# Font of the site in the figures (installed by the publishing workflow); DejaVu Sans completes missing symbols.
+FONTS = [f for f in ("Montserrat", "DejaVu Sans") if f in font_manager.get_font_names()]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
 GEO = os.path.join(ROOT, "data", "geo")

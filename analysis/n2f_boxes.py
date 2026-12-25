@@ -26,21 +26,22 @@ if annual_missing():
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
-def panel(ax, b, a, color, min_n, keep=None, span=99):
+def panel(ax, b, a, color, min_n, keep=None, span=99, focus=99):
     keep = np.ones(len(COHORTS), bool) if keep is None else keep
     H, a = relative(b)[keep], a[keep]
     F = H.div(a, axis=0) * 100
     n = F.notna().sum()
     t = np.array([c for c in F.columns if n[c] >= min_n and abs(c) <= span])
     for x in t:
-        c = C_NAT if x < 0 else color
+        c, k = C_NAT if x < 0 else color, 1 if abs(x) <= focus else .4      # lighter outside the focus
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
-                   boxprops=dict(fc=c, ec=c, alpha=.35, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
-                   medianprops=dict(color=c, lw=.8), showcaps=False,
-                   flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6))
+                   boxprops=dict(fc=c, ec=c, alpha=.35 * k, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7 * k),
+                   medianprops=dict(color=c, lw=.8, alpha=k), showcaps=False,
+                   flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6 * k))
     line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
     for m, c in [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
-        ax.plot(m, line[m], color=c, lw=2, zorder=5)
+        ax.plot(m, line[m], color=c, lw=2, zorder=5, alpha=1 if focus == 99 else .4)
+        ax.plot(m[abs(m) <= focus], line[m[abs(m) <= focus]], color=c, lw=2, zorder=5)
     ax.axvspan(-60, 0, color=C_NAT, alpha=.06, lw=0)
     ax.axvspan(0, 60, color=color, alpha=.07, lw=0)
     ax.axvline(0, color='black', lw=.8, ls='--')
@@ -52,12 +53,15 @@ def title(ax, letter, text):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
 
 
-for span, name, ticks in [(99, 'fE4-boxes', range(-40, 41, 10)), (15, 'fE4-boxes-15', range(-15, 16, 5))]:      # every year | 15 before to 15 after
+FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
+for span, focus, keep, name, ticks in [(99, 99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
+                                       (20, 5, FIXED, 'fE4-boxes-fixed', (-20, -15, -10, -5, 0, 5, 10, 15, 20))]:      # fixed group
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
-        panel(ax, B.sum(0), A.sum(0), color, 1, span=span)
-        ax.axvline(-5, color='black', lw=.7, ls=':')
+        panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, focus)
+        for x in (-5,) if keep is None else (-5, 5):
+            ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}')
         ax.set_xticks(list(ticks))
         ax.set_ylim(0)

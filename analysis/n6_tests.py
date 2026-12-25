@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Statistical tests shown as an option under each figure of the New version.
 
-  Figure S1      trend over the conversion years (Figure 3: Table 2, n1b_table2.py): Mann-Kendall with the Hamed-Rao
-                 correction for autocorrelation, and Sen's slope
+  Figure S1      trend over the conversion years (Figure 3: Table 2, n1b_table2.py): Mann-Kendall with an AR(1)
+                 sieve bootstrap (trends.py), and Sen's slope
   Figures 4, 5   slope of the burned % from t = -5 to t = -1, and year of the peak
   Figure 6       5 years after x 5 years before conversion, all and by native vegetation type
   Figure S3      the same change within each conversion year: how many years, and trend
@@ -26,7 +26,7 @@ import pandas as pd
 from common import DATA, MISSING_DATA, raw, save_json, save_table
 from n3c_frequency_share import CLASSES, by_class
 from trends import holm, mann_kendall
-from paper_common import COHORTS, LBL, MAIN, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, converted, load_annual, relative
+from paper_common import COHORTS, LBL, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, converted, load_annual, relative
 
 if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
@@ -69,8 +69,8 @@ NAMES = ['All', *[LBL[o] for o in ORIGINS]]
 pick = lambda X, name: X.sum(0) if name == 'All' else X[NAMES.index(name) - 1]
 
 # ---------- Figure S1: trends ----------
-MK = L('Mann–Kendall test with correction for autocorrelation; the slope is the median change per year (Sen). Hectares are divided by the mean of the 40 years.',
-       'Teste de Mann–Kendall com correção de autocorrelação; a inclinação é a mudança mediana por ano (Sen). Os hectares são divididos pela média dos 40 anos.')
+MK = L('Sen’s slope (median change per year); 95% CI and p of the Mann–Kendall statistic from an AR(1) sieve bootstrap, which accounts for autocorrelation. Hectares are divided by the mean of the 40 years.',
+       'Inclinação de Sen (mudança mediana por ano); IC 95% e p da estatística de Mann–Kendall por bootstrap AR(1), que considera a autocorrelação. Os hectares são divididos pela média dos 40 anos.')
 SLOPE = L('Slope per year [95% CI]', 'Inclinação por ano [IC 95%]')
 WHAT = [('conv', L('Converted area (% of the mean)', 'Área convertida (% da média)')), ('share', L('Burned / converted (percentage points)', 'Queimada / convertida (pontos percentuais)'))]
 
@@ -99,7 +99,7 @@ for name in NAMES[1:]:                                                    # the 
 add('fig3s', L('Trend from 1986 to 2025, both destinations together', 'Tendência de 1986 a 2025, os dois destinos juntos'), [H_TYPE, L('Series', 'Série'), SLOPE], rows, ps, MK)
 
 # ---------- Figures 4 and 5: is fire rising, and when is the peak ----------
-keep = (COHORTS >= MAIN[0]) & (COHORTS <= MAIN[1])
+keep = (COHORTS >= 1990) & (COHORTS <= 2020)                             # the fixed group of Figure 6
 IDX = np.vstack([np.arange(keep.sum()), boot_index(keep.sum())])          # row 0 = data
 for fig, names in [('fig4', ['All']), ('fig5', NAMES[1:])]:
     rows, ps = [], []
@@ -111,15 +111,15 @@ for fig, names in [('fig4', ['All']), ('fig5', NAMES[1:])]:
             x = np.arange(-5, 0)
             sl = (r[:, 5:] * (x - x.mean())).sum(1) / ((x - x.mean()) ** 2).sum()
             e, lo, hi, p = boot(sl[0], sl[1:])
-            pk = r.argmax(1) - 10
+            pk = r[:, 5:].argmax(1) - 5
             share = 100 * (pk[1:] == pk[0]).mean()
             rows.append([DEST[t], *([TYPE[name]] if fig == 'fig5' else []), rng(e, lo, hi, 2), f'{pk[0]}'.replace('-', '−') + f' ({share:.0f}%)'])
             ps.append(p)
     add(fig, L('Is fire rising in the 5 years before conversion?', 'O fogo sobe nos 5 anos antes da conversão?'),
         [H_DEST, *([H_TYPE] if fig == 'fig5' else []), L('Slope from t = −5 to −1, percentage points per year [95% CI]', 'Inclinação de t = −5 a −1, pontos percentuais por ano [IC 95%]'),
-         L('Peak year, t = −10 to −1 (% of draws with the same peak)', 'Ano do pico, t = −10 a −1 (% das réplicas com o mesmo pico)')], rows, ps,
-        L('Conversions of 1995–2015, observed in all the years of the test. p is for the slope. These are the observed values, so differences between calendar years remain.',
-          'Conversões de 1995–2015, observadas em todos os anos do teste. O p é o da inclinação. São os valores observados, então as diferenças entre anos do calendário permanecem.'))
+         L('Peak year, t = −5 to −1 (% of draws with the same peak)', 'Ano do pico, t = −5 a −1 (% das réplicas com o mesmo pico)')], rows, ps,
+        L('Conversions of 1990–2020 (fixed group), observed in all the years from t = −5 to t = −1. p is for the slope. These are the observed values, so differences between calendar years remain.',
+          'Conversões de 1990–2020 (grupo fixo), observadas em todos os anos de t = −5 a t = −1. O p é o da inclinação. São os valores observados, então as diferenças entre anos do calendário permanecem.'))
 
 # ---------- Figure 6: 5 years after x 5 years before, conversions of 1990-2020 ----------
 H_CH = L('Change (%) [95% CI]', 'Mudança (%) [IC 95%]')
@@ -157,7 +157,7 @@ for t, _ in TARGETS:
     ps.append(p)
 add('fig6s', L('Does the change after conversion occur in every conversion year, and does it become stronger over time?', 'A mudança depois da conversão ocorre em todos os anos de conversão, e fica mais forte com o tempo?'),
     [H_DEST, L('Conversion years with less fire after', 'Anos de conversão com menos fogo depois'), L('Change (%), median [minimum, maximum]', 'Mudança (%), mediana [mínimo, máximo]'), L('Trend of the change, p.p. per conversion year [95% CI]', 'Tendência da mudança, p.p. por ano de conversão [IC 95%]')], rows, ps,
-    L('Conversions of 1990–2020. Trend: Sen’s slope and Mann–Kendall test corrected for autocorrelation; the p-values refer to the trend.', 'Conversões de 1990–2020. Tendência: inclinação de Sen e teste de Mann–Kendall corrigido para autocorrelação; os valores de p são da tendência.'))
+    L('Conversions of 1990–2020. Trend: Sen’s slope and Mann–Kendall statistic with AR(1) sieve bootstrap; the p-values refer to the trend.', 'Conversões de 1990–2020. Tendência: inclinação de Sen e estatística de Mann–Kendall com bootstrap AR(1); os valores de p são da tendência.'))
 
 # ---------- Figure 7: number of fires ----------
 AIDX = np.vstack([np.arange(len(COHORTS)), boot_index(len(COHORTS))])
@@ -222,7 +222,7 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
-PATTERN = {'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['11', '11111111'],
+PATTERN = {'fig3s': ['1010011000001000', '10100110'], 'fig4': ['00'], 'fig5': ['10101010'], 'fig6': ['11', '11111111'],
            'fig6s': ['00'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
     """Slope, interval and corrected p of one row, as written in a paper."""
@@ -234,20 +234,20 @@ def stat(fig, table, row, en, pt):
 
 YM, YP = ('% of the mean per year', '% da média por ano'), (' p.p. per year', ' p.p. por ano')
 fs = [stat('fig3s', 1, r, *(YP if r % 2 else YM)) for r in range(8)]
-CAPTION = 'Trends (1986–2025) were assessed with the Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998) and Sen’s slope; asterisks indicate p < 0.05 after Holm correction.'
-HOW = lambda more: L('Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998); Sen’s slope [95% CI]; p corrected with the Holm method.' + more[0],
-                     'Teste de Mann–Kendall corrigido para autocorrelação (Hamed e Rao 1998); inclinação de Sen [IC 95%]; p corrigido pelo método de Holm.' + more[1])
+CAPTION = 'Trends (1986–2025) were estimated with Sen’s slope and tested with the Mann–Kendall statistic; confidence intervals and p-values were obtained from an AR(1) sieve bootstrap that accounts for autocorrelation (Noguchi et al. 2011). Asterisks indicate p < 0.05 after Holm correction.'
+HOW = lambda more: L('Sen’s slope [95% CI] and Mann–Kendall statistic, with an AR(1) sieve bootstrap that accounts for autocorrelation (Noguchi et al. 2011); p corrected with the Holm method.' + more[0],
+                     'Inclinação de Sen [IC 95%] e estatística de Mann–Kendall, com bootstrap AR(1) que considera a autocorrelação (Noguchi et al. 2011); p corrigido pelo método de Holm.' + more[1])
 SUMMARY = {
     'fig3s': [(1, L(f'Converted area declined in Forest ({fs[0][0]}), Savanna ({fs[2][0]}) and Wetlands ({fs[6][0]}).', f'A área convertida diminuiu na Floresta ({fs[0][1]}), na Savana ({fs[2][1]}) e nas Áreas úmidas ({fs[6][1]}).')),
               (1, L(f'The proportion burned in the conversion year declined only in Grassland ({fs[5][0]}).', f'A proporção queimada no ano da conversão diminuiu só no Campo ({fs[5][1]}).')),
               (0, L(f'No significant trend in the converted area of Grassland ({fs[4][0]}) or in the proportion burned in Forest, Savanna and Wetlands.', f'Sem tendência significativa na área convertida de Campo ({fs[4][1]}) nem na proporção queimada na Floresta, na Savana e nas Áreas úmidas.')),
-              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”')))],
-    'fig4': [(1, L('Pasture: fire rises year by year in the 5 years before conversion, with the peak 1 year before.', 'Pastagem: o fogo sobe ano a ano nos 5 anos antes da conversão, com pico 1 ano antes.')),
-             (0, L('Agriculture: the rise is not a steady line, because fire peaks 2 years before and drops 1 year before. The peak itself is stable: it falls in the same year in all the replicates.', 'Agricultura: a subida não é uma linha contínua, porque o fogo tem o pico 2 anos antes e cai 1 ano antes. O pico em si é estável: cai no mesmo ano em todas as réplicas.')),
-             (None, L('This test does not remove differences between calendar years. The test that does is in the Fixed groups page (Figure S5), and there fire increases before conversion in both. Slopes and tests by vegetation type: Table S10.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na aba Grupos fixos (Figura S5), e nele o fogo aumenta antes da conversão nos dois destinos. Inclinações e testes por fitofisionomia: Tabela S10.'))],
+              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”')))],
+    'fig4': [(0, L(f"Pasture: the slope from t = −5 to t = −1 is not different from zero ({out['fig4'][0]['rows'][0][1]} p.p. per year).", f"Pastagem: a inclinação de t = −5 a t = −1 não difere de zero ({out['fig4'][0]['rows'][0][1]} p.p. por ano).")),
+             (0, L(f"Agriculture: the slope is not different from zero ({out['fig4'][0]['rows'][1][1]} p.p. per year), because fire peaks 2 years before conversion and drops 1 year before.", f"Agricultura: a inclinação não difere de zero ({out['fig4'][0]['rows'][1][1]} p.p. por ano), porque o fogo tem o pico 2 anos antes da conversão e cai 1 ano antes.")),
+             (None, L('This slope does not remove differences between calendar years, and it depends on the conversion years included: with 1995–2015 only, it was +0.29 [+0.15, +0.45] in pasture. The test corrected for the calendar year (Figure S5) shows an increase before conversion in both destinations. Slopes by vegetation type: Table S10.', 'Esta inclinação não desconta as diferenças entre anos do calendário e depende dos anos de conversão incluídos: só com 1995–2015, era +0.29 [+0.15, +0.45] na pastagem. O teste corrigido pelo ano do calendário (Figura S5) mostra aumento antes da conversão nos dois destinos. Inclinações por fitofisionomia: Tabela S10.'))],
     'fig5': [(1, L('Forest: fire rises before conversion to pasture and to agriculture.', 'Floresta: o fogo sobe antes da conversão para pastagem e para agricultura.')),
-             (1, L('Grassland to pasture: the opposite, fire decreases before conversion.', 'Campo para pastagem: o contrário, o fogo diminui antes da conversão.')),
-             (0, L('Savanna, Wetlands, and Grassland to agriculture: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana, Áreas úmidas e Campo para agricultura: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
+             (1, L('Grassland: the opposite, fire decreases before conversion to pasture and to agriculture.', 'Campo: o contrário, o fogo diminui antes da conversão para pastagem e para agricultura.')),
+             (0, L('Savanna and Wetlands: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana e Áreas úmidas: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
     'fig6': [(1, L('All native vegetation: burned area falls after conversion, by 53% in pasture and 77% in agriculture.', 'Toda a vegetação nativa: a área queimada cai depois da conversão, 53% na pastagem e 77% na agricultura.')),
              (1, L('Every native vegetation type burns less in the 5 years after conversion than in the 5 years before, in both destinations.', 'Todas as fitofisionomias queimam menos nos 5 anos depois da conversão do que nos 5 anos antes, nos dois destinos.')),
              (1, L('Pasture: the largest decreases are in Grassland (−64%) and Savanna (−59%), and the smallest is in Forest (−26%).', 'Pastagem: as maiores quedas são no Campo (−64%) e na Savana (−59%), e a menor é na Floresta (−26%).')),

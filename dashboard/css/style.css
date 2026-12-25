@@ -423,3 +423,5 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 /* small screens: charts keep a readable width and scroll sideways */
 .plot-scroll { overflow-x: auto; }
 @media (max-width: 760px) { .plot-scroll > .plot { min-width: 720px; } }
+.story-scroll { overflow-x: auto; }
+@media (max-width: 760px) { .story-scroll > .story-plot { min-width: 640px; } }

@@ -102,15 +102,14 @@ for j, (target, color) in enumerate(TARGETS):
         if ax is axes[0] and 'mfc' not in kw:
             for a, q in zip(x + dx, vals):
                 if q['significant']:
-                    ax.text(a, q['hi'] + .8, '*', ha='center', va='bottom', fontsize=14, weight='bold')
+                    ax.text(a, q['hi'] + .8, '*', ha='center', va='bottom', fontsize=14, weight='semibold')
 for ax, title, lab in [(axes[0], '(A) Before conversion', 'Change in the last three years before\nconversion vs earlier years (%)'), (axes[1], '(B) After conversion', 'Change after vs before conversion (%)')]:
     ax.axhline(0, color='black', lw=1)
     ax.set_xticks(range(len(LENGTHS)), LENGTHS)
     ax.set_xlabel('Length of the period (years on each side of conversion)' if ax is axes[1] else 'Length of the period before conversion (years)', fontsize=10.5)
     ax.set_ylabel(lab, fontsize=10.5)
-    ax.set_title(title, fontsize=11.5, weight='bold')
+    ax.set_title(title, fontsize=11.5, weight='semibold')
     ax.tick_params(labelsize=10)
-    ax.grid(axis='y', color='#eee', lw=.7)
 axes[1].set_ylim(-100, 5)
 axes[0].set_ylim(top=36)
 fig.legend(*axes[0].get_legend_handles_labels(), loc='lower center', ncol=4, fontsize=10)

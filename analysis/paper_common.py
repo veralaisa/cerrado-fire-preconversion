@@ -24,7 +24,7 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from common import BUILD, ROOT, raw
+from common import FONTS, BUILD, ROOT, raw
 from panel_common import AREA, C_AGRI, C_NAT, C_PAST, FIRE, LBL, parse_gee
 
 import matplotlib.pyplot as plt
@@ -138,7 +138,7 @@ def change(X, w, a, b):
 # ---------- style: 190 mm wide (journal double column), 8-9 pt text ----------
 WIDTH = 7.48
 plt.rcParams.update({
-    'font.family': 'DejaVu Sans', 'font.size': 8, 'axes.titlesize': 9, 'axes.titleweight': 'semibold',
+    'font.family': FONTS, 'font.size': 8, 'axes.titlesize': 9, 'axes.titleweight': 'semibold',
     'axes.labelsize': 8.5, 'axes.labelweight': 'semibold', 'xtick.labelsize': 8, 'ytick.labelsize': 8,
     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': .7, 'axes.edgecolor': '#555555',
     'xtick.major.width': .7, 'ytick.major.width': .7, 'legend.frameon': False, 'legend.fontsize': 8,

@@ -7,7 +7,7 @@ the trends of the series drawn in Figure 3.
 
   proportion burned   total burned in the conversion year / total converted, 1986-2025
   trends              Sen's slope [95% CI] over the 40 conversion years, with the Mann-Kendall
-                      test corrected for autocorrelation; p corrected for the six tests (Holm).
+                      statistic with AR(1) bootstrap (trends.py); p corrected for the six tests (Holm).
                       Areas are given as % of the 40-year mean
 """
 import sys
