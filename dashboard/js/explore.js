@@ -703,7 +703,7 @@ function figure4(dE, dP) {
     card({
         id: 'fig4',
         views,
-        proposal: { view: 'bars', unit: 'ha', span: 'fix', fit: 'yes' },
+        proposal: { view: 'bars', unit: 'ha', span: 'fix', fit: 'rise' },
         controls: [
             unitCtrl(['band', 'bars']),
             { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['band', 'bars'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Slope in the 5 years before conversion', 'Inclinação nos 5 anos antes da conversão')], ['rise', X('Increase before conversion, corrected for the calendar year', 'Aumento antes da conversão, corrigido pelo ano do calendário')]] },
