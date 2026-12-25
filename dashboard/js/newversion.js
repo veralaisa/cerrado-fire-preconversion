@@ -7,18 +7,12 @@ const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
 // One entry per figure of the manuscript, in the order of the paper. Titles, captions and notes: captions.js
 const FIGURES = [
-    { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true,
-      short: { en: 'Figure 3 · Annual conversion and burned area', pt: 'Figura 3 · Conversão anual e área queimada' }, },
-    { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true,
-      short: { en: 'Figure 4 · Fire trajectories before and after conversion', pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' }, },
-    { n: 5, card: 'fig5', consolidated: true,
-      short: { en: 'Figure 5 · Fire trajectories by native vegetation type', pt: 'Figura 5 · Trajetórias de fogo por fitofisionomia' }, },
-    { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true,
-      short: { en: 'Figure 6 · Fire 5 years before and after conversion', pt: 'Figura 6 · Fogo 5 anos antes e depois da conversão' }, },
-    { n: 7, card: 'fig7', consolidated: true,
-      short: { en: 'Figure 7 · Fire frequency', pt: 'Figura 7 · Frequência do fogo' }, },
-    { n: 9, card: 'fig9', consolidated: true,
-      short: { en: 'Figure 9 · Fire seasonality', pt: 'Figura 9 · Sazonalidade do fogo' }, },
+    { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true },
+    { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true },
+    { n: 5, card: 'fig5', consolidated: true },
+    { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true },
+    { n: 7, card: 'fig7', consolidated: true },
+    { n: 9, card: 'fig9', consolidated: true },
 ];
 
 const LABELS = {
@@ -58,7 +52,6 @@ async function build(root, manifest) {
     const byFigure = (n, kind) => owned.flatMap((nb) => nb.items)
         .filter((it) => it.figure === n && it.kind === kind);
 
-    const toc = [];
     for (const f of FIGURES) {
         const sec = el('section', { class: 'section', id: `fig-${f.n}` });
         sec.append(...figureTitle(CAPTIONS[f.card]));
@@ -84,7 +77,6 @@ async function build(root, manifest) {
             if (f.supplement) sec.append(el('h3', { class: 'item-title' }, L(LABELS.complementary)), el('div', { id: `cards-${f.supplement}`, class: 'inline-cards' }));
         }
         root.append(sec);
-        toc.push([`fig-${f.n}`, L(f.short)]);
     }
 
     const tablesSec = el('section', { class: 'section', id: 'tables' });
@@ -109,13 +101,7 @@ async function build(root, manifest) {
         }
     }
     root.append(tablesSec);
-    toc.push(['tables', L({ en: 'Tables', pt: 'Tabelas' })]);
 
-    const nav = document.getElementById('toc');
-    nav.append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })));
-    const ol = el('ol');
-    toc.forEach(([id, title]) => ol.append(el('li', {}, el('a', { href: '#' + id }, title))));
-    nav.append(ol);
 }
 
 function figure(it) {

@@ -108,7 +108,7 @@ const PENDING_M = [
 ];
 
 function mFigure(id, cap) {
-    const f = node('figure', { class: 'figure' });
+    const f = node('figure', { class: 'figure', id });
     f.append(node('a', { href: `figures/${id}.png`, target: '_blank' }, node('img', { src: `figures/${id}.png`, alt: cap.replace(/<[^>]+>/g, '').slice(0, 90), loading: 'lazy' })));
     f.append(rich('p', cap, { class: 'caption copy' }));
     f.append(node('figcaption', {}, node('a', { class: 'btn', href: `figures/${id}-800dpi.png`, download: '' }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' }))));
@@ -185,11 +185,9 @@ function copyButton(section, title) {
 
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('content');
-    const list = node('ol');
     const add = (id, title, ...kids) => {
         const s = node('section', { class: 'section', id }, node('h2', {}, title), ...kids);
         root.append(s);
-        list.append(node('li', {}, node('a', { href: '#' + id }, title)));
         return s;
     };
     root.append(node('section', { class: 'section lead' }, node('p', {}, L({
@@ -220,5 +218,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // Figure S2 (figureP in explore.js, loaded before this file)
     Promise.all([getJSON('period-length'), getJSON('window-choice'), document.fonts.ready]).then(([P, W]) => figureP(P, W))
         .catch((e) => { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; });
-    document.getElementById('toc').append(node('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);
 });

@@ -108,10 +108,8 @@ function diagram(P, W) {
 document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     try {
-        const list = el('ol');
         const add = (id, title, ...kids) => {
             root.append(el('section', { class: 'section', id }, el('h2', {}, title), ...kids));
-            list.append(el('li', {}, el('a', { href: '#' + id }, title)));
         };
         root.append(el('section', { class: 'section lead' }, ...L(TX.lead).map((p) => rich('p', p))));
         const get = async (f) => { const r = await fetch(`data/${f}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); };
@@ -126,8 +124,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             el('p', { class: 'source' }, 'Script: ', el('a', { href: `${REPO_I}analysis/n2l_fixed_groups_31.py` }, 'analysis/n2l_fixed_groups_31.py')));
         await document.fonts.ready;
         figureP(P, W);
-        document.getElementById('toc').append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);
-        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the sections did not exist when the page opened
     } catch (err) {
         const box = document.getElementById('error');
         box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;

@@ -328,7 +328,7 @@ function mountLangToggle() {
         b.addEventListener('click', () => { if (code !== LANG) setLang(code); });
         box.append(b);
     }
-    tabs.append(box);
+    (document.querySelector('.topbar') || tabs).append(box);
 }
 
 document.addEventListener('DOMContentLoaded', applyStatic);
