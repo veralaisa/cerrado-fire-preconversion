@@ -36,10 +36,10 @@ const WHY = {
     t1: { en: 'Statement 1. Fire increases before conversion', pt: 'Afirmação 1. O fogo aumenta antes da conversão' },
     t1p: { en: ['<b>Comparison.</b> Last 3 years before conversion against the earlier years of the same period (with 5 years: t = −3 to −1 against t = −5 and −4). Dry and wet years are discounted using similar areas, converted 11 to 20 years later. The test uses conversions up to 2012, the last year with areas to compare.',
                   '<b>Result.</b> The increase is significant with 5, 7, 10 and 15 years: 11–17% before pasture and 15–20% before agriculture. With 3 years it is not. In the same 13 conversion years (2000–2012), the values are also similar among lengths, but with fewer years the interval for agriculture with 5 years touches zero.',
-                  '<b>Placebo.</b> With a false conversion 11 years before the real one, no length shows a significant change. The increase is therefore linked to the real conversion.'],
+                  '<b>Placebo.</b> With a false conversion 11 years before the real one, no length shows a significant change. This supports the link between the increase and the real conversion.'],
            pt: ['<b>Comparação.</b> Últimos 3 anos antes da conversão contra os anos anteriores do mesmo período (com 5 anos: t = −3 a −1 contra t = −5 e −4). Anos secos e chuvosos são descontados com áreas parecidas, convertidas 11 a 20 anos depois. O teste usa conversões até 2012, último ano com áreas para comparar.',
                 '<b>Resultado.</b> O aumento é significativo com 5, 7, 10 e 15 anos: 11–17% antes da pastagem e 15–20% antes da agricultura. Com 3 anos, não é. Nos mesmos 13 anos de conversão (2000–2012), os valores também são parecidos entre os períodos, mas com menos anos o intervalo da agricultura com 5 anos encosta no zero.',
-                '<b>Placebo.</b> Com uma conversão falsa 11 anos antes da verdadeira, nenhum período mostra mudança significativa. Ou seja, o aumento está ligado à conversão real.'] },
+                '<b>Placebo.</b> Com uma conversão falsa 11 anos antes da verdadeira, nenhum período mostra mudança significativa. Isso apoia que o aumento está ligado à conversão real.'] },
     t1n: { en: 'Change (%) [95% CI]. *: p < 0.05, corrected for multiple tests (Holm).', pt: 'Mudança (%) [IC 95%]. *: p < 0,05, corrigido para vários testes (Holm).' },
     t2: { en: 'Statement 2. Fire decreases after conversion', pt: 'Afirmação 2. O fogo diminui depois da conversão' },
     t2p: { en: 'The decrease appears with every length, including 3 years: 53–57% in pasture and 77–83% in agriculture. The last column tests each length against 5 years, in the same conversion years. Only 15 years in pasture differs (8.9 points more), so 5 years do not exaggerate the decrease.',
@@ -60,13 +60,13 @@ const WHY = {
                  ['O fogo aumenta antes da conversão, Floresta', 'Sim, com 5 anos', 'Nos dois destinos. Para agricultura, o aumento pode ter começado antes'],
                  ['O fogo aumenta antes da conversão, Savana', 'Só para agricultura', 'Significativo com 5, 7 e 10 anos; com 15 anos restam só 13 anos de conversão. Sem aumento para pastagem'],
                  ['O fogo aumenta antes da conversão, Campo e Áreas úmidas', 'Não', 'No Campo para pastagem, o fogo diminui antes da conversão. Nas Áreas úmidas, os intervalos são largos']] },
-    sentence: 'Five years was the shortest period that detected both changes: burned area was higher in the last three years before conversion than in the two preceding years (@P@ for pasture and @A@ for agriculture), and decreased after conversion for all period lengths tested (3 to 15 years; Figure S5).',
+    sentence: 'Five years was the shortest period that detected both changes: burned area was higher in the last three years before conversion than in the two preceding years (pasture, @P@; agriculture, @A@), and decreased after conversion for all period lengths tested (3 to 15 years; Figure S5).',
 };
 function why(W, P) {
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), dec = (v) => (LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v);
-    const table = (head, rows, wrap) => el('div', { class: 'table-container' }, el('table', { class: 'data-table' }, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', {}, h)))),
+    const table = (head, rows, wrap) => el('div', { class: 'table-container', style: 'margin-top:.9rem' }, el('table', { class: 'data-table' }, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', {}, h)))),
         el('tbody', {}, ...rows.map(([on, ...r]) => el('tr', on ? { class: 'highlight' } : {}, ...r.map((c) => el('td', wrap ? { style: 'white-space:normal;text-align:left' } : {}, c)))))));
-    const five = (t) => { const r = P.rows.find((q) => q.type.startsWith('All') && q.target === t && q.years === 5).rise, f = (v) => Math.round(v); return `+${f(r.change)}%, 95% CI ${f(r.lo)} to ${f(r.hi)}%,`; };
+    const five = (t) => { const r = P.rows.find((q) => q.type.startsWith('All') && q.target === t && q.years === 5).rise, f = (v) => Math.round(v); return `+${f(r.change)}%, 95% CI ${f(r.lo)} to ${f(r.hi)}%`; };
     const keep = W.onset.filter((r) => r.type.startsWith('All') || r.type === 'Forest' || r.type === 'Savanna');
     const script = (f) => el('a', { href: `${REPO_I}analysis/${f}` }, `analysis/${f}`), yrs = (n) => tr(`${n} years`, `${n} anos`);
     const types = [...new Set(P.rows.map((r) => r.type))], lengths = [...new Set(P.rows.map((r) => r.years))];
@@ -85,7 +85,7 @@ function why(W, P) {
         el('p', { class: 'source' }, L(WHY.t2n)),
         el('h3', { class: 'item-title' }, L(WHY.say)),
         table([tr('Statement', 'Afirmação'), tr('Supported?', 'Sustentada?'), tr('Condition', 'Condição')], L(WHY.rows).map((r) => [false, ...r]), true),
-        el('div', { class: 'finding' }, el('h3', {}, tr('Sentence for the Results', 'Frase para os Resultados')), el('p', { lang: 'en' }, WHY.sentence.replace('@P@', five('Pasture').slice(0, -1)).replace('@A@', five('Agriculture').slice(0, -1)))),
+        el('div', { class: 'finding' }, el('h3', {}, tr('Sentence for the Results', 'Frase para os Resultados')), el('p', { lang: 'en' }, WHY.sentence.replace('@P@', five('Pasture')).replace('@A@', five('Agriculture')))),
         el('p', { class: 'source' }, 'Scripts: ', script('n2n_period_length.py'), ' · ', script('n2m_windows.py'))];
 }
 const png = (id, caption, alt) => el('figure', { class: 'figure' }, el('a', { href: `figures/${id}.png`, target: '_blank' }, el('img', { src: `figures/${id}.png`, alt })),

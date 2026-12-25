@@ -230,7 +230,7 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
     const proposed = () => (free.includes('view') || state.view === first.view) && controls.every((c) => free.includes(c.key) || !shown(c) || state[c.key] === first[c.key]);
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     const helpBox = el('div', { class: 'base-help' }); // explains the options of a selector
-    const options = el('details', { class: 'options' }, el('summary', {}, X('Other options of the chart', 'Outras opções do gráfico')), bar, helpBox);
+    const options = el('details', { class: 'options' }, el('summary', {}, Object.keys(views).length > 1 ? X('Other options of the chart', 'Outras opções do gráfico') : X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')), bar, helpBox);
     const plot = el('div', { class: 'plot' });
     const caption = el('figcaption', { class: 'paper-caption', lang: 'en' });
     const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
@@ -450,7 +450,7 @@ function figure7Share(d) {
     const t = [], L = { height: 880, hovermode: 'closest', bargap: 0.3, margin: { l: 75, r: 85, t: 20, b: 105 }, annotations: [], separators: '.,',
         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1, font: { size: 12 } },
         shapes: [{ type: 'line', xref: 'paper', yref: 'paper', x0: 0.4925, x1: 0.4925, y0: 0, y1: 1, line: { color: '#bcc4be', width: 1.5 } },
-                 { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.475, y1: 0.475, line: { color: '#bcc4be', width: 1.5 } }] };
+                 { type: 'line', xref: 'paper', yref: 'paper', x0: 0, x1: 1, y0: 0.448, y1: 0.448, line: { color: '#bcc4be', width: 1.5 } }] };
     const axis = { linecolor: '#333', ticks: 'outside', zeroline: false };
     const xAxis = (dom, anchor) => ({ ...axis, domain: dom, anchor, range: [0.5, 4.5], tickvals: x, ticktext: ticks, showgrid: false, title: '<b>Fire frequency class</b>' });
     const title = (c, r, letter, text) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (cols[c][0] + cols[c][1]) / 2, y: rows[r][1] + 0.015, xanchor: 'center', yanchor: 'bottom', showarrow: false,
@@ -780,7 +780,7 @@ function directPanels(dB, draw1, xaxis, xTitle) {
         const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.55, 1] : [0, 0.45];
         const top = draw1(t, L, tg, i, xa, ya);
         L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, showgrid: false, zeroline: false, linecolor: '#333', ...xaxis };
-        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, range: [0, top * 1.22], title: i ? '' : '<b>Burned area (% of converted<br>area per year)</b>' };
+        L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false, range: [0, top * 1.22], title: i ? '' : { text: '<b>Burned area (% of converted<br>area per year)</b>', font: { size: 13 }, standoff: 12 } };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.03, yanchor: 'bottom', showarrow: false, font: { size: 13.5, color: '#000' }, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
     });
     if (xTitle) L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -38, showarrow: false, font: { size: 14 }, text: `<b>${xTitle}</b>` });
@@ -795,9 +795,9 @@ const directYears = (dB) => directPanels(dB, (t, L, tg, i, xa, ya) => {
     }
     for (const [w, x0, x1] of [[d.pre, -5.45, -0.55], [d.post, 0.55, 5.45]]) {
         L.shapes.push({ type: 'line', xref: xa, yref: ya, x0, x1, y0: w.rate, y1: w.rate, line: { color: '#000', width: 2 } });
-        L.annotations.push({ xref: xa, yref: ya, x: (x0 + x1) / 2, y: top * 1.2, yanchor: 'top', showarrow: false, font: { size: 12, color: '#2f3437' }, text: `mean<br><b style="font-size:15px">${w.rate.toFixed(1)}%</b>` });
+        L.annotations.push({ xref: xa, yref: ya, x: (x0 + x1) / 2, y: top * 1.2, yanchor: 'top', showarrow: false, bgcolor: '#fff', borderpad: 0, font: { size: 12, color: '#2f3437' }, text: `mean<br><b style="font-size:15px">${w.rate.toFixed(1)}%</b>` });
     }
-    L.annotations.push({ xref: xa, yref: ya, x: 3, y: top * 1.0, yanchor: 'top', showarrow: false, font: { size: 12, color: '#2f3437' }, text: `after vs before<br><b style="font-size:15px">${sg(c.change)}%${sigAfter(i, 'All')}</b><br><span style="font-size:11px">[${sg(c.lo)}, ${sg(c.hi)}]</span>` });
+    L.annotations.push({ xref: xa, yref: ya, x: 3, y: top * 1.0, yanchor: 'top', showarrow: false, bgcolor: '#fff', borderpad: 0, font: { size: 12, color: '#2f3437' }, text: `after vs before<br><b style="font-size:15px">${sg(c.change)}%${sigAfter(i, 'All')}</b><br><span style="font-size:11px">[${sg(c.lo)}, ${sg(c.hi)}]</span>` });
     return top;
 }, { ticks: 'outside', tickangle: 0, range: [-5.6, 5.6], tickvals: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], ticktext: ['−5', '−4', '−3', '−2', '−1', '0', '1', '2', '3', '4', '5'] }, 'Years relative to conversion (t = 0)');
 // Figure S3: mean of the 5 years before and after for each of the 31 conversion years (analysis/n2l_fixed_groups_31.py)
