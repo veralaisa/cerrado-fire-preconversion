@@ -43,15 +43,49 @@ const T31 = {
     scheme: { en: 'Which conversion years are compared', pt: 'Quais anos de conversão são comparados' },
     results: { en: 'Results', pt: 'Resultados' },
     points: { en: ['<b>Forest burns more in the 3 years before conversion:</b> +88% [+51, +131] before pasture (in 28 of the 31 conversion years) and +227% [+134, +363] before agriculture (30 of 31), compared with 5 and 4 years before.',
-                   '<b>All native vegetation:</b> +4% before pasture and +10% before agriculture, but the intervals include zero. Here the values are not corrected for the calendar year, so dry and wet years add noise. With the correction (Figure 6), the increase is significant.',
                    '<b>After conversion, fire falls</b> by 53% in pasture and 77% in agriculture, in all the 31 conversion years.'],
               pt: ['<b>A Floresta queima mais nos 3 anos antes da conversão:</b> +88% [+51, +131] antes da pastagem (em 28 dos 31 anos de conversão) e +227% [+134, +363] antes da agricultura (30 de 31), em comparação com 5 e 4 anos antes.',
-                   '<b>Toda a vegetação nativa:</b> +4% antes da pastagem e +10% antes da agricultura, mas os intervalos incluem o zero. Aqui os valores não são corrigidos pelo ano do calendário, então anos secos e chuvosos aumentam a variação. Com a correção (Figura 6), o aumento é significativo.',
                    '<b>Depois da conversão, o fogo cai</b> 53% na pastagem e 77% na agricultura, em todos os 31 anos de conversão.'] },
     caption: '<b>Figure S5.</b> Fire in the five years before and after conversion, for the same 31 conversion years (1990–2020) at every relative year. (A–D) Percentage of the converted area burned in each year, for all native vegetation and for Forest; black lines: mean of the five years; error bars: 95% confidence intervals; values: change after conversion compared with before. (E, F) Mean of the five years before (green) and after (colored) for each conversion year. Values are not corrected for the calendar year.',
     numbersIntro: { en: 'Burned % per year, and changes with the 95% confidence interval (ns: the interval includes zero). In parentheses: in how many of the 31 conversion years the change has this direction.',
                     pt: '% queimada por ano e mudanças com intervalo de confiança de 95% (ns: o intervalo inclui o zero). Entre parênteses: em quantos dos 31 anos de conversão a mudança tem essa direção.' },
 };
+
+// Why fixed groups, and why five years (analysis/n2m_windows.py)
+const WHY = {
+    title: { en: 'Why fixed groups, and why five years', pt: 'Por que grupos fixos e por que 5 anos' },
+    groups: { en: '<b>Why fixed groups.</b> To compare fire before and after conversion, the areas have to be the same on both sides. Areas converted in 1987 have only 2 observed years before conversion, and areas converted in 2023 have only 2 after it. If they entered, part of the difference between before and after would come from comparing different areas. With fixed groups, only conversion years with every year observed enter.',
+              pt: '<b>Por que grupos fixos.</b> Para comparar o fogo antes e depois da conversão, as áreas precisam ser as mesmas nos dois lados. As áreas convertidas em 1987 têm só 2 anos observados antes da conversão, e as convertidas em 2023 têm só 2 depois. Se elas entrassem, parte da diferença entre antes e depois viria de comparar áreas diferentes. Com grupos fixos, só entram os anos de conversão com todos os anos observados.' },
+    years: { en: '<b>Why five years.</b> The length of the window is a choice between two needs: cover the whole increase in fire before conversion, and keep as many conversion years as possible. Two tests support five years.',
+             pt: '<b>Por que 5 anos.</b> O tamanho da janela equilibra duas necessidades: cobrir todo o aumento do fogo antes da conversão e manter o maior número possível de anos de conversão. Dois testes apoiam os 5 anos.' },
+    t1: { en: 'Test 1. When does the increase begin?', pt: 'Teste 1. Quando o aumento começa?' },
+    t1p: { en: 'Each year before conversion was compared with the past of the same areas, 11 years or more before conversion, corrected for the calendar year. In Forest to pasture and Savanna to agriculture, the increase appears only from 3 years before, so five years cover it and leave two years (5 and 4 before) without an increase. In Forest to agriculture, fire was already above the past 10 to 6 years before: there, five years do not cover the whole increase.',
+           pt: 'Cada ano antes da conversão foi comparado com o passado das mesmas áreas, 11 anos ou mais antes da conversão, corrigido pelo ano do calendário. Na Floresta para pastagem e na Savana para agricultura, o aumento só aparece a partir de 3 anos antes: 5 anos cobrem esse aumento e ainda deixam dois anos (5 e 4 antes) sem aumento. Na Floresta para agricultura, o fogo já estava acima do passado de 10 a 6 anos antes: ali, 5 anos não cobrem todo o aumento.' },
+    t1n: { en: 'Change (%) [95% CI]. Bold: increase whose interval does not include zero. Conversions from 1996 on. All vegetation types: Table S8, in Methodology.', pt: 'Mudança (%) [IC 95%]. Negrito: aumento cujo intervalo não inclui o zero. Conversões a partir de 1996. Todas as fitofisionomias: Tabela S8, na Metodologia.' },
+    t2: { en: 'Test 2. Does the length of the window change the result?', pt: 'Teste 2. O tamanho da janela muda o resultado?' },
+    t2p: { en: 'The drop after conversion was calculated with fixed groups of 3, 5, 7, 10 and 15 years. The last column tests each window against five years, in the same conversion years. In agriculture, no window differs from five years. In pasture, longer windows give a larger drop, but only 15 years differs significantly (8.9 points). Five years therefore do not exaggerate the drop, and they keep 31 conversion years; with 15 years only 11 remain.',
+           pt: 'A queda depois da conversão foi calculada com grupos fixos de 3, 5, 7, 10 e 15 anos. A última coluna testa cada janela contra a de 5 anos, nos mesmos anos de conversão. Na agricultura, nenhuma janela difere da de 5 anos. Na pastagem, janelas maiores dão uma queda maior, mas só a de 15 anos difere de forma significativa (8,9 pontos). Ou seja, 5 anos não exageram a queda e mantêm 31 anos de conversão; com 15 anos sobram só 11.' },
+    t2n: { en: 'Not corrected for the calendar year. *: p < 0.05, corrected for multiple tests (Holm).', pt: 'Sem correção pelo ano do calendário. *: p < 0,05, corrigido para vários testes (Holm).' },
+    end: { en: '<b>Conclusion.</b> No test proves that five is the only valid number. Five years are the choice that best meets the two needs, and the main result, a large drop after conversion, appears with every window.',
+           pt: '<b>Conclusão.</b> Nenhum teste prova que 5 é o único número válido. A janela de 5 anos é a que melhor atende às duas necessidades, e o resultado principal, uma queda grande depois da conversão, aparece com todas as janelas.' },
+};
+function why(W) {
+    const dec = (v) => (LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v), tr = (en, pt) => (LANG === 'pt' ? pt : en);
+    const table = (head, rows) => el('div', { class: 'table-container' }, el('table', { class: 'data-table' }, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', {}, h)))),
+        el('tbody', {}, ...rows.map(([on, ...r]) => el('tr', on ? { class: 'highlight' } : {}, ...r.map((c) => el('td', {}, c)))))));
+    const keep = W.onset.filter((r) => r.type.startsWith('All') || r.type === 'Forest' || r.type === 'Savanna');
+    const years = (n) => tr(`${n} before`, `${n} antes`);
+    return [rich('p', L(WHY.groups)), rich('p', L(WHY.years)),
+        el('h3', { class: 'item-title' }, L(WHY.t1)), el('p', {}, L(WHY.t1p)),
+        table([tr('Native vegetation', 'Vegetação nativa'), tr('Converted to', 'Convertida em'), tr('10 to 6 before', '10 a 6 antes'), ...[5, 4, 3, 2, 1].map(years)],
+            keep.map((r) => [false, name(r.type), name(r.target), ...r.cells.map((c) => (c.up ? el('b', {}, c.text) : c.text))])),
+        el('p', { class: 'source' }, L(WHY.t1n)),
+        el('h3', { class: 'item-title' }, L(WHY.t2)), el('p', {}, L(WHY.t2p)),
+        table([tr('Window', 'Janela'), tr('Converted to', 'Convertida em'), tr('Conversion years in the group', 'Anos de conversão no grupo'), tr('Converted area included (%)', 'Área convertida incluída (%)'), tr('After vs before (%) [95% CI]', 'Depois × antes (%) [IC 95%]'), tr('Difference from 5 years (points) [95% CI]', 'Diferença para 5 anos (pontos) [IC 95%]')],
+            W.windows.map((r) => [r.window === 5, tr(`${r.window} years`, `${r.window} anos`), name(r.target), `${r.n} (${r.first}–${r.last})`, r.share.toFixed(0), r.change, dec(r.diff) + (r.significant ? '*' : '')])),
+        el('p', { class: 'source' }, L(WHY.t2n)), rich('p', L(WHY.end)),
+        el('p', { class: 'source' }, 'Script: ', el('a', { href: REPO_I + 'analysis/n2m_windows.py' }, 'analysis/n2m_windows.py'))];
+}
 
 // Diagram: one row per conversion year, one cell per calendar year from t = -5 to +5
 function scheme() {
@@ -103,7 +137,8 @@ function scheme() {
     return box;
 }
 
-function option31(add, D) {
+function option31(add, D, W) {
+    add('d-why', L(WHY.title), ...why(W));
     add('d-scheme', L(T31.scheme),
         el('p', {}, L({ en: 'Each row is one conversion year. Example: areas converted in 2000 are observed from 1995 to 2005. Areas converted in 1987 would need fire data from 1982, which do not exist, so they are left out.', pt: 'Cada linha é um ano de conversão. Exemplo: as áreas convertidas em 2000 são observadas de 1995 a 2005. As convertidas em 1987 precisariam de dados de fogo desde 1982, que não existem, por isso ficam de fora.' })), scheme(),
         el('p', { class: 'source' }, L({ en: 'With all conversions, a change between two years could come from the set of areas and not from fire. With fixed groups, the 31 conversion years are the same in every column, so only fire can change.', pt: 'Com todas as conversões, uma mudança entre dois anos pode vir do conjunto de áreas, e não do fogo. Com grupos fixos, os 31 anos de conversão são os mesmos em todas as colunas, então só o fogo pode mudar.' })));
@@ -124,14 +159,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     try {
         const get = async (f) => { const r = await fetch(`data/${f}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); };
-        const [D, D31] = await Promise.all([get('fixed-groups'), get('fixed-groups-31')]);
+        const [D, D31, W] = await Promise.all([get('fixed-groups'), get('fixed-groups-31'), get('window-choice')]);
         const pick = el('select', {}, el('option', { value: '31' }, L({ en: '1990–2020 (31 years): every one with 5 years before and 5 after', pt: '1990–2020 (31 anos): todos com 5 anos antes e 5 depois' })),
             el('option', { value: '20' }, L({ en: '1995–2014 (20 years): change from the baseline', pt: '1995–2014 (20 anos): mudança em relação à linha de base' })));
         const body = el('div'), toc = document.getElementById('toc');
         root.append(el('section', { class: 'section' }, el('div', { class: 'controls', style: 'margin:0' }, el('span', { class: 'control' }, el('label', {}, L({ en: 'Conversion years in the group', pt: 'Anos de conversão no grupo' })), pick))), body);
-        const show = () => { body.innerHTML = ''; toc.innerHTML = ''; build(body, toc, pick.value === '31' ? null : D, D31); };
+        const show = () => { body.innerHTML = ''; toc.innerHTML = ''; build(body, toc, pick.value === '31' ? null : D, D31, W); };
         pick.addEventListener('change', show);
         show();
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the sections did not exist when the page opened
     } catch (err) {
         const box = document.getElementById('error');
         box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;
@@ -139,7 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-function build(root, toc, D, D31) {
+function build(root, toc, D, D31, W) {
         const list = el('ol');
         const add = (id, title, ...kids) => {
             root.append(el('section', { class: 'section', id }, el('h2', {}, title), ...kids));
@@ -147,7 +183,7 @@ function build(root, toc, D, D31) {
         };
         root.append(el('section', { class: 'section lead' }, ...L((D ? TX : T31).lead).map((p) => rich('p', p))));
         const contents = () => toc.append(el('h2', {}, L({ en: 'Contents', pt: 'Conteúdo' })), list);
-        if (!D) { option31(add, D31); contents(); return; }
+        if (!D) { option31(add, D31, W); contents(); return; }
 
         add('d-figure', L(TX.figure),
             el('figure', { class: 'figure' },

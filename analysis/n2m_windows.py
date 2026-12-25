@@ -7,6 +7,10 @@
            from 1996 on.
   windows  mean % burned per year in the n years before and after conversion, using only
            the conversion years observed in all of them; not corrected for the calendar year.
+  test     does the length of the window change the result? The change with n years minus
+           the change with five years, both in the same conversion years (those observed in
+           the longer of the two windows), so only the length differs. Two-sided bootstrap p,
+           Holm-corrected for the eight comparisons.
 
 95% CI: block bootstrap over conversion years.
 """
@@ -26,8 +30,10 @@ from n2i_did_baseline import did, summary
 
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
 cell = lambda c, lo, hi: f'{num(c)} [{num(lo)}, {num(hi)}]'
+num1 = lambda v: f'{v:+.1f}'.replace('-', '−')
+cell1 = lambda c, lo, hi: f'{num1(c)} [{num1(lo)}, {num1(hi)}]'
 PERIODS = [(-10, -6), (-5, -5), (-4, -4), (-3, -3), (-2, -2), (-1, -1)]
-onset, windows = [], []
+onset, windows, test = [], [], []
 for target, _ in TARGETS:
     B, A = load_annual(target)
     S = did(B, A, PERIODS, near=11, far=20, first=1996, past_end=-11)
@@ -43,7 +49,30 @@ for target, _ in TARGETS:
         d = 100 * (post / pre - 1)
         windows.append({'window': n, 'target': target, 'first': int(COHORTS[k][0]), 'last': int(COHORTS[k][-1]), 'n': int(k.sum()),
                         'share': float(100 * w.sum() / area.sum()), 'change': cell(d[0], *ci(d[1:]))})
-save_json({'onset': onset, 'windows': windows}, 'window-choice')
+        if n == 5:
+            continue
+        m = max(n, 5)
+        k = (COHORTS - m >= 1985) & (COHORTS + m <= 2025)
+        h, idx = ha[k], np.vstack([np.arange(k.sum()), boot_index(k.sum())])
+        c = {}
+        for q in (n, 5):
+            pre, post = (h.loc[:, a:b].mean(axis=1).to_numpy()[idx].sum(1) for a, b in [(-q, -1), (1, q)])
+            c[q] = 100 * (post / pre - 1)
+        d = c[n] - c[5]
+        b = d[1:]
+        test.append({'window': n, 'target': target, 'first': int(COHORTS[k][0]), 'last': int(COHORTS[k][-1]), 'n': int(k.sum()), 'change_n': num(c[n][0]), 'change_5': num(c[5][0]),
+                     'diff': cell1(d[0], *ci(b)), 'p': min(1, 2 * (min((b <= 0).sum(), (b >= 0).sum()) + 1) / (len(b) + 1))})
+order, run = np.argsort([r['p'] for r in test]), 0
+for i, j in enumerate(order):                                     # Holm
+    run = max(run, min(1, test[j]['p'] * (len(test) - i)))
+    test[j]['p_holm'], test[j]['significant'] = run, bool(run < 0.05)
+for r in windows:                                                 # the test goes in the table of windows
+    q = next((q for q in test if (q['window'], q['target']) == (r['window'], r['target'])), None)
+    r.update(diff=q['diff'] if q else '–', p_holm=q['p_holm'] if q else None, significant=bool(q and q['significant']))
+got = [(r['window'], r['target']) for r in test if r['significant']]
+assert got == [(15, 'Pasture')], f'review the text of the Fixed groups and Methodology pages: {got}'
+save_json({'onset': onset, 'windows': windows, 'test': test}, 'window-choice')
+print(pd.DataFrame(test).to_string(index=False))
 save_table(pd.DataFrame([{'Native vegetation type': r['type'], 'Converted to': r['target'], **{(f'{a} to {b}' if a != b else f'{a}'): c['text'] for (a, b), c in zip(PERIODS, r['cells'])}} for r in onset]), 'tableWIN-onset')
 save_table(pd.DataFrame(windows), 'tableWIN-windows')
 print(pd.read_csv('../build/tables/tableWIN-onset.csv').to_string(index=False))
