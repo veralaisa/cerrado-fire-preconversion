@@ -11,7 +11,7 @@ const TX = {
     tests: { en: 'Results of the tests for 3 to 15 years', pt: 'Resultados dos testes de 3 a 15 anos' },
     results: { en: 'Result with 5 years', pt: 'Resultado com 5 anos' },
     result: { en: 'After conversion, burned area falls by 53% in pasture (A) and 77% in agriculture (B). These are the values of Figure 6A, B.', pt: 'Depois da conversão, a área queimada cai 53% na pastagem (A) e 77% na agricultura (B). São os valores da Figura 6A, B.' },
-    caption: 'Percentage of the converted area that burned in each year relative to conversion to (A) pasture and (B) agriculture, for the 31 conversion years of 1990–2020. Black lines: means of the five years before and after conversion. Error bars: 95% confidence intervals. *: p < 0.05 (block bootstrap over conversion years, with Holm correction for multiple tests).',
+    caption: 'Percentage of the converted area that burned in each year relative to conversion to (A) pasture and (B) agriculture, for the 31 conversion years of 1990–2020. Black lines: means of the five years before and after conversion. Error bars: 95% confidence intervals. Filled circles: p < 0.05 (block bootstrap over conversion years, with Holm correction for multiple tests).',
 };
 
 const png = (id, caption, alt) => el('figure', { class: 'figure' }, el('a', { href: `figures/${id}.png`, target: '_blank' }, el('img', { src: `figures/${id}.png`, alt })),

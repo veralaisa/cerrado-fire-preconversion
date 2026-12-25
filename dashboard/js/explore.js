@@ -329,8 +329,9 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
         }
         if (plot.querySelector(':scope > img')) plot.innerHTML = '';
         inEnglish(() => {
-            const { traces, lay } = render(state);
-            draw(plot, traces, v.legend ? lay : directLabels(traces, lay), `${id}-${state.view}`);
+            const { traces, lay, sig } = render(state), own = sig && sig.y;
+            const base = v.legend ? lay : directLabels(traces, lay);
+            draw(plot, sig ? [...traces, ...sigTraces(own)] : traces, own ? { ...base, legend3: { orientation: 'h', x: 0.5, xanchor: 'center', yanchor: 'top', y: sig.y } } : base, `${id}-${state.view}`);
         });
     };
     bar.addEventListener('change', update);
@@ -396,7 +397,7 @@ function figure3(d) {
         return { traces: t, lay: layout(L) };
     }
 
-    // Sen's slope of each series in the corner of its panel; * = Holm-corrected p < 0.05 (analysis/n6_tests.py)
+    // Sen's slope of each series in the corner of its panel; ● = Holm-corrected p < 0.05 (analysis/n6_tests.py)
     function slopes(r, s, q, rows, metric) {
         [0, 1].forEach((i) => {
             const share = i && s.burned === 'pct', un = share ? ' p.p.' : '%';
@@ -406,7 +407,8 @@ function figure3(d) {
             const ya = r.lay[i ? 'yaxis2' : 'yaxis'], top = Math.max(...x.map((_, k) => sum(r.traces.filter((t) => t.yaxis === (i ? 'y2' : 'y')).map((t) => t.y[k] || 0))));
             r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
-        return r;
+        r.lay.margin = { ...r.lay.margin, b: 100 }; r.lay.height += 30;
+        return { ...r, sig: { y: -0.13 } };
     }
     // Supplement, fewer panels: the same two panels as Figure 3, stacked by native vegetation type
     function stackedTypes(s) {
@@ -543,7 +545,7 @@ function figure7Share(d) {
         L['yaxis' + (a + 4)] = { ...axis, overlaying: yb, side: 'right', anchor: xb, range: [-100, 0], ticksuffix: '%', showgrid: false, title: c ? { text: '<b>Relative change (%)</b>', standoff: 4 } : '' };
         title(c, 1, 'cd'[c], `Change after conversion to ${tg}`);
     });
-    return { traces: t, lay: layout(L) };
+    return { traces: t, lay: layout(L), sig: true };
 }
 
 function figure7(dShare) {
@@ -661,7 +663,7 @@ function figureP(dP, dW) {
                 points(Q, idx.filter((i) => !Q[i].significant), { size: 13, color: '#fff', line: { color: c, width: 2 } }, 0, cap(tg));
                 if (!r && s.placebo === 'yes') points(LEN.map((n) => before(tg, n, 'placebo')), idx, { size: 9, symbol: 'diamond', color: '#8f9692', line: { color: '#8f9692', width: 1.4 } }, 0.24, 'Placebo');
                 Q.forEach((q, i) => L.annotations.push({ xref: xa, yref: ya, x: i, y: q.hi, yanchor: 'bottom', yshift: 4, showarrow: false, font: { size: LEN[i] === 5 ? 16.5 : 14, color: '#000' },
-                    text: q.significant ? `<b>${sg(q.change)}%${r ? '' : '*'}</b>` : `${sg(q.change)}%<br>n.s.` }));
+                    text: q.significant ? `<b>${sg(q.change)}%</b>` : `${sg(q.change)}%<br>n.s.` }));
                 L[key('xaxis', k)] = { domain: DOM[col(tg)], anchor: ya, range: [-0.5, 4.5], tickvals: idx, ticktext: LEN.map((n, i) => `${n === 5 ? '<b>5</b>' : n}<br>(${Q[i].n})`), linecolor: '#333', zeroline: false, tickangle: 0 };
                 L[key('yaxis', k)] = { domain: ROW[r], anchor: xa, range: r ? [-100, 12] : [-22, 44], tickvals: r ? [-100, -75, -50, -25, 0] : [-20, 0, 20, 40], linecolor: '#333', ticks: 'outside', zeroline: false, ...(col(tg) ? {} : { title: { text: r ? '<b>After vs before<br>conversion (%)</b>' : '<b>Last 3 years vs earlier<br>years of the period (%)</b>', standoff: 10 } }) };
                 L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[col(tg)][0] + DOM[col(tg)][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 8, showarrow: false, text: `<b>(${'ABCD'[k]}) ${r ? 'After' : 'Before'} conversion to ${tg}</b>` });
@@ -766,7 +768,7 @@ function figure4(dE, dP) {
             // de-duplicate legend: native vegetation once
             let seen = false;
             for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
-            return { traces: t, lay: layout(L) };
+            return { traces: t, lay: layout(L), sig: s.fit !== 'no' };
         },
     });
 }
@@ -823,7 +825,7 @@ function figure5(dE, dB) {
         controls: [
             unitCtrl(['small', 'bars', 'together']),
             spanCtrl(['small', 'bars', 'together']),
-            { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['small', 'bars'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Significance only (*)', 'Só a significância (*)')]] },
+            { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['small', 'bars'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Significance only (● / ○)', 'Só a significância (● / ○)')]] },
             smoothCtrl(['small', 'together']),
             { key: 'ylim', label: T('Y scale'), options: [['auto', T('Own scale per panel')], ['same', T('Same scale')]], when: ['small', 'bars', 'together'] },
         ],
@@ -847,11 +849,11 @@ function figure5(dE, dB) {
                     t.push({ x: xs, y: ys, type: 'bar', name, marker: { color, opacity: xs.map((v) => (faded(s, v) ? FADED : 1)) }, xaxis: xa, yaxis: ya, showlegend: false, hovertemplate: `%{y:${hf}}` });
                 if (s.view === 'bars' && ci === 0) for (const [name, color] of [[T('Native vegetation (pre-conversion)'), C.native], [postName, post]]) // full color in the legend
                     t.push({ x: [null], y: [null], type: 'bar', name, marker: { color }, xaxis: xa, yaxis: ya });
-                if (s.fit === 'yes' && TESTS.fig5[0].significant[k - 1]) {
+                if (s.fit === 'yes') {
                     const m = Math.max(...r.pre.filter((v) => v != null), ...r.post.filter((v) => v != null)), y = m * 1.06;
                     L['yaxis' + sx + '-top'] = m * 1.38;
                     L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.5 ${y - m * 0.025} L -5.5 ${y} L -0.5 ${y} L -0.5 ${y - m * 0.025}`, line: { color: '#000', width: 1.3 } });
-                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: -7, showarrow: false, font: { size: 20, color: '#000' }, text: '<b>*</b>' });
+                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: 1, showarrow: false, font: { size: 13, color: '#000' }, text: star(TESTS.fig5[0].significant[k - 1]).trim() });
                 }
                 L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? [-20, -5, 5, 20] : fewTicks, 
                     showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
@@ -867,7 +869,7 @@ function figure5(dE, dB) {
             L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -34, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${'Years relative to conversion (t = 0)'}</b>` });
             let seen = false;
             for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
-            return { traces: t, lay: layout(L) };
+            return { traces: t, lay: layout(L), sig: s.fit === 'yes' };
         },
     });
 }
@@ -880,17 +882,19 @@ function figure6(dB, dG) {
             const g = (tg) => `${sg(dB[tg].All.change.change)}%`, link = (t) => `<a href="improvements.html#d-why">${t}</a>`;
             return X(`Fixed groups: only the 31 conversion years (1990–2020) with the 5 years before and the 5 years after observed, so the areas are the same on both sides. ${link('Why fixed groups and why five years')}. In all native vegetation, burned area changes by ${g('pasture')} in pasture and ${g('agriculture')} in agriculture (A, B). It decreases in every vegetation type (C, D).`,
                 `Grupos fixos: só os 31 anos de conversão (1990–2020) com os 5 anos antes e os 5 depois observados, então as áreas são as mesmas nos dois lados. ${link('Por que grupos fixos e por que 5 anos')}. Em toda a vegetação nativa, a área queimada muda ${g('pasture')} na pastagem e ${g('agriculture')} na agricultura (A, B). Ela diminui em todas as fitofisionomias (C, D).`); } } },
-        render: () => stacked(directYears(dB), directTypes(dB, TYPES)),
+        render: () => ({ ...stacked(directYears(dB), directTypes(dB, TYPES)), sig: true }),
     });
     card({
         id: 'fig6s', title: true,
         views: { years: { legend: true, label: '', desc: '', read: () => X(`Each pair of dots is one conversion year: green above the colored dot = less fire after conversion. Fire is lower after conversion in ${dG.pasture.n_fall} of the 31 conversion years for pasture and in ${dG.agriculture.n_fall} of 31 for agriculture.`,
             `Cada par de pontos é um ano de conversão: verde acima do ponto colorido = menos fogo depois da conversão. O fogo é menor depois da conversão em ${dG.pasture.n_fall} dos 31 anos de conversão na pastagem e em ${dG.agriculture.n_fall} dos 31 na agricultura.`) } },
-        render: () => byYear(dG),
+        render: () => ({ ...byYear(dG), sig: true }),
     });
 }
-// * = significant: Holm-corrected p < 0.05 of the test tables (analysis/n6_tests.py; Figure 6: 0 all native vegetation, 1 by type)
-const star = (on) => (on ? '*' : '');
+// ● significant, ○ not significant: Holm-corrected p < 0.05 of the test tables (analysis/n6_tests.py; Figure 6: 0 all native vegetation, 1 by type)
+const star = (on) => (on ? ' ●' : ' ○');
+// the two entries of the legend, the same in every figure with a test on the chart; own = position of a legend of their own
+const sigTraces = (own) => [['Significant', '#444'], ['Not significant (n.s.)', '#fff']].map(([name, color]) => ({ type: 'scatter', mode: 'markers', x: [null], y: [null], name, legendrank: 2000, hoverinfo: 'skip', marker: { size: 12, color, line: { color: '#444', width: 2 } }, ...(own ? { legend: 'legend3' } : {}) }));
 const sigAfter = (i, type) => star(type === 'All' ? TESTS.fig6[0].significant[i] : TESTS.fig6[1].significant[i * 4 + TYPES.indexOf(type)]);
 const starNote = () => X(' *: p < 0.05, corrected for multiple tests (Holm).', ' *: p < 0,05, corrigido para vários testes (Holm).');
 
@@ -933,7 +937,9 @@ const byYear = (dG) => directPanels(null, (t, L, tg, i, xa, ya) => {
     t.push({ ...base, mode: 'lines', showlegend: false, hoverinfo: 'skip', line: { color: '#b9bfbb', width: 2 }, x: yrs.flatMap((y) => [y, y, null]), y: yrs.flatMap((_, k) => [d.by_pre[k], d.by_post[k], null]) });
     for (const [name, y, color, show] of [['5 years before', d.by_pre, C.native, !i], [`5 years after (${tg})`, d.by_post, C[tg], true]])
         t.push({ ...base, mode: 'markers', name, showlegend: show, marker: { color, size: 9 }, x: yrs, y, customdata: yrs.map((_, k) => sg(100 * (d.by_post[k] / d.by_pre[k] - 1))), hovertemplate: `${X('Converted in', 'Convertido em')} %{x}<br>${name.replace(/ \(.*/, '')}: <b>%{y:.1f}%/yr</b><br>after vs before: %{customdata}%<extra></extra>` });
-    return Math.max(...d.by_pre) * 0.92;
+    const q = TESTS.fig6s[0]; // Sen's slope of the change across conversion years, with its test
+    L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, font: { size: 12.5, color: '#2f3437' }, text: `Trend of the change: <b>${q.rows[i][3].split(' ')[0]} p.p. per year${star(q.significant[i])}</b>` });
+    return Math.max(...d.by_pre) * 1.03;
 }, { ticks: 'outside', tickangle: 0, range: [1988.8, 2021.2], tickvals: [1990, 1995, 2000, 2005, 2010, 2015, 2020] }, 'Conversion year');
 const directTypes = (dB, rows = ['All', ...TYPES]) => directPanels(dB, (t, L, tg, i, xa, ya) => {
     const D = rows.map((c) => dB[tg][c]), top = Math.max(...D.flatMap((d) => [d.pre.hi, d.post.hi]));
@@ -997,7 +1003,7 @@ function figure9(d) {
         render(s) {
             const barRow = [s.view === 'bars', s.view === 'bars'];
             const cols = [[0, 0.455], [0.545, 1]], rows = [[0.58, 0.93], [0, 0.35]];
-            const t = [], L = { height: 860, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 40, b: 100 }, annotations: [], shapes: [], showlegend: true };
+            const t = [], L = { height: 860, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 40, b: 125 }, annotations: [], shapes: [], showlegend: true };
             const text = (x, y, txt, size, extra = {}) => L.annotations.push({ xref: 'paper', yref: 'paper', x, y, text: txt, showarrow: false, yanchor: 'bottom', font: { size, color: '#000' }, ...extra });
             const all = barRow.map((bar) => TARGETS.map((tg) => stats(tg, !bar))); // row x target
             const span = (r, keys) => { // one y range per row, as in the article
@@ -1006,6 +1012,8 @@ function figure9(d) {
             };
             const range = [span(0, ['pre', 'post']), span(1, ['delta'])];
             range[0][1] += 7; // room for the legend above the peak
+            const tested = barRow[1], roof = range[1][1]; // the test uses the months without smoothing, so only the bars show it
+            if (tested) range[1][1] += (range[1][1] - range[1][0]) * 0.12;
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
                 const k = r * 2 + c + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, lg = 'legend' + (c ? 2 : ''), Q = all[r][c];
                 const unit = r ? ' p.p.' : '%', hf = r ? '+.1f' : '.1f';
@@ -1018,6 +1026,7 @@ function figure9(d) {
                 if (r) {
                     L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: barRow[1] ? 0.4 : 1, x1: barRow[1] ? 12.6 : 12, y0: 0, y1: 0, line: { color: '#333', width: 1 }, layer: barRow[1] ? 'above' : 'below' });
                     add(Q.delta, C[tg], X('Post minus pre', 'Depois menos antes'), false);
+                    if (tested) t.push({ type: 'scatter', mode: 'markers', x: idx, y: idx.map(() => roof + (range[1][1] - roof) * 0.45), xaxis: xa, yaxis: ya, showlegend: false, hoverinfo: 'skip', marker: { size: 9, color: idx.map((_, i) => (TESTS.fig9[1].significant[c * 12 + i] ? '#444' : '#fff')), line: { color: '#444', width: 1.6 } } });
                     if (barRow[1]) Q.delta.c.forEach((v, i) => { if (Math.abs(v) >= 2) // value of the months that changed most
                         L.annotations.push({ xref: xa, yref: ya, x: i + 1, y: v > 0 ? Q.delta.hi[i] : Q.delta.lo[i], yanchor: v > 0 ? 'bottom' : 'top', showarrow: false, font: { size: 10.5, color: '#2f3437' }, text: `<b>${sg(v)}</b>` }); });
                 } else {
@@ -1033,7 +1042,7 @@ function figure9(d) {
             }));
             text(0.5, 0.985, `<b>${X('Normalized seasonality within converted pixels', 'Sazonalidade normalizada nos pixels convertidos')}</b>`, 15, { xanchor: 'center' });
             text(0.5, 0.41, `<b>${X('Change in normalized seasonality within converted pixels', 'Mudança na sazonalidade normalizada nos pixels convertidos')}</b>`, 15, { xanchor: 'center' });
-            return { traces: t, lay: layout(L) };
+            return { traces: t, lay: layout(L), sig: tested ? { y: -0.13 } : false };
         },
     });
 }
@@ -1113,8 +1122,8 @@ function keyMessages(d7, dB, dG) {
     const grid = el('div', { class: 'story-grid', style: 'margin-top:1.1rem;grid-template-columns:minmax(0,1fr)' });
     const swatch = (tg) => `<span style="display:inline-block;width:.75em;height:.75em;border-radius:2px;background:${C[tg]};margin:0 .3em 0 .6em"></span>`;
     const note = el('p', { class: 'source', style: 'margin-top:.7rem' });
-    note.innerHTML = X(`${swatch('native')}five years before ${swatch('pasture')}after, pasture ${swatch('agriculture')}after, agriculture. *: significant change (p < 0.05, Holm). Brackets in the text: 95% confidence interval. Areas converted in 1990–2020.`,
-        `${swatch('native')}cinco anos antes ${swatch('pasture')}depois, pastagem ${swatch('agriculture')}depois, agricultura. *: mudança significativa (p < 0,05, Holm). Entre colchetes, no texto: intervalo de confiança de 95%. Áreas convertidas em 1990–2020.`);
+    note.innerHTML = X(`${swatch('native')}five years before ${swatch('pasture')}after, pasture ${swatch('agriculture')}after, agriculture. ● significant ○ not significant (p < 0.05, Holm). Brackets in the text: 95% confidence interval. Areas converted in 1990–2020.`,
+        `${swatch('native')}cinco anos antes ${swatch('pasture')}depois, pastagem ${swatch('agriculture')}depois, agricultura. ● significativo ○ não significativo (p < 0,05, Holm). Entre colchetes, no texto: intervalo de confiança de 95%. Áreas convertidas em 1990–2020.`);
     const sup = el('p', {}); sup.innerHTML = support;
     sec.append(list, grid, note, sup);
     (document.getElementById('cards-keymsg') || document.getElementById('cards')).append(sec);

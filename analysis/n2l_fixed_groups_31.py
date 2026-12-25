@@ -69,7 +69,9 @@ for j, (target, color) in enumerate(TARGETS):
         for x0, x1, v in [(-5.45, -.55, r['pre']), (.55, 5.45, r['post'])]:
             ax.plot([x0, x1], [v, v], color='black', lw=1.8)
             ax.text(x1 + .12, v, f'{v:.1f}%', ha='left', va='bottom' if x1 < 0 else 'center', fontsize=11.5, weight='semibold')
-        ax.text(3, r['hi'][T > 1].max() + top * .06, f"{num(r['change'][0])}%*", ha='center', va='bottom', fontsize=20, weight='semibold')
+        y = r['hi'][T > 1].max() + top * .06
+        ax.text(2.8, y, f"{num(r['change'][0])}%", ha='center', va='bottom', fontsize=20, weight='semibold')
+        ax.plot(4.75, y + top * .045, 'o', ms=9, mew=1.8, mec='#444', mfc='white' if ns(r['change']) else '#444')  # filled = significant
         ax.set(xticks=T, xlim=(-5.7, 6.7), ylim=(0, top * 1.08), xlabel='Years relative to conversion (t = 0)')
         ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='semibold')
 for ax in axes.flat:
@@ -77,8 +79,9 @@ for ax in axes.flat:
     ax.xaxis.label.set_size(10.5)
 axes[0].set_ylabel('Burned (% of converted area per year)', fontsize=10.5)
 fig.legend(handles=[Patch(color=C_NAT, label='5 years before'), Patch(color='#c9cdca', label='Conversion year')]
-           + [Patch(color=c, label=f'5 years after ({t.lower()})') for t, c in TARGETS] + [Line2D([], [], color='black', lw=1.8, label='Mean of the 5 years')], loc='lower center', ncol=5, fontsize=10)
-fig.tight_layout(rect=[0, .07, 1, 1])
+           + [Patch(color=c, label=f'5 years after ({t.lower()})') for t, c in TARGETS] + [Line2D([], [], color='black', lw=1.8, label='Mean of the 5 years')]
+           + [Line2D([], [], ls='', marker='o', ms=8, mew=1.6, mec='#444', mfc=f, label=l) for f, l in [('#444', 'Significant'), ('white', 'Not significant (n.s.)')]], loc='lower center', ncol=4, fontsize=10)
+fig.tight_layout(rect=[0, .11, 1, 1])
 save_figure(fig, 'fS-fixed-groups-31', bbox_inches='tight', facecolor='white')
 save_json({**out, 'table': table}, 'fixed-groups-31')
 save_table(pd.DataFrame(table).rename(columns={'pre': '5 years before (% of area per year)', 'post': '5 years after (% of area per year)', 'rise': 'Last 3 years before vs t = -5 and -4 [95% CI] (%)',
