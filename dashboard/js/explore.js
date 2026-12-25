@@ -697,7 +697,7 @@ function figure4(dE) {
                     const [e, ...ci] = row[1].split(' ');
                     L[i ? 'yaxis2' : 'yaxis'].range = [0, m * 1.75];
                     L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.4 ${y - m * 0.03} L -5.4 ${y} L -0.6 ${y} L -0.6 ${y - m * 0.03}`, line: { color: '#000', width: 1.4 } });
-                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', xanchor: 'right', xshift: near ? 30 : 4, align: 'right', showarrow: false, font: { size: 12, color: '#000' },
+                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', xanchor: 'right', xshift: near ? 30 : 4, align: 'right', bgcolor: '#f3f5f3', borderpad: 1, showarrow: false, font: { size: 12, color: '#000' },
                         text: dec(`<b>${e} p.p. ${X('per year', 'por ano')}${star(q.significant[i])}</b><br><span style="font-size:11px">${ci.join(' ')}<br>p ${p.startsWith('<') ? p : '= ' + p}</span>`) });
                 });
             }
