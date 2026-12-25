@@ -100,7 +100,7 @@ function draw(div, traces, lay, name) {
     Plotly.react(div, traces, lay, {
         responsive: true, displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d'],
-        toImageButtonOptions: { format: 'png', scale: 4, filename: name },
+        toImageButtonOptions: { format: 'png', scale: 5, filename: name },
     });
 }
 // line with a shaded band (two traces)
@@ -278,7 +278,7 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
         copy.textContent = X('Copied', 'Copiada');
         setTimeout(() => { copy.textContent = X('Copy caption', 'Copiar legenda'); }, 1500);
     });
-    dl.addEventListener('click', () => (imageOf() ? window.open(imageOf(), '_blank') : Plotly.downloadImage(plot, { format: 'png', scale: 4, filename: `${id}-${state.view}`,
+    dl.addEventListener('click', () => (imageOf() ? el('a', { href: imageOf().replace(/\.png$/, '-800dpi.png'), download: '' }).click() : Plotly.downloadImage(plot, { format: 'png', scale: 5, filename: `${id}-${state.view}`,
         width: Math.max(plot.clientWidth, 900), height: plot.clientHeight })));
     update();
 }
