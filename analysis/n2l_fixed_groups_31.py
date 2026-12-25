@@ -51,7 +51,7 @@ def analyse(b, a):
 
 
 fig, axes = plt.subplots(3, 2, figsize=(11, 13))
-table, out = [], {'groups': [1990, 2020], 'n': 31}
+table, out = [], {'groups': [1990, 2020], 'n': 31, 'years': YEARS_C}
 for j, (target, color) in enumerate(TARGETS):
     B, A = load_annual(target)
     parts = {'All native vegetation': (B.sum(0), A.sum(0)), **{LBL[o]: (B[i], A[i]) for i, o in enumerate(ORIGINS)}}
@@ -59,7 +59,8 @@ for j, (target, color) in enumerate(TARGETS):
     for k, r in R.items():
         table.append({'Native vegetation type': k, 'Converted to': target, 'pre': f"{r['pre']:.1f}", 'post': f"{r['post']:.1f}",
                       **{q: f"{num(r[q][0])} [{num(r[q][1])}, {num(r[q][2])}]{ns(r[q])}" for q in ('rise', 'change')}, 'n_rise': r['n_rise'], 'n_fall': r['n_fall']})
-    out[target.lower()] = {'share': float(100 * A[:, KEEP].sum() / A.sum())}
+    q = R['All native vegetation']
+    out[target.lower()] = {'share': float(100 * A[:, KEEP].sum() / A.sum()), 'by_pre': q['by_pre'], 'by_post': q['by_post'], 'n_fall': q['n_fall']}
     for i, name in enumerate(['All native vegetation', 'Forest']):
         r, ax = R[name], axes[i, j]
         ax.bar(T, r['rate'], .82, color=[C_NAT if t < 0 else '#c9cdca' if t == 0 else color for t in T])

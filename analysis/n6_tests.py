@@ -102,7 +102,8 @@ WHAT = [('conv', L('Converted area (% of the mean)', 'Área convertida (% da mé
 
 
 def series(t, name):
-    g = lambda m: np.array(F3[m][t.lower()] if name == 'All' else F3[m + '_by_origin'][t.lower()][name], float)
+    one = lambda m, t: np.array(F3[m][t.lower()] if name == 'All' else F3[m + '_by_origin'][t.lower()][name], float)
+    g = lambda m: one(m, t) if t else sum(one(m, q) for q, _ in TARGETS)          # t = None: both destinations
     c, b = g('converted'), g('burned')
     return {'conv': 100 * c / c.mean(), 'burn': 100 * b / b.mean(), 'share': 100 * b / c}
 
@@ -116,6 +117,14 @@ for fig, names in [('fig3', ['All']), ('fig3s', NAMES[1:])]:
                 rows.append([DEST[t], *([TYPE[name]] if fig == 'fig3s' else []), lab, rng(e, lo, hi, 2)])
                 ps.append(p)
     add(fig, L('Trend from 1986 to 2025', 'Tendência de 1986 a 2025'), [H_DEST, *([H_TYPE] if fig == 'fig3s' else []), L('Series', 'Série'), SLOPE], rows, ps, MK)
+
+rows, ps = [], []
+for name in NAMES[1:]:                                                    # the series drawn in Figure S1
+    for key, lab in WHAT[::2]:
+        e, lo, hi, p = mann_kendall(series(None, name)[key])
+        rows.append([TYPE[name], lab, rng(e, lo, hi, 2)])
+        ps.append(p)
+add('fig3s', L('Trend from 1986 to 2025, both destinations together', 'Tendência de 1986 a 2025, os dois destinos juntos'), [H_TYPE, L('Series', 'Série'), SLOPE], rows, ps, MK)
 
 # ---------- Figures 4 and 5: is fire rising, and when is the peak ----------
 keep = (COHORTS >= MAIN[0]) & (COHORTS <= MAIN[1])
@@ -276,14 +285,32 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
-PATTERN = {'fig3': ['110110'], 'fig3s': ['1010010010101100'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '1011111001110110', '11', '11111111'],
+PATTERN = {'fig3': ['110110'], 'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '1011111001110110', '11', '11111111'],
            'fig6s': ['111110', '101010001111110011000000'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
+def stat(fig, table, row, en, pt):
+    """Slope, interval and corrected p of one row, as written in a paper."""
+    c = out[fig][table]['rows'][row]
+    e, ic = c[-3].split(' ', 1)
+    ph = c[-1] if c[-1].startswith('<') else '= ' + c[-1]
+    return (f'{e}{en} [{ic[1:-1]}], p {ph}', f'{e}{pt} [{ic[1:-1]}], p {ph}')
+
+
+YM, YP = ('% of the mean per year', '% da média por ano'), (' p.p. per year', ' p.p. por ano')
+f3 = [stat('fig3', 0, r, *(YP if r % 3 == 2 else YM)) for r in range(6)]
+fs = [stat('fig3s', 1, r, *(YP if r % 2 else YM)) for r in range(8)]
+CAPTION = 'Trends (1986–2025) were assessed with the Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998) and Sen’s slope; asterisks indicate p < 0.05 after Holm correction.'
+HOW = lambda more: L('Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998); Sen’s slope [95% CI]; p corrected with the Holm method.' + more[0],
+                     'Teste de Mann–Kendall corrigido para autocorrelação (Hamed e Rao 1998); inclinação de Sen [IC 95%]; p corrigido pelo método de Holm.' + more[1])
 SUMMARY = {
-    'fig3': [(1, L('Converted area and burned area both decreased from 1986 to 2025, in pasture and in agriculture.', 'A área convertida e a área queimada diminuíram de 1986 a 2025, na pastagem e na agricultura.')),
-             (0, L('The percentage that burns in the conversion year has no trend. Less area burns because less area is converted, not because a smaller part of it burns.', 'A porcentagem que queima no ano da conversão não tem tendência. Queima menos área porque se converte menos, e não porque uma parte menor queima.'))],
-    'fig3s': [(1, L('Converted area decreased in Forest and Savanna (both destinations) and in Grassland to agriculture.', 'A área convertida diminuiu na Floresta e na Savana (nos dois destinos) e no Campo para agricultura.')),
-              (1, L('The percentage that burns in the conversion year decreased only in Grassland.', 'A porcentagem que queima no ano da conversão diminuiu só no Campo.')),
-              (0, L('Forest, Savanna and Wetlands: no trend in the percentage burned. Wetlands: no trend in the converted area either.', 'Floresta, Savana e Áreas úmidas: sem tendência na porcentagem queimada. Áreas úmidas: também sem tendência na área convertida.'))],
+    'fig3': [(1, L(f'Converted area declined from 1986 to 2025 for pasture ({f3[0][0]}) and agriculture ({f3[3][0]}).', f'A área convertida diminuiu de 1986 a 2025 para pastagem ({f3[0][1]}) e para agricultura ({f3[3][1]}).')),
+             (1, L(f'Area burned in the conversion year also declined, for pasture ({f3[1][0]}) and agriculture ({f3[4][0]}).', f'A área queimada no ano da conversão também diminuiu, para pastagem ({f3[1][1]}) e para agricultura ({f3[4][1]}).')),
+             (0, L(f'The proportion of the converted area that burned in the conversion year had no significant trend, for pasture ({f3[2][0]}) or agriculture ({f3[5][0]}). The decline in burned area therefore followed the decline in conversion.', f'A proporção da área convertida que queimou no ano da conversão não teve tendência significativa, para pastagem ({f3[2][1]}) nem para agricultura ({f3[5][1]}). A queda da área queimada acompanhou, portanto, a queda da conversão.')),
+             (None, HOW((f' Sentence for the caption: “{CAPTION}”', f' Frase para a legenda: “{CAPTION}”')))],
+    'fig3s': [(1, L(f'Converted area declined in Forest ({fs[0][0]}), Savanna ({fs[2][0]}) and Wetlands ({fs[6][0]}).', f'A área convertida diminuiu na Floresta ({fs[0][1]}), na Savana ({fs[2][1]}) e nas Áreas úmidas ({fs[6][1]}).')),
+              (1, L(f'The proportion burned in the conversion year declined only in Grassland ({fs[5][0]}).', f'A proporção queimada no ano da conversão diminuiu só no Campo ({fs[5][1]}).')),
+              (0, L(f'No significant trend in the converted area of Grassland ({fs[4][0]}) or in the proportion burned in Forest, Savanna and Wetlands.', f'Sem tendência significativa na área convertida de Campo ({fs[4][1]}) nem na proporção queimada na Floresta, na Savana e nas Áreas úmidas.')),
+              (None, L('By destination, two results differ: converted area of Grassland declined for agriculture but not for pasture, and the decline in Wetlands is not significant in either destination alone. See “Summary and tables”.', 'Por destino, dois resultados mudam: a área convertida de Campo diminuiu para agricultura, mas não para pastagem, e a queda nas Áreas úmidas não é significativa em cada destino separado. Veja “Resumo e tabelas”.')),
+              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetland, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetland, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”')))],
     'fig4': [(1, L('Pasture: fire rises year by year in the 5 years before conversion, with the peak 1 year before.', 'Pastagem: o fogo sobe ano a ano nos 5 anos antes da conversão, com pico 1 ano antes.')),
              (0, L('Agriculture: the rise is not a steady line, because fire peaks 2 years before and drops 1 year before. The peak itself is stable: it falls in the same year in all the replicates.', 'Agricultura: a subida não é uma linha contínua, porque o fogo tem o pico 2 anos antes e cai 1 ano antes. O pico em si é estável: cai no mesmo ano em todas as réplicas.')),
              (None, L('This test does not remove differences between calendar years. The test that does is in Figure S3, and there the rise is significant in both.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na Figura S3, e nele o aumento é significativo nos dois destinos.'))],
