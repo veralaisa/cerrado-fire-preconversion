@@ -10,8 +10,8 @@ We track native vegetation converted to pasture or agriculture in the Brazilian 
 
 **Dashboard:** https://veralaisa.github.io/cerrado-fire-preconversion/
 - *Version 1 (old)*: the figures and tables of the first version of the manuscript, drawn by the analysis scripts.
-- *Results* (home page): the figures redrawn with every fire counted and a year-corrected baseline, plus complementary figures.
-- *Fixed groups*: robustness check for the supplement: Figure 6 repeated with the same conversion years (1995–2014) at every point.
+- *Results* (home page): the figures redrawn with every fire counted, comparing the five years before and after conversion, plus supplementary figures.
+- *Fixed groups*: the 31 conversion years (1990–2020) observed five years before and after conversion, and the test of how many years are needed to detect a change in fire.
 - *Methods*: Materials and methods text for the paper, with the updated workflow.
 
 ## Contents

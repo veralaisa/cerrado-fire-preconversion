@@ -4,8 +4,8 @@
   Figure S1      trend over the conversion years (Figure 3: Table 2, n1b_table2.py): Mann-Kendall with the Hamed-Rao
                  correction for autocorrelation, and Sen's slope
   Figures 4, 5   slope of the burned % from t = -5 to t = -1, and year of the peak
-  Figure 6       change from the year-corrected baseline (all and by native vegetation type), with a check on t = -10 to -6, and 5 years after x 5 years before
-  Figure S3      segmented regression close to conversion, with placebo
+  Figure 6       5 years after x 5 years before conversion, all and by native vegetation type
+  Figure S3      the same change within each conversion year: how many years, and trend
   Figure 7       change in the area by number of fires
   Figure 9       change in the mean date and in the concentration of the fire season,
                  and in the share of each month
@@ -24,7 +24,6 @@ import numpy as np
 import pandas as pd
 
 from common import DATA, MISSING_DATA, raw, save_json, save_table
-from n2i_did_baseline import did
 from n3c_frequency_share import CLASSES, by_class
 from trends import holm, mann_kendall
 from paper_common import COHORTS, LBL, MAIN, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, converted, load_annual, relative
@@ -119,43 +118,11 @@ for fig, names in [('fig4', ['All']), ('fig5', NAMES[1:])]:
     add(fig, L('Is fire rising in the 5 years before conversion?', 'O fogo sobe nos 5 anos antes da conversão?'),
         [H_DEST, *([H_TYPE] if fig == 'fig5' else []), L('Slope from t = −5 to −1, percentage points per year [95% CI]', 'Inclinação de t = −5 a −1, pontos percentuais por ano [IC 95%]'),
          L('Peak year, t = −10 to −1 (% of draws with the same peak)', 'Ano do pico, t = −10 a −1 (% das réplicas com o mesmo pico)')], rows, ps,
-        L('Conversions of 1995–2015, observed in all the years of the test. p is for the slope. The observed values are used, without a baseline, so differences between calendar years remain.',
-          'Conversões de 1995–2015, observadas em todos os anos do teste. O p é o da inclinação. São os valores observados, sem linha de base, então as diferenças entre anos do calendário permanecem.'))
+        L('Conversions of 1995–2015, observed in all the years of the test. p is for the slope. These are the observed values, so differences between calendar years remain.',
+          'Conversões de 1995–2015, observadas em todos os anos do teste. O p é o da inclinação. São os valores observados, então as diferenças entre anos do calendário permanecem.'))
 
-# ---------- Figure 6: change from the year-corrected baseline ----------
-WINS = [((-10, -6), L('10 to 6 years before (check)', '10 a 6 anos antes (verificação)')), ((-5, -1), L('5 years before', '5 anos antes')),
-        ((-3, -1), L('3 years before', '3 anos antes')), ((1, 5), L('5 years after', '5 anos depois'))]
+# ---------- Figure 6: 5 years after x 5 years before, conversions of 1990-2020 ----------
 H_CH = L('Change (%) [95% CI]', 'Mudança (%) [IC 95%]')
-S = {t: did(*ANNUAL[t], [w for w, _ in WINS]) for t, _ in TARGETS}
-
-
-def did_change(t, name, w):
-    s = S[t][w, :2]
-    s = s.sum(1) if name == 'All' else s[:, NAMES.index(name) - 1]
-    with np.errstate(divide='ignore', invalid='ignore'):
-        c = 100 * (s[0] / s[1] - 1)
-    return boot(c[0], c[1:])
-
-
-rows, ps = [], []
-for t, _ in TARGETS:
-    for w, (_, lab) in enumerate(WINS):
-        e, lo, hi, p = did_change(t, 'All', w)
-        rows.append([DEST[t], lab, rng(e, lo, hi, 1)])
-        ps.append(p)
-add('fig6', L('Is the change from the baseline different from zero?', 'A mudança em relação à linha de base é diferente de zero?'), [H_DEST, L('Period', 'Período'), H_CH], rows, ps,
-    L('Baseline: same areas, corrected for the calendar year. The first row of each destination is a check: 10 to 6 years before conversion the change should be close to zero. It is a weak check, because these years are also part of the baseline.',
-      'Linha de base: mesmas áreas, corrigidas pelo ano do calendário. A primeira linha de cada destino é uma verificação: de 10 a 6 anos antes da conversão, a mudança deve ficar perto de zero. É uma verificação fraca, porque esses anos também fazem parte da linha de base.'))
-rows, ps = [], []
-for w in (1, 3):
-    for t, _ in TARGETS:
-        for name in NAMES[1:]:
-            e, lo, hi, p = did_change(t, name, w)
-            rows.append([WINS[w][1], DEST[t], TYPE[name], rng(e, lo, hi)])
-            ps.append(p)
-add('fig6', L('Change from the baseline, by native vegetation type', 'Mudança em relação à linha de base, por fitofisionomia'), [L('Period', 'Período'), H_DEST, H_TYPE, H_CH], rows, ps,
-    L('Baseline: same areas, corrected for the calendar year.', 'Linha de base: mesmas áreas, corrigidas pelo ano do calendário.'))
-
 full = (COHORTS >= 1990) & (COHORTS <= 2020)
 FIDX = np.vstack([np.arange(full.sum()), boot_index(full.sum())])
 
@@ -174,26 +141,23 @@ for names in [['All'], NAMES[1:]]:
             e, lo, hi, p = after_before(t, name)
             rows.append([DEST[t], TYPE[name], rng(e, lo, hi)])
             ps.append(p)
-    add('fig6', L('5 years after compared with 5 years before, without baseline' + (', by native vegetation type' if len(names) > 1 else ''), '5 anos depois comparados com 5 anos antes, sem linha de base' + (', por fitofisionomia' if len(names) > 1 else '')), [H_DEST, H_TYPE, H_CH], rows, ps,
-        L('Conversions of 1990–2020, observed in all the years of both windows.', 'Conversões de 1990–2020, observadas em todos os anos das duas janelas.'))
+    add('fig6', L('5 years after compared with 5 years before' + (', by native vegetation type' if len(names) > 1 else ''), '5 anos depois comparados com 5 anos antes' + (', por fitofisionomia' if len(names) > 1 else '')), [H_DEST, H_TYPE, H_CH], rows, ps,
+        L('Conversions of 1990–2020, observed in all the years of both periods. Block bootstrap over conversion years.', 'Conversões de 1990–2020, observadas em todos os anos dos dois períodos. Bootstrap em blocos de anos de conversão.'))
 
-# ---------- Figure S3: segmented regression close to conversion (n2k) ----------
-with open(os.path.join(DATA, 'fig6-event-study.json'), encoding='utf-8') as f:
-    ES = json.load(f)
-PARTS = [('before', L('Yearly change before conversion', 'Mudança por ano antes da conversão')), ('jump', L('Change at conversion', 'Mudança na conversão')),
-         ('after', L('Yearly change after conversion', 'Mudança por ano depois da conversão'))]
-for typed, names in [(False, ['All']), (True, NAMES[1:])]:
-    rows, ps = [], []
-    for key, lab in PARTS:
-        for t, _ in TARGETS:
-            for name in names:
-                r, q = (x[key] for x in (ES[t.lower()][name], ES[t.lower()][name]['placebo']))
-                rows.append([lab, DEST[t], *([TYPE[name]] if typed else []), rng(q['change'], q['lo'], q['hi'], 1), rng(r['change'], r['lo'], r['hi'], 1)])
-                ps.append(r['p'])
-    add('fig6s', L('Segmented regression, 5 years before to 5 years after' + (', by native vegetation type' if typed else ''), 'Regressão segmentada, de 5 anos antes a 5 anos depois' + (', por fitofisionomia' if typed else '')),
-        [L('Part', 'Parte'), H_DEST, *([H_TYPE] if typed else []), L('Placebo (%) [95% CI]', 'Placebo (%) [IC 95%]'), H_CH], rows, ps,
-        L('Conversions of 1990–2012, compared with areas of the same type and destination converted 11 to 20 years later. Placebo: the same model with a false conversion 11 years earlier; it should be close to zero. The conversion year is left out.',
-          'Conversões de 1990–2012, comparadas com áreas da mesma fitofisionomia e do mesmo novo uso convertidas 11 a 20 anos depois. Placebo: o mesmo modelo com uma conversão falsa 11 anos antes; deve ficar perto de zero. O ano da conversão fica de fora.'))
+# ---------- Figure S3: the same comparison within each conversion year (n2l) ----------
+with open(os.path.join(DATA, 'fixed-groups-31.json'), encoding='utf-8') as f:
+    G31 = json.load(f)
+rows, ps, S3 = [], [], {}
+for t, _ in TARGETS:
+    g = G31[t.lower()]
+    c = 100 * (np.array(g['by_post']) / np.array(g['by_pre']) - 1)
+    e, lo, hi, p = mann_kendall(c)
+    S3[t] = (g['n_fall'], np.median(c), c.min(), c.max())
+    rows.append([DEST[t], f"{g['n_fall']}/31", f'{np.median(c):+.0f} [{c.min():+.0f}, {c.max():+.0f}]'.replace('-', '−'), rng(e, lo, hi, 2)])
+    ps.append(p)
+add('fig6s', L('Does the change after conversion occur in every conversion year, and does it become stronger over time?', 'A mudança depois da conversão ocorre em todos os anos de conversão, e fica mais forte com o tempo?'),
+    [H_DEST, L('Conversion years with less fire after', 'Anos de conversão com menos fogo depois'), L('Change (%), median [minimum, maximum]', 'Mudança (%), mediana [mínimo, máximo]'), L('Trend of the change, p.p. per conversion year [95% CI]', 'Tendência da mudança, p.p. por ano de conversão [IC 95%]')], rows, ps,
+    L('Conversions of 1990–2020. Trend: Sen’s slope and Mann–Kendall test corrected for autocorrelation; the p-values refer to the trend.', 'Conversões de 1990–2020. Tendência: inclinação de Sen e teste de Mann–Kendall corrigido para autocorrelação; os valores de p são da tendência.'))
 
 # ---------- Figure 7: number of fires ----------
 AIDX = np.vstack([np.arange(len(COHORTS)), boot_index(len(COHORTS))])
@@ -258,8 +222,8 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
-PATTERN = {'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['01110111', '1011111001110110', '11', '11111111'],
-           'fig6s': ['111110', '101010001111110011000000'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
+PATTERN = {'fig3s': ['1010010010101100', '10100110'], 'fig4': ['10'], 'fig5': ['10101000'], 'fig6': ['11', '11111111'],
+           'fig6s': ['00'], 'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
     """Slope, interval and corrected p of one row, as written in a paper."""
     c = out[fig][table]['rows'][row]
@@ -281,27 +245,16 @@ SUMMARY = {
               (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands, whereas the proportion burned in the conversion year declined only in grassland (Figure S1).”')))],
     'fig4': [(1, L('Pasture: fire rises year by year in the 5 years before conversion, with the peak 1 year before.', 'Pastagem: o fogo sobe ano a ano nos 5 anos antes da conversão, com pico 1 ano antes.')),
              (0, L('Agriculture: the rise is not a steady line, because fire peaks 2 years before and drops 1 year before. The peak itself is stable: it falls in the same year in all the replicates.', 'Agricultura: a subida não é uma linha contínua, porque o fogo tem o pico 2 anos antes e cai 1 ano antes. O pico em si é estável: cai no mesmo ano em todas as réplicas.')),
-             (None, L('This test does not remove differences between calendar years. The test that does is in Figure S3, and there the rise is significant in both.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na Figura S3, e nele o aumento é significativo nos dois destinos.'))],
+             (None, L('This test does not remove differences between calendar years. The test that does is in the Fixed groups page (Figure S5), and there fire increases before conversion in both. Slopes and tests by vegetation type: Table S10.', 'Este teste não desconta as diferenças entre anos do calendário. O que desconta está na aba Grupos fixos (Figura S5), e nele o fogo aumenta antes da conversão nos dois destinos. Inclinações e testes por fitofisionomia: Tabela S10.'))],
     'fig5': [(1, L('Forest: fire rises before conversion to pasture and to agriculture.', 'Floresta: o fogo sobe antes da conversão para pastagem e para agricultura.')),
              (1, L('Grassland to pasture: the opposite, fire decreases before conversion.', 'Campo para pastagem: o contrário, o fogo diminui antes da conversão.')),
              (0, L('Savanna, Wetlands, and Grassland to agriculture: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana, Áreas úmidas e Campo para agricultura: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
-    'fig6': [(1, L('All native vegetation: in the 5 years before conversion, fire is above the baseline (+6% before pasture and +10% before agriculture).', 'Toda a vegetação nativa: nos 5 anos antes da conversão, o fogo fica acima da linha de base (+6% antes da pastagem e +10% antes da agricultura).')),
-             (1, L('After conversion, fire falls: 53% in pasture and 77% in agriculture, compared with the 5 years before.', 'Depois da conversão, o fogo cai: 53% na pastagem e 77% na agricultura, em comparação com os 5 anos antes.')),
-             (1, L('Forest burns more than the baseline in the 5 years before conversion: +54% before pasture and +201% before agriculture.', 'A Floresta queima mais que a linha de base nos 5 anos antes da conversão: +54% antes da pastagem e +201% antes da agricultura.')),
-             (1, L('Savanna to agriculture: 11% above the baseline in the 5 years before.', 'Savana para agricultura: 11% acima da linha de base nos 5 anos antes.')),
-             (1, L('Grassland (both destinations) and Wetlands to pasture: less fire than the baseline before conversion.', 'Campo (nos dois destinos) e Áreas úmidas para pastagem: menos fogo que a linha de base antes da conversão.')),
-             (0, L('Savanna to pasture and Wetlands to agriculture: no change before conversion.', 'Savana para pastagem e Áreas úmidas para agricultura: sem mudança antes da conversão.')),
-             (1, L('Every type burns less in the 5 years after than in the 5 years before.', 'Todas as fitofisionomias queimam menos nos 5 anos depois do que nos 5 anos antes.')),
-             (0, L('Wetlands to agriculture: the decrease from the baseline after conversion (−31%) is not significant after the correction for multiple tests.', 'Áreas úmidas para agricultura: a queda em relação à linha de base depois da conversão (−31%) não é significativa depois da correção para vários testes.')),
-             (0, L('Forest after conversion is not different from the baseline: fire returns to the level it had before the increase.', 'A Floresta, depois da conversão, não difere da linha de base: o fogo volta ao nível que tinha antes do aumento.'))],
-    'fig6s': [(1, L('Fire increases before conversion: about 5% per year in pasture and in agriculture. The result is the same in direction with the baseline (+6% and +10% in the 5 years before).', 'O fogo aumenta antes da conversão: cerca de 5% por ano na pastagem e na agricultura. Com a linha de base, o resultado vai na mesma direção (+6% e +10% nos 5 anos antes).')),
-              (1, L('Forest has the clearest increase before conversion: 33% per year before pasture and 82% per year before agriculture.', 'A Floresta tem o aumento mais claro antes da conversão: 33% por ano antes da pastagem e 82% por ano antes da agricultura.')),
-              (1, L('Grassland to pasture: the opposite, fire decreases 5% per year before conversion.', 'Campo para pastagem: o contrário, o fogo diminui 5% por ano antes da conversão.')),
-              (0, L('Savanna to agriculture: the yearly rise (+4%) is not significant after the correction for multiple tests, because fire has a peak 2 years before and not a continuous rise. Savanna to pasture and Wetlands: no trend before conversion.', 'Savana para agricultura: a subida por ano (+4%) não é significativa depois da correção para vários testes, porque o fogo tem um pico 2 anos antes, e não uma subida contínua. Savana para pastagem e Áreas úmidas: sem tendência antes da conversão.')),
-              (1, L('Fire drops at conversion: 53% in pasture and 83% in agriculture, compared with the previous trend.', 'O fogo cai na conversão: 53% na pastagem e 83% na agricultura, em relação à tendência anterior.')),
-              (1, L('In pasture, it keeps decreasing after conversion (8% per year).', 'Na pastagem, continua caindo depois da conversão (8% por ano).')),
-              (0, L('In agriculture, there is no trend after conversion: fire stays low.', 'Na agricultura, não há tendência depois da conversão: o fogo continua baixo.')),
-              (None, L('Placebo with a false conversion: no change, as expected. This supports the increase as linked to the real conversion.', 'Placebo com uma conversão falsa: sem mudança, como esperado. Isso apoia que o aumento está ligado à conversão real.'))],
+    'fig6': [(1, L('All native vegetation: burned area falls after conversion, by 53% in pasture and 77% in agriculture.', 'Toda a vegetação nativa: a área queimada cai depois da conversão, 53% na pastagem e 77% na agricultura.')),
+             (1, L('Every native vegetation type burns less in the 5 years after conversion than in the 5 years before, in both destinations.', 'Todas as fitofisionomias queimam menos nos 5 anos depois da conversão do que nos 5 anos antes, nos dois destinos.')),
+             (1, L('Pasture: the largest decreases are in Grassland (−64%) and Savanna (−59%), and the smallest is in Forest (−26%).', 'Pastagem: as maiores quedas são no Campo (−64%) e na Savana (−59%), e a menor é na Floresta (−26%).')),
+             (1, L('Agriculture: the largest decrease is in Savanna (−81%), and the smallest is in Wetlands (−29%).', 'Agricultura: a maior queda é na Savana (−81%), e a menor é nas Áreas úmidas (−29%).'))],
+    'fig6s': [(None, L('Fire is lower after conversion in all the 31 conversion years, in pasture and in agriculture. The decrease ranges from 31% to 73% in pasture and from 48% to 89% in agriculture.', 'O fogo é menor depois da conversão em todos os 31 anos de conversão, na pastagem e na agricultura. A queda varia de 31% a 73% na pastagem e de 48% a 89% na agricultura.')),
+              (0, L('The decrease does not become stronger or weaker with the year of conversion: no significant trend in either destination.', 'A queda não fica mais forte nem mais fraca com o ano da conversão: sem tendência significativa nos dois destinos.'))],
     'fig7': [(1, L('All the frequency classes decreased after conversion, in pasture and in agriculture: the areas burn less often.', 'Todas as classes de frequência diminuíram depois da conversão, na pastagem e na agricultura: as áreas queimam menos vezes.')),
              (1, L('The largest change is in agriculture: the area burned at least once in 5 years goes from 51.0% to 12.6%. In pasture, from 17.0% to 8.2%.', 'A maior mudança é na agricultura: a área queimada pelo menos uma vez em 5 anos passa de 51.0% para 12.6%. Na pastagem, de 17.0% para 8.2%.'))],
     'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
@@ -313,6 +266,10 @@ for fig, tabs in out.items():
     assert got == PATTERN[fig], f'{fig}: significance changed, review SUMMARY and PATTERN: {got}'
 save_json({**out, 'summary': {fig: [{'significant': m if m is None else bool(m), **t} for m, t in rows] for fig, rows in SUMMARY.items()}}, 'tests')
 en = lambda c: c['en'] if isinstance(c, dict) else c
+# Table S10: slopes before conversion, Figures 4 and 5
+S10 = [[r[0]['en'], v, *r[k:]] for q, k in [(out['fig4'][0], 1), (out['fig5'][0], 2)] for r in q['rows'] for v in ['All native vegetation' if k == 1 else en(r[1])]]
+S10 = [r[:-1] + [r[-1] + ('*' if s else '')] for r, s in zip(S10, out['fig4'][0]['significant'] + out['fig5'][0]['significant'])]
+save_table(pd.DataFrame(S10, columns=['Converted to', 'Native vegetation', 'Slope from t = −5 to t = −1 (p.p. per year) [95% CI]', 'Year of the peak (% of bootstrap samples)', 'p', 'p (Holm)']), 'tableS10-slope-before-conversion')
 for fig, tabs in out.items():
     for k, q in enumerate(tabs):
         df = pd.DataFrame([[en(c) for c in r] for r in q['rows']], columns=[en(h) for h in q['head']])

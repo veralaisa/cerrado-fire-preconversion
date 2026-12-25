@@ -50,7 +50,7 @@ def analyse(b, a):
             'by_pre': m(PRE), 'by_post': m(POST)}
 
 
-fig, axes = plt.subplots(3, 2, figsize=(11, 13))
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.9))
 table, out = [], {'groups': [1990, 2020], 'n': 31, 'years': YEARS_C}
 for j, (target, color) in enumerate(TARGETS):
     B, A = load_annual(target)
@@ -61,8 +61,8 @@ for j, (target, color) in enumerate(TARGETS):
                       **{q: f"{num(r[q][0])} [{num(r[q][1])}, {num(r[q][2])}]{ns(r[q])}" for q in ('rise', 'change')}, 'n_rise': r['n_rise'], 'n_fall': r['n_fall']})
     q = R['All native vegetation']
     out[target.lower()] = {'share': float(100 * A[:, KEEP].sum() / A.sum()), 'by_pre': q['by_pre'], 'by_post': q['by_post'], 'n_fall': q['n_fall']}
-    for i, name in enumerate(['All native vegetation', 'Forest']):
-        r, ax = R[name], axes[i, j]
+    for name, ax in [('All native vegetation', axes[j])]:
+        r = R[name]
         ax.bar(T, r['rate'], .82, color=[C_NAT if t < 0 else '#c9cdca' if t == 0 else color for t in T])
         ax.errorbar(T, r['rate'], [r['rate'] - r['lo'], r['hi'] - r['rate']], fmt='none', color='#444', lw=.9, capsize=2)
         top = r['hi'].max()
@@ -71,23 +71,15 @@ for j, (target, color) in enumerate(TARGETS):
             ax.text((x0 + x1) / 2, top * 1.2, f'mean {v:.1f}% per year', ha='center', va='center', fontsize=10, weight='bold')
         ax.text(3, r['hi'][T > 0].max() + top * .1, f"{num(r['change'][0])}% [{num(r['change'][1])}, {num(r['change'][2])}]", ha='center', va='center', fontsize=10.5)
         ax.set(xticks=T, ylim=(0, top * 1.3), xlabel='Years relative to conversion (t = 0)')
-        ax.set_title(f"({'ABCD'[2 * i + j]}) {name} to {target.lower()}", fontsize=11.5, weight='bold')
-    r = R['All native vegetation']
-    ax = axes[2, j]
-    ax.vlines(YEARS_C, r['by_post'], r['by_pre'], color='#b9bfbb', lw=1.6, zorder=1)
-    ax.plot(YEARS_C, r['by_pre'], 'o', color=C_NAT, ms=6)
-    ax.plot(YEARS_C, r['by_post'], 'o', color=color, ms=6)
-    ax.set(ylim=(0, r['by_pre'].max() * 1.12), xlabel='Conversion year', xticks=range(1990, 2021, 5))
-    ax.set_title(f"({'EF'[j]}) All native vegetation to {target.lower()}, by conversion year", fontsize=11.5, weight='bold')
+        ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='bold')
 for ax in axes.flat:
     ax.grid(axis='y', color='#eee', lw=.7)
     ax.tick_params(labelsize=10)
     ax.xaxis.label.set_size(10.5)
-for i in range(3):
-    axes[i, 0].set_ylabel('Burned (% of converted area per year)', fontsize=10.5)
+axes[0].set_ylabel('Burned (% of converted area per year)', fontsize=10.5)
 fig.legend(handles=[Patch(color=C_NAT, label='5 years before'), Patch(color='#c9cdca', label='Conversion year')]
            + [Patch(color=c, label=f'5 years after ({t.lower()})') for t, c in TARGETS] + [Line2D([], [], color='black', lw=1.8, label='Mean of the 5 years')], loc='lower center', ncol=5, fontsize=10)
-fig.tight_layout(rect=[0, .03, 1, 1], h_pad=2)
+fig.tight_layout(rect=[0, .07, 1, 1])
 save_figure(fig, 'fS-fixed-groups-31', bbox_inches='tight', facecolor='white')
 save_json({**out, 'table': table}, 'fixed-groups-31')
 save_table(pd.DataFrame(table).rename(columns={'pre': '5 years before (% of area per year)', 'post': '5 years after (% of area per year)', 'rise': 'Last 3 years before vs t = -5 and -4 [95% CI] (%)',
