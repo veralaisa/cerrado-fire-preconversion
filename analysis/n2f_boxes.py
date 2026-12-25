@@ -26,12 +26,12 @@ if annual_missing():
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
-def panel(ax, b, a, color, min_n, keep=None):
+def panel(ax, b, a, color, min_n, keep=None, span=99):
     keep = np.ones(len(COHORTS), bool) if keep is None else keep
     H, a = relative(b)[keep], a[keep]
     F = H.div(a, axis=0) * 100
     n = F.notna().sum()
-    t = np.array([c for c in F.columns if n[c] >= min_n])
+    t = np.array([c for c in F.columns if n[c] >= min_n and abs(c) <= span])
     for x in t:
         c = C_NAT if x < 0 else color
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
@@ -52,22 +52,23 @@ def title(ax, letter, text):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
 
 
-fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
-for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
-    B, A = load_annual(target)
-    panel(ax, B.sum(0), A.sum(0), color, 1)
-    ax.axvline(-5, color='black', lw=.7, ls=':')
-    title(ax, letter, f'Native vegetation to {target.lower()}')
-    ax.set_xticks([-40, -30, -20, -10, 0, 10, 20, 30, 40])
-    ax.set_ylim(0)
-axes[0].set_ylabel('Burned area\n(% of converted area per year)')
-fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
-fig.tight_layout()
-save_figure(fig, 'fE4-boxes', bbox_inches='tight', facecolor='white')
-top = max(ax.get_ylim()[1] for ax in axes)
-for ax in axes:
-    ax.set_ylim(0, top)
-save_figure(fig, 'fE4-boxes-same-scale', bbox_inches='tight', facecolor='white')
+for span, name, ticks in [(99, 'fE4-boxes', range(-40, 41, 10)), (15, 'fE4-boxes-15', range(-15, 16, 5))]:      # every year | 15 before to 15 after
+    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
+    for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
+        B, A = load_annual(target)
+        panel(ax, B.sum(0), A.sum(0), color, 1, span=span)
+        ax.axvline(-5, color='black', lw=.7, ls=':')
+        title(ax, letter, f'Native vegetation to {target.lower()}')
+        ax.set_xticks(list(ticks))
+        ax.set_ylim(0)
+    axes[0].set_ylabel('Burned area\n(% of converted area per year)')
+    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+    fig.tight_layout()
+    save_figure(fig, name, bbox_inches='tight', facecolor='white')
+    top = max(ax.get_ylim()[1] for ax in axes)
+    for ax in axes:
+        ax.set_ylim(0, top)
+    save_figure(fig, name + '-same-scale', bbox_inches='tight', facecolor='white')
 
 fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)
 for i, (target, color) in enumerate(TARGETS):

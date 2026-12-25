@@ -191,15 +191,17 @@ const sg = (v) => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−'
 // proposal: the options chosen for the final figure; the card opens with them and its chart type is marked
 // Statistical tests of each figure (analysis/n6_tests.py), shown below the chart when selected
 let TESTS = {};
+// Portuguese decimals, except inside “…” (sentences in English for the paper)
+const decimals = (v) => (LANG === 'pt' ? v.split(/(“[^”]*”)/).map((p) => (p[0] === '“' ? p : p.replace(/(\d)\.(\d)/g, '$1,$2'))).join('') : v);
 function testSummary(rows) {
-    const say = (c) => { const v = X(c.en, c.pt); return LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v; };
+    const say = (c) => decimals(X(c.en, c.pt));
     const tag = (m) => (m === null ? ['note', X('Note', 'Nota')] : m ? ['yes', X('Significant', 'Significativo')] : ['no', X('Not significant', 'Não significativo')]);
     return `<div class="test-summary"><h4>${X('What is significant?', 'O que é significativo?')}</h4><ul>`
         + rows.map((r) => { const [c, w] = tag(r.significant); return `<li><span class="${c}">${w}</span><span>${say(r)}</span></li>`; }).join('')
         + `</ul><p>${X('Significant: a change this large would be unlikely by chance (corrected p below 0.05). Not significant: the data do not allow us to say that there was a change; it does not prove that there was none.', 'Significativo: uma mudança desse tamanho seria improvável por acaso (p corrigido menor que 0,05). Não significativo: os dados não permitem afirmar que houve mudança; isso não prova que não houve.')}</p></div>`;
 }
 function testTables(tabs) {
-    const say = (c) => { const v = typeof c === 'object' ? X(c.en, c.pt) : c; return LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v; };
+    const say = (c) => { return decimals(typeof c === 'object' ? X(c.en, c.pt) : c); };
     return tabs.map((q) => `<h4>${say(q.title)}</h4><div class="table-wrap"><table><thead><tr>${q.head.map((h) => `<th>${say(h)}</th>`).join('')}</tr></thead><tbody>`
         + q.rows.map((r, i) => `<tr${q.significant[i] ? ' class="sig"' : ''}>${r.map((c) => `<td>${say(c)}</td>`).join('')}</tr>`).join('')
         + `</tbody></table></div>${q.note.en ? `<p>${say(q.note)}</p>` : ''}`).join('')
@@ -317,7 +319,7 @@ function figure3(d) {
             if (lines.length) r.lay.annotations.push({ xref: (i ? 'x2' : 'x') + ' domain', yref: (i ? 'y2' : 'y') + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false,
                 bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `<b>Sen’s slope per year${share ? '<br>(% burned in each group)' : ''}</b><br>${lines.join('<br>')}` });
             const ya = r.lay[i ? 'yaxis2' : 'yaxis'], top = Math.max(...x.map((_, k) => sum(r.traces.filter((t) => t.yaxis === (i ? 'y2' : 'y')).map((t) => t.y[k] || 0))));
-            r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (share ? 1.35 : 1.08)] }) };
+            r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
         return r;
     }
@@ -620,7 +622,7 @@ function baselineBars(dS, did) {
 function figure4(dE) {
     const source = trajectorySources(dE);
     const edgeNote = (s) => (s.span === '40' ? X(' Lighter bars: relative years observed for fewer than 10 conversion years.', ' Barras mais claras: anos relativos observados em menos de 10 anos de conversão.') : '');
-    const fitNote = (s) => (s.fit === 'yes' ? X(' Bracket: linear slope of the percentage of the converted area burned per year from t = −5 to t = −1, in percentage points (p.p.) per year, with 95% confidence interval (block bootstrap over conversion years). The test uses the conversions of 1995–2015, whatever the unit of the bars. *: p < 0.05 (Holm).', ' Colchete: inclinação linear da porcentagem da área convertida queimada por ano, de t = −5 a t = −1, em pontos percentuais (p.p.) por ano, com intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). O teste usa as conversões de 1995–2015, qualquer que seja a unidade das barras. *: p < 0,05 (Holm).') : '');
+    const fitNote = (s) => (s.fit === 'yes' ? X(' Bracket: linear slope of the percentage of the converted area burned per year from t = −5 to t = −1, in percentage points (p.p.) per year, with 95% confidence interval in brackets (block bootstrap over conversion years). The test uses the conversions of 1995–2015, whatever the unit of the bars. *: p < 0.05 (Holm).', ' Colchete: inclinação linear da porcentagem da área convertida queimada por ano, de t = −5 a t = −1, em pontos percentuais (p.p.) por ano, com intervalo de confiança de 95% entre colchetes (bootstrap em blocos de anos de conversão). O teste usa as conversões de 1995–2015, qualquer que seja a unidade das barras. *: p < 0,05 (Holm).') : '');
     // The ends of the record rest on very few conversion years (checked against data/v3)
     const edgeRead = (s) => (s.span === '40' ? X(' The ends of the record are not a trend: t = −40 comes only from the areas converted in 2025 and t = +39 only from those converted in 1986. In pasture, the high bars from t = −40 to −37 come from the conversions of 2022–2025 observed in 1985–1988, years with much fire in the areas of all conversion years; the rise at t = +38 and +39 appears only in hectares, because the areas converted in 1986 and 1987 are the largest.', ' As pontas da série não são uma tendência: t = −40 vem só das áreas convertidas em 2025, e t = +39 só das convertidas em 1986. Na pastagem, as barras altas de t = −40 a −37 vêm das conversões de 2022–2025 observadas em 1985–1988, anos com muito fogo nas áreas de todos os anos de conversão; a subida em t = +38 e +39 só aparece em hectares, porque as áreas convertidas em 1986 e 1987 são as maiores.') : '');
     const views = {
@@ -633,9 +635,12 @@ function figure4(dE) {
     };
     card({
         id: 'fig4s', title: X('Figure S2. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S2. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
-        views: { boxes: { image: (s) => `figures/fE4-boxes${s.yscale === 'same' ? '-same-scale' : ''}.png`, label: '',
-            desc: X('Distribution, among conversion years, of the percentage of the converted area that burned in each year relative to conversion (t), for conversion to (a) pasture and (b) agriculture. Each observation is one conversion year. Boxes: median and interquartile range (IQR); whiskers: values within 1.5 × IQR; dots: values beyond this limit. Solid line: aggregate percentage (total burned area divided by total converted area of all conversion years observed at t). Dashed line: conversion (t = 0); dotted line: t = −5. The farther from t = 0, the fewer conversion years are observed.',
-                'Distribuição, entre os anos de conversão, da porcentagem da área convertida que queimou em cada ano relativo à conversão (t), para conversão em (a) pastagem e (b) agricultura. Cada observação é um ano de conversão. Caixas: mediana e intervalo interquartil (IIQ); hastes: valores até 1,5 × IIQ; pontos: valores além desse limite. Linha contínua: porcentagem agregada (soma da área queimada dividida pela soma da área convertida de todos os anos de conversão observados em t). Linha tracejada: conversão (t = 0); pontilhada: t = −5. Quanto mais longe de t = 0, menos anos de conversão são observados.') } },
+        views: Object.fromEntries([['boxes', '', X('All years relative to conversion', 'Todos os anos relativos à conversão')], ['boxes15', '-15', X('15 years before to 15 years after', 'De 15 anos antes a 15 anos depois')]].map(([k, file, label]) => [k, {
+            image: (s) => `figures/fE4-boxes${file}${s.yscale === 'same' ? '-same-scale' : ''}.png`, label,
+            desc: X('Variability among conversion years in the percentage of the converted area that burned in each year relative to conversion (t), for native vegetation converted to (a) pasture and (b) agriculture in the Cerrado. For the areas converted in each year from 1986 to 2025, the area burned in each calendar year from 1985 to 2025 was divided by the total converted area, and calendar years were expressed relative to the conversion year. Each box summarizes the conversion years observed at t, and each conversion year contributes one value, regardless of its area. Boxes show the median and interquartile range (IQR); whiskers extend to the most extreme values within 1.5 × IQR; dots are values beyond the whiskers. The solid line is the area-weighted percentage (total burned area divided by total converted area of the conversion years observed at t). Green: before conversion; yellow and purple: conversion year and years after conversion. Dashed line: conversion (t = 0); dotted line: t = −5.',
+                'Variabilidade, entre os anos de conversão, da porcentagem da área convertida que queimou em cada ano relativo à conversão (t), para vegetação nativa convertida em (a) pastagem e (b) agricultura no Cerrado. Para as áreas convertidas em cada ano de 1986 a 2025, a área queimada em cada ano do calendário de 1985 a 2025 foi dividida pela área convertida total, e os anos do calendário foram expressos em relação ao ano da conversão. Cada caixa resume os anos de conversão observados em t, e cada ano de conversão entra com um valor, qualquer que seja sua área. As caixas mostram a mediana e o intervalo interquartil (IIQ); as hastes vão até os valores mais extremos dentro de 1,5 × IIQ; os pontos são valores além das hastes. A linha contínua é a porcentagem ponderada pela área (soma da área queimada dividida pela soma da área convertida dos anos de conversão observados em t). Verde: antes da conversão; amarelo e roxo: ano da conversão e anos depois dela. Linha tracejada: conversão (t = 0); pontilhada: t = −5.')
+                + (file ? X(' Only relative years from t = −15 to t = +15 are shown, each observed for at least 25 of the 40 conversion years.', ' São mostrados só os anos relativos de t = −15 a t = +15, cada um observado em pelo menos 25 dos 40 anos de conversão.')
+                    : X(' The number of conversion years decreases with distance from conversion, from 40 at t = 0 to one at t = −40 (converted in 2025) and at t = +39 (converted in 1986).', ' O número de anos de conversão diminui com a distância da conversão, de 40 em t = 0 a um em t = −40 (convertidas em 2025) e em t = +39 (convertidas em 1986).')) }])),
         controls: [{ key: 'yscale', label: T('Y scale'), options: [['same', X('Same scale in (a) and (b)', 'Mesma escala em (a) e (b)')], ['own', X('Own scale in (a) and (b)', 'Escala própria em (a) e (b)')]] }],
         render() {},
     });
@@ -685,15 +690,15 @@ function figure4(dE) {
                       text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
             });
             if (s.fit === 'yes') {
-                const q = TESTS.fig4[0], dec = (v) => (LANG === 'pt' ? v.replace(/(\d)\.(\d)/g, '$1,$2') : v);
+                const q = TESTS.fig4[0], dec = decimals;
                 const top = TARGETS.map((_, i) => Math.max(...t.filter((tr) => tr.xaxis === (i ? 'x2' : 'x')).flatMap((tr) => tr.y.filter((v) => v != null))));
                 TARGETS.forEach((_, i) => {
                     const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', m = (s.yscale === 'same' ? Math.max(...top) : top[i]), row = q.rows[i], p = row[row.length - 1], y = m * 1.1;
                     const [e, ...ci] = row[1].split(' ');
-                    L[i ? 'yaxis2' : 'yaxis'].range = [0, m * 1.5];
+                    L[i ? 'yaxis2' : 'yaxis'].range = [0, m * 1.75];
                     L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.4 ${y - m * 0.03} L -5.4 ${y} L -0.6 ${y} L -0.6 ${y - m * 0.03}`, line: { color: '#000', width: 1.4 } });
-                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', xanchor: near ? 'center' : 'right', xshift: near ? -30 : 16, align: near ? 'center' : 'right', showarrow: false, font: { size: 12, color: '#000' },
-                        text: dec(`<b>${e} p.p. ${X('per year', 'por ano')}${star(q.significant[i])}</b><br><span style="font-size:11px">${X('95% CI', 'IC 95%')} ${ci.join(' ')}, p ${p.startsWith('<') ? p : '= ' + p}</span>`) });
+                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', xanchor: 'right', xshift: near ? 30 : 4, align: 'right', showarrow: false, font: { size: 12, color: '#000' },
+                        text: dec(`<b>${e} p.p. ${X('per year', 'por ano')}${star(q.significant[i])}</b><br><span style="font-size:11px">${ci.join(' ')}<br>p ${p.startsWith('<') ? p : '= ' + p}</span>`) });
                 });
             }
             if (view === 'bars') { L.bargap = 0.15; L.barmode = 'overlay'; }
@@ -1116,8 +1121,8 @@ function keyMessages(dS, d7, dB) {
     const charts = [
         { h: X('Fire peaks 1 to 2 years before conversion and falls after it', 'O fogo tem o pico 1 a 2 anos antes da conversão e cai depois'),
           key: X('Percentage of the converted area that burned in each year, as in Figure 6A, B. Horizontal axis: years from conversion (0 = conversion year).', 'Porcentagem da área convertida que queimou em cada ano, como na Figura 6A, B. Eixo horizontal: anos em relação à conversão (0 = ano da conversão).'),
-          t: TARGETS.map((tg, k) => barsOf({ x: ts, y: yr[k], marker: { color: C[tg] }, text: yr[k].map((v, n) => (ts[n] === top(tg).from || ts[n] === 5 ? `${fmt(v, 1)}%` : '')) })),
-          L: { margin: { l: 10, r: 10, t: 22, b: 28 }, yaxis: { visible: false, range: [0, Math.max(...yr.flat()) * 1.15] },
+          t: TARGETS.map((tg, k) => barsOf({ x: ts, y: yr[k], marker: { color: C[tg] } })),
+          L: { margin: { l: 40, r: 10, t: 12, b: 28 }, yaxis: { ticksuffix: '%', nticks: 5, rangemode: 'tozero', gridcolor: '#d5dad6', showline: false, ticks: '', zeroline: false, tickfont: { size: 12 } },
                xaxis: { tickvals: ts, ticktext: ts.map((t) => (t < 0 ? `−${-t}` : t > 0 ? `+${t}` : '<b>0</b>')), showgrid: false, showline: false, ticks: '', tickfont: { size: 12 } } } },
         { h: X('The increase is largest in Forest', 'O aumento é maior na Floresta'),
           key: X('Change (%) from the baseline in the 5 years before conversion, by native vegetation type, as in Figure 6C, D (*: p < 0.05, Holm).', 'Mudança (%) em relação à linha de base nos 5 anos antes da conversão, por fitofisionomia, como na Figura 6C, D (*: p < 0,05, Holm).'),
