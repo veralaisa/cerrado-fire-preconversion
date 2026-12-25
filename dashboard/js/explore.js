@@ -370,7 +370,7 @@ function figure3(d) {
         ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]].sort((a, b) => (b[0] === first) - (a[0] === first)) });
     const burnedNote = (s) => (s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
         : s.burned === 'same' ? X(' Both panels have the same scale.', ' Os dois painéis têm a mesma escala.') : X(' The two panels have different units.', ' Os dois painéis têm unidades diferentes.'));
-    const trendNote = X(' Slopes: change per year from 1986 to 2025 (Sen), in % of the mean of the series or in percentage points (p.p.) of the area burned in each group; *: p < 0.05, Mann–Kendall statistic with AR(1) sieve bootstrap, corrected for multiple tests (Holm).', ' Inclinações: mudança por ano de 1986 a 2025 (Sen), em % da média da série ou em pontos percentuais (p.p.) da área queimada em cada grupo; *: p < 0,05, estatística de Mann–Kendall com bootstrap AR(1), corrigido para vários testes (Holm).');
+    const trendNote = X(' Slopes: change per year from 1986 to 2025 (Sen), in % of the mean of the series or in percentage points (p.p.) of the area burned in each group; ● p < 0.05, ○ not significant, Mann–Kendall statistic with AR(1) sieve bootstrap, corrected for multiple tests (Holm).', ' Inclinações: mudança por ano de 1986 a 2025 (Sen), em % da média da série ou em pontos percentuais (p.p.) da área queimada em cada grupo; ● p < 0,05, ○ não significativo, estatística de Mann–Kendall com bootstrap AR(1), corrigido para vários testes (Holm).');
     const yearTotal = x.map((_, i) => sum(TARGETS.map((tg) => d.converted[tg][i])));
     // one trace in the unit of its panel; the hover keeps hectares
     const inUnit = (ha, m, s) => ({ y: ha.map((v, i) => (v == null ? null : m === 'converted' || s.burned === 'same' ? v / 1e6 : s.burned === 'pct' ? 100 * v / yearTotal[i] : v / 1e3)), customdata: ha });
@@ -407,8 +407,8 @@ function figure3(d) {
             const ya = r.lay[i ? 'yaxis2' : 'yaxis'], top = Math.max(...x.map((_, k) => sum(r.traces.filter((t) => t.yaxis === (i ? 'y2' : 'y')).map((t) => t.y[k] || 0))));
             r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
-        r.lay.margin = { ...r.lay.margin, b: 100 }; r.lay.height += 30;
-        return { ...r, sig: { y: -0.13 } };
+        r.lay.margin = { ...r.lay.margin, b: 125 }; r.lay.height += 55;
+        return { ...r, sig: { y: -0.24 } };
     }
     // Supplement, fewer panels: the same two panels as Figure 3, stacked by native vegetation type
     function stackedTypes(s) {
@@ -678,14 +678,21 @@ function figureP(dP, dW) {
     const box = document.getElementById('cards-figP'), f = (v) => sg(v), ci = (tg) => { const q = before(tg, 5); return `${f(q.change)}%, 95% CI ${f(q.lo)} to ${f(q.hi)}%`; };
     box.append(rich('div', `<h3>${X('Conclusion', 'Conclusão')}</h3><p>${X('Five years before and five years after conversion are enough. It is the shortest period that detects the increase before conversion and the decrease after it in both destinations, and it keeps 31 conversion years (1990–2020), with 72% of the area converted to pasture and 84% of the area converted to agriculture. With three years, the increase before conversion is not significant.', 'Cinco anos antes e cinco anos depois da conversão bastam. É o menor período que detecta o aumento antes da conversão e a queda depois dela nos dois destinos, e mantém 31 anos de conversão (1990–2020), com 72% da área convertida em pastagem e 84% da convertida em agricultura. Com três anos, o aumento antes da conversão não é significativo.')}</p>`
         + `<h3>${X('Sentence for the paper', 'Frase para o artigo')}</h3><p lang="en">Five years was the shortest period that detected both changes: burned area was higher in the last three years before conversion than in the two preceding years (pasture, ${ci('pasture')}; agriculture, ${ci('agriculture')}), and it decreased after conversion for all period lengths tested (3 to 15 years; Figure S2).</p>`, { class: 'finding' }));
+    if (document.getElementById('m23')) { // Methods: only the figure, its caption and the conclusion stay open
+        const fold = document.createElement('details'), last = box.lastElementChild;
+        fold.className = 'more-notes'; fold.innerHTML = `<summary>${X('How to read, how it was calculated and sentence for the paper', 'Como ler, como foi calculado e frase para o artigo')}</summary>`;
+        const notes = box.querySelector('.notes'); if (notes) fold.append(notes);
+        fold.append(...[...last.querySelectorAll('h3')][1] ? [last.querySelectorAll('h3')[1], last.querySelectorAll('p')[1]] : []);
+        box.append(fold);
+    }
 }
 
 // ---------------------------------------------------------------- Figure 4
 function figure4(dE, dP) {
     const source = trajectorySources(dE);
     const edgeNote = (s) => (s.span === '40' ? X(' Lighter bars: relative years observed for fewer than 10 conversion years.', ' Barras mais claras: anos relativos observados em menos de 10 anos de conversão.') : '');
-    const fitNote = (s) => (s.fit === 'yes' ? X(' Bracket: linear slope of the percentage of the converted area burned per year from t = −5 to t = −1, in percentage points (p.p.) per year, with 95% confidence interval (block bootstrap over conversion years; conversions of 1990–2020). *: p < 0.05 (Holm).', ' Colchete: inclinação linear da porcentagem da área convertida queimada por ano, de t = −5 a t = −1, em pontos percentuais (p.p.) por ano, com intervalo de confiança de 95% (bootstrap em blocos de anos de conversão; conversões de 1990–2020). *: p < 0,05 (Holm).')
-        : s.fit === 'rise' ? X(' Bracket: change in burned area in the last three years before conversion compared with the two years before them, corrected for the calendar year, with 95% confidence interval (Figure S2; conversions of 1990–2012). The correction is not visible in the bars. *: p < 0.05 (Holm).', ' Colchete: mudança da área queimada nos três últimos anos antes da conversão em comparação com os dois anos anteriores a eles, corrigida pelo ano do calendário, com intervalo de confiança de 95% (Figura S2; conversões de 1990–2012). A correção não aparece nas barras. *: p < 0,05 (Holm).') : '');
+    const fitNote = (s) => (s.fit === 'yes' ? X(' Bracket: linear slope of the percentage of the converted area burned per year from t = −5 to t = −1, in percentage points (p.p.) per year, with 95% confidence interval (block bootstrap over conversion years; conversions of 1990–2020). ● p < 0.05, ○ not significant (Holm).', ' Colchete: inclinação linear da porcentagem da área convertida queimada por ano, de t = −5 a t = −1, em pontos percentuais (p.p.) por ano, com intervalo de confiança de 95% (bootstrap em blocos de anos de conversão; conversões de 1990–2020). ● p < 0,05, ○ não significativo (Holm).')
+        : s.fit === 'rise' ? X(' Bracket: change in burned area in the last three years before conversion compared with the two years before them, corrected for the calendar year, with 95% confidence interval (Figure S2; conversions of 1990–2012). The correction is not visible in the bars. ● p < 0.05, ○ not significant (Holm).', ' Colchete: mudança da área queimada nos três últimos anos antes da conversão em comparação com os dois anos anteriores a eles, corrigida pelo ano do calendário, com intervalo de confiança de 95% (Figura S2; conversões de 1990–2012). A correção não aparece nas barras. ● p < 0,05, ○ não significativo (Holm).') : '');
     // The ends of the record rest on very few conversion years (checked against data/v3)
     const edgeRead = (s) => (s.span === '40' ? X(' The ends of the record are not a trend: t = −40 comes only from the areas converted in 2025 and t = +39 only from those converted in 1986. In pasture, the high bars from t = −40 to −37 come from the conversions of 2022–2025 observed in 1985–1988, years with much fire in the areas of all conversion years; the rise at t = +38 and +39 appears only in hectares, because the areas converted in 1986 and 1987 are the largest.', ' As pontas da série não são uma tendência: t = −40 vem só das áreas convertidas em 2025, e t = +39 só das convertidas em 1986. Na pastagem, as barras altas de t = −40 a −37 vêm das conversões de 2022–2025 observadas em 1985–1988, anos com muito fogo nas áreas de todos os anos de conversão; a subida em t = +38 e +39 só aparece em hectares, porque as áreas convertidas em 1986 e 1987 são as maiores.') : '');
     const views = {
@@ -853,7 +860,7 @@ function figure5(dE, dB) {
                     const m = Math.max(...r.pre.filter((v) => v != null), ...r.post.filter((v) => v != null)), y = m * 1.06;
                     L['yaxis' + sx + '-top'] = m * 1.38;
                     L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.5 ${y - m * 0.025} L -5.5 ${y} L -0.5 ${y} L -0.5 ${y - m * 0.025}`, line: { color: '#000', width: 1.3 } });
-                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: 1, showarrow: false, font: { size: 13, color: '#000' }, text: star(TESTS.fig5[0].significant[k - 1]).trim() });
+                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: 1, showarrow: false, font: { size: TESTS.fig5[0].significant[k - 1] ? 13 : 9.5, color: '#000' }, text: star(TESTS.fig5[0].significant[k - 1]).trim() }); // the open glyph is drawn larger
                 }
                 L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? [-20, -5, 5, 20] : fewTicks, 
                     showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
@@ -896,7 +903,7 @@ const star = (on) => (on ? ' ●' : ' ○');
 // the two entries of the legend, the same in every figure with a test on the chart; own = position of a legend of their own
 const sigTraces = (own) => [['Significant', '#444'], ['Not significant (n.s.)', '#fff']].map(([name, color]) => ({ type: 'scatter', mode: 'markers', x: [null], y: [null], name, legendrank: 2000, hoverinfo: 'skip', marker: { size: 12, color, line: { color: '#444', width: 2 } }, ...(own ? { legend: 'legend3' } : {}) }));
 const sigAfter = (i, type) => star(type === 'All' ? TESTS.fig6[0].significant[i] : TESTS.fig6[1].significant[i * 4 + TYPES.indexOf(type)]);
-const starNote = () => X(' *: p < 0.05, corrected for multiple tests (Holm).', ' *: p < 0,05, corrigido para vários testes (Holm).');
+const starNote = () => X(' ● p < 0.05, ○ not significant, corrected for multiple tests (Holm).', ' ● p < 0,05, ○ não significativo, corrigido para vários testes (Holm).');
 
 // Figure 6 (analysis/n2j_before_after.py): burned % per year, 5 years before x 5 after
 const rateBars = (R) => ({ type: 'data', symmetric: false, array: R.map((r) => r.hi - r.rate), arrayminus: R.map((r) => r.rate - r.lo), color: '#333', thickness: 1, width: 2 });

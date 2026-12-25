@@ -35,7 +35,7 @@
         { file: 'improvements.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
             ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
             ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
-            ['d-figure', '5', 'Result with 5 years', 'Resultado com 5 anos'],
+            ['d-figure', '%', 'Result with 5 years', 'Resultado com 5 anos'],
         ] },
     ];
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), side = document.getElementById('toc');

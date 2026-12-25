@@ -452,3 +452,4 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .proposal.other { color: #6b7280; border-color: #c4c9c6; font-weight: 500; }
 @media (max-width: 760px) { .card-top { flex-wrap: wrap; } .card-top .options { flex: 1 1 100%; } }
 @media (max-width: 760px) { #figP .plot-scroll > .plot { min-width: 900px; } } /* larger letters need more width */
+.more-notes { margin: 1rem 0; } .more-notes summary { cursor: pointer; font-weight: 600; color: #3d5a35; } #m23 .figure { margin: 1rem 0 1.25rem; }
