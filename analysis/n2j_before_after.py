@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figures 6 and S4, option without a baseline: 5 years before x 5 years after conversion.
+"""Figure 6 and Table S1: 5 years before x 5 years after conversion.
 
   rate    hectares burned per year / hectares converted (% per year), every fire counted
   change  100 x (rate after / rate before - 1)
@@ -8,15 +8,22 @@ Only conversions of 1990-2020, observed in all the years from t = -5 to t = +5, 
 two windows have the same length and the same areas. The conversion year (t = 0) is in
 neither window. 95% CI: block bootstrap over conversion years.
 
-Nothing here says whether fire was already rising before conversion (that needs a
-baseline), and differences between calendar years are not removed.
+  earlier  burned area in each of the 5 years before conversion compared with the mean of the
+           earlier years (t = -31 to -6) of the same areas. Only conversion years with at
+           least 5 earlier years observed (1995-2020). Option of Figure 6.
+
+p: two-sided, from the same replicates; Holm within each family (all native vegetation; types).
 """
+import os
 import sys
 
+import numpy as np
 import pandas as pd
+from openpyxl.styles import Alignment
 
-from common import MISSING_DATA, save_json, save_table
+from common import MISSING_DATA, TABLES, save_json, save_table
 from paper_common import COHORTS, LBL, ORIGINS, TARGETS, annual_missing, boot_index, ci, load_annual, relative
+from trends import holm
 
 if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
@@ -24,6 +31,23 @@ if annual_missing():
 
 KEEP = (COHORTS >= 1990) & (COHORTS <= 2020)
 IDX = boot_index(KEEP.sum())
+EARLY = (COHORTS >= 1995) & (COHORTS <= 2020)
+EIDX = np.vstack([np.arange(EARLY.sum()), boot_index(EARLY.sum())])  # row 0 = data
+
+
+def pval(d):
+    return min(1, 2 * (min((d <= 0).sum(), (d >= 0).sum()) + 1) / (len(d) + 1))
+
+
+def earlier(b):
+    ha = relative(b)[EARLY]
+    ref = ha.loc[:, -31:-6].mean(axis=1).to_numpy()[EIDX].sum(1)
+
+    def row(first, last):
+        d = 100 * (ha.loc[:, first:last].mean(axis=1).to_numpy()[EIDX].sum(1) / ref - 1)
+        lo, hi = ci(d[1:])
+        return {'from': first, 'to': last, 'change': d[0], 'lo': lo, 'hi': hi, 'p': pval(d[1:])}
+    return {'years': [row(t, t) for t in range(-5, 0)], 'mean': row(-5, -1)}
 
 
 def compare(b, a):
@@ -42,21 +66,65 @@ def compare(b, a):
     (p0, d0), (p1, d1) = rate(-5, -1), rate(1, 5)
     lo, hi = ci(100 * (d1 / d0 - 1))
     return {'pre': row(-5, -1), 'post': row(1, 5), 'years': [row(t, t) for t in range(-5, 6)],
-            'change': {'change': 100 * (p1 / p0 - 1), 'lo': lo, 'hi': hi}}
+            'change': {'change': 100 * (p1 / p0 - 1), 'lo': lo, 'hi': hi, 'p': pval(100 * (d1 / d0 - 1))},
+            'area': area.sum(), 'cohorts': [ha.loc[:, a:z].mean(axis=1).to_numpy() for a, z in [(-5, -1), (1, 5)]], 'conv': area,
+            'earlier': earlier(b)}
 
 
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-out, table = {}, []
+ptxt = lambda p: '< 0.001' if p < .001 else f'{p:.3f}' if p < .1 else f'{p:.2f}'
+out = {}
 for target, _ in TARGETS:
     B, A = load_annual(target)
     parts = {'All': (B.sum(0), A.sum(0)), **{LBL[o]: (B[i], A[i]) for i, o in enumerate(ORIGINS)}}
     out[target.lower()] = {n: compare(b, a) for n, (b, a) in parts.items()}
-    for n, r in out[target.lower()].items():
-        rng = lambda q: f"{q['rate']:.2f} [{q['lo']:.2f}, {q['hi']:.2f}]"
-        c = r['change']
-        table.append({'Native vegetation type': 'All native vegetation' if n == 'All' else n, 'Converted to': target,
-                      '5 years before (% of area per year)': rng(r['pre']), '5 years after (% of area per year)': rng(r['post']),
-                      'Change, after vs before [95% CI] (%)': f"{num(c['change'])} [{num(c['lo'])}, {num(c['hi'])}]"})
+
+cells = [(t, n, r) for t, d in out.items() for n, r in d.items()]
+for fam in (True, False):  # the families of Figure 6: all native vegetation, vegetation types
+    own = [r for _, n, r in cells if (n == 'All') == fam]
+    for q in ([r['change'] for r in own], [r['earlier']['mean'] for r in own], [y for r in own for y in r['earlier']['years']]):
+        for x, v in zip(q, holm([x['p'] for x in q])):
+            x['p_holm'], x['significant'] = float(v), bool(v < .05)
+
+rng = lambda q: f"{q['rate']:.2f} [{q['lo']:.2f}, {q['hi']:.2f}]"
+chg = lambda c: f"{num(c['change'])} [{num(c['lo'])}, {num(c['hi'])}]"
+name = lambda n: 'All native vegetation' if n == 'All' else n
+years = COHORTS[KEEP]
+table, summary, yearly, cohort, before = [], [], [], [], []
+for t, n, r in cells:
+    pre, post = r.pop('cohorts')
+    area, total, c, e = r.pop('conv'), r.pop('area'), r['change'], r['earlier']['mean']
+    fall = int((post < pre).sum())
+    key = {'Native vegetation type': name(n), 'Converted to': t.capitalize()}
+    table.append({**key, 'Converted area (Mha)': f'{total / 1e6:.2f}',
+                  '5 years before (% of area per year)': rng(r['pre']), '5 years after (% of area per year)': rng(r['post']),
+                  'Change, after vs before [95% CI] (%)': chg(c), 'p (Holm)': ptxt(c['p_holm']), 'Conversion years with a decrease (of 31)': fall,
+                  '5 years before vs earlier years [95% CI] (%)': chg(e), 'p (Holm), earlier years': ptxt(e['p_holm'])})
+    summary.append({**key, 'Converted area (ha)': total, 'Burned before (ha per year)': pre.sum(), 'Burned after (ha per year)': post.sum(),
+                    **{f'{l} (% of area per year){x}': r[k][v] for k, l in [('pre', '5 years before'), ('post', '5 years after')] for v, x in [('rate', ''), ('lo', ', CI low'), ('hi', ', CI high')]},
+                    'Change, after vs before (%)': c['change'], 'CI low': c['lo'], 'CI high': c['hi'], 'p': c['p'], 'p (Holm)': c['p_holm'], 'Conversion years with a decrease (of 31)': fall})
+    yearly += [{**key, 'Year relative to conversion (t)': y['from'], 'Burned (% of area per year)': y['rate'], 'CI low': y['lo'], 'CI high': y['hi']} for y in r['years']]
+    cohort += [{**key, 'Conversion year': int(y), 'Converted area (ha)': a, '5 years before (% of area per year)': 100 * u / a, '5 years after (% of area per year)': 100 * v / a,
+                'Change (%)': 100 * (v / u - 1) if u else np.nan} for y, a, u, v in zip(years, area, pre, post)]
+    before += [{**key, 'Years relative to conversion': f"{y['from']}" if y['from'] == y['to'] else 'mean of −5 to −1', 'Change vs mean of t = −31 to −6 (%)': y['change'], 'CI low': y['lo'], 'CI high': y['hi'], 'p': y['p'], 'p (Holm)': y['p_holm']}
+               for y in [*r['earlier']['years'], r['earlier']['mean']]]
 save_json(out, 'fig6-before-after')
 save_table(pd.DataFrame(table), 'tableBA-before-after')
+notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years'], 'Content': [
+    'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020 (Figure 6)',
+    'Percentage of the converted area burned in each year from t = −5 to t = +5 (Figure 6A, B)',
+    'The same comparison within each of the 31 conversion years',
+    'Each of the five years before conversion, and their mean, compared with the mean of the earlier years (t = −31 to −6) of the same areas; conversions of 1995–2020, with at least five earlier years observed']})
+with pd.ExcelWriter(os.path.join(TABLES, 'tableBA-before-after.xlsx'), engine='openpyxl') as w:
+    for sheet, d in [('Read me', notes), ('Summary', summary), ('By relative year', yearly), ('By conversion year', cohort), ('Before vs earlier years', before)]:
+        d = pd.DataFrame(d)
+        d.to_excel(w, sheet_name=sheet, index=False)
+        ws = w.sheets[sheet]
+        ws.freeze_panes = 'A2'
+        for col, h in zip(ws.columns, d.columns):
+            ws.column_dimensions[col[0].column_letter].width = 110 if h == 'Content' else max(12, min(30, len(h) + 2))
+            for x in col[1:]:
+                x.number_format = '#,##0' if '(ha' in h else '0.000' if h.startswith('p') else '0.00' if isinstance(x.value, float) else 'General'
+            col[0].alignment = Alignment(wrap_text=True, vertical='top')
 print(pd.DataFrame(table).to_string(index=False))
+print(pd.DataFrame(before).query("`Native vegetation type` in ['All native vegetation', 'Forest']").round(3).to_string(index=False))

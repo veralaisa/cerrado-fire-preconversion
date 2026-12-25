@@ -55,7 +55,7 @@ def title(ax, letter, text, size=9):
 
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, focus, keep, name, ticks in [(99, 99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
-                                       (20, 5, FIXED, 'fE4-boxes-fixed', (-20, -15, -10, -5, 0, 5, 10, 15, 20))]:      # fixed group
+                                       (31, 5, FIXED, 'fE4-boxes-fixed', (-31, -20, -5, 0, 5, 20, 31))]:      # fixed group
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)

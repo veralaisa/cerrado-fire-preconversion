@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Method diagrams: Figure 2 (workflow) and the comparison areas (Figure S5).
+"""Method diagram: Figure 2 (workflow).
 
 Drawn from code so they change with the method. No data needed.
 """
@@ -110,9 +110,9 @@ for a, b, fc, t in [(-15, -6, '#c9d3dc', 'Earlier years (trajectories)'), (-5, -
     box(X(a - .5) + 3, 447, X(b + .5) - 3, 483, fc, 'none', 14)
     txt((X(a) + X(b)) / 2, 465, t, 13.5, INK if a == -15 else 'white', 'bold', 'center')
 line([X(-15), X(5)], [498, 498], INK)
-for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -20, first relative year shown in the trajectories
+for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -31, first relative year shown in the trajectories
     line([X(t)] * 2, [498, 507], INK)
-    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(20 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
+    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
 txt(507, 588, 'Fixed groups: conversions of 1990–2020, with all years from t = −5 to t = +5 observed.', 12, MUTED)
@@ -151,7 +151,7 @@ R = 1963
 sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 3 and S1')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
-sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S3 and S4')
+sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6 and S3, Table S1')
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the five years before to the five years after conversion,',
               '>in the same 31 conversion years (fixed groups, 1990–2020)'])
 line([1287, R], [454, 454], LINE)
@@ -185,36 +185,7 @@ bullets(866, ['Monthly share of the burned area, all years before and all years 
 line([1287, R], [924, 924], LINE)
 sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7 and S2')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Length of the period: tests repeated with 3, 5, 7, 10 and 15 years,', '>with a placebo test (Figure S2, Tables S8, S9 and S11)'], 28)
+              'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years', '>(Figure S2)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
-
-# ------------------------------------------------ Figure S5: comparison areas, worked example
-FOCAL, conv, years = 2000, np.arange(1997, 2024), np.arange(1994, 2006)
-fig, ax = plt.subplots(figsize=(9, 6.4))
-for c in conv:
-    for y in years:
-        t = y - c
-        if c == FOCAL and -5 <= t <= 0:
-            fc = '#9db08f' if t < -3 else NAT if t < 0 else INK
-        elif 11 <= c - FOCAL <= 20 and FOCAL - 5 <= y < FOCAL:
-            fc = '#c9cdca'
-        else:
-            fc = '#f3f3f1'
-        ax.add_patch(Rectangle((y - .5, c - .5), 1, 1, fc=fc, ec='white', lw=1.2))
-ax.add_patch(Rectangle((FOCAL - 5.5, FOCAL - .5), 5, 1, fill=False, ec=INK, lw=2.2))
-ax.add_patch(Rectangle((FOCAL - 5.5, FOCAL + 10.5), 5, 10, fill=False, ec=INK, lw=2.2))
-ax.annotate('Fire in areas converted in 2000 is divided by\nfire in the same calendar years (1995–1999) in\nareas converted only in 2011–2020', xy=(1997, 2010.5), xytext=(1997, 2005.5),
-            fontsize=9.5, color=INK, va='center', ha='center', arrowprops=dict(arrowstyle='-', color=INK, lw=1.4), bbox=dict(fc='white', ec=INK, lw=1, boxstyle='round,pad=0.45'))
-ax.set_xlim(1993.4, 2005.6)
-ax.set_ylim(2023.6, 1996.4)
-ax.set_xticks(years[1::2])
-ax.set_yticks([2000, 2005, 2010, 2015, 2020])
-ax.set_xlabel('Calendar year of the fire', fontsize=11, weight='bold')
-ax.set_ylabel('Year of conversion', fontsize=11, weight='bold')
-ax.spines[:].set_visible(False)
-ax.tick_params(length=0, labelsize=10)
-ax.legend(handles=[Patch(color='#9db08f', label='Earlier years (t = −5 and −4)'), Patch(color=NAT, label='Last three years (t = −3 to −1)'), Patch(color=INK, label='Conversion year (t = 0)'), Patch(color='#c9cdca', label='Comparison areas')],
-          loc='upper center', bbox_to_anchor=(.5, -.12), ncol=4, frameon=False, fontsize=9.5)
-save_figure(fig, 'm3-comparison-areas', bbox_inches='tight', facecolor='white')

@@ -10,7 +10,7 @@ const FIGURES = [
     { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true },
     { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true },
     { n: 5, card: 'fig5', consolidated: true },
-    { n: 6, card: 'fig6', supplement: 'fig6s', consolidated: true },
+    { n: 6, card: 'fig6', consolidated: true },
     { n: 7, card: 'fig7', consolidated: true },
     { n: 9, card: 'fig9', consolidated: true },
 ];
@@ -148,7 +148,8 @@ async function table(id) {
     t.append(tb);
     return el('div', {}, el('div', { class: 'table-container' }, t),
         el('p', { class: 'source' }, el('a', { class: 'btn', href: url, download: '' },
-            L({ en: 'Download CSV', pt: 'Baixar CSV' }))));
+            L({ en: 'Download CSV', pt: 'Baixar CSV' })),
+            ...(id === 'tableBA-before-after' ? [' ', el('a', { class: 'btn', href: `tables/${id}.xlsx`, download: 'Table-S1.xlsx' }, L({ en: 'Download spreadsheet (Excel)', pt: 'Baixar planilha (Excel)' }))] : [])));
 }
 
 function pending(nb) {

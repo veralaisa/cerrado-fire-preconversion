@@ -132,8 +132,6 @@ OUTPUTS = [
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
-        {"type": "figure", "id": "m3-comparison-areas",
-         "title": "Figure S5. Comparison areas for the calendar year", "title_pt": "Figura S5. Áreas de comparação para o ano do calendário"},
     ]},
 ]
 
