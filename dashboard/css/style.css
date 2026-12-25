@@ -419,3 +419,7 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 .paper-caption p { margin: 0 0 0.6rem; }
 .notes { font-size: 0.88rem; line-height: 1.55; }
 .notes p { margin: 0 0 0.6rem; }
+
+/* small screens: charts keep a readable width and scroll sideways */
+.plot-scroll { overflow-x: auto; }
+@media (max-width: 760px) { .plot-scroll > .plot { min-width: 720px; } }

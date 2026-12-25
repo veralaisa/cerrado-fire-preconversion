@@ -236,7 +236,7 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
     const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
     const notes = el('div', { class: 'notes' });
     const testBox = el('div', { class: 'tests' });
-    sec.append(el('div', { class: 'card-top' }, options, dl), plot, caption, notes, testBox);
+    sec.append(el('div', { class: 'card-top' }, options, dl), el('div', { class: 'plot-scroll' }, plot), caption, notes, testBox);
     (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
     const imageOf = () => { const { image } = views[state.view]; return typeof image === 'function' ? image(state) : image; };
     const captionOf = () => (typeof cap.caption === 'function' ? cap.caption(state) : cap.caption);
