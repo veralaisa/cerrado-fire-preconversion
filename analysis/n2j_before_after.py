@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figures 6 and S3, option without a baseline: 5 years before x 5 years after conversion.
+"""Figures 6 and S4, option without a baseline: 5 years before x 5 years after conversion.
 
   rate    hectares burned per year / hectares converted (% per year), every fire counted
   change  100 x (rate after / rate before - 1)

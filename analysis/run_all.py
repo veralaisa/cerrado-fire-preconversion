@@ -120,8 +120,6 @@ OUTPUTS = [
          "title_pt": "Tabela S9. Mudança depois da conversão com janelas de 3 a 15 anos"},
     ]},
     {"script": "n2n_period_length.py", "notebook": "", "page": "improvements", "items": [
-        {"type": "figure", "id": "fS-period-length",
-         "title": "Figure S5. Length of the period and change in burned area", "title_pt": "Figura S5. Tamanho do período e mudança na área queimada"},
         {"type": "table", "id": "tableS11-period-length",
          "title": "Table S11. Change in burned area before conversion for periods of 3 to 15 years",
          "title_pt": "Tabela S11. Mudança na área queimada antes da conversão com períodos de 3 a 15 anos"},
@@ -135,7 +133,7 @@ OUTPUTS = [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
         {"type": "figure", "id": "m3-comparison-areas",
-         "title": "Figure S4. Comparison areas for the calendar year", "title_pt": "Figura S4. Áreas de comparação para o ano do calendário"},
+         "title": "Figure S5. Comparison areas for the calendar year", "title_pt": "Figura S5. Áreas de comparação para o ano do calendário"},
     ]},
 ]
 

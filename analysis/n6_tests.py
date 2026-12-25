@@ -5,7 +5,7 @@
                  sieve bootstrap (trends.py), and Sen's slope
   Figures 4, 5   slope of the burned % from t = -5 to t = -1, and year of the peak
   Figure 6       5 years after x 5 years before conversion, all and by native vegetation type
-  Figure S3      the same change within each conversion year: how many years, and trend
+  Figure S4      the same change within each conversion year: how many years, and trend
   Figure 7       change in the area by number of fires
   Figure 9       change in the mean date and in the concentration of the fire season,
                  and in the share of each month
@@ -144,7 +144,7 @@ for names in [['All'], NAMES[1:]]:
     add('fig6', L('5 years after compared with 5 years before' + (', by native vegetation type' if len(names) > 1 else ''), '5 anos depois comparados com 5 anos antes' + (', por fitofisionomia' if len(names) > 1 else '')), [H_DEST, H_TYPE, H_CH], rows, ps,
         L('Conversions of 1990–2020, observed in all the years of both periods. Block bootstrap over conversion years.', 'Conversões de 1990–2020, observadas em todos os anos dos dois períodos. Bootstrap em blocos de anos de conversão.'))
 
-# ---------- Figure S3: the same comparison within each conversion year (n2l) ----------
+# ---------- Figure S4: the same comparison within each conversion year (n2l) ----------
 with open(os.path.join(DATA, 'fixed-groups-31.json'), encoding='utf-8') as f:
     G31 = json.load(f)
 rows, ps, S3 = [], [], {}
@@ -244,7 +244,7 @@ SUMMARY = {
               (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”')))],
     'fig4': [(0, L(f"Pasture: the slope from t = −5 to t = −1 is not different from zero ({out['fig4'][0]['rows'][0][1]} p.p. per year).", f"Pastagem: a inclinação de t = −5 a t = −1 não difere de zero ({out['fig4'][0]['rows'][0][1]} p.p. por ano).")),
              (0, L(f"Agriculture: the slope is not different from zero ({out['fig4'][0]['rows'][1][1]} p.p. per year), because fire peaks 2 years before conversion and drops 1 year before.", f"Agricultura: a inclinação não difere de zero ({out['fig4'][0]['rows'][1][1]} p.p. por ano), porque o fogo tem o pico 2 anos antes da conversão e cai 1 ano antes.")),
-             (None, L('This slope does not remove differences between calendar years, and it depends on the conversion years included: with 1995–2015 only, it was +0.29 [+0.15, +0.45] in pasture. The test corrected for the calendar year (Figure S5) shows an increase before conversion in both destinations. Slopes by vegetation type: Table S10.', 'Esta inclinação não desconta as diferenças entre anos do calendário e depende dos anos de conversão incluídos: só com 1995–2015, era +0.29 [+0.15, +0.45] na pastagem. O teste corrigido pelo ano do calendário (Figura S5) mostra aumento antes da conversão nos dois destinos. Inclinações por fitofisionomia: Tabela S10.'))],
+             (None, L('This slope does not remove differences between calendar years, and it depends on the conversion years included: with 1995–2015 only, it was +0.29 [+0.15, +0.45] in pasture. The test corrected for the calendar year (Figure S2) shows an increase before conversion in both destinations. Slopes by vegetation type: Table S10.', 'Esta inclinação não desconta as diferenças entre anos do calendário e depende dos anos de conversão incluídos: só com 1995–2015, era +0.29 [+0.15, +0.45] na pastagem. O teste corrigido pelo ano do calendário (Figura S2) mostra aumento antes da conversão nos dois destinos. Inclinações por fitofisionomia: Tabela S10.'))],
     'fig5': [(1, L('Forest: fire rises before conversion to pasture and to agriculture.', 'Floresta: o fogo sobe antes da conversão para pastagem e para agricultura.')),
              (1, L('Grassland: the opposite, fire decreases before conversion to pasture and to agriculture.', 'Campo: o contrário, o fogo diminui antes da conversão para pastagem e para agricultura.')),
              (0, L('Savanna and Wetlands: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana e Áreas úmidas: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Method diagrams: Figure 2 (workflow) and the comparison areas (Figure S4).
+"""Method diagrams: Figure 2 (workflow) and the comparison areas (Figure S5).
 
 Drawn from code so they change with the method. No data needed.
 """
@@ -151,7 +151,7 @@ R = 1963
 sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 3 and S1')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
-sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S2 and S3')
+sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6, S3 and S4')
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the five years before to the five years after conversion,',
               '>in the same 31 conversion years (fixed groups, 1990–2020)'])
 line([1287, R], [454, 454], LINE)
@@ -183,14 +183,14 @@ line([1287, R], [806, 806], LINE)
 sub(1287, R, 834, 'd. Fire seasonality', 'Figure 9')
 bullets(866, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
 line([1287, R], [924, 924], LINE)
-sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7 and S5')
+sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7 and S2')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Length of the period: tests repeated with 3, 5, 7, 10 and 15 years,', '>with a placebo test (Figure S5, Tables S8, S9 and S11)'], 28)
+              'Length of the period: tests repeated with 3, 5, 7, 10 and 15 years,', '>with a placebo test (Figure S2, Tables S8, S9 and S11)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
 
-# ------------------------------------------------ Figure S4: comparison areas, worked example
+# ------------------------------------------------ Figure S5: comparison areas, worked example
 FOCAL, conv, years = 2000, np.arange(1997, 2024), np.arange(1994, 2006)
 fig, ax = plt.subplots(figsize=(9, 6.4))
 for c in conv:

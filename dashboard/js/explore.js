@@ -14,6 +14,7 @@ const PAPER_COLORS = {
     fig6s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 6
     fig7:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 3
     fig3s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 3
+    figP:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 6
     fig4s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 4
     fig9:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 4
 };
@@ -264,6 +265,7 @@ function testTables(tabs) {
 }
 // Charts go into the paper, so they are always drawn in English, numbers included
 function inEnglish(f) { const page = LANG; LANG = 'en'; try { return f(); } finally { LANG = page; } }
+function rich(tag, markup, attrs = {}) { const n = el(tag, attrs); n.innerHTML = markup; return n; }
 function figureTitle(c) {
     const h = el('h2', { lang: 'en' }, `${c.n}. ${c.title}`);
     return LANG === 'pt' ? [h, el('p', { class: 'title-pt' }, c.titlePt)] : [h];
@@ -284,7 +286,7 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
     const proposed = () => (free.includes('view') || state.view === first.view) && controls.every((c) => free.includes(c.key) || !shown(c) || state[c.key] === first[c.key]);
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     const helpBox = el('div', { class: 'base-help' }); // explains the options of a selector
-    const options = el('details', { class: 'options' }, el('summary', {}, Object.keys(views).length > 1 ? X('Other options of the chart', 'Outras opções do gráfico') : X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')), bar, helpBox);
+    const options = el('details', { class: 'options' }, el('summary', {}, Object.keys(views).length > 1 || controls.length ? X('Other options of the chart', 'Outras opções do gráfico') : X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')), bar, helpBox);
     const plot = el('div', { class: 'plot' });
     const caption = el('figcaption', { class: 'paper-caption', lang: 'en' });
     const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
@@ -628,12 +630,55 @@ function trajectorySources(dE) {
 // Increase before conversion: last 3 years vs t = -5 and -4, corrected for the calendar year (analysis/n2n_period_length.py)
 const riseOf = (dP, tg, type = 'All native vegetation') => dP.rows.find((r) => r.target === cap(tg) && r.type === type && r.years === 5).rise;
 
+// ---------------------------------------------------------------- Figure S2
+// How many years are needed: increase before (analysis/n2n_period_length.py) and decrease after conversion (analysis/n2m_windows.py)
+const numbers = (v) => v.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number);
+function figureP(dP, dW) {
+    const LEN = [3, 5, 7, 10, 15], col = (tg) => (tg === 'pasture' ? 0 : 1);
+    const after = (tg, n) => { const w = dW.windows.find((r) => r.window === n && r.target === cap(tg)), [change, lo, hi] = numbers(w.change); return { change, lo, hi, n: w.n, significant: hi < 0 }; };
+    const before = (tg, n, k = 'rise') => { const r = dP.rows.find((q) => q.years === n && q.target === cap(tg) && q.type === 'All native vegetation'); return { ...r[k], n: r.n }; };
+    card({
+        id: 'figP', views: { points: { label: X('Points', 'Pontos'), legend: true } },
+        controls: [{ key: 'placebo', label: X('Placebo test', 'Teste placebo'), options: [['no', X('Hide', 'Ocultar')], ['yes', X('Show', 'Mostrar')]] }],
+        help: (s) => (s.placebo === 'yes' ? X('Placebo test: the test before conversion repeated with a false conversion, 11 years before the real one. No change is expected, and none is significant.', 'Teste placebo: o teste antes da conversão repetido com uma conversão falsa, 11 anos antes da verdadeira. Não se espera mudança, e nenhuma é significativa.') : ''),
+        render: (s) => {
+            const t = [], L = { height: 860, hovermode: 'closest', separators: '.,', margin: { l: 100, r: 15, t: 50, b: 120 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.15 } };
+            const ROW = [[0.585, 1], [0, 0.415]], DOM = [[0, 0.47], [0.53, 1]], key = (l, k) => l + (k ? k + 1 : '');
+            [before, after].forEach((get, r) => TARGETS.forEach((tg) => {
+                const k = 2 * r + col(tg), xa = key('x', k), ya = key('y', k), Q = LEN.map((n) => get(tg, n));
+                L.shapes.push({ type: 'rect', layer: 'below', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: '#e6ece4', line: { width: 0 } },
+                    { type: 'line', xref: xa, yref: ya, x0: -0.5, x1: 4.5, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
+                const points = (R, on, marker, dx, name) => t.push({ type: 'scatter', mode: 'markers', xaxis: xa, yaxis: ya, name, showlegend: false, x: on.map((i) => i + dx), y: on.map((i) => R[i].change), marker,
+                    error_y: { type: 'data', symmetric: false, array: on.map((i) => R[i].hi - R[i].change), arrayminus: on.map((i) => R[i].change - R[i].lo), color: marker.line.color, thickness: 1.8, width: 5 },
+                    customdata: on.map((i) => [LEN[i], sg(R[i].change), sg(R[i].lo), sg(R[i].hi)]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra>${name}</extra>` });
+                const idx = [0, 1, 2, 3, 4], c = C[tg];
+                points(Q, idx.filter((i) => Q[i].significant), { size: 13, color: c, line: { color: c, width: 2 } }, 0, cap(tg));
+                points(Q, idx.filter((i) => !Q[i].significant), { size: 13, color: '#fff', line: { color: c, width: 2 } }, 0, cap(tg));
+                if (!r && s.placebo === 'yes') points(LEN.map((n) => before(tg, n, 'placebo')), idx, { size: 9, symbol: 'diamond', color: '#8f9692', line: { color: '#8f9692', width: 1.4 } }, 0.24, 'Placebo');
+                Q.forEach((q, i) => L.annotations.push({ xref: xa, yref: ya, x: i, y: q.hi, yanchor: 'bottom', yshift: 4, showarrow: false, font: { size: LEN[i] === 5 ? 16 : 12.5, color: '#000' },
+                    text: q.significant ? `<b>${sg(q.change)}%${r ? '' : '*'}</b>` : `${sg(q.change)}% n.s.` }));
+                L[key('xaxis', k)] = { domain: DOM[col(tg)], anchor: ya, range: [-0.5, 4.5], tickvals: idx, ticktext: LEN.map((n, i) => `${n === 5 ? '<b>5</b>' : n}<br>(${Q[i].n})`), linecolor: '#333', zeroline: false, tickangle: 0 };
+                L[key('yaxis', k)] = { domain: ROW[r], anchor: xa, range: r ? [-100, 12] : [-22, 44], tickvals: r ? [-100, -75, -50, -25, 0] : [-20, 0, 20, 40], linecolor: '#333', ticks: 'outside', zeroline: false, ...(col(tg) ? {} : { title: { text: r ? '<b>After vs before<br>conversion (%)</b>' : '<b>Last 3 years vs earlier<br>years of the period (%)</b>', standoff: 10 } }) };
+                L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[col(tg)][0] + DOM[col(tg)][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 8, showarrow: false, text: `<b>(${'ABCD'[k]}) ${r ? 'After' : 'Before'} conversion to ${tg}</b>` });
+            }));
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -48, showarrow: false, font: { size: 13 }, text: '<b>Length of the period, in years on each side of conversion (number of conversion years)</b>' });
+            const grey = '#444';
+            for (const [name, marker] of [['Significant', { size: 12, color: grey, line: { color: grey, width: 2 } }], ['Not significant (n.s.)', { size: 12, color: '#fff', line: { color: grey, width: 2 } }], ['Period used in this study', { size: 16, symbol: 'square', color: '#dbe4d8', line: { color: '#dbe4d8', width: 1 } }],
+                ...(s.placebo === 'yes' ? [['Placebo', { size: 9, symbol: 'diamond', color: '#8f9692', line: { color: '#8f9692', width: 1 } }]] : [])]) t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name, marker });
+            return { traces: t, lay: layout(L) };
+        },
+    });
+    const box = document.getElementById('cards-figP'), f = (v) => sg(v), ci = (tg) => { const q = before(tg, 5); return `${f(q.change)}%, 95% CI ${f(q.lo)} to ${f(q.hi)}%`; };
+    box.append(rich('div', `<h3>${X('Conclusion', 'Conclusão')}</h3><p>${X('Five years before and five years after conversion are enough. It is the shortest period that detects the increase before conversion and the decrease after it in both destinations, and it keeps 31 conversion years (1990–2020), with 72% of the area converted to pasture and 84% of the area converted to agriculture. With three years, the increase before conversion is not significant.', 'Cinco anos antes e cinco anos depois da conversão bastam. É o menor período que detecta o aumento antes da conversão e a queda depois dela nos dois destinos, e mantém 31 anos de conversão (1990–2020), com 72% da área convertida em pastagem e 84% da convertida em agricultura. Com três anos, o aumento antes da conversão não é significativo.')}</p>`
+        + `<h3>${X('Sentence for the Results', 'Frase para os Resultados')}</h3><p lang="en">Five years was the shortest period that detected both changes: burned area was higher in the last three years before conversion than in the two preceding years (pasture, ${ci('pasture')}; agriculture, ${ci('agriculture')}), and it decreased after conversion for all period lengths tested (3 to 15 years; Figure S2).</p>`, { class: 'finding' }));
+}
+
 // ---------------------------------------------------------------- Figure 4
 function figure4(dE, dP) {
     const source = trajectorySources(dE);
     const edgeNote = (s) => (s.span === '40' ? X(' Lighter bars: relative years observed for fewer than 10 conversion years.', ' Barras mais claras: anos relativos observados em menos de 10 anos de conversão.') : '');
     const fitNote = (s) => (s.fit === 'yes' ? X(' Bracket: linear slope of the percentage of the converted area burned per year from t = −5 to t = −1, in percentage points (p.p.) per year, with 95% confidence interval (block bootstrap over conversion years; conversions of 1990–2020). *: p < 0.05 (Holm).', ' Colchete: inclinação linear da porcentagem da área convertida queimada por ano, de t = −5 a t = −1, em pontos percentuais (p.p.) por ano, com intervalo de confiança de 95% (bootstrap em blocos de anos de conversão; conversões de 1990–2020). *: p < 0,05 (Holm).')
-        : s.fit === 'rise' ? X(' Bracket: change in burned area in the last three years before conversion compared with the two years before them, corrected for the calendar year, with 95% confidence interval (Figure S5; conversions of 1990–2012). The correction is not visible in the bars. *: p < 0.05 (Holm).', ' Colchete: mudança da área queimada nos três últimos anos antes da conversão em comparação com os dois anos anteriores a eles, corrigida pelo ano do calendário, com intervalo de confiança de 95% (Figura S5; conversões de 1990–2012). A correção não aparece nas barras. *: p < 0,05 (Holm).') : '');
+        : s.fit === 'rise' ? X(' Bracket: change in burned area in the last three years before conversion compared with the two years before them, corrected for the calendar year, with 95% confidence interval (Figure S2; conversions of 1990–2012). The correction is not visible in the bars. *: p < 0.05 (Holm).', ' Colchete: mudança da área queimada nos três últimos anos antes da conversão em comparação com os dois anos anteriores a eles, corrigida pelo ano do calendário, com intervalo de confiança de 95% (Figura S2; conversões de 1990–2012). A correção não aparece nas barras. *: p < 0,05 (Holm).') : '');
     // The ends of the record rest on very few conversion years (checked against data/v3)
     const edgeRead = (s) => (s.span === '40' ? X(' The ends of the record are not a trend: t = −40 comes only from the areas converted in 2025 and t = +39 only from those converted in 1986. In pasture, the high bars from t = −40 to −37 come from the conversions of 2022–2025 observed in 1985–1988, years with much fire in the areas of all conversion years; the rise at t = +38 and +39 appears only in hectares, because the areas converted in 1986 and 1987 are the largest.', ' As pontas da série não são uma tendência: t = −40 vem só das áreas convertidas em 2025, e t = +39 só das convertidas em 1986. Na pastagem, as barras altas de t = −40 a −37 vêm das conversões de 2022–2025 observadas em 1985–1988, anos com muito fogo nas áreas de todos os anos de conversão; a subida em t = +38 e +39 só aparece em hectares, porque as áreas convertidas em 1986 e 1987 são as maiores.') : '');
     const views = {
@@ -645,7 +690,7 @@ function figure4(dE, dP) {
             read: () => X('Left of the dashed line = before conversion, right = after. Look for the peak 1 to 2 years before conversion and the drop from t = 0 onwards.', 'À esquerda da linha tracejada = antes da conversão; à direita = depois. Procure o pico 1 a 2 anos antes da conversão e a queda a partir de t = 0.') },
     };
     card({
-        id: 'fig4s', title: X('Figure S2. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S2. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
+        id: 'fig4s', title: X('Figure S3. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S3. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
         views: Object.fromEntries([['boxesfix', '-fixed', X('Fixed group, conversions of 1990–2020', 'Grupo fixo, conversões de 1990–2020')], ['boxes', '', X('All conversions, 1986–2025', 'Todas as conversões, 1986–2025')]].map(([k, file, label]) => [k, {
             image: (s) => `figures/fE4-boxes${file}${s.yscale === 'same' ? '-same-scale' : ''}.png`, label,
             desc: X('Variability among conversion years in the percentage of the converted area that burned in each year relative to conversion (t), for native vegetation converted to (a) pasture and (b) agriculture in the Cerrado. For the areas converted in each year from 1986 to 2025, the area burned in each calendar year from 1985 to 2025 was divided by the total converted area, and calendar years were expressed relative to the conversion year. Each box summarizes the conversion years observed at t, and each conversion year contributes one value, regardless of its area. Boxes show the median and interquartile range (IQR); whiskers extend to the most extreme values within 1.5 × IQR; dots are values beyond the whiskers. The solid line is the area-weighted percentage (total burned area divided by total converted area of the conversion years observed at t). Green: before conversion; yellow and purple: conversion year and years after conversion. Dashed line: conversion (t = 0); dotted line: t = −5.',
@@ -881,7 +926,7 @@ const directYears = (dB, dP) => directPanels(dB, (t, L, tg, i, xa, ya) => {
     note(-2, y, `last 3 years <b style="font-size:15px">${sg(u.change)}%${star(u.significant)}</b>`, { yanchor: 'bottom' });
     return top;
 }, { ticks: 'outside', tickangle: 0, range: [-5.6, 5.6], tickvals: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], ticktext: ['−5', '−4', '−3', '−2', '−1', '0', '1', '2', '3', '4', '5'] }, 'Years relative to conversion (t = 0)');
-// Figure S3: mean of the 5 years before and after for each of the 31 conversion years (analysis/n2l_fixed_groups_31.py)
+// Figure S4: mean of the 5 years before and after for each of the 31 conversion years (analysis/n2l_fixed_groups_31.py)
 const byYear = (dG) => directPanels(null, (t, L, tg, i, xa, ya) => {
     const d = dG[tg], yrs = dG.years, base = { type: 'scatter', xaxis: xa, yaxis: ya };
     t.push({ ...base, mode: 'lines', showlegend: false, hoverinfo: 'skip', line: { color: '#b9bfbb', width: 2 }, x: yrs.flatMap((y) => [y, y, null]), y: yrs.flatMap((_, k) => [d.by_pre[k], d.by_post[k], null]) });
@@ -1016,10 +1061,10 @@ function keyMessages(d7, dB, dG, dP) {
         [X(`Fire peaked ${-top('pasture').from} year before conversion to pasture and ${-top('agriculture').from} years before conversion to agriculture`, `O pico do fogo foi ${-top('pasture').from} ano antes da conversão para pastagem e ${-top('agriculture').from} anos antes da conversão para agricultura`),
          X(`At the peak, ${fmt(top('pasture').rate, 1)}% (pasture) and ${fmt(top('agriculture').rate, 1)}% (agriculture) of the converted area burned in the year. (Figure 6A, B)`, `No pico, queimaram no ano ${fmt(top('pasture').rate, 1)}% (pastagem) e ${fmt(top('agriculture').rate, 1)}% (agricultura) da área convertida. (Figura 6A, B)`)],
         [X('The decrease occurred in all the 31 conversion years', 'A queda ocorreu em todos os 31 anos de conversão'),
-         X(`Fire was lower after conversion in ${dG.pasture.n_fall} of 31 conversion years in pasture and in ${dG.agriculture.n_fall} of 31 in agriculture. (Figure S3)`, `O fogo foi menor depois da conversão em ${dG.pasture.n_fall} de 31 anos de conversão na pastagem e em ${dG.agriculture.n_fall} de 31 na agricultura. (Figura S3)`)],
+         X(`Fire was lower after conversion in ${dG.pasture.n_fall} of 31 conversion years in pasture and in ${dG.agriculture.n_fall} of 31 in agriculture. (Figure S4)`, `O fogo foi menor depois da conversão em ${dG.pasture.n_fall} de 31 anos de conversão na pastagem e em ${dG.agriculture.n_fall} de 31 na agricultura. (Figura S4)`)],
     ];
-    const support = X(`<b>Supporting results.</b> Fire was already increasing before conversion: in the last three years, ${rise('pasture')} before pasture and ${rise('agriculture')} before agriculture, compared with five and four years before, corrected for the calendar year (Figure S5; by vegetation type, Figure 5). Area burned at least once in five years: ${once('agriculture', 'before')}% before and ${once('agriculture', 'after')}% after conversion to agriculture; ${once('pasture', 'before')}% and ${once('pasture', 'after')}% for pasture (Figure 7). Mean date of fire: ${days(0)} days later in pasture and ${days(2)} days earlier in agriculture (Figure 9).`,
-        `<b>Resultados de apoio.</b> O fogo já aumentava antes da conversão: nos últimos três anos, ${rise('pasture')} antes da pastagem e ${rise('agriculture')} antes da agricultura, em comparação com cinco e quatro anos antes, com correção pelo ano do calendário (Figura S5; por fitofisionomia, Figura 5). Área queimada pelo menos uma vez em cinco anos: ${once('agriculture', 'before')}% antes e ${once('agriculture', 'after')}% depois da conversão para agricultura; ${once('pasture', 'before')}% e ${once('pasture', 'after')}% na pastagem (Figura 7). Data média do fogo: ${days(0)} dias mais tarde na pastagem e ${days(2)} dias mais cedo na agricultura (Figura 9).`);
+    const support = X(`<b>Supporting results.</b> Fire was already increasing before conversion: in the last three years, ${rise('pasture')} before pasture and ${rise('agriculture')} before agriculture, compared with five and four years before, corrected for the calendar year (Figure S2; by vegetation type, Figure 5). Area burned at least once in five years: ${once('agriculture', 'before')}% before and ${once('agriculture', 'after')}% after conversion to agriculture; ${once('pasture', 'before')}% and ${once('pasture', 'after')}% for pasture (Figure 7). Mean date of fire: ${days(0)} days later in pasture and ${days(2)} days earlier in agriculture (Figure 9).`,
+        `<b>Resultados de apoio.</b> O fogo já aumentava antes da conversão: nos últimos três anos, ${rise('pasture')} antes da pastagem e ${rise('agriculture')} antes da agricultura, em comparação com cinco e quatro anos antes, com correção pelo ano do calendário (Figura S2; por fitofisionomia, Figura 5). Área queimada pelo menos uma vez em cinco anos: ${once('agriculture', 'before')}% antes e ${once('agriculture', 'after')}% depois da conversão para agricultura; ${once('pasture', 'before')}% e ${once('pasture', 'after')}% na pastagem (Figura 7). Data média do fogo: ${days(0)} dias mais tarde na pastagem e ${days(2)} dias mais cedo na agricultura (Figura 9).`);
 
     const base = { height: 250, barmode: 'group', bargap: 0.25, showlegend: false, hovermode: false };
     // condensed Figure 6: the same bars and means, without intervals; the change is the largest text
@@ -1095,10 +1140,11 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
-    const [fE, f3, f9, f7s, fB, fT, fG, fP] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig7-share'), getJSON('fig6-before-after'), getJSON('tests'), getJSON('fixed-groups-31'), getJSON('period-length')]);
+    const [fE, f3, f9, f7s, fB, fT, fG, fP, fW] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig7-share'), getJSON('fig6-before-after'), getJSON('tests'), getJSON('fixed-groups-31'), getJSON('period-length'), getJSON('window-choice')]);
     TESTS = fT;
     keyMessages(f7s, fB, fG, fP);
     figure3(f3);
+    figureP(fP, fW);
     figure4(fE, fP);
     figure5(fE, fB);
     figure6(fB, fG, fP);

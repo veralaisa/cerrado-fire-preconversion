@@ -69,7 +69,7 @@ for j, (target, color) in enumerate(TARGETS):
         for x0, x1, v in [(-5.45, -.55, r['pre']), (.55, 5.45, r['post'])]:
             ax.plot([x0, x1], [v, v], color='black', lw=1.8)
             ax.text((x0 + x1) / 2, top * 1.2, f'mean {v:.1f}% per year', ha='center', va='center', fontsize=10, weight='semibold')
-        ax.text(3, r['hi'][T > 0].max() + top * .1, f"{num(r['change'][0])}% [{num(r['change'][1])}, {num(r['change'][2])}]", ha='center', va='center', fontsize=10.5)
+        ax.text(3, r['hi'][T > 1].max() + top * .06, f"{num(r['change'][0])}%*", ha='center', va='bottom', fontsize=20, weight='semibold')
         ax.set(xticks=T, ylim=(0, top * 1.3), xlabel='Years relative to conversion (t = 0)')
         ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='semibold')
 for ax in axes.flat:

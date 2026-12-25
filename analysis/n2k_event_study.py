@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figures 6 and S3, option focused on the years close to conversion (t = -5 to +5).
+"""Figures 6 and S4, option focused on the years close to conversion (t = -5 to +5).
 
   event study           fire in each year relative to a reference close to conversion
                         (mean of t = -5 and -4)

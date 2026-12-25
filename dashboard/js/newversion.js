@@ -9,6 +9,8 @@ const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 const FIGURES = [
     { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true,
       short: { en: 'Figure 3 · Annual conversion and burned area', pt: 'Figura 3 · Conversão anual e área queimada' }, },
+    { n: 'S2', card: 'figP', consolidated: true,
+      short: { en: 'Figure S2 · Length of the period: how many years are enough', pt: 'Figura S2 · Tamanho do período: quantos anos bastam' }, },
     { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true,
       short: { en: 'Figure 4 · Fire trajectories before and after conversion', pt: 'Figura 4 · Trajetórias de fogo antes e depois da conversão' }, },
     { n: 5, card: 'fig5', consolidated: true,
@@ -101,7 +103,7 @@ async function build(root, manifest) {
         el('div', {}, await table('table2-conversion-fire-year0'),
             el('p', { class: 'source' }, L({
                 en: 'Converted area adds up all conversion events, so a pixel converted more than once is counted each time. The percentage burned is the total area burned in the conversion year divided by the total converted area. SD: standard deviation among years. Trends: Sen’s slope over the 40 conversion years, with 95% confidence interval in brackets; p-values from the Mann–Kendall statistic with an AR(1) sieve bootstrap that accounts for autocorrelation (Noguchi et al. 2011), with Holm correction for the six tests. *: p < 0.05.',
-                pt: 'A área convertida soma todos os eventos de conversão, então um pixel convertido mais de uma vez conta a cada vez. A porcentagem queimada é a área total queimada no ano da conversão dividida pela área total convertida. SD: desvio-padrão entre os anos. Tendências: inclinação de Sen (mudança mediana por ano) nos 40 anos de conversão, com intervalo de confiança de 95% entre colchetes; p do estatística de Mann–Kendall com bootstrap AR(1), que considera a autocorrelação (Noguchi et al. 2011), com correção de Holm para os seis testes. *: p < 0,05.' })))));
+                pt: 'A área convertida soma todos os eventos de conversão, então um pixel convertido mais de uma vez conta a cada vez. A porcentagem queimada é a área total queimada no ano da conversão dividida pela área total convertida. SD: desvio-padrão entre os anos. Tendências: inclinação de Sen (mudança mediana por ano) nos 40 anos de conversão, com intervalo de confiança de 95% entre colchetes; p da estatística de Mann–Kendall com bootstrap AR(1), que considera a autocorrelação (Noguchi et al. 2011), com correção de Holm para os seis testes. *: p < 0,05.' })))));
     for (const nb of owned) {
         for (const it of nb.items.filter((x) => x.type === 'table' && x.id !== 'table2-conversion-fire-year0')) {
             if (nb.status !== 'ok') { tablesSec.append(pending(nb)); break; }
