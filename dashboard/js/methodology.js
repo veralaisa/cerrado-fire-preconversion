@@ -35,8 +35,8 @@ const PAPER = [
         { p: 'For the conversion year, we calculated the converted area, the burned area, and the percentage of the converted area that burned (Figure 3, Table 2). Trends across the 40 conversion years were estimated with Sen’s slope and tested with the Mann–Kendall statistic, using a bootstrap that accounts for the autocorrelation of annual series (Noguchi et al. 2011; Table 2, Figure S1).' },
     ] },
     { id: 'm23', title: '2.3. Temporal alignment of fire history and land-use transitions', parts: [
-        { p: 'For converted areas, the annual fire history was reconstructed relative to the transition year, with negative values representing years before conversion and positive values representing years after conversion. A pixel was counted in every year in which it burned. We compared the five years before conversion (t = −5 to −1) with the five years after it (t = +1 to +5). Because the record spans 1985–2025, only areas converted in 1990–2020 have all these years observed. These 31 conversion years form a fixed group, so that both periods describe the same areas. The conversion year (t = 0) was excluded from both periods.' },
-        { scheme: true },
+        { p: 'For converted areas, the annual fire history was reconstructed relative to the transition year, with negative values representing years before conversion and positive values representing years after conversion. A pixel was counted in every year in which it burned. We compared the five years before conversion (t = −5 to −1) with the five years after it (t = +1 to +5). Because the record spans 1985–2025, only areas converted in 1990–2020 have all these years observed. These 31 conversion years form a fixed group, so that both periods describe the same areas (Figure X). The conversion year (t = 0) was excluded from both periods.' },
+        { fig: 'm3-fixed-group', cap: '<b>Figure X.</b> Fixed group of conversion years used to compare fire before and after native vegetation conversion in the Cerrado. Each row is one conversion year (examples) and each cell is one calendar year, from five years before (t = −5) to five years after conversion (t = +5). Only areas converted in 1990–2020 have all these years within the fire record (1985–2025, shaded), which results in 31 conversion years with the same areas in both periods. Areas converted in 1986–1989 and 2021–2025 (lighter rows) were excluded from this comparison because part of the years before or after conversion was not observed (dashed cells).' },
         { p: 'The five-year window accounts for the operational stages of land preparation, including biomass removal, subsequent drying periods, and recurrent fires used to eliminate woody debris, and is consistent with previous observations in the Amazon–Cerrado transition (Ribeiro et al. 2024). We repeated the comparison with periods of 3, 7, 10, and 15 years. The decrease after conversion was significant and similar for all lengths, and five years retains 31 of the 40 conversion years, with 72% of the area converted to pasture and 84% of the area converted to agriculture (Figure S2).' },
         { lengthFigure: true },
         { p: 'For each relative year, we calculated the mean annual burned area and the percentage of the converted area that burned, without smoothing, for all native vegetation and for each formation (Figures 4 and 5). Relative years outside the fire record were treated as missing, not as zero. The linear slope of the percentage burned from t = −5 to t = −1 was estimated to identify increases before conversion (Table S10). The change after conversion was the relative difference between the means of the five years after and the five years before it (Figure 6); Table S1 gives its values by formation, and Figure S3 the variation among conversion years. Confidence intervals (95%) and p-values were obtained with a block bootstrap over conversion years (blocks of three years, 4,000 replicates), with Holm correction for multiple tests. Differences were considered statistically significant at p < 0.05 (Supplementary methods).' },
@@ -93,6 +93,8 @@ const CHANGES = [
 ];
 
 const PENDING_M = [
+    X('The figure of the fixed group (Section 2.3) is new and still has no number (Figure X). As the third figure of the text it would be Figure 3, and the following ones would move up by one.',
+      'A figura do grupo fixo (Seção 2.3) é nova e ainda está sem número (Figure X). Como terceira figura do texto, ela seria a Figura 3, e as seguintes subiriam um número.'),
     X('Conversion to pasture jumps from 0.56 Mha in 2024 to 1.37 Mha in 2025. This may be an effect of the temporal filter at the end of the series: treat 2025 as provisional and confirm it with the MapBiomas team.',
       'A conversão para pastagem salta de 0,56 Mha em 2024 para 1,37 Mha em 2025. Pode ser efeito do filtro temporal no fim da série: trate 2025 como provisório e confirme com a equipe do MapBiomas.'),
     X('Figures 1 and 8 are maps and depend on boundary files that are not in the repository. The map of Figure 8 in the manuscript still uses the previous index: redraw it with the tables in data/v3 before using the text of Section 2.4.',
@@ -117,30 +119,6 @@ function mTable(head, rows) {
 }
 
 // Tables S8 and S9: analysis/n2m_windows.py; Table S11: analysis/n2n_period_length.py
-// Condensed version of the diagram of the Fixed groups page: which conversion years have 5 years before and after
-function miniScheme() {
-    const tr = (en, pt) => L({ en, pt }), G = '#3d5a35', POST = '#c98b2b', RED = '#b3261e', x = (y) => 130 + (y - 1981) * 13, o = [];
-    const txt = (a, b, t, q = '') => o.push(`<text x="${a}" y="${b}" ${q}>${t}</text>`);
-    o.push(`<rect x="${x(1985)}" y="26" width="${41 * 13}" height="124" fill="#eef2ed"/>`);
-    txt(x(2005.5), 17, tr('Fire record, 1985–2025', 'Registro de fogo, 1985–2025'), 'text-anchor="middle" font-weight="600"');
-    [[1987, tr('out: no fire data before 1985', 'fora: sem dados de fogo antes de 1985')], [1990, tr('first year in the group', 'primeiro ano do grupo')], [2020, tr('last year in the group', 'último ano do grupo')], [2023, tr('out: no fire data after 2025', 'fora: sem dados de fogo depois de 2025')]].forEach(([g, l], r) => {
-        const y = 34 + r * 29, ok = r === 1 || r === 2;
-        txt(118, y + 14, g, `text-anchor="end" font-weight="${ok ? 600 : 400}"`);
-        for (let t = -5; t <= 5; t++) {
-            const seen = g + t >= 1985 && g + t <= 2025;
-            o.push(`<rect x="${x(g + t) + 0.8}" y="${y}" width="11.4" height="19" ${seen ? `fill="${t < 0 ? G : t ? POST : '#8f9692'}" opacity="${ok ? 1 : 0.35}"` : `fill="#fff" stroke="${RED}" stroke-dasharray="2 1.5"`}/>`);
-        }
-        const left = g < 2000;
-        txt(left ? x(g + 6) + 8 : x(g - 5) - 8, y + 14, l, `text-anchor="${left ? 'start' : 'end'}" fill="${ok ? '#1f2321' : RED}"`);
-    });
-    [[G, tr('5 years before', '5 anos antes')], ['#8f9692', tr('conversion year', 'ano da conversão')], [POST, tr('5 years after', '5 anos depois')], [null, tr('not observed', 'não observado')]].forEach(([c, l], i) => {
-        o.push(`<rect x="${150 + i * 145}" y="164" width="13" height="13" ${c ? `fill="${c}"` : `fill="#fff" stroke="${RED}" stroke-dasharray="2 1.5"`}/>`); txt(169 + i * 145, 175, l);
-    });
-    const f = node('figure', { class: 'figure' }), box = rich('div', `<svg viewBox="0 0 740 186" role="img" style="width:100%;min-width:640px;max-width:900px;height:auto;font:13px Montserrat,'Segoe UI',sans-serif" fill="#1f2321"><title>${tr('Conversion years with five years before and after inside the fire record', 'Anos de conversão com cinco anos antes e depois dentro do registro de fogo')}</title>${o.join('')}</svg>`);
-    box.style.overflowX = 'auto';
-    f.append(box, rich('figcaption', tr('Conversion years with the five years before and after observed: 31, from 1990 to 2020. Full diagram: <a href="improvements.html#d-why">Fixed groups</a>.', 'Anos de conversão com os cinco anos antes e depois observados: 31, de 1990 a 2020. Esquema completo: <a href="improvements.html#d-why">Grupos fixos</a>.')));
-    return f;
-}
 function copyButton(section, title) {
     const label = L({ en: 'Copy text', pt: 'Copiar texto' });
     const b = node('button', { class: 'btn', type: 'button' }, label);
@@ -171,7 +149,6 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const b of sec.parts) {
             if (b.p) s.append(rich('p', b.p, { class: 'copy', lang: 'en' }));
             else if (b.fig) s.append(mFigure(b.fig, b.cap));
-            else if (b.scheme) s.append(miniScheme());
             else if (b.lengthFigure) s.append(node('div', { id: 'cards-figP', class: 'inline-cards' })); // Figure S2, drawn below
             else {
                 s.append(rich('p', b.cap, { class: 'caption copy', lang: 'en' }));

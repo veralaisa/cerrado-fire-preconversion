@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Method diagram: Figure 2 (workflow).
+"""Method diagrams: Figure 2 (workflow) and the fixed group of conversion years (Section 2.3).
 
 Drawn from code so they change with the method. No data needed.
 """
@@ -189,3 +189,39 @@ bullets(984, ['95% confidence intervals: block bootstrap over conversion years',
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
+
+# ------------------------------------------------ Fixed group of conversion years (Section 2.3)
+# One row per conversion year, one cell per calendar year; the same colours as the diagrams of the Fixed groups page.
+POST, MID, OUT = '#c98b2b', '#8f9692', '#b3261e'
+fig = plt.figure(figsize=(7.2, 2.5))
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(1971.5, 2036.5)
+ax.set_ylim(8.15, -1.75)
+ax.axis('off')
+fs = dict(fontsize=8, color=INK, va='center')
+semi = {**fs, 'weight': 'semibold'}
+unseen = dict(fc='white', ec=OUT, lw=.7, ls=(0, (2.2, 1.6)))
+ax.add_patch(Rectangle((1985, -.28), 41, 6.1, fc='#eef2ed', ec='none'))
+ax.text(2005.5, -1.4, 'Fire record (1985–2025)', ha='center', **semi)
+for y in range(1985, 2026, 5):
+    ax.text(y + .5, -.74, str(y), ha='center', **{**fs, 'fontsize': 7})
+    ax.plot([y + .5] * 2, [-.42, -.28], color=MID, lw=.6)
+ax.text(1973.1, 2.77, 'Conversion year', rotation=90, ha='center', **semi)
+rows = [(1987, 'Excluded: years before 1985 not observed'), (1990, 'First conversion year of the group'), (2005, ''),
+        (2020, 'Last conversion year of the group'), (2023, 'Excluded: years after 2025 not observed')]
+for r, (g, label) in enumerate(rows):
+    y, ok = r * 1.2, 1990 <= g <= 2020
+    ax.text(1979.2, y + .4, str(g), ha='right', **(semi if ok else fs))
+    for t in range(-5, 6):
+        c = g + t
+        cell = dict(fc=NAT if t < 0 else POST if t else MID, ec='none', alpha=1 if ok else .32) if 1985 <= c <= 2025 else unseen
+        ax.add_patch(Rectangle((c + .07, y), .86, .8, **cell))
+    left = g < 2005
+    ax.text(g + 6.6 if left else g - 5.6, y + .4, label, ha='left' if left else 'right', **{**fs, 'color': INK if ok else OUT})
+# bracket: the conversion years that form the group
+ax.plot([2031.6, 2032.3, 2032.3, 2031.6], [1.2, 1.2, 4.4, 4.4], color=INK, lw=.9)
+ax.text(2034.5, 2.8, 'Fixed group:\n31 conversion years', ha='center', rotation=90, linespacing=1.3, **semi)
+for x, c, label in [(1976, NAT, 'Five years before\n(t = −5 to −1)'), (1992, MID, 'Conversion year\n(t = 0)'), (2006, POST, 'Five years after\n(t = +1 to +5)'), (2021, None, 'Not observed')]:
+    ax.add_patch(Rectangle((x, 6.65), 1.3, .75, **(dict(fc=c, ec='none') if c else unseen)))
+    ax.text(x + 2, 7.03, label, linespacing=1.2, **{**fs, 'fontsize': 7.5})
+save_figure(fig, 'm3-fixed-group', facecolor='white')

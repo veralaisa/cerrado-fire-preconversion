@@ -23,6 +23,7 @@
             ['m22', '2.2', 'Conversion and fire data', 'Dados de conversão e fogo'],
             ['m2-workflow', '2', 'Workflow', 'Fluxograma', 1],
             ['m23', '2.3', 'Fire before and after conversion', 'Fogo antes e depois da conversão'],
+            ['m3-fixed-group', 'X', 'Fixed group', 'Grupo fixo', 1],
             ['cards-figP', 'S2', 'Why five years', 'Por que cinco anos', 1],
             ['m24', '2.4', 'Fire frequency', 'Frequência do fogo'],
             ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],

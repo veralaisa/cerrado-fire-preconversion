@@ -132,6 +132,8 @@ OUTPUTS = [
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
+        {"type": "figure", "id": "m3-fixed-group",
+         "title": "Fixed group of conversion years (Section 2.3)", "title_pt": "Grupo fixo de anos de conversão (Seção 2.3)"},
     ]},
 ]
 
