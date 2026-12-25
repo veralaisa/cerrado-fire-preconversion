@@ -110,9 +110,9 @@ for a, b, fc, t in [(-15, -6, '#c9d3dc', 'Earlier years (trajectories)'), (-5, -
     box(X(a - .5) + 3, 447, X(b + .5) - 3, 483, fc, 'none', 14)
     txt((X(a) + X(b)) / 2, 465, t, 13.5, INK if a == -15 else 'white', 'bold', 'center')
 line([X(-15), X(5)], [498, 498], INK)
-for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -40, start of the record
+for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -20, first relative year shown in the trajectories
     line([X(t)] * 2, [498, 507], INK)
-    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(40 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
+    txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(20 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
 txt(507, 588, 'Fixed groups: conversions of 1990–2020, with all years from t = −5 to t = +5 observed.', 12, MUTED)
