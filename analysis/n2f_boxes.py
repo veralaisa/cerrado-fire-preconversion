@@ -49,24 +49,25 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, focus=99):
     return line, t
 
 
-def title(ax, letter, text):
-    ax.set_title(f'({letter}) {text}', loc='left', fontsize=9, weight='semibold')
+def title(ax, letter, text, size=9):
+    ax.set_title(f'({letter}) {text}', loc='left', fontsize=size, weight='semibold')
 
 
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, focus, keep, name, ticks in [(99, 99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
                                        (20, 5, FIXED, 'fE4-boxes-fixed', (-20, -15, -10, -5, 0, 5, 10, 15, 20))]:      # fixed group
-    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.7))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
         panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, focus)
         for x in (-5,) if keep is None else (-5, 5):
             ax.axvline(x, color='black', lw=.7, ls=':')
-        title(ax, letter, f'Native vegetation to {target.lower()}')
+        title(ax, letter, f'Native vegetation to {target.lower()}', 10)
         ax.set_xticks(list(ticks))
+        ax.tick_params(labelsize=9.5)
         ax.set_ylim(0)
-    axes[0].set_ylabel('Burned area\n(% of converted area per year)')
-    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+    axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
+    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold')
     fig.tight_layout()
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)
