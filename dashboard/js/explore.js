@@ -647,8 +647,8 @@ function figureP(dP, dW) {
         controls: [{ key: 'placebo', label: X('Placebo test', 'Teste placebo'), options: [['no', X('Hide', 'Ocultar')], ['yes', X('Show', 'Mostrar')]] }],
         help: (s) => (s.placebo === 'yes' ? X('Placebo test: the test before conversion repeated with a false conversion, 11 years before the real one. No change is expected, and none is significant.', 'Teste placebo: o teste antes da conversão repetido com uma conversão falsa, 11 anos antes da verdadeira. Não se espera mudança, e nenhuma é significativa.') : ''),
         render: (s) => {
-            const t = [], L = { height: 1010, meta: { type: 1.15 }, hovermode: 'closest', separators: '.,', margin: { l: 105, r: 15, t: 50, b: 150 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.16 } };
-            const ROW = [[0.61, 1], [0, 0.39]], DOM = [[0, 0.47], [0.53, 1]], key = (l, k) => l + (k ? k + 1 : '');
+            const t = [], L = { height: 1010, meta: { type: 1.15 }, hovermode: 'closest', separators: '.,', margin: { l: 88, r: 28, t: 50, b: 150 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.16 } };
+            const ROW = [[0.61, 1], [0, 0.39]], DOM = [[0, 0.44], [0.56, 1]], key = (l, k) => l + (k ? k + 1 : '');
             [before, after].forEach((get, r) => TARGETS.forEach((tg) => {
                 const k = 2 * r + col(tg), xa = key('x', k), ya = key('y', k), Q = LEN.map((n) => get(tg, n));
                 L.shapes.push({ type: 'rect', layer: 'below', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: '#e6ece4', line: { width: 0 } },
@@ -665,7 +665,7 @@ function figureP(dP, dW) {
                 L[key('xaxis', k)] = { domain: DOM[col(tg)], anchor: ya, range: [-0.5, 4.5], tickvals: idx, ticktext: LEN.map((n, i) => `${n === 5 ? '<b>5</b>' : n}<br>(${Q[i].n})`), linecolor: '#333', zeroline: false, tickangle: 0 };
                 L[key('yaxis', k)] = { domain: ROW[r], anchor: xa, range: r ? [-100, 12] : [-22, 44], tickvals: r ? [-100, -75, -50, -25, 0] : [-20, 0, 20, 40], linecolor: '#333', ticks: 'outside', zeroline: false, ...(col(tg) ? {} : { title: { text: r ? '<b>After vs before<br>conversion (%)</b>' : '<b>Last 3 years vs earlier<br>years of the period (%)</b>', standoff: 10 } }) };
                 L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[col(tg)][0] + DOM[col(tg)][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 8, showarrow: false, text: `<b>(${'ABCD'[k]}) ${r ? 'After' : 'Before'} conversion to ${tg}</b>` });
-                L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[col(tg)][0] + DOM[col(tg)][1]) / 2, xanchor: 'center', y: ROW[r][0], yanchor: 'top', yshift: -52, showarrow: false, text: '<b>Years on each side of conversion<br>(number of conversion years)</b>' });
+                L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[col(tg)][0] + DOM[col(tg)][1]) / 2, xanchor: 'center', y: ROW[r][0], yanchor: 'top', yshift: -57, showarrow: false, text: '<b>Years on each side of conversion<br>(number of conversion years)</b>' });
             }));
             const grey = '#444';
             for (const [name, marker] of [['Significant', { size: 12, color: grey, line: { color: grey, width: 2 } }], ['Not significant (n.s.)', { size: 12, color: '#fff', line: { color: grey, width: 2 } }], ['Period used in this study', { size: 16, symbol: 'square', color: '#dbe4d8', line: { color: '#dbe4d8', width: 1 } }],
