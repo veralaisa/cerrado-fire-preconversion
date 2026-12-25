@@ -41,11 +41,11 @@ PERIODS = [(-15, -11), (-10, -6), (-5, -1), (0, 0), (1, 5), (6, 10), (11, 15)]
 WINDOWS = {'pre': (-5, -1), 'pre3': (-3, -1), 'post': (1, 5)}
 
 
-def did(B, A, windows, near=6, far=15, first=1991, draws=DRAWS, groups=None):
+def did(B, A, windows, near=6, far=15, first=1991, draws=DRAWS, groups=None, past_end=-6):
     """Observed, expected, exposed area and group-years: window x 4 x type x draw."""
     n, ny, no = len(COHORTS), len(YEARS), len(B)
     comp = ((-T >= near) & (-T <= far)).astype(float)                    # comparison area c in year y
-    past = (T <= -6).astype(float)                                       # own past of g
+    past = (T <= past_end).astype(float)                                       # own past of g
     past /= np.maximum(past.sum(1, keepdims=True), 1)
     K = np.einsum('ocy,gy->ocg', B, past)                                # mean fire of c in the past years of g
     own = np.einsum('ogg->og', K)

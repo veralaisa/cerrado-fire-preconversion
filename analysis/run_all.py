@@ -158,6 +158,14 @@ OUTPUTS = [
          "title": "Table S · segmented regression of fire from 5 years before to 5 years after conversion, with placebo test (conversions 1990–2012)",
          "title_pt": "Tabela S · regressão segmentada do fogo de 5 anos antes a 5 anos depois da conversão, com teste placebo (conversões 1990–2012)"},
     ]},
+    {"script": "n2m_windows.py", "notebook": "", "page": "methodology", "items": [
+        {"type": "table", "id": "tableWIN-onset",
+         "title": "Table S8. Change in burned area before conversion relative to a baseline that ends 11 years before it",
+         "title_pt": "Tabela S8. Mudança na área queimada antes da conversão em relação a uma linha de base que termina 11 anos antes"},
+        {"type": "table", "id": "tableWIN-windows",
+         "title": "Table S9. Change after conversion with windows of 3 to 15 years",
+         "title_pt": "Tabela S9. Mudança depois da conversão com janelas de 3 a 15 anos"},
+    ]},
     {"script": "n6_tests.py", "notebook": "", "page": "new", "items": []},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",

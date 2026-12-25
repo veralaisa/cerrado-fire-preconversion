@@ -47,6 +47,11 @@ const PAPER = [
         { p: 'Uncertainty was estimated with a block bootstrap over conversion years (4,000 replicates). Blocks of three consecutive conversion years were resampled to account for similarity between neighboring years, and the baseline was recalculated in each replicate. We report 95% confidence intervals (2.5th to 97.5th percentiles); a change was considered significant when its interval did not include zero.' },
         { p: 'Two-sided p-values were obtained from the same replicates, as twice the smaller proportion of replicates on either side of zero, and corrected for multiple tests within each table with the Holm method. Trends over the conversion years (Figures 3 and S1) were tested with the Mann–Kendall test corrected for autocorrelation (Hamed and Rao 1998), with the slope estimated by the Sen method. Changes in the fire season (Figure 9) were described by the circular mean date and the concentration of the monthly shares.' },
         { p: 'The conversion years that contribute to the estimates differ between relative years. To test whether this affected the results, we compared the five years before and after conversion using only the 31 conversion years with all of these years observed (1990–2020; Figure S5), without correction for the calendar year. We also repeated the comparison with the baseline for the same 20 conversion years (1995–2014) at every relative year from t = −10 to +5. Changes from the baseline in the five years before and after conversion are shown for each native vegetation type in Figure S3.' },
+        { p: '<b>Choice of time windows.</b> We used five years before and after conversion as the main window for three reasons. First, it covers the period in which fire increased. To identify when the increase began, we compared each year before conversion with a baseline from a more distant past (t ≤ −11) of the same areas, corrected for the calendar year. In areas converted from forest to pasture and from savanna to agriculture, burned area was above this baseline only from three years before conversion (Table S8). In areas converted from forest to agriculture, it was already higher ten to six years before conversion, so changes measured relative to t = −5 and −4 may underestimate the increase in this group. Second, the window has the same length on both sides and retains the 31 conversion years observed in all of its years (1990–2020), which include 72% of the area converted to pasture and 84% of the area converted to agriculture. Third, the result does not depend on this choice: with windows of 3 to 15 years, burned area decreased by 53–57% after conversion to pasture and by 77–83% after conversion to agriculture (Table S9).' },
+        { win: 'onset', cap: '<b>Table S8.</b> Change (%) in burned area before conversion relative to a baseline that ends 11 years before it (t ≤ −11), corrected for the calendar year, with 95% confidence interval. Conversions from 1996 onward. Bold: increase whose interval does not include zero.' },
+        { win: 'windows', cap: '<b>Table S9.</b> Change (%) in mean annual burned area from before to after conversion for windows of different lengths, with 95% confidence interval. Each window includes only the conversion years observed in all of its years; values are not corrected for the calendar year.' },
+        { p: 'The window of 15 years (Figures 4 and 5) provides context: it shows the level of fire before the increase and whether the decrease persists. It was not used to estimate changes, because only 11 conversion years (2000–2010) are observed in all of its years.' },
+        { p: '<b>First and last years of the series.</b> Conversions of 1986–1989 have fewer than five observed years before conversion, and those of 2021–2025 have fewer than five after it. Together they represent 28% of the area converted to pasture and 16% of the area converted to agriculture. They were kept in the annual totals and trajectories, where unobserved years are treated as missing, and excluded from comparisons that require complete windows. Conversion mapped at both ends of the series is also less certain, because the temporal filters of the land cover maps rely on neighboring years that are not available there.' },
     ] },
     { id: 'm24', title: '2.4. Fire frequency', parts: [
         { p: 'Fire frequency was the number of years in which a pixel burned during the five years before and the five years after conversion. Windows of equal length give both periods the same number of opportunities to burn. We calculated the percentage of the converted area that burned once, twice, three times, and four or more times, and the absolute (percentage points) and relative (%) change between periods, with the confidence intervals described above (Figure 7). The first and last conversion years have fewer than five observed years on one side; restricting the analysis to conversions with complete windows (1990–2020) changed the percentage of the converted area in each frequency class by less than 1.5 percentage points. The percentage of the converted area burned per year was also calculated for each native vegetation type (Figure S3).' },
@@ -71,6 +76,9 @@ const CHANGES = [
     { was: X('After conversion: t = +1 to +40', 'Depois da conversão: t = +1 a +40'),
       now: X('Five years after (t = +1 to +5); yearly change shown up to t = +10', 'Cinco anos depois (t = +1 a +5); mudança anual mostrada até t = +10'),
       why: X('Same length as the period before', 'Mesmo comprimento do período antes') },
+    { was: X('Window lengths without a stated reason', 'Comprimento das janelas sem justificativa'),
+      now: X('Five years to measure and test; 15 years only as context (Tables S8 and S9)', 'Cinco anos para medir e testar; 15 anos só como contexto (Tabelas S8 e S9)'),
+      why: X('Five years cover the increase, which in most groups with an increase starts about three years before conversion, and keep 31 complete conversion years; other windows give a similar decrease', 'Cinco anos cobrem o aumento, que na maioria dos grupos com aumento começa cerca de três anos antes da conversão, e mantêm 31 anos de conversão completos; outras janelas dão uma queda parecida') },
     { was: X('Welch’s t-test, p ≤ 0.05', 'Teste t de Welch, p ≤ 0,05'),
       now: X('95% confidence intervals from a block bootstrap', 'Intervalos de confiança de 95% por bootstrap em blocos'),
       why: X('Neighboring conversion years are not independent', 'Anos de conversão vizinhos não são independentes') },
@@ -86,6 +94,8 @@ const CHANGES = [
 ];
 
 const PENDING_M = [
+    X('Conversion to pasture jumps from 0.56 Mha in 2024 to 1.37 Mha in 2025. This may be an effect of the temporal filter at the end of the series: treat 2025 as provisional and confirm it with the MapBiomas team.',
+      'A conversão para pastagem salta de 0,56 Mha em 2024 para 1,37 Mha em 2025. Pode ser efeito do filtro temporal no fim da série: trate 2025 como provisório e confirme com a equipe do MapBiomas.'),
     X('Figures 1 and 8 are maps and depend on boundary files that are not in the repository. The map of Figure 8 in the manuscript still uses the previous index: redraw it with the tables in data/v3 before using the text of Section 2.4.',
       'As Figuras 1 e 8 são mapas e dependem de arquivos de limites que não estão no repositório. O mapa da Figura 8 do manuscrito ainda usa o índice anterior: ele precisa ser refeito com as tabelas de data/v3 para valer o texto da Seção 2.4.'),
     X('Section 2.1 gives 51.7 Mha of native vegetation loss (from the previous text), while Table 2 sums to 55.2 Mha of conversion events. The two numbers measure different things; confirm the source of 51.7 Mha.',
@@ -105,6 +115,20 @@ function mTable(head, rows) {
     t.append(node('thead', {}, node('tr', {}, ...head.map((h) => node('th', {}, h)))));
     t.append(node('tbody', {}, ...rows.map((r) => node('tr', {}, ...r.map((c) => node('td', { style: 'white-space:normal;text-align:left' }, c))))));
     return node('div', { class: 'table-container' }, t);
+}
+
+// Tables S8 and S9: written by analysis/n2m_windows.py
+let winData;
+function winTable(kind) {
+    winData ??= fetch('data/window-choice.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`window-choice.json: ${r.status}`); return r.json(); });
+    const box = node('div', { lang: 'en' });
+    winData.then((d) => box.append(kind === 'onset'
+        ? mTable(['Native vegetation', 'Converted to', 't = −10 to −6', 't = −5', 't = −4', 't = −3', 't = −2', 't = −1'],
+            d.onset.map((r) => [r.type, r.target, ...r.cells.map((c) => (c.up ? node('b', {}, c.text) : c.text))]))
+        : mTable(['Window', 'Converted to', 'Conversion years', 'Number of years', 'Converted area included (%)', 'Change after conversion (%)'],
+            d.windows.map((r) => [`±${r.window} years`, r.target, `${r.first}–${r.last}`, String(r.n), r.share.toFixed(0), r.change]))))
+        .catch((e) => { document.getElementById('error').textContent = e.message; });
+    return box;
 }
 
 function copyButton(section, title) {
@@ -141,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (b.fig) s.append(mFigure(b.fig, b.cap));
             else {
                 s.append(rich('p', b.cap, { class: 'caption copy', lang: 'en' }));
+                if (b.win) s.append(winTable(b.win));
                 if (b.table) s.append(mTable(['Group', 'Class in this study', 'MapBiomas classes'], CLASSES));
             }
         }
