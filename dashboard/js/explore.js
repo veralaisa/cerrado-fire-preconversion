@@ -660,7 +660,7 @@ function figureP(dP, dW) {
                 points(Q, idx.filter((i) => Q[i].significant), { size: 13, color: c, line: { color: c, width: 2 } }, 0, cap(tg));
                 points(Q, idx.filter((i) => !Q[i].significant), { size: 13, color: '#fff', line: { color: c, width: 2 } }, 0, cap(tg));
                 if (!r && s.placebo === 'yes') points(LEN.map((n) => before(tg, n, 'placebo')), idx, { size: 9, symbol: 'diamond', color: '#8f9692', line: { color: '#8f9692', width: 1.4 } }, 0.24, 'Placebo');
-                Q.forEach((q, i) => L.annotations.push({ xref: xa, yref: ya, x: i, y: q.hi, yanchor: 'bottom', yshift: 4, showarrow: false, font: { size: LEN[i] === 5 ? 18 : 14, color: '#000' },
+                Q.forEach((q, i) => L.annotations.push({ xref: xa, yref: ya, x: i, y: q.hi, yanchor: 'bottom', yshift: 4, showarrow: false, font: { size: LEN[i] === 5 ? 16.5 : 14, color: '#000' },
                     text: q.significant ? `<b>${sg(q.change)}%${r ? '' : '*'}</b>` : `${sg(q.change)}%<br>n.s.` }));
                 L[key('xaxis', k)] = { domain: DOM[col(tg)], anchor: ya, range: [-0.5, 4.5], tickvals: idx, ticktext: LEN.map((n, i) => `${n === 5 ? '<b>5</b>' : n}<br>(${Q[i].n})`), linecolor: '#333', zeroline: false, tickangle: 0 };
                 L[key('yaxis', k)] = { domain: ROW[r], anchor: xa, range: r ? [-100, 12] : [-22, 44], tickvals: r ? [-100, -75, -50, -25, 0] : [-20, 0, 20, 40], linecolor: '#333', ticks: 'outside', zeroline: false, ...(col(tg) ? {} : { title: { text: r ? '<b>After vs before<br>conversion (%)</b>' : '<b>Last 3 years vs earlier<br>years of the period (%)</b>', standoff: 10 } }) };
