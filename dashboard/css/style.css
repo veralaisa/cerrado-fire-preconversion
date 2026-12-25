@@ -426,4 +426,5 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 .story-scroll { overflow-x: auto; }
 @media (max-width: 760px) { .story-scroll > .story-plot { min-width: 640px; } }
 html { overflow-y: scroll; } /* the charts are measured with the scroll bar already there */
+@media (min-width: 761px) { .plot-scroll, .story-scroll { overflow-x: hidden; } } /* widths round up by 1 px: no scroll bar when the chart fits */
 .finding p + h3 { margin-top: 0.9rem; }
