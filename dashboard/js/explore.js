@@ -501,8 +501,8 @@ function figure3(d) {
             r.traces.push({ type: 'bar', name: ty, legendgroup: ty, showlegend: false, x, y: burned.map((v, i) => 100 * v / area[i]), customdata: burned, marker: { color: C[ty] }, xaxis: xa, yaxis: ya, hovertemplate: `${ty}, %{x}: <b>%{y:.1f}%</b> (%{customdata:,.0f} ha)<extra></extra>` });
             L[`xaxis${k + 2}`] = { ...xAx(dom, ya, k > 1 ? 'Conversion year' : ''), tickvals: [1986, 2005, 2025], minor: { tickvals: [1990, 1995, 2000, 2010, 2015, 2020], ticks: 'outside', ticklen: 3, showgrid: false }, ...(k > 1 ? {} : { title: '' }) };
             L[`yaxis${k + 2}`] = { ...yAx(xa, ''), title: '', domain: row, range: [0, 14], tickvals: [0, 5, 10], showticklabels: !(k % 2) };
-            L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], xanchor: 'left', y: row[1], yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${ty}</b> (${fmt(100 * sum(burned) / sum(area), 1)}%)` },
-                { ...corner, xref: `${xa} domain`, yref: `${ya} domain`, font: { size: 11.5, color: '#2f3437' }, text: mark(`${slope(2 * k + 1)} p.p. per year`, q.significant[2 * k + 1]) });
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], xanchor: 'left', y: row[1], yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${ty}</b>` },
+                { ...corner, xref: `${xa} domain`, yref: `${ya} domain`, font: { size: 11.5, color: '#2f3437' }, text: `1986–2025: ${fmt(100 * sum(burned) / sum(area), 1)}%<br>${mark(`${slope(2 * k + 1)} p.p. per year`, q.significant[2 * k + 1])}` });
         });
         L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.55, xanchor: 'right', xshift: -34, y: 0.465, yanchor: 'middle', textangle: -90, showarrow: false, font: { size: 13, color: '#000' }, text: '<b>Burned area (% of converted area of each type)</b>' });
         return { ...r, sig: true };
@@ -738,14 +738,14 @@ const riseOf = (dP, tg, type = 'All native vegetation') => dP.rows.find((r) => r
 const numbers = (v) => v.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number);
 // Change in burned area after conversion by length of the period, and the conversion years that each length keeps
 function lengthChart(LEN, after) {
-    const USED = '#e6e8e6', t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', barmode: 'group', bargap: 0.38, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
+    const USED = '#e6e8e6', t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', barmode: 'group', bargap: 0.38, bargroupgap: 0.1, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
         shapes: [{ type: 'rect', layer: 'below', xref: 'x', yref: 'paper', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: USED, line: { width: 0 } }] };
     TARGETS.forEach((tg, i) => {
         const Q = LEN.map((n) => after(tg, n)), x = LEN.map((_, k) => k), c = C[tg];
         t.push({ type: 'bar', name: `Conversion to ${tg}`, offsetgroup: tg, x, y: Q.map((q) => q.change), marker: { color: c },
             error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.change), arrayminus: Q.map((q) => q.change - q.lo), color: '#333', thickness: 1.3, width: 4 },
             customdata: Q.map((q, k) => [LEN[k], sg(q.change), sg(q.lo), sg(q.hi), q.n]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<br>${X('Conversion years', 'Anos de conversão')}: %{customdata[4]}<extra>${cap(tg)}</extra>` });
-        Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: k + (i ? 0.155 : -0.155), y: q.lo, yanchor: 'top', yshift: -3, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+        Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: k + (i ? 0.155 : -0.155), y: q.lo, yanchor: 'top', yshift: -3, showarrow: false, font: { size: 12, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
     });
     t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name: 'Period used in this study', marker: { size: 16, symbol: 'square', color: USED, line: { color: USED, width: 1 } } });
     L.xaxis = { range: [-0.5, 4.5], tickvals: LEN.map((_, k) => k), ticktext: LEN.map((n) => { const q = after('pasture', n).n; return n === 5 ? `<b>5 years</b><br><b>(${q})</b>` : `${n} years<br>(${q})`; }), linecolor: '#333', zeroline: false, tickangle: 0 };
