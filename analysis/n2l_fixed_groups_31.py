@@ -73,7 +73,7 @@ for j, (target, color) in enumerate(TARGETS):
         ax.text(2.8, y, f"{num(r['change'][0])}%", ha='center', va='bottom', fontsize=20, weight='semibold')
         ax.plot(4.75, y + top * .045, 'o', ms=9, mew=1.8, mec='#444', mfc='white' if ns(r['change']) else '#444')  # filled = significant
         ax.set(xticks=T, xlim=(-5.7, 6.7), ylim=(0, top * 1.08), xlabel='Years relative to conversion (t = 0)')
-        ax.set_title(f"({'AB'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='semibold')
+        ax.set_title(f"({'ab'[j]}) {name} to {target.lower()}", fontsize=11.5, weight='semibold')
 for ax in axes.flat:
     ax.tick_params(labelsize=10)
     ax.xaxis.label.set_size(10.5)

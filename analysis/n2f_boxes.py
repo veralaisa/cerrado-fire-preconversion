@@ -74,7 +74,7 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
         for x in (-5,) if keep is None else (-5, 5):
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
-        ax.set_xticks(list(ticks))
+        ax.set_xticks(list(ticks), [f'{v:+d}'.replace('-', '−') if v else '0' for v in ticks])
         if keep is not None:
             ax.set_xticks([-20, -10, 10, 20], minor=True)      # marks without numbers
         ax.tick_params(labelsize=9)
