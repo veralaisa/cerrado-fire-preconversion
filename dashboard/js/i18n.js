@@ -8,6 +8,10 @@
 //     string up in DICT.pt and falls back to the English original;
 //   * changing the language reloads the page, so Plotly charts are rebuilt.
 
+// Image address with the version of the page, so that the browser never shows or downloads an older copy
+const PAGE_VERSION = (document.currentScript?.src.match(/\?v=[^&]+/) || [''])[0];
+const fresh = (src) => (src ? src + PAGE_VERSION : src);
+
 const LANG_KEY = 'cerrado-fire-lang';
 
 function detectLang() {

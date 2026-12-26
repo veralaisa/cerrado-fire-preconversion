@@ -31,11 +31,11 @@ async function periodLengthPng() {
 }
 function figurePng(f) {
     if (f.draw) return f.draw();
-    if (f.image) return filePng(`figures/${f.image}-800dpi.png`);
+    if (f.image) return filePng(fresh(`figures/${f.image}-800dpi.png`));
     const plot = document.querySelector(`#${f.card} .plot`);
     if (!plot) throw new Error(`no chart ${f.card}`);
     const img = plot.querySelector(':scope > img');
-    return img ? filePng(img.getAttribute('src').replace(/\.png$/, '-800dpi.png')) : chartPng(plot);
+    return img ? filePng(img.getAttribute('src').replace('.png', '-800dpi.png')) : chartPng(plot);
 }
 
 // ZIP without compression (PNG files are already compressed)

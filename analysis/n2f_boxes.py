@@ -25,6 +25,7 @@ if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
     sys.exit(MISSING_DATA)
 
+C_ZERO = '#8f9692'      # conversion year, the same grey as in Figures 2, 3, 5 and 6
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
@@ -35,10 +36,10 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, split=False, fliers=True):
     n = F.notna().sum()
     t = np.array([c for c in F.columns if n[c] >= min_n and abs(c) <= span])
     for x in t:
-        c = C_NAT if x < 0 else color
+        c = C_NAT if x < 0 else C_ZERO if x == 0 else color
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
-                   boxprops=dict(fc=c, ec=c, alpha=.35, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
-                   medianprops=dict(color=c, lw=.8), showcaps=False, showfliers=fliers,
+                   boxprops=dict(fc=c, ec=c, alpha=.35 if x else .8, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
+                   medianprops=dict(color=c if x else 'black', lw=.8), showcaps=False, showfliers=fliers,
                    flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6))
     line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
     # split: thin straight segments that stop at the conversion year, so the line does not join before and after
@@ -73,7 +74,7 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
     fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.105)
     grey = '#5c625e'
-    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
+    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=3, columnspacing=1.4, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
     fig.tight_layout(rect=(0, .065, 1, 1))
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)

@@ -117,7 +117,7 @@ function mFigure(id, cap, { extras = {} } = {}) {
     const png = node('a', { class: 'btn', download: `${FILE_NAMES[id]}.png` }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' }));
     const show = () => {
         const file = `figures/${id}${Object.keys(extras).filter((k) => on.has(k)).map((k) => `-${k}`).join('')}`;
-        img.src = link.href = `${file}.png`; png.href = `${file}-800dpi.png`;
+        img.src = link.href = fresh(`${file}.png`); png.href = fresh(`${file}-800dpi.png`);
     };
     const bar = node('div', { class: 'figure-extras' }, ...Object.entries(extras).map(([k, label]) => {
         const b = node('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false' }, label);
