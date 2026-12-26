@@ -10,7 +10,9 @@ neither window. 95% CI: block bootstrap over conversion years.
 
   earlier  burned area in each of the 5 years before conversion compared with the mean of the
            earlier years (t = -31 to -6) of the same areas. Only conversion years with at
-           least 5 earlier years observed (1995-2020). Option of Figure 7.
+           least 5 earlier years observed (1995-2020).
+  three    burned percentage in the earlier years, the 5 years before and the 5 years after, all
+           with the same areas (conversions of 1995-2020). Option of Figure 7.
 
 p: two-sided, from the same replicates; Holm within each family (all native vegetation; types).
 """
@@ -50,6 +52,18 @@ def earlier(b):
     return {'years': [row(t, t) for t in range(-5, 0)], 'mean': row(-5, -1)}
 
 
+def three(b, a):
+    ha, area = relative(b)[EARLY], a[EARLY][EIDX].sum(1)
+    out, draws = {}, {}
+    for k, first, last in [('early', -31, -6), ('pre', -5, -1), ('post', 1, 5)]:
+        d = draws[k] = 100 * ha.loc[:, first:last].mean(axis=1).to_numpy()[EIDX].sum(1) / area
+        lo, hi = ci(d[1:])
+        out[k] = {'rate': d[0], 'lo': lo, 'hi': hi}
+    d = 100 * (draws['post'] / draws['pre'] - 1)
+    lo, hi = ci(d[1:])
+    return {**out, 'change': {'change': d[0], 'lo': lo, 'hi': hi, 'p': pval(d[1:])}}
+
+
 def compare(b, a):
     ha, area = relative(b)[KEEP], a[KEEP]
     assert not ha.loc[:, -5:5].isna().any().any()
@@ -68,7 +82,7 @@ def compare(b, a):
     return {'pre': row(-5, -1), 'post': row(1, 5), 'years': [row(t, t) for t in range(-5, 6)],
             'change': {'change': 100 * (p1 / p0 - 1), 'lo': lo, 'hi': hi, 'p': pval(100 * (d1 / d0 - 1))},
             'area': area.sum(), 'cohorts': [ha.loc[:, a:z].mean(axis=1).to_numpy() for a, z in [(-5, -1), (1, 5)]], 'conv': area,
-            'earlier': earlier(b)}
+            'earlier': earlier(b), 'three': three(b, a)}
 
 
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
@@ -82,7 +96,7 @@ for target, _ in TARGETS:
 cells = [(t, n, r) for t, d in out.items() for n, r in d.items()]
 for fam in (True, False):  # the families of Figure 7: all native vegetation, vegetation types
     own = [r for _, n, r in cells if (n == 'All') == fam]
-    for q in ([r['change'] for r in own], [r['earlier']['mean'] for r in own], [y for r in own for y in r['earlier']['years']]):
+    for q in ([r['change'] for r in own], [r['earlier']['mean'] for r in own], [r['three']['change'] for r in own], [y for r in own for y in r['earlier']['years']]):
         for x, v in zip(q, holm([x['p'] for x in q])):
             x['p_holm'], x['significant'] = float(v), bool(v < .05)
 
@@ -112,7 +126,7 @@ save_json(out, 'fig6-before-after')
 save_table(pd.DataFrame(table), 'tableBA-before-after')
 notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years'], 'Content': [
     'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020 (Figure 7)',
-    'Percentage of the converted area burned in each year from t = −5 to t = +5 (Figure 7A, B)',
+    'Percentage of the converted area burned in each year from t = −5 to t = +5 (option of Figure 7)',
     'The same comparison within each of the 31 conversion years',
     'Each of the five years before conversion, and their mean, compared with the mean of the earlier years (t = −31 to −6) of the same areas; conversions of 1995–2020, with at least five earlier years observed']})
 with pd.ExcelWriter(os.path.join(TABLES, 'tableBA-before-after.xlsx'), engine='openpyxl') as w:

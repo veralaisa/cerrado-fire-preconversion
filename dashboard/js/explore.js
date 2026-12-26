@@ -897,16 +897,20 @@ function figure5(dE) {
 // ================================================================ Figure 7
 function figure6(dB) {
     card({
-        id: 'fig6', proposal: { view: 'both' },
+        id: 'fig6', proposal: { view: 'change' },
         views: { pair: { legend: true, label: X('5 years before × 5 years after, year by year', '5 anos antes × 5 anos depois, ano a ano'), desc: '', read: () => {
             const g = (tg) => `${sg(dB[tg].All.change.change)}%`, link = (t) => `<a href="improvements.html#d-why">${t}</a>`;
             return X(`Fixed groups: only the 31 conversion years (1990–2020) with the 5 years before and the 5 years after observed, so the areas are the same on both sides. ${link('Why fixed groups and why five years')}. In all native vegetation, burned area changes by ${g('pasture')} in pasture and ${g('agriculture')} in agriculture (a, b). It decreases in every vegetation type (c, d).`,
                 `Grupos fixos: só os 31 anos de conversão (1990–2020) com os 5 anos antes e os 5 depois observados, então as áreas são as mesmas nos dois lados. ${link('Por que grupos fixos e por que 5 anos')}. Em toda a vegetação nativa, a área queimada muda ${g('pasture')} na pastagem e ${g('agriculture')} na agricultura (a, b). Ela diminui em todas as fitofisionomias (c, d).`); } },
-            both: { legend: true, label: X('Before vs earlier years, and before × after, total and types', 'Antes × anos anteriores, e antes × depois, total e fitofisionomias'), desc: '',
+            change: { legend: true, label: X('Two panels: % change before and after conversion', 'Dois painéis: mudança em % antes e depois da conversão'), desc: '',
                 read: () => { const e = (tg, ty) => `${sg(dB[tg][ty].earlier.mean.change)}%`, g = (tg) => `${sg(dB[tg].All.change.change)}%`;
-                    return X(`(a, b) Above zero = more fire than in the past of the same areas. Forest has the clear increase before conversion: ${e('pasture', 'Forest')} (pasture) and ${e('agriculture', 'Forest')} (agriculture); in all native vegetation the difference is small (${e('pasture', 'All')} and ${e('agriculture', 'All')}). (c, d) After conversion, fire decreases in all native vegetation (${g('pasture')} and ${g('agriculture')}) and in every type.`,
-                        `(a, b) Acima de zero = mais fogo do que no passado das mesmas áreas. O aumento claro antes da conversão é na Floresta: ${e('pasture', 'Forest')} (pastagem) e ${e('agriculture', 'Forest')} (agricultura); em toda a vegetação nativa a diferença é pequena (${e('pasture', 'All')} e ${e('agriculture', 'All')}). (c, d) Depois da conversão, o fogo diminui em toda a vegetação nativa (${g('pasture')} e ${g('agriculture')}) e em cada fitofisionomia.`); } } },
-        render: (s) => ({ ...(s.view === 'both' ? stacked(riseChart(dB), directTypes(dB), { legend: 1, titles: ['Before conversion', 'Before and after conversion'] }) : stacked(directYears(dB), directTypes(dB, TYPES))), sig: true }),
+                    return X(`Green bars above zero = more fire in the five years before conversion than in the past of the same areas. Forest has the clear increase: ${e('pasture', 'Forest')} (pasture) and ${e('agriculture', 'Forest')} (agriculture); in all native vegetation the difference is small (${e('pasture', 'All')} and ${e('agriculture', 'All')}). Yellow and purple bars: after conversion, fire decreases in all native vegetation (${g('pasture')} and ${g('agriculture')}) and in every type.`,
+                        `Barras verdes acima de zero = mais fogo nos cinco anos antes da conversão do que no passado das mesmas áreas. O aumento claro é na Floresta: ${e('pasture', 'Forest')} (pastagem) e ${e('agriculture', 'Forest')} (agricultura); em toda a vegetação nativa a diferença é pequena (${e('pasture', 'All')} e ${e('agriculture', 'All')}). Barras amarelas e roxas: depois da conversão, o fogo diminui em toda a vegetação nativa (${g('pasture')} e ${g('agriculture')}) e em cada fitofisionomia.`); } },
+            three: { legend: true, label: X('Two panels: burned area in the three periods (26 conversion years)', 'Dois painéis: área queimada nos três períodos (26 anos de conversão)'), desc: '',
+                read: () => { const g = (tg) => `${sg(dB[tg].All.three.change.change)}%`, h = (tg) => `${sg(dB[tg].All.change.change)}%`;
+                    return X(`The three bars have the same areas, so only conversions of 1995–2020 are included (those with at least five earlier years observed). For this reason, the decrease after conversion (${g('pasture')} and ${g('agriculture')}) differs from that of the 31 conversion years in Table S1 (${h('pasture')} and ${h('agriculture')}).`,
+                        `As três barras têm as mesmas áreas, então só entram as conversões de 1995–2020 (as que têm pelo menos cinco anos anteriores observados). Por isso, a queda depois da conversão (${g('pasture')} e ${g('agriculture')}) é diferente da dos 31 anos de conversão da Tabela S1 (${h('pasture')} e ${h('agriculture')}).`); } } },
+        render: (s) => ({ ...(s.view === 'pair' ? stacked(directYears(dB), directTypes(dB, TYPES)) : periodPanels(dB, s.view)), sig: true }),
     });
 }
 // * significant: Holm-corrected p < 0.05 of the test tables (analysis/n6_tests.py; Figure 7: 0 all native vegetation, 1 by type)
@@ -964,28 +968,42 @@ const directTypes = (dB, rows = ['All', ...TYPES]) => directPanels(dB, (t, L, tg
 
 // Figure 7: (a, b) burned % per year, 5 years before x 5 after; (c, d) the same means by vegetation type
 const plotNarrow = () => { const p = document.querySelector('#fig6 .plot'); return !!p && p.clientWidth < 760; };
-// Option of Figure 7: the five years before conversion together, compared with the earlier years of the same areas
-// (n2j_before_after.py): (a) pasture and (b) agriculture, all native vegetation and each vegetation type
-function riseChart(dB) {
-    const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), DOM = [[0, 0.45], [0.55, 1]];
-    const t = [], L = { height: 600, hovermode: 'closest', bargap: 0.3, separators: '.,', margin: { l: 95, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
+// Figure 7 in two panels with the same scale, (a) pasture and (b) agriculture; colors only for the periods (n2j_before_after.py).
+// change: % change before (vs earlier years) and after (vs before) conversion; three: burned % in the three periods, same areas
+function periodPanels(dB, kind) {
+    const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), change = kind === 'change', ROW = [[0.54, 1], [0, 0.46]], EARLY = '#b3c0af';
+    const series = (tg, i) => (change ? [
+        ['5 years before vs earlier years', C.native, (d) => ({ y: d.earlier.mean.change, lo: d.earlier.mean.lo, hi: d.earlier.mean.hi, test: d.earlier.mean })],
+        [`5 years after vs 5 years before (${tg})`, C[tg], (d, ty) => ({ y: d.change.change, lo: d.change.lo, hi: d.change.hi, test: { change: d.change.change, significant: sigAfter(i, ty) } })],
+    ] : [
+        ['Earlier years', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
+        ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
+        [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
+    ]);
+    const t = [], ends = [0], L = { height: 860, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
     TARGETS.forEach((tg, i) => {
-        const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, Q = rows.map((ty) => dB[tg][ty].earlier.mean);
-        const hi = Math.max(0, ...Q.map((q) => q.hi)), lo = Math.min(0, ...Q.map((q) => q.lo)), pad = (hi - lo) * 0.12;
-        t.push({ type: 'bar', xaxis: xa, yaxis: ya, showlegend: false, x, y: Q.map((q) => q.change), marker: { color: rows.map((ty) => TYPE_COLORS[ty] && ty !== 'All' ? TYPE_COLORS[ty] : C.native) },
-            error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.change), arrayminus: Q.map((q) => q.change - q.lo), color: '#333', thickness: 1.2, width: 3 },
-            customdata: Q.map((q, n) => [names[n], sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: '%{customdata[0]}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>' });
-        Q.forEach((q, n) => L.annotations.push({ xref: xa, yref: ya, x: n, y: q.change < 0 ? q.lo : q.hi, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -3 : 3, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
-        L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } },
-            { type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
-        L['xaxis' + sx] = { domain: DOM[i], anchor: ya, range: [-0.6, x.length - 0.4], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), tickangle: plotNarrow() ? -45 : 0, tickfont: { size: 12 }, linecolor: '#333', ticks: '', zeroline: false };
-        L['yaxis' + sx] = { domain: [0, 1], anchor: xa, range: [lo - pad, hi + pad], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Five years before conversion<br>vs earlier years (%)</b>', standoff: 10 } };
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: 1, yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'ab'[i]}) Native vegetation to ${tg}</b>` });
+        const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, S = series(tg, i), wide = (1 - L.bargap) / S.length;
+        S.forEach(([name, color, value], k) => {
+            const Q = rows.map((ty) => value(dB[tg][ty], ty)), common = k < S.length - 1, u = (v) => (change ? sg(v) : fmt(v, 1));
+            ends.push(...Q.flatMap((q) => [q.lo, q.hi]));
+            t.push({ type: 'bar', name, legendgroup: name, showlegend: !common || !i, legendrank: common ? k + 1 : 10 + i, offsetgroup: `${k}`, xaxis: xa, yaxis: ya, x, y: Q.map((q) => q.y), marker: { color },
+                error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.y), arrayminus: Q.map((q) => q.y - q.lo), color: '#333', thickness: 1.2, width: 3 },
+                customdata: Q.map((q, n) => [names[n], u(q.y), u(q.lo), u(q.hi)]), hovertemplate: `%{customdata[0]}, ${name.replace(/ \(label.*/, '')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` });
+            Q.forEach((q, n) => { if (!q.test) return; const down = q.y < 0;
+                L.annotations.push({ xref: xa, yref: ya, x: n + (k - (S.length - 1) / 2) * wide, y: down ? q.lo : q.hi, yanchor: down ? 'top' : 'bottom', yshift: down ? -3 : 3, showarrow: false, font: { size: plotNarrow() ? 11 : 14, color: '#000' }, text: mark(`${sg(q.test.change)}%`, q.test.significant) }); });
+        });
+        L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
+        if (change) L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
+        L['xaxis' + sx] = { domain: [0, 1], anchor: ya, range: [-0.55, x.length - 0.45], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), showticklabels: !!i, tickangle: 0, linecolor: '#333', ticks: '', zeroline: false };
+        L['yaxis' + sx] = { domain: ROW[i], anchor: xa, linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: change ? '<b>Change in burned area (%)</b>' : '<b>Burned area (% of<br>converted area per year)</b>', standoff: 10 } };
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: ROW[i][1], yanchor: 'bottom', yshift: 8, showarrow: false, text: `<b>(${'ab'[i]}) Native vegetation to ${tg}</b>` });
     });
-    return { traces: t, lay: layout(L), sig: true };
+    const lo = Math.min(...ends), hi = Math.max(...ends), pad = (hi - lo) * 0.1;
+    for (const a of ['yaxis', 'yaxis2']) Object.assign(L[a], { range: [change ? lo - pad : 0, hi + pad] }, change ? { tickvals: [-100, 0, 100, 200, 300].filter((v) => v < hi + pad), ticktext: ['−100', '0', '+100', '+200', '+300'] } : {});
+    return { traces: t, lay: layout(L) };
 }
-// two rows of panels; legend: row that has the legend; titles: names of the rows, instead of those of Figure 7
-function stacked(top, bottom, { legend = 0, titles } = {}) {
+// two rows of panels; legend: row that has the legend
+function stacked(top, bottom, { legend = 0 } = {}) {
     const ROW = [[0.585, 0.965], [0, 0.38]];
     const ax = (a, r) => { const [, l, k, rest] = /^([xy])(\d*)(.*)$/.exec(a); const m = +(k || 1) + 2 * r; return l + (m > 1 ? m : '') + rest; };
     const ref = (o, r, keys) => { const q = { ...o };
@@ -998,7 +1016,7 @@ function stacked(top, bottom, { legend = 0, titles } = {}) {
         t.push(...f.traces.map((q) => ({ ...q, xaxis: ax(q.xaxis, r), yaxis: ax(q.yaxis, r), legendgroup: q.name, showlegend: r === legend && q.showlegend !== false })));
         for (const a of ['x', 'x2', 'y', 'y2']) { const key = (v) => v[0] + 'axis' + v.slice(1), v = f.lay[key(a)];
             L[key(ax(a, r))] = { ...v, anchor: ax(v.anchor, r), ...(a[0] === 'y' ? { domain: ROW[r] } : r ? { tickfont: { size: 10.5 }, tickangle: plotNarrow() ? -45 : 0 } : {}) }; }
-        L.annotations.push(...f.lay.annotations.map((o) => ref({ ...o, text: titles && /Native vegetation to/.test(o.text) ? o.text.replace(/\((\w)\) Native vegetation/, (_, a) => `(${r ? { a: 'c', b: 'd' }[a] : a}) ${titles[r]}`) : r ? o.text.replace('(a) ', '(c) ').replace('(b) ', '(d) ').replace(/Native vegetation (to \w+)/, 'Vegetation types $1') : o.text }, r, ['y'])));
+        L.annotations.push(...f.lay.annotations.map((o) => ref({ ...o, text: r ? o.text.replace('(a) ', '(c) ').replace('(b) ', '(d) ').replace(/Native vegetation (to \w+)/, 'Vegetation types $1') : o.text }, r, ['y'])));
         L.shapes.push(...f.lay.shapes.map((o) => ref(o, r, ['y0', 'y1'])));
     });
     return { traces: t, lay: layout(L) };
@@ -1088,16 +1106,16 @@ function keyMessages(d7, dB, dG) {
     const days = (k) => { const r = TESTS.fig9[0].rows[k]; return Math.abs(parseInt(r[r.length - 3].replace('−', '-'), 10)); }; // shift of the mean date of fire
     const drop = (tg) => fmt(-ch(tg).change), mean = (tg, w) => `${fmt(dB[tg].All[w].rate, 1)}%`;
 
-    // the messages follow Figure 7: before conversion (a, b), then after it (c, d); the other figures support them
+    // the messages follow Figure 7: before conversion, then after it; the other figures support them
     const points = [
         [X(`In forest, fire increased in the five years before conversion: ${pct('pasture', 'Forest')} before pasture and ${pct('agriculture', 'Forest')} before agriculture`, `Na Floresta, o fogo aumentou nos cinco anos antes da conversão: ${pct('pasture', 'Forest')} antes da pastagem e ${pct('agriculture', 'Forest')} antes da agricultura`),
-         X(`Burned area was about ${times('pasture')} and ${times('agriculture')} times that of the earlier years in the same areas: ${ci(early('pasture', 'Forest'))} and ${ci(early('agriculture', 'Forest'))}. (Figure 7A, B)`, `A área queimada foi cerca de ${times('pasture')} e ${times('agriculture')} vezes a dos anos anteriores, nas mesmas áreas: ${ci(early('pasture', 'Forest'))} e ${ci(early('agriculture', 'Forest'))}. (Figura 7A, B)`)],
+         X(`Burned area was about ${times('pasture')} and ${times('agriculture')} times that of the earlier years in the same areas: ${ci(early('pasture', 'Forest'))} and ${ci(early('agriculture', 'Forest'))}. (Figure 7)`, `A área queimada foi cerca de ${times('pasture')} e ${times('agriculture')} vezes a dos anos anteriores, nas mesmas áreas: ${ci(early('pasture', 'Forest'))} e ${ci(early('agriculture', 'Forest'))}. (Figura 7)`)],
         [X('The other native vegetation types did not show this increase', 'As outras fitofisionomias não tiveram esse aumento'),
-         X(`Before pasture, fire decreased in Savanna (${pct('pasture', 'Savanna')}), Grassland (${pct('pasture', 'Grassland')}) and Wetlands (${pct('pasture', 'Wetlands')}). Before agriculture, it decreased in Grassland (${pct('agriculture', 'Grassland')}), with no significant change in Savanna and Wetlands. (Figure 7A, B)`, `Antes da pastagem, o fogo diminuiu na Savana (${pct('pasture', 'Savanna')}), no Campo (${pct('pasture', 'Grassland')}) e nas Áreas úmidas (${pct('pasture', 'Wetlands')}). Antes da agricultura, diminuiu no Campo (${pct('agriculture', 'Grassland')}), sem mudança significativa na Savana e nas Áreas úmidas. (Figura 7A, B)`)],
+         X(`Before pasture, fire decreased in Savanna (${pct('pasture', 'Savanna')}), Grassland (${pct('pasture', 'Grassland')}) and Wetlands (${pct('pasture', 'Wetlands')}). Before agriculture, it decreased in Grassland (${pct('agriculture', 'Grassland')}), with no significant change in Savanna and Wetlands. (Figure 7)`, `Antes da pastagem, o fogo diminuiu na Savana (${pct('pasture', 'Savanna')}), no Campo (${pct('pasture', 'Grassland')}) e nas Áreas úmidas (${pct('pasture', 'Wetlands')}). Antes da agricultura, diminuiu no Campo (${pct('agriculture', 'Grassland')}), sem mudança significativa na Savana e nas Áreas úmidas. (Figura 7)`)],
         [X('In all native vegetation, the change before conversion was small', 'Em toda a vegetação nativa, a mudança antes da conversão foi pequena'),
-         X(`${pct('pasture', 'All')} before pasture (not significant) and ${pct('agriculture', 'All')} before agriculture (significant, p just below 0.05). The total hides the increase in forest. (Figure 7A, B)`, `${pct('pasture', 'All')} antes da pastagem (não significativo) e ${pct('agriculture', 'All')} antes da agricultura (significativo, p pouco abaixo de 0,05). O total esconde o aumento na Floresta. (Figura 7A, B)`)],
+         X(`${pct('pasture', 'All')} before pasture (not significant) and ${pct('agriculture', 'All')} before agriculture (significant, p just below 0.05). The total hides the increase in forest. (Figure 7)`, `${pct('pasture', 'All')} antes da pastagem (não significativo) e ${pct('agriculture', 'All')} antes da agricultura (significativo, p pouco abaixo de 0,05). O total esconde o aumento na Floresta. (Figura 7)`)],
         [X(`After conversion, fire decreased by ${drop('pasture')}% in pasture and ${drop('agriculture')}% in agriculture, in every native vegetation type`, `Depois da conversão, o fogo diminuiu ${drop('pasture')}% na pastagem e ${drop('agriculture')}% na agricultura, em todas as fitofisionomias`),
-         X(`From ${mean('pasture', 'pre')} to ${mean('pasture', 'post')} of the converted area per year in pasture and from ${mean('agriculture', 'pre')} to ${mean('agriculture', 'post')} in agriculture. The decrease occurred in ${dG.pasture.n_fall} (pasture) and ${dG.agriculture.n_fall} (agriculture) of the 31 conversion years. (Figure 7C, D; Table S1)`, `De ${mean('pasture', 'pre')} para ${mean('pasture', 'post')} da área convertida por ano na pastagem e de ${mean('agriculture', 'pre')} para ${mean('agriculture', 'post')} na agricultura. A queda ocorreu em ${dG.pasture.n_fall} (pastagem) e ${dG.agriculture.n_fall} (agricultura) dos 31 anos de conversão. (Figura 7C, D; Tabela S1)`)],
+         X(`From ${mean('pasture', 'pre')} to ${mean('pasture', 'post')} of the converted area per year in pasture and from ${mean('agriculture', 'pre')} to ${mean('agriculture', 'post')} in agriculture. The decrease occurred in ${dG.pasture.n_fall} (pasture) and ${dG.agriculture.n_fall} (agriculture) of the 31 conversion years. (Figure 7; Table S1)`, `De ${mean('pasture', 'pre')} para ${mean('pasture', 'post')} da área convertida por ano na pastagem e de ${mean('agriculture', 'pre')} para ${mean('agriculture', 'post')} na agricultura. A queda ocorreu em ${dG.pasture.n_fall} (pastagem) e ${dG.agriculture.n_fall} (agricultura) dos 31 anos de conversão. (Figura 7; Tabela S1)`)],
     ];
     const support = X(`<b>Supporting results.</b> Area burned at least once in all the years observed: ${once('agriculture', 'pre')}% before and ${once('agriculture', 'post')}% after conversion to agriculture; ${once('pasture', 'pre')}% and ${once('pasture', 'post')}% for pasture (Figure 8). Mean date of fire: ${days(0)} days later in pasture and ${days(2)} days earlier in agriculture (Figure 10).`,
         `<b>Resultados de apoio.</b> Área queimada pelo menos uma vez em todos os anos observados: ${once('agriculture', 'pre')}% antes e ${once('agriculture', 'post')}% depois da conversão para agricultura; ${once('pasture', 'pre')}% e ${once('pasture', 'post')}% na pastagem (Figura 8). Data média do fogo: ${days(0)} dias mais tarde na pastagem e ${days(2)} dias mais cedo na agricultura (Figura 10).`);
@@ -1119,14 +1137,14 @@ function keyMessages(d7, dB, dG) {
     const axis = { range: [-0.55, 4.55], tickvals: [0, 1, 2, 3, 4], ticktext: rows.map((v) => (v === 'All' ? X('All', 'Total') : typeName(v).replace('Áreas úmidas', 'Áreas<br>úmidas'))) };
     const split = (L, xa, ya) => L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
     const before = mini((t, L, tg, i, xa, ya) => {
-        const Q = rows.map((v) => early(tg, v)), hi = Math.max(...Q.map((q) => q.change)), lo = Math.min(0, ...Q.map((q) => q.change));
-        t.push({ type: 'bar', x: rows.map((_, k) => k), y: Q.map((q) => q.change), hoverinfo: 'skip', marker: { color: rows.map((v) => (v === 'All' ? C.native : TYPE_COLORS[v])) }, xaxis: xa, yaxis: ya });
+        const Q = rows.map((v) => early(tg, v)), all = TARGETS.flatMap((g) => rows.map((v) => early(g, v).change)), hi = Math.max(...all), lo = Math.min(0, ...all);
+        t.push({ type: 'bar', x: rows.map((_, k) => k), y: Q.map((q) => q.change), hoverinfo: 'skip', marker: { color: C.native }, xaxis: xa, yaxis: ya });
         Q.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: q.change, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -2 : 2, showarrow: false, font: { size: rows[k] === 'Forest' ? 26 : 17, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
         L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } }); split(L, xa, ya);
         return [lo - (hi - lo) * 0.14, hi + (hi - lo) * 0.16];
     }, axis);
     const types = mini((t, L, tg, i, xa, ya) => {
-        const D = rows.map((v) => dB[tg][v]), top = Math.max(...D.map((d) => d.pre.rate));
+        const D = rows.map((v) => dB[tg][v]), top = Math.max(...TARGETS.flatMap((g) => rows.map((v) => dB[g][v].pre.rate)));
         for (const [w, color] of [['pre', C.native], ['post', C[tg]]]) t.push({ type: 'bar', x: rows.map((_, k) => k), y: D.map((d) => d[w].rate), offsetgroup: w, hoverinfo: 'skip', marker: { color }, xaxis: xa, yaxis: ya });
         D.forEach((d, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: d.pre.rate, yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 17, color: '#000' }, text: mark(`${sg(d.change.change)}%`, sigAfter(i, rows[k])) }));
         split(L, xa, ya);
@@ -1135,9 +1153,9 @@ function keyMessages(d7, dB, dG) {
     for (const c of [before, types]) c.L.margin = { ...c.L.margin, b: 46 };
     const charts = [
         { h: X('Before conversion, fire increases in forest', 'Antes da conversão, o fogo aumenta na Floresta'), t: before.t, L: before.L,
-          key: X('Mean annual burned area in the five years before conversion compared with the earlier years of the same areas (zero line). Areas converted in 1995–2020. The two panels have different scales. Condensed from Figure 7A, B.', 'Área queimada média por ano nos cinco anos antes da conversão em comparação com os anos anteriores das mesmas áreas (linha do zero). Áreas convertidas em 1995–2020. Os dois painéis têm escalas diferentes. Resumo da Figura 7A, B.') },
+          key: X('Mean annual burned area in the five years before conversion compared with the earlier years of the same areas (zero line). Areas converted in 1995–2020. Condensed from Figure 7.', 'Área queimada média por ano nos cinco anos antes da conversão em comparação com os anos anteriores das mesmas áreas (linha do zero). Áreas convertidas em 1995–2020. Resumo da Figura 7.') },
         { h: X('After conversion, fire decreases in every native vegetation type', 'Depois da conversão, o fogo diminui em todas as fitofisionomias'), t: types.t, L: types.L,
-          key: X('Mean percentage of the converted area that burned per year in the five years before (green) and after conversion. Areas converted in 1990–2020. Condensed from Figure 7C, D.', 'Porcentagem média da área convertida que queimou por ano nos cinco anos antes (verde) e depois da conversão. Áreas convertidas em 1990–2020. Resumo da Figura 7C, D.') },
+          key: X('Mean percentage of the converted area that burned per year in the five years before (green) and after conversion. Areas converted in 1990–2020. Condensed from Figure 7.', 'Porcentagem média da área convertida que queimou por ano nos cinco anos antes (verde) e depois da conversão. Áreas convertidas em 1990–2020. Resumo da Figura 7.') },
     ];
 
     const sec = el('section', { class: 'section stories', id: 'highlights' });
