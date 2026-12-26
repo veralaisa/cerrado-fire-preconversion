@@ -28,7 +28,7 @@ if annual_missing():
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
-def panel(ax, b, a, color, min_n, keep=None, span=99, split=False):
+def panel(ax, b, a, color, min_n, keep=None, span=99, split=False, fliers=True):
     keep = np.ones(len(COHORTS), bool) if keep is None else keep
     H, a = relative(b)[keep], a[keep]
     F = H.div(a, axis=0) * 100
@@ -38,7 +38,7 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, split=False):
         c = C_NAT if x < 0 else color
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
                    boxprops=dict(fc=c, ec=c, alpha=.35, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
-                   medianprops=dict(color=c, lw=.8), showcaps=False,
+                   medianprops=dict(color=c, lw=.8), showcaps=False, showfliers=fliers,
                    flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6))
     line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
     # split: thin straight segments that stop at the conversion year, so the line does not join before and after
@@ -61,7 +61,7 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.7))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
-        panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True)
+        panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True, fliers=False)
         for x in (-5,) if keep is None else (-5, 5):
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
@@ -73,8 +73,7 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
     fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.105)
     grey = '#5c625e'
-    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='o', ms=3, color=grey, label='Dots: extreme values'),
-                        Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
+    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
     fig.tight_layout(rect=(0, .065, 1, 1))
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)
