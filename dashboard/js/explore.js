@@ -453,11 +453,11 @@ function figure3(d) {
     }
     // (b) in each year: burned area / area converted to that land use, as lines, paired bars or joined dots
     function yearly(r, type) {
-        const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42, side = (i) => (type === 'dots' ? (i ? 0.17 : -0.17) : 0); // dots slightly to the sides, so that none is hidden
-        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v + side(0), v + side(1), null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#b9bfba', width: 1.3 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
+        const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42;
+        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#b9bfba', width: 1.3 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
         TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
             ...(type === 'bars' ? { type: 'bar', x: x.map((v) => v + (i ? 1 : -1) * W / 2), width: W, marker: { color: C[tg] }, hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>` }
-                : { type: 'scatter', x: x.map((v) => v + side(i)), mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 7.5 : 6 } }) }));
+                : { type: 'scatter', x, mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 8.5 : 6, ...(type === 'dots' ? { line: { color: '#fff', width: 1 } } : {}) } }) }));
         // percentage of the whole period: dashed line with the value at its end
         TARGETS.forEach((tg) => { const y = 100 * sum(d.burned[tg]) / sum(d.converted[tg]);
             r.traces.push({ type: 'scatter', mode: 'lines', x: [1985.4, 2025.6], y: [y, y], line: { color: C[tg], width: 1.8, dash: 'dash' }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
@@ -574,6 +574,7 @@ function figure3(d) {
             Object.assign(r.lay, { barmode: 'stack', bargap: 0.15 });
             r.lay.yaxis2.title = axisTitle('Burned area<br>(% of converted area)');
             Object.assign(r.lay.yaxis2, { range: [0, 14], dtick: 2 });
+            [[0, 0.43], [0.57, 1]].forEach((dom, i) => { r.lay[i ? 'xaxis2' : 'xaxis'].domain = dom; r.lay.annotations[i].x = (dom[0] + dom[1]) / 2; }); // space for the title of the y axis of (b)
             return yearly(r, s.type);
         },
     });
