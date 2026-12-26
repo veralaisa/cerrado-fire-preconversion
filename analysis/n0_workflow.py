@@ -59,7 +59,7 @@ def step(y, t, years=''):
     """One short line of an analytical step, with its conversion years in a label on the right."""
     txt(b0, y, t, 18)
     if years:
-        w = 10.1 * len(years) + 16
+        w = 8.6 * len(years) + 22
         box(b1 - w, y - 16, b1, y + 16, '#f1efe6', 'none', 14)
         txt(b1 - w / 2, y, years, 17, ha='center')
 
@@ -157,13 +157,13 @@ sub(b0, b1, 396, 'a. Conversion year', 'Table 2, Figures 4 and S2')
 step(428, 'Converted and burned area, trends', '1986–2025 (n = 40)')
 line([b0, b1], [456, 456], LINE)
 sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 5–7, S3; Tables S1, S2')
-step(516, 'Burned area (%) by relative year', '1990–2020 (n = 31)')
-for x0, x1, fc, tc, t in [(b0, b0 + 146, EARLY, INK, 'Earlier years'), (b0 + 176, b0 + 266, NAT, 'white', 'Before'), (b0 + 296, b0 + 386, POST, 'white', 'After')]:
+step(516, 'Burned area (% of converted area)', '1990–2020 (n = 31)')
+for x0, x1, fc, tc, t in [(b0, b0 + 142, EARLY, INK, 'Earlier years'), (b0 + 166, b0 + 246, NAT, 'white', 'Before'), (b0 + 270, b0 + 336, POST, 'white', 'After')]:
     box(x0, 538, x1, 572, fc, 'none', 12)
     txt((x0 + x1) / 2, 555, t, 17, tc, 'bold', 'center')
-arrow((b0 + 148, 555), (b0 + 174, 555))
-arrow((b0 + 268, 555), (b0 + 294, 555))
-step(555, '', 'Figure 7: 1995–2020 (n = 26)')
+arrow((b0 + 143, 555), (b0 + 165, 555))
+arrow((b0 + 247, 555), (b0 + 269, 555))
+step(555, '', 'With earlier years: 1995–2020 (n = 26)')
 line([b0, b1], [594, 594], LINE)
 sub(b0, b1, 622, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
 step(654, 'Number of years with fire', 'Figure 8: 1990–2020 (n = 31)')
@@ -188,14 +188,15 @@ c0 = b0 + 300
 txt(c0, 736, 'Normalized Fire Frequency', 19, weight='bold')
 txt(c0, 762, 'Change (NFFC)', 19, weight='bold')
 txt(c0, 822, r'$\mathrm{NFFC}=\dfrac{F_{after}-F_{before}}{F_{after}+F_{before}}$', 21)
-txt(c0, 880, 'F: mean annual fire frequency', 17, MUTED)
+txt(c0, 876, 'F: mean annual fire frequency,', 17, MUTED)
+txt(c0, 901, 'all observed years', 17, MUTED)
 line([b0, b1], [940, 940], LINE)
 sub(b0, b1, 968, 'd. Fire seasonality', 'Figure 10')
 step(1000, 'Monthly share of the burned area', '1990–2020 (n = 31)')
 line([b0, b1], [1028, 1028], LINE)
 sub(b0, b1, 1056, 'e. Uncertainty and robustness', 'Figure S1')
 step(1088, '95% confidence intervals (block bootstrap)')
-step(1118, 'Periods of 3 to 15 years compared')
+step(1118, 'Windows of 3 to 15 years compared')
 ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
