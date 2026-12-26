@@ -272,7 +272,7 @@ def _by_origin(path, year_col, origin_col, value_col, round_each):
         out[label] = s.reindex(years_out).fillna(0).tolist()
     return out
 
-save_json({
+fig3 = {
     'years': years_out,
     'converted': {'pasture': _series(df_area, 'area_transPast_ha'),
                   'agriculture': _series(df_area, 'area_transAgr_ha')},
@@ -284,4 +284,10 @@ save_json({
     'burned_by_origin': {
         'pasture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToPast-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True),
         'agriculture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToAgr-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True)},
-}, 'fig3')
+}
+# Figure 4 (b), option by five-year period: burned area added up / converted area added up, in %
+starts = range(0, len(years_out), 5)
+fig3['periods'] = {'label': [f'{years_out[k]}–{years_out[k + 4]}' for k in starts],
+                   **{t: [100 * sum(fig3['burned'][t][k:k + 5]) / sum(fig3['converted'][t][k:k + 5]) for k in starts]
+                      for t in ('pasture', 'agriculture')}}
+save_json(fig3, 'fig3')
