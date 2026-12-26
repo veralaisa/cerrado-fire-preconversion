@@ -746,7 +746,7 @@ function lengthChart(LEN, after) {
     L.xaxis = { range: [-0.5, 4.5], tickvals: LEN.map((_, k) => k), ticktext: LEN.map((n) => { const q = after('pasture', n).n; return n === 5 ? `<b>5 years</b><br><b>(${q})</b>` : `${n} years<br>(${q})`; }), linecolor: '#333', zeroline: false, tickangle: 0 };
     L.shapes.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
     L.yaxis = { range: [-100, 0], tickvals: [-100, -75, -50, -25, 0], ticktext: ['−100', '−75', '−50', '−25', '0'], linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Change in burned area (%)</b>', standoff: 10 } };
-    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -58, showarrow: false, text: '<b>Years on each side of conversion (number of conversion years)</b>' });
+    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -68, showarrow: false, text: '<b>Years on each side of conversion (number of conversion years)</b>' });
     return { traces: t, lay: layout(L), sig: true };
 }
 function figureP(dW) {
