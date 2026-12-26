@@ -1123,7 +1123,7 @@ function figure9(d) {
             const bars = s.view === 'bars', cols = [[0, 0.455], [0.545, 1]], rows = [[0.57, 1], [0, 0.4]];
             const t = [], L = { height: 780, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
             const span = (keys) => { const v = TARGETS.flatMap((tg) => keys.flatMap((k) => [...d[tg][k].lo, ...d[tg][k].hi])); return [Math.min(...v), Math.max(...v)]; };
-            const top = span(['pre', 'post'])[1], [lo, hi] = span(['delta']), pad = (hi - lo) * 0.13, range = [[0, top * 1.05], [lo - pad, hi + pad]];
+            const top = span(['pre', 'post'])[1], [lo, hi] = span(['delta']), pad = (hi - lo) * 0.13, range = [[0, Math.max(40, top * 1.05)], [lo - pad, hi + pad]];
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
                 const k = r * 2 + c + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, Q = d[tg], unit = r ? ' p.p.' : '%', hf = r ? '+.1f' : '.1f';
                 const add = (q, color, name, show) => { if (bars) t.push({ type: 'bar', x: idx, y: q.c, name, marker: { color }, xaxis: xa, yaxis: ya, showlegend: show, offsetgroup: name,
@@ -1142,11 +1142,11 @@ function figure9(d) {
                 }
                 const axis = { showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickfont: { size: 12 } };
                 L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: [0.4, 12.6], tickvals: idx, ticktext: M, tickfont: { size: 10 }, tickangle: plotNarrow() ? -45 : 0, title: r ? axisTitle('Month') : '' };
-                L['yaxis' + sx] = { ...axis, domain: yd, anchor: xa, range: range[r], title: c ? '' : axisTitle(r ? 'Change in monthly share<br>(percentage points)' : 'Monthly share of<br>burned area (%)') };
+                L['yaxis' + sx] = { ...axis, domain: yd, anchor: xa, range: range[r], dtick: r ? 5 : 10, title: c ? '' : axisTitle(r ? 'Change in monthly share<br>(percentage points)' : 'Monthly share of<br>burned area (%)') };
                 L.annotations.push({ xref: 'paper', yref: 'paper', x: (cols[c][0] + cols[c][1]) / 2, xanchor: 'center', y: yd[1], yanchor: 'bottom', yshift: 10, showarrow: false, font: { size: 14, color: '#000' },
                     text: `<b>(${'abcd'[k - 1]}) ${r ? 'Change after conversion' : 'Native vegetation'} to ${tg}</b>` });
             }));
-            return { traces: t, lay: layout(L), sig: { y: -0.13 } };
+            return { traces: t, lay: layout(L), sig: 'change of at least 2 percentage points' };
         },
     });
 }
