@@ -454,10 +454,13 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 @media (max-width: 760px) { #figP .plot-scroll > .plot { min-width: 900px; } } /* larger letters need more width */
 .more-notes { margin: 1rem 0; } .more-notes summary { cursor: pointer; font-weight: 600; color: #3d5a35; } #m23 .figure { margin: 1rem 0 1.25rem; }
 
-/* Download of all the figures, at the top of the Results page */
-.download-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; font-size: 0.86rem; color: var(--muted); }
-.download-all .btn { margin-left: 0; font-size: 0.92rem; font-weight: 600; padding: 0.5rem 1.2rem; }
-.download-all .btn:disabled { cursor: progress; opacity: 0.75; }
+/* Download of all the figures, in the side menu */
+.nav-download { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem; padding: 0.55rem 0.6rem; font-weight: 600; line-height: 1.2; color: #fff; background: var(--sage-dark); border-radius: 8px; text-decoration: none; }
+.nav-download:hover { filter: brightness(0.9); }
+.nav-download[aria-disabled] { cursor: progress; opacity: 0.8; }
+.nav-download-status { margin: 0 0.3rem 0.5rem; font-size: 0.78rem; color: var(--muted); }
+.nav-download-status:empty { display: none; }
+@media (min-width: 961px) { .nav-small .nav-download-text, .nav-small .nav-download-status { display: none; } }
 
 /* Fixed groups is a sub-item of Methods, in the tabs and in the side menu */
 .tabs a.sub::before { content: '›'; margin-right: 0.4rem; color: var(--muted); }

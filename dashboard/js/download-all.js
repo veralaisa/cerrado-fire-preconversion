@@ -1,6 +1,6 @@
-// Button at the top of the Results page: every figure of the paper in one ZIP, named "Figure N - short description.png".
+// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP, named "Figure N - short description.png".
 // Charts are saved as they are on the screen (the proposal for the paper, unless another option was chosen).
-// Figures 1 and 9 are maps that are not on the site.
+// Figures 1 and 9 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
 const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
     { name: FILE_NAMES['m2-workflow'], image: 'm2-workflow' },
     { name: FILE_NAMES['m3-fixed-group'], image: 'm3-fixed-group' },
@@ -65,16 +65,18 @@ function zip(files) {
     return new Blob([...parts, ...central, end], { type: 'application/zip' });
 }
 
-function downloadAllBar() {
-    const label = X('Download all figures (ZIP)', 'Baixar todas as figuras (ZIP)');
-    const button = el('button', { class: 'btn', type: 'button' }, label), status = el('span', { role: 'status' });
-    status.textContent = X(`${ALL_FIGURES.length} figures in high resolution, with number and short name. Maps (Figures 1 and 9) are not included.`,
-        `${ALL_FIGURES.length} figuras em alta resolução, com número e nome curto. Os mapas (Figuras 1 e 9) não estão incluídos.`);
-    button.addEventListener('click', async () => {
-        button.disabled = true;
+// called when the charts are ready
+function setUpDownloadAll() {
+    const button = document.querySelector('.nav-download'), text = button.querySelector('.nav-download-text'), status = document.querySelector('.nav-download-status');
+    const label = text.textContent, total = ALL_FIGURES.length;
+    let busy = false;
+    const run = async () => {
+        if (busy) return;
+        busy = true;
+        button.setAttribute('aria-disabled', 'true');
         const files = [], failed = [];
         for (const [k, f] of ALL_FIGURES.entries()) {
-            button.textContent = X(`Preparing ${k + 1} of ${ALL_FIGURES.length}…`, `Preparando ${k + 1} de ${ALL_FIGURES.length}…`);
+            text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
             try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.split(' - ')[0]); }
         }
         if (files.length) {
@@ -84,8 +86,13 @@ function downloadAllBar() {
         }
         status.textContent = failed.length ? X(`Could not include: ${failed.join(', ')}. Try again.`, `Não foi possível incluir: ${failed.join(', ')}. Tente de novo.`)
             : X(`Done: ${files.length} figures in the ZIP.`, `Pronto: ${files.length} figuras no ZIP.`);
-        button.textContent = label;
-        button.disabled = false;
-    });
-    return el('div', { class: 'download-all' }, button, status);
+        text.textContent = label;
+        button.removeAttribute('aria-disabled');
+        busy = false;
+    };
+    button.addEventListener('click', (e) => { e.preventDefault(); run(); });
+    if (new URLSearchParams(location.search).get('download') === 'figures') {
+        history.replaceState(null, '', location.pathname + location.hash); // reloading the page does not download again
+        run();
+    }
 }

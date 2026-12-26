@@ -64,9 +64,13 @@
         box.append(...inside.map(group));
         return box;
     };
+    // every figure in one ZIP: download-all.js does it in the Results page, the other pages go there
+    const downloadName = tr('Download all figures', 'Baixar todas as figuras');
+    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 11 figures in high resolution. Maps (Figures 1 and 9) are not included.', 'ZIP com 11 figuras em alta resolução. Os mapas (Figuras 1 e 9) não estão incluídos.'), 'aria-label': downloadName },
+        make('span', { 'aria-hidden': 'true' }, '⤓'), make('span', { class: 'nav-download-text' }, downloadName));
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Contents', 'Conteúdo'));
-    side.append(make('div', { class: 'nav-head' }, search, fold), ...PAGES.filter((p) => !p.parent).map(group), none,
+    side.append(make('div', { class: 'nav-head' }, search, fold), download, make('p', { class: 'nav-download-status', role: 'status' }), ...PAGES.filter((p) => !p.parent).map(group), none,
         make('p', { class: 'nav-foot' }, make('a', { href: 'version1.html' }, tr('Version 1 (old)', 'Versão 1 (antiga)')), make('a', { href: 'https://github.com/veralaisa/cerrado-fire-preconversion' }, 'GitHub')));
 
     const plain = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
