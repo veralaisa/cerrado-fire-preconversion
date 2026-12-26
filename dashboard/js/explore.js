@@ -458,11 +458,11 @@ function figure3(d) {
         TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
             ...(type === 'bars' ? { type: 'bar', x: x.map((v) => v + (i ? 1 : -1) * W / 2), width: W, marker: { color: C[tg] }, hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>` }
                 : { type: 'scatter', x, mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 8.5 : 6, ...(type === 'dots' ? { line: { color: '#fff', width: 1 } } : {}) } }) }));
-        // percentage of the whole period: dashed line with the value at its end
+        // area-weighted mean (total burned / total converted, 1986-2025): dashed line with the value at its end
         TARGETS.forEach((tg) => { const y = 100 * sum(d.burned[tg]) / sum(d.converted[tg]);
             r.traces.push({ type: 'scatter', mode: 'lines', x: [1985.4, 2025.6], y: [y, y], line: { color: C[tg], width: 1.8, dash: 'dash' }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
-            r.lay.annotations.push({ xref: 'x2', yref: 'y2', x: 2025.6, y, xanchor: 'left', xshift: 4, yanchor: 'middle', showarrow: false, font: { size: 12, color: '#1f2326' }, text: `${fmt(y, 1)}%` }); });
-        r.traces.push({ type: 'scatter', mode: 'lines', x: [null], y: [null], name: 'Whole period, 1986–2025', legendrank: 5, line: { color: '#5c625e', width: 1.8, dash: 'dash' }, xaxis: 'x2', yaxis: 'y2' });
+            r.lay.annotations.push({ xref: 'x2', yref: 'y2', x: 2025.6, y, xanchor: 'left', xshift: 4, yanchor: 'middle', showarrow: false, font: { size: 12, color: '#1f2326' }, text: `Mean: ${fmt(y, 1)}%` }); });
+        r.traces.push({ type: 'scatter', mode: 'lines', x: [null], y: [null], name: 'Area-weighted mean, 1986–2025', legendrank: 5, line: { color: '#5c625e', width: 1.8, dash: 'dash' }, xaxis: 'x2', yaxis: 'y2' });
         if (type !== 'lines') r.lay.hovermode = 'closest';
         return r;
     }
