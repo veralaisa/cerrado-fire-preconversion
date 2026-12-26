@@ -550,8 +550,8 @@ function figure7(dShare) {
         id: 'fig7',
         views: Object.fromEntries(Object.entries(what).map(([k, label]) => [k, { legend: true, label: `${X('Panels (c) and (d)', 'Painéis (c) e (d)')}: ${label.toLowerCase()}`, desc: '',
             read: () => X('In (a, b), the distance between before and after is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre antes e depois é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.') }])),
-        controls: [{ key: 'top', label: X('Panels (a) and (b)', 'Painéis (a) e (b)'), options: [['curves', X('Filled curves', 'Curvas preenchidas')], ['dots', X('Dots joined in each class', 'Pontos ligados em cada classe')],
-            ['steps', X('Steps', 'Degraus')], ['sticks', X('Dots on thin stems', 'Pontos com hastes')]] }],
+        controls: [{ key: 'top', label: X('Panels (a) and (b)', 'Painéis (a) e (b)'), options: [['steps', X('Steps', 'Degraus')], ['curves', X('Filled curves', 'Curvas preenchidas')], ['dots', X('Dots joined in each class', 'Pontos ligados em cada classe')],
+            ['sticks', X('Dots on thin stems', 'Pontos com hastes')]] }],
         render: (s) => frequencyChart(dShare.long, s.view, s.top),
     });
 }
@@ -563,7 +563,7 @@ function monotone(y, n = 40) {
         X1.push(i + 1 + u); Y1.push((2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * m[i] + (3 * u2 - 2 * u3) * y[i + 1] + (u3 - u2) * m[i + 1]); } });
     return [X1, Y1];
 }
-// (a, b) before and after conversion: filled curves, or marks for discrete classes (joined dots, steps, stems); (c, d) change of each class, with its value: bars, circles or strip.
+// (a, b) before and after conversion: steps (proposal), filled curves, joined dots or stems; (c, d) change of each class, with its value: bars, circles or strip.
 // The first row of the data (burned at least once) goes in the corner of (a, b).
 function frequencyChart(d, kind, top) {
     const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
