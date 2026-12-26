@@ -453,12 +453,17 @@ function figure3(d) {
     }
     // (b) in each year: burned area / area converted to that land use, as lines, paired bars or joined dots
     function yearly(r, type) {
-        const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42;
-        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#dde1de', width: 1 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
-        TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
+        const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42, side = (i) => (type === 'dots' ? (i ? 0.17 : -0.17) : 0); // dots slightly to the sides, so that none is hidden
+        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v + side(0), v + side(1), null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#b9bfba', width: 1.3 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
+        TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
             ...(type === 'bars' ? { type: 'bar', x: x.map((v) => v + (i ? 1 : -1) * W / 2), width: W, marker: { color: C[tg] }, hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>` }
-                : { type: 'scatter', x, mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 8 : 6 } }) }));
-        if (type === 'bars') r.lay.hovermode = 'closest';
+                : { type: 'scatter', x: x.map((v) => v + side(i)), mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 7.5 : 6 } }) }));
+        // percentage of the whole period: dashed line with the value at its end
+        TARGETS.forEach((tg) => { const y = 100 * sum(d.burned[tg]) / sum(d.converted[tg]);
+            r.traces.push({ type: 'scatter', mode: 'lines', x: [1985.4, 2025.6], y: [y, y], line: { color: C[tg], width: 1.8, dash: 'dash' }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
+            r.lay.annotations.push({ xref: 'x2', yref: 'y2', x: 2025.6, y, xanchor: 'left', xshift: 4, yanchor: 'middle', showarrow: false, font: { size: 12, color: '#1f2326' }, text: `${fmt(y, 1)}%` }); });
+        r.traces.push({ type: 'scatter', mode: 'lines', x: [null], y: [null], name: 'Whole period, 1986–2025', legendrank: 5, line: { color: '#5c625e', width: 1.8, dash: 'dash' }, xaxis: 'x2', yaxis: 'y2' });
+        if (type !== 'lines') r.lay.hovermode = 'closest';
         return r;
     }
     // panel (b) of Figure S2 by five-year period (analysis/n1_transitions.py)
@@ -561,8 +566,8 @@ function figure3(d) {
 
     card({
         id: 'fig3', views,
-        controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['lines', X('Lines, one per land use', 'Linhas, uma por destino')], ['bars', X('Paired bars, each year', 'Barras pareadas, cada ano')],
-            ['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')]] }],
+        controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')], ['lines', X('Lines, one per land use', 'Linhas, uma por destino')],
+            ['bars', X('Paired bars, each year', 'Barras pareadas, cada ano')]] }],
         render(s) {
             // legendrank: pasture first in the legend, agriculture at the bottom of the bars in (a)
             const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, y: d.converted[k].map((v) => v / 1e6), customdata: d.converted[k], name: cap(k), legendgroup: k, legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: `${cap(k)}: %{customdata:,.0f} ha<extra></extra>` }))));
