@@ -566,7 +566,7 @@ function figure3(d) {
 
     card({
         id: 'fig3', views,
-        controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')], ['lines', X('Lines, one per land use', 'Linhas, uma por destino')],
+        controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['lines', X('Lines, one per land use', 'Linhas, uma por destino')], ['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')],
             ['bars', X('Paired bars, each year', 'Barras pareadas, cada ano')]] }],
         render(s) {
             // legendrank: pasture first in the legend, agriculture at the bottom of the bars in (a)
