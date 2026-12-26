@@ -458,3 +458,7 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .download-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; font-size: 0.86rem; color: var(--muted); }
 .download-all .btn { margin-left: 0; font-size: 0.92rem; font-weight: 600; padding: 0.5rem 1.2rem; }
 .download-all .btn:disabled { cursor: progress; opacity: 0.75; }
+
+/* Fixed groups is a sub-item of Methods, in the tabs and in the side menu */
+.tabs a.sub::before { content: '›'; margin-right: 0.4rem; color: var(--muted); }
+.nav-group .nav-group { margin-left: 0.9rem; padding-left: 0.5rem; border-left: 2px solid var(--line); }

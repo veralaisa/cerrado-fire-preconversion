@@ -1,8 +1,25 @@
 // Navigation shared by the pages: language switch in the top bar, side menu with the contents of
-// every tab, search, current section, previous/next and links that open at a figure.
+// every tab (Methods, with Fixed groups inside it, then Results), search, current section, previous/next and links that open at a figure.
 // To add a section to the menu, add one line to PAGES: [id in the page, chip, name in English, name in Portuguese, child?]
 (() => {
     const PAGES = [
+        { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
+            ['m21', '2.1', 'Study area', 'Área de estudo'],
+            ['m22', '2.2', 'Conversion and fire data', 'Dados de conversão e fogo'],
+            ['m2-workflow', '2', 'Workflow', 'Fluxograma', 1],
+            ['m23', '2.3', 'Fire before and after conversion', 'Fogo antes e depois da conversão'],
+            ['m3-fixed-group', '3', 'Fixed group', 'Grupo fixo', 1],
+            ['cards-figP', 'S2', 'Why five years', 'Por que cinco anos', 1],
+            ['m24', '2.4', 'Fire frequency', 'Frequência do fogo'],
+            ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
+            ['m-supp', 'S', 'Supplementary methods', 'Métodos suplementares'],
+            ['m-changes', '✎', 'What changed in the text', 'O que mudou no texto'],
+            ['m-pending', '!', 'To check before submission', 'A conferir antes de submeter'],
+        ] },
+        { file: 'improvements.html', parent: 'methodology.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
+            ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
+            ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
+        ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
             ['highlights', '★', 'Key messages', 'Mensagens-chave'],
             ['fig-4', '4', 'Conversion and burned area', 'Conversão e área queimada'],
@@ -17,23 +34,6 @@
             ['table2-conversion-fire-year0', 'T2', 'Conversion and burned area', 'Conversão e área queimada', 1],
             ['tableBA-before-after', 'TS1', 'Five years before and after', 'Cinco anos antes e depois', 1],
             ['tableS2-slope-before-conversion', 'TS2', 'Slope before conversion', 'Inclinação antes da conversão', 1],
-        ] },
-        { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
-            ['m21', '2.1', 'Study area', 'Área de estudo'],
-            ['m22', '2.2', 'Conversion and fire data', 'Dados de conversão e fogo'],
-            ['m2-workflow', '2', 'Workflow', 'Fluxograma', 1],
-            ['m23', '2.3', 'Fire before and after conversion', 'Fogo antes e depois da conversão'],
-            ['m3-fixed-group', '3', 'Fixed group', 'Grupo fixo', 1],
-            ['cards-figP', 'S2', 'Why five years', 'Por que cinco anos', 1],
-            ['m24', '2.4', 'Fire frequency', 'Frequência do fogo'],
-            ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
-            ['m-supp', 'S', 'Supplementary methods', 'Métodos suplementares'],
-            ['m-changes', '✎', 'What changed in the text', 'O que mudou no texto'],
-            ['m-pending', '!', 'To check before submission', 'A conferir antes de submeter'],
-        ] },
-        { file: 'improvements.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
-            ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
-            ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
         ] },
     ];
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), side = document.getElementById('toc');
@@ -58,21 +58,22 @@
             list.append(row);
         }
         const box = make('details', { class: 'nav-group' + (p === page ? ' here' : '') }, make('summary', {}, tr(p.en, p.pt)), list);
-        box.open = p === page;
-        groups.push(box);
+        const inside = PAGES.filter((q) => q.parent === p.file); // tabs shown as sub-items of this one
+        groups.push({ box, open: p === page || inside.includes(page) });
+        box.open = groups[groups.length - 1].open;
+        box.append(...inside.map(group));
         return box;
     };
-    const others = PAGES.filter((p) => p !== page);
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Contents', 'Conteúdo'));
-    side.append(make('div', { class: 'nav-head' }, search, fold), group(page), make('p', { class: 'nav-label' }, tr('Other tabs', 'Outras abas')), ...others.map(group), none,
+    side.append(make('div', { class: 'nav-head' }, search, fold), ...PAGES.filter((p) => !p.parent).map(group), none,
         make('p', { class: 'nav-foot' }, make('a', { href: 'version1.html' }, tr('Version 1 (old)', 'Versão 1 (antiga)')), make('a', { href: 'https://github.com/veralaisa/cerrado-fire-preconversion' }, 'GitHub')));
 
     const plain = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     search.addEventListener('input', () => {
         const words = plain(search.value.trim().toLowerCase()).split(/\s+/).filter(Boolean);
         links.forEach((k) => { k.row.hidden = !words.every((w) => plain(k.text).includes(w)); });
-        groups.forEach((g, i) => { const any = !!g.querySelector('li:not([hidden])'); g.hidden = !any; g.open = words.length ? any : i === 0; });
+        groups.forEach(({ box, open }) => { const any = !!box.querySelector('li:not([hidden])'); box.hidden = !any; box.open = words.length ? any : open; });
         none.hidden = links.some((k) => !k.row.hidden);
         side.classList.toggle('searching', words.length > 0);
     });
