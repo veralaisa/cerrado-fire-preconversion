@@ -663,14 +663,33 @@ const riseOf = (dP, tg, type = 'All native vegetation') => dP.rows.find((r) => r
 // ---------------------------------------------------------------- Figure S2
 // How many years are needed: increase before (analysis/n2n_period_length.py) and decrease after conversion (analysis/n2m_windows.py)
 const numbers = (v) => v.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number);
+// Option in one chart: change after conversion by length of the period, and the conversion years that each length keeps
+function lengthChart(LEN, after) {
+    const t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
+        shapes: [{ type: 'rect', layer: 'below', xref: 'x', yref: 'paper', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: '#e6ece4', line: { width: 0 } }, { type: 'line', xref: 'x', yref: 'y', x0: -0.5, x1: 4.5, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } }] };
+    TARGETS.forEach((tg, i) => {
+        const Q = LEN.map((n) => after(tg, n)), x = LEN.map((_, k) => k + (i ? 0.17 : -0.17)), c = C[tg];
+        t.push({ type: 'scatter', mode: 'markers', name: `Conversion to ${tg}`, x, y: Q.map((q) => q.change), marker: { size: 14, color: c, line: { color: c, width: 2 } },
+            error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.change), arrayminus: Q.map((q) => q.change - q.lo), color: c, thickness: 1.8, width: 5 },
+            customdata: Q.map((q, k) => [LEN[k], sg(q.change), sg(q.lo), sg(q.hi), q.n]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<br>${X('Conversion years', 'Anos de conversão')}: %{customdata[4]}<extra>${cap(tg)}</extra>` });
+        Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: x[k], y: q.hi, yanchor: 'bottom', yshift: 4, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+    });
+    t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name: 'Period used in this study', marker: { size: 16, symbol: 'square', color: '#dbe4d8', line: { color: '#dbe4d8', width: 1 } } });
+    L.xaxis = { range: [-0.5, 4.5], tickvals: LEN.map((_, k) => k), ticktext: LEN.map((n) => { const q = after('pasture', n).n; return n === 5 ? `<b>5 years</b><br><b>(${q})</b>` : `${n} years<br>(${q})`; }), linecolor: '#333', zeroline: false, tickangle: 0 };
+    L.yaxis = { range: [-100, 8], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Change in burned area after<br>vs before conversion (%)</b>', standoff: 10 } };
+    L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -58, showarrow: false, text: '<b>Years on each side of conversion (number of conversion years)</b>' });
+    return { traces: t, lay: layout(L), sig: true };
+}
 function figureP(dP, dW) {
     const LEN = [3, 5, 7, 10, 15], col = (tg) => (tg === 'pasture' ? 0 : 1);
     const after = (tg, n) => { const w = dW.windows.find((r) => r.window === n && r.target === cap(tg)), [change, lo, hi] = numbers(w.change); return { change, lo, hi, n: w.n, significant: hi < 0 }; };
     const before = (tg, n) => { const r = dP.rows.find((q) => q.years === n && q.target === cap(tg) && q.type === 'All native vegetation'); return { ...r.rise, n: r.n }; };
     card({
-        id: 'figP', views: { points: { label: X('Points', 'Pontos'), legend: true } },
+        id: 'figP', views: { points: { label: X('Before and after conversion (A–D)', 'Antes e depois da conversão (A–D)'), legend: true },
+            single: { label: X('One chart: choice of the five years', 'Um gráfico só: escolha dos cinco anos'), legend: true } },
         controls: [],
         render: (s) => {
+            if (s.view === 'single') return lengthChart(LEN, after);
             const t = [], L = { height: 1010, meta: { type: 1.15 }, hovermode: 'closest', separators: '.,', margin: { l: 88, r: 28, t: 50, b: 150 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.16 } };
             const ROW = [[0.61, 1], [0, 0.39]], DOM = [[0, 0.44], [0.56, 1]], key = (l, k) => l + (k ? k + 1 : '');
             [before, after].forEach((get, r) => TARGETS.forEach((tg) => {
