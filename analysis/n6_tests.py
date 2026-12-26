@@ -145,7 +145,7 @@ for names in [['All'], NAMES[1:]]:
         L('Conversions of 1990–2020, observed in all the years of both periods. Block bootstrap over conversion years.', 'Conversões de 1990–2020, observadas em todos os anos dos dois períodos. Bootstrap em blocos de anos de conversão.'))
 
 # ---------- Figure 8: number of fires ----------
-CLS = {'At least once': L('At least once', 'Pelo menos uma vez'), 'More than 10': L('More than 10', 'Mais de 10')}
+CLS = {'At least once': L('At least once', 'Pelo menos uma vez'), '10+': L('10 or more', '10 ou mais')}
 rows, ps = [], []
 for t, _ in TARGETS:
     for r in FREQUENCY[t.lower()]:
@@ -201,7 +201,7 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
 PATTERN = {'fig3s': ['1010011000001000', '10100110'], 'fig4': ['00'], 'fig5': ['10101010'], 'fig6': ['11', '11111111'],
-           'fig7': ['111111101111'], 'fig9': ['1111', '111110110111111111011001']}
+           'fig7': ['1111111111110111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
     """Slope, interval and corrected p of one row, as written in a paper."""
     c = out[fig][table]['rows'][row]
@@ -230,8 +230,8 @@ SUMMARY = {
              (1, L('Every native vegetation type burns less in the 5 years after conversion than in the 5 years before, in both destinations.', 'Todas as fitofisionomias queimam menos nos 5 anos depois da conversão do que nos 5 anos antes, nos dois destinos.')),
              (1, L('Pasture: the largest decreases are in Grassland (−64%) and Savanna (−59%), and the smallest is in Forest (−26%).', 'Pastagem: as maiores quedas são no Campo (−64%) e na Savana (−59%), e a menor é na Floresta (−26%).')),
              (1, L('Agriculture: the largest decrease is in Savanna (−81%), and the smallest is in Wetlands (−29%).', 'Agricultura: a maior queda é na Savana (−81%), e a menor é nas Áreas úmidas (−29%).'))],
-    'fig7': [(1, L('Pasture: all the frequency classes decreased after conversion. The area burned at least once goes from 40.7% to 17.8%.', 'Pastagem: todas as classes de frequência diminuíram depois da conversão. A área queimada pelo menos uma vez passa de 40,7% para 17,8%.')),
-             (1, L('Agriculture: the classes with 2 or more years with fire decreased by 74 to 91%. The area burned at least once goes from 74.0% to 23.5%.', 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 74 a 91%. A área queimada pelo menos uma vez passa de 74,0% para 23,5%.')),
+    'fig7': [(1, L('Pasture: all the frequency classes decreased after conversion, by 41 to 89%. The area burned at least once goes from 40.7% to 17.8%.', 'Pastagem: todas as classes de frequência diminuíram depois da conversão, de 41 a 89%. A área queimada pelo menos uma vez passa de 40,7% para 17,8%.')),
+             (1, L('Agriculture: the classes with 2 or more years with fire decreased by 68 to 92%. The area burned at least once goes from 74.0% to 23.5%.', 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 68 a 92%. A área queimada pelo menos uma vez passa de 74,0% para 23,5%.')),
              (0, L('Agriculture, areas with a single year with fire: the decrease (−23%) is not significant.', 'Agricultura, áreas com um só ano com fogo: a queda (−23%) não é significativa.'))],
     'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
              (1, L('Agriculture: 14 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 14 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),

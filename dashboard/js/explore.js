@@ -498,21 +498,12 @@ function figure3(d) {
 // ---------------------------------------------------------------- Figure 8
 // Number of years with fire in all the years observed before and after conversion (analysis/n3c_frequency_share.py, long)
 function figure7(dShare) {
-    const d = dShare.long;
+    const what = { bars: X('Bars with the value', 'Barras com o valor'), circles: X('Circles with the value inside', 'Círculos com o valor dentro'), strip: X('Color strip with the value', 'Faixa de cores com o valor') };
     card({
         id: 'fig7',
-        views: {
-            dots: { legend: true, label: X('Before and after joined by a line', 'Antes e depois ligados por uma linha'), desc: '',
-                read: () => X('Each line joins the area before (green) and after conversion: the longer the line, the larger the decrease. The classes with more years with fire almost disappear after conversion.', 'Cada linha liga a área de antes (verde) à de depois da conversão: quanto mais comprida a linha, maior a queda. As classes com mais anos com fogo quase desaparecem depois da conversão.') },
-            ...Object.fromEntries([
-                ['area', X('Filled curves, 1 to 10 or more years with fire', 'Curvas preenchidas, de 1 a 10 ou mais anos com fogo'), ''],
-                ['areaChange', X('Filled curves and change of each class', 'Curvas preenchidas e mudança de cada classe'), X(' (C, D) Change of each class after conversion, in % of the value before it; error bars: 95% confidence intervals.', ' (C, D) Mudança de cada classe depois da conversão, em % do valor de antes; barras de erro: intervalo de confiança de 95%.')],
-            ].map(([k, label, more]) => [k, { legend: true, label, desc: X('Percentage of the converted area by number of years with fire in all the years observed before (green) and after conversion to (A) pasture and (B) agriculture. Dots are the values; the curves only connect them. Areas converted in 1990–2020, with the same weight for each conversion year.', 'Porcentagem da área convertida por número de anos com fogo em todos os anos observados antes (verde) e depois da conversão em (A) pastagem e (B) agricultura. Os pontos são os valores; as curvas só os ligam. Áreas convertidas em 1990–2020, com o mesmo peso para cada ano de conversão.') + more + starNote(),
-                read: () => X('The distance between the two curves is the area that stopped burning that many times.', 'A distância entre as duas curvas é a área que deixou de queimar aquele número de vezes.') }])),
-            bars: { legend: true, label: X('Bars', 'Barras'), desc: X('The same values as bars. Error bars: 95% confidence intervals.', 'Os mesmos valores em barras. Barras de erro: intervalo de confiança de 95%.') + starNote(),
-                read: () => X('Compare the two bars of each class.', 'Compare as duas barras de cada classe.') },
-        },
-        render: (s) => ({ bars: () => frequencyBars(d), dots: () => frequencyDots(d), area: () => frequencyArea(dShare.fine, d), areaChange: () => frequencyArea(dShare.fine, d, true) })[s.view](),
+        views: Object.fromEntries(Object.entries(what).map(([k, label]) => [k, { legend: true, label: `${X('Panels C and D', 'Painéis C e D')}: ${label.toLowerCase()}`, desc: '',
+            read: () => X('In (A, B), the distance between the two curves is the area that stopped burning that many times. (C, D) give this change in % of the value before conversion.', 'Em (A, B), a distância entre as duas curvas é a área que deixou de queimar aquele número de vezes. (C, D) dão essa mudança em % do valor de antes da conversão.') }])),
+        render: (s) => frequencyChart(dShare.long, s.view),
     });
 }
 // Smooth curve through the points without inventing peaks (monotone cubic interpolation)
@@ -523,14 +514,13 @@ function monotone(y, n = 40) {
         X1.push(i + 1 + u); Y1.push((2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * m[i] + (3 * u2 - 2 * u3) * y[i + 1] + (u3 - u2) * m[i + 1]); } });
     return [X1, Y1];
 }
-// Filled curves, in the style of the first version of the figure. top: rows of the curve; all: rows with "At least once" (box);
-// change: second row of panels with the relative change of each class
-function frequencyArea(top, all, change = false) {
-    const names = top.pasture.map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), DOM = [[0, 0.455], [0.545, 1]], ROW = change ? [[0.44, 1], [0, 0.3]] : [[0, 1]];
-    const t = [], L = { height: change ? 820 : 560, hovermode: 'closest', separators: '.,', margin: { l: 95, r: 20, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: change ? -0.13 : -0.22 } };
-    const xTitle = { text: '<b>Number of years with fire</b>', standoff: 12 };
+// (A, B) filled curves before and after conversion; (C, D) change of each class, with its value: bars, circles or strip.
+// The first row of the data (burned at least once) goes in the corner of (A, B).
+function frequencyChart(d, kind) {
+    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
+    const t = [], L = { height: strip ? 740 : 880, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
-        const D = top[tg], once = all[tg][0], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', high = Math.max(...D.map((q) => q.pre.rate));
+        const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3', high = Math.max(...D.map((q) => q.pre.rate));
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
             const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y);
             t.push({ type: 'scatter', mode: 'lines', name, legendgroup: name, showlegend: show, x: [1, ...X1], y: [0, ...Y1], fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45), line: { color, width: 2.8 }, xaxis: xa, yaxis: ya, hoverinfo: 'skip' },
@@ -538,60 +528,31 @@ function frequencyArea(top, all, change = false) {
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
         }
         L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 14, color: '#2f3437' },
-            text: `${strong('Burned at least once')}<br>${fmt(once.pre.rate, 1)}% → ${fmt(once.post.rate, 1)}%<br>${mark(`${sg(once.change)}%`, once.significant)}` },
-        { xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: 1, yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
-        const ax = { domain: DOM[i], range: [0.6, n + 0.4], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
-        L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya, title: change ? '' : xTitle };
+            text: `${strong('Burned at least once')}<br>${fmt(once.pre.rate, 1)}% → ${fmt(once.post.rate, 1)}%<br>${mark(`${sg(once.change)}%`, once.significant)}` });
+        const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
+        const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
+        const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });
+        const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: k + 1, y, showarrow: false, font: { size: 13.5, color }, text: value(D[k]), ...extra });
+        if (kind === 'bars') {
+            t.push({ ...own, type: 'bar', y: change, marker: { color: C[tg] }, error_y: ci('#333') });
+            D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3 }));
+        } else if (kind === 'circles') {
+            D.forEach((q, k) => L.shapes.push({ type: 'line', layer: 'below', xref: xb, yref: yb, x0: k + 1, x1: k + 1, y0: 0, y1: q.change, line: { color: rgba(C[tg], 0.55), width: 5 } }));
+            t.push({ ...own, type: 'scatter', mode: 'markers', y: change, marker: { size: 34, color: '#fff', line: { color: C[tg], width: 2.6 } } });
+            D.forEach((q, k) => write(k, q.change, '#000', { yanchor: 'middle' }));
+        } else {
+            D.forEach((q, k) => { L.shapes.push({ type: 'rect', layer: 'below', xref: xb, yref: yb, x0: k + 0.5, x1: k + 1.5, y0: 0, y1: 1, fillcolor: rgba(C[tg], 0.1 + 0.75 * Math.min(1, Math.abs(q.change) / 100) ** 2), line: { color: '#fff', width: 2 } }); write(k, 0.5, '#000', { yanchor: 'middle' }); });
+            t.push({ ...own, type: 'scatter', mode: 'markers', y: x.map(() => 0.5), marker: { size: 30, color: 'rgba(0,0,0,0)' } });
+        }
+        if (!strip) L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
+        const ax = { domain: DOM[i], range: [0.45, n + 0.55], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
+        L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya };
         L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, high * 1.2], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
-        if (!change) return;
-        const xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
-        t.push({ type: 'scatter', mode: 'markers', showlegend: false, x, y: D.map((q) => q.change), marker: { size: 11, color: C[tg] }, xaxis: xb, yaxis: yb,
-            error_y: { type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color: C[tg], thickness: 1.6, width: 4 },
-            customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` });
-        D.forEach((q, k) => { if (q.significant) L.annotations.push({ xref: xb, yref: yb, x: k + 1, y: q.hi, yanchor: 'bottom', yshift: -2, showarrow: false, font: { size: 18, color: '#000' }, text: '<b>*</b>' }); });
-        L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
-        L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: xTitle };
-        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, range: [-105, Math.max(15, ...D.map((q) => q.hi + 12))], tickvals: [-100, -50, 0], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Change (%)</b>', standoff: 12 } };
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[1][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'CD'[i]}) Change after conversion to ${tg}</b>` });
+        L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: { text: '<b>Number of years with fire</b>', standoff: 12 }, ...(strip ? { ticks: '', showline: false } : {}) };
+        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Change (%)</b>', standoff: 12 }, ...(strip ? { range: [0, 1], showticklabels: false, ticks: '', showline: false } : { range: [kind === 'bars' ? -118 : -112, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' }) };
+        [`(${'AB'[i]}) Native vegetation to ${tg}`, `(${'CD'[i]}) Change after conversion to ${tg}`].forEach((text, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>${text}</b>` }));
     });
     return { traces: t, lay: layout(L), sig: true };
-}
-function frequencyDots(d) {
-    const t = [], L = { height: 560, hovermode: 'closest', separators: '.,', margin: { l: 120, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
-    const names = d.pasture.map((r) => r.name), at = names.map((_, k) => names.length - 1 - k), DOM = [[0, 0.46], [0.54, 1]];
-    TARGETS.forEach((tg, i) => {
-        const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, D = d[tg], top = Math.max(...D.flatMap((q) => [q.pre.hi, q.post.hi]));
-        D.forEach((q, k) => { L.shapes.push({ type: 'line', layer: 'below', xref: xa, yref: ya, x0: q.post.rate, x1: q.pre.rate, y0: at[k], y1: at[k], line: { color: '#c9cfca', width: 6 } });
-            L.annotations.push({ xref: xa, yref: ya, x: Math.max(q.pre.hi, q.post.hi), y: at[k], xanchor: 'left', yanchor: 'middle', xshift: 10, showarrow: false, font: { size: 15, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }); });
-        for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
-            const R = D.map((q) => q[w]);
-            t.push({ type: 'scatter', mode: 'markers', name, showlegend: show, xaxis: xa, yaxis: ya, x: R.map((q) => q.rate), y: at, marker: { size: 15, color },
-                error_x: { type: 'data', symmetric: false, array: R.map((q) => q.hi - q.rate), arrayminus: R.map((q) => q.rate - q.lo), color, thickness: 1.4, width: 4 },
-                customdata: R.map((q, k) => [names[k], q.lo, q.hi]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{x:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra></extra>` });
-        }
-        L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: names.length - 1.5, y1: names.length - 1.5, line: { color: '#5c625e', width: 1, dash: 'dot' } });
-        L['xaxis' + sx] = { domain: DOM[i], anchor: ya, range: [-top * 0.02, top * 1.25], tick0: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Converted area (%)</b>', standoff: 12 } };
-        L['yaxis' + sx] = { domain: [0, 1], anchor: xa, range: [-0.6, names.length - 0.4], tickvals: at, ticktext: i ? names.map(() => '') : names, linecolor: '#333', ticks: '', zeroline: false, title: i ? '' : { text: '<b>Number of years with fire</b>', standoff: 14 } };
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: 1, yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
-    });
-    return { traces: t, lay: layout(L), sig: true };
-}
-function frequencyBars(d) {
-    const names = d.pasture.map((r) => r.name);
-    const r = directPanels(d, (t, L, tg, i, xa, ya) => {
-        const D = d[tg];
-        for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
-            const R = D.map((q) => q[w]);
-            t.push({ type: 'bar', name, showlegend: show, offsetgroup: w, xaxis: xa, yaxis: ya, marker: { color }, x: names.map((_, k) => k), y: R.map((q) => q.rate), error_y: rateBars(R),
-                customdata: R.map((q, k) => [names[k], q.lo, q.hi]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra></extra>` });
-        }
-        D.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: Math.max(q.pre.hi, q.post.hi), yanchor: 'bottom', yshift: 3, showarrow: false, font: { size: 13, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
-        L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
-        return Math.max(...D.flatMap((q) => [q.pre.hi, q.post.hi]));
-    }, { ticks: '', range: [-0.55, names.length - 0.45], tickvals: names.map((_, k) => k), ticktext: names.map((n) => n.replace('At least once', 'At least<br>once').replace('More than 10', 'More<br>than 10')), tickangle: 0, tickfont: { size: 12 } }, 'Number of years with fire');
-    r.lay.yaxis.title = { ...r.lay.yaxis.title, text: '<b>Converted area (%)</b>' };
-    r.lay.annotations[r.lay.annotations.length - 1].yshift = -48;
-    return { ...r, sig: true };
 }
 
 // ================================================================ Figures 5 and 6

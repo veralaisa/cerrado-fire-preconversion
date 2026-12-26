@@ -28,8 +28,7 @@ require(*[raw(f) for f in FREQ_FILES.values()])
 CLASSES = [('1', 1, 1), ('2', 2, 2), ('3', 3, 3), ('4 or more', 4, 99), ('1 or more', 1, 99), ('2 or more', 2, 99), ('3 or more', 3, 99)]
 
 
-LONG = [('At least once', 1, 99), ('1', 1, 1), ('2–3', 2, 3), ('4–5', 4, 5), ('6–10', 6, 10), ('More than 10', 11, 99)]
-FINE = [*[(str(k), k, k) for k in range(1, 10)], ('10+', 10, 99)]     # the classes of the first version of the figure
+LONG = [('At least once', 1, 99), *[(str(k), k, k) for k in range(1, 10)], ('10+', 10, 99)]
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 
 
@@ -48,12 +47,12 @@ def by_year(b, a, area):
     return {'before': pre, 'after': post}
 
 
-def long_window(target, area, classes=LONG):
-    share = [100 * by_class(target, c, classes)[FIXED] / area[FIXED][:, None] for c in ('freq_before_ha', 'freq_after_ha')]
+def long_window(target, area):
+    share = [100 * by_class(target, c, LONG)[FIXED] / area[FIXED][:, None] for c in ('freq_before_ha', 'freq_after_ha')]
     idx = boot_index(FIXED.sum())
     (b, bb), (a, ab) = [(s.mean(0), s[idx].mean(1)) for s in share]
     rows = []
-    for k, (n, *_) in enumerate(classes):
+    for k, (n, *_) in enumerate(LONG):
         d = ab[:, k] - bb[:, k]
         rate = lambda v, r: dict(zip(('rate', 'lo', 'hi'), (v[k], *ci(r[:, k]))))
         lo, hi = ci(100 * (ab[:, k] / bb[:, k] - 1))
@@ -77,10 +76,9 @@ for target, _ in TARGETS:
             table += [{'Converted to': target, 'Fires in the five years': n, 'Before (% of converted area)': f'{x:.1f}', 'After (% of converted area)': f'{y:.1f}',
                        'Change [95% CI] (%)': f'{c:+.0f} [{l:+.0f}, {h:+.0f}]'.replace('-', '−')} for (n, *_), x, y, c, l, h in zip(CLASSES, before, after, change, lo, hi)]
 long = {t.lower(): long_window(t, converted(t).to_numpy()) for t, _ in TARGETS}
-fine = {t.lower(): long_window(t, converted(t).to_numpy(), FINE) for t, _ in TARGETS}
-families = [[r for rows in d.values() for r in rows] for d in (long, fine)]
-for r, v in [q for tests in families for q in zip(tests, holm([r['p'] for r in tests]))]:
+tests = [r for rows in long.values() for r in rows]
+for r, v in zip(tests, holm([r['p'] for r in tests])):
     r['p_holm'], r['significant'] = float(v), bool(v < .05)
     print(r['name'], f"{r['pre']['rate']:.1f} -> {r['post']['rate']:.1f}% ({r['change']:+.0f} [{r['lo']:+.0f}, {r['hi']:+.0f}]), p Holm {v:.3f}")
-save_json({'long': long, 'fine': fine, 'classes': [n for n, *_ in CLASSES], 'years': COHORTS.tolist(), **out}, 'fig7-share')
+save_json({'long': long, 'classes': [n for n, *_ in CLASSES], 'years': COHORTS.tolist(), **out}, 'fig7-share')
 save_table(pd.DataFrame(table), 'tableS7-frequency-share')
