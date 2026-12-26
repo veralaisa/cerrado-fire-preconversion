@@ -613,7 +613,7 @@ function monotone(y, n = 40) {
 // (a, b) before and after conversion: steps (proposal), filled curves, joined dots or stems; (c, d) change of each class, with its value: bars, circles or strip.
 // The first row of the data (burned at least once) goes in the corner of (a, b).
 function frequencyChart(d, kind, top) {
-    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + (k === n - 1 ? 1.5 : 1)), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
+    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + (k === n - 1 ? 1.5 : 1)), strip = kind === 'strip', DOM = [[0, 0.47], [0.53, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
     const t = [], L = { height: strip ? 700 : 810, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
         const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
@@ -635,7 +635,7 @@ function frequencyChart(d, kind, top) {
         const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: x[k], y, showarrow: false, font: { size: 12, color }, text: value(D[k]), ...extra });
         if (kind === 'bars') {
             t.push({ ...own, type: 'bar', y: change, marker: { color: C[tg] }, error_y: ci('#333') });
-            D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3 }));
+            D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3, font: { size: 10.2, color: '#000' } }));
         } else if (kind === 'circles') {
             D.forEach((q, k) => L.shapes.push({ type: 'line', layer: 'below', xref: xb, yref: yb, x0: x[k], x1: x[k], y0: 0, y1: q.change, line: { color: rgba(C[tg], 0.55), width: 5 } }));
             t.push({ ...own, type: 'scatter', mode: 'markers', y: change, marker: { size: 37, color: '#fff', line: { color: C[tg], width: 2.6 } } });
