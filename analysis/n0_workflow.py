@@ -11,7 +11,7 @@ from common import FONTS, save_figure
 
 plt.rcParams.update({'font.family': FONTS, 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
 NAT, PAST, AGRI, INK, GREY = '#3d5a35', '#d4a328', '#b574b1', '#222222', '#6b6b6b'
-EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#b4b9b5', '#b3261e'     # earlier years, after, conversion year, not observed: same in Figures 2, 3, 5 and 7
+EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 5 and 6), not observed
 
 # ------------------------------------------------ Figure 2: workflow
 # Same content and order of the author's own diagram, in the width of a journal page (190 mm): inputs on top, steps 2 and 3
@@ -68,7 +68,7 @@ box(14, 72, 1526, 276)
 for a, b in [(26, 318), (330, 910), (922, 1514)]:
     box(a, 84, b, 264)
 txt(172, 134, 'Study area', 18, MUTED, 'bold', 'center')
-txt(172, 172, 'Cerrado biome, Brazil', 20, weight='bold', ha='center')
+txt(172, 172, 'Cerrado, Brazil', 20, weight='bold', ha='center')
 txt(172, 210, '1985 to 2025', 18, MUTED, ha='center')
 rng = np.random.default_rng(7)
 LULC = ['#1f8d49', '#7dc975', '#d6bc74', '#519799', AGRI, PAST]
@@ -103,7 +103,7 @@ arrow((754, 800), (788, 800))
 a0, a1 = L0 + 16, L1 - 14
 sub(a0, a1, 396, 'a. Time relative to conversion')
 X = lambda t: 47 + (t + 15) * 32.4
-line([X(0)] * 2, [456, 650], '#8f9692', 1.6)
+line([X(0)] * 2, [456, 650], MID, 1.6)
 box(X(0) - 136, 416, X(0) + 136, 456, MID, 'none')
 txt(X(0), 436, 'Conversion year, t = 0', 18, INK, 'bold', 'center')
 txt(a0, 484, 'Land cover', 18, MUTED, 'bold')
@@ -158,7 +158,7 @@ sub(b0, b1, 396, 'a. Conversion year', 'Table 2, Figures 4 and S2')
 bullets(b0, 428, ['Converted area and area burned at t = 0', 'Percentage burned and trends (40 conversion years)'])
 line([b0, b1], [482, 482], LINE)
 sub(b0, b1, 510, 'b. Fire before and after conversion', 'Figures 5–7, S3; Tables S1, S2')
-bullets(b0, 542, ['Burned area per relative year (ha and % of the converted area)', 'Change from earlier years (t = −31 to −6) to the five years before', 'Change from the five years before to the five years after',
+bullets(b0, 542, ['Burned area per relative year (% of the converted area)', 'Change from earlier years (t = −31 to −6) to the five years before', 'Change from the five years before to the five years after',
                   'Conversion years: 1990–2020 (n = 31); in Figure 7, 1995–2020', '>(n = 26)'])
 line([b0, b1], [680, 680], LINE)
 sub(b0, b1, 708, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
@@ -187,10 +187,10 @@ for k, t in enumerate(['F: mean annual fire frequency (area', 'burned / area obs
     txt(c0, 944 + 25 * k, t, 17, MUTED)
 line([b0, b1], [1018, 1018], LINE)
 sub(b0, b1, 1046, 'd. Fire seasonality', 'Figure 10')
-bullets(b0, 1078, ['Monthly share of the burned area before and after conversion', 'Difference between shares (after − before, percentage points)'])
-line([b0, b1], [1132, 1132], LINE)
-sub(b0, b1, 1160, 'e. Uncertainty and robustness', 'Figure S1')
-bullets(b0, 1192, ['95% confidence intervals: block bootstrap over conversion', '>years (4,000 replicates, blocks of 3 consecutive years)', 'Length of the period: 3, 5, 7, 10 and 15 years compared'])
+bullets(b0, 1078, ['Monthly share of the burned area before and after conversion', 'Difference between shares (after − before, percentage points)', 'Conversion years: 1990–2020 (n = 31)'])
+line([b0, b1], [1158, 1158], LINE)
+sub(b0, b1, 1186, 'e. Uncertainty and robustness', 'Figure S1')
+bullets(b0, 1218, ['95% confidence intervals: block bootstrap over conversion', '>years (4,000 replicates, blocks of 3 consecutive years)', 'Length of the period: 3, 5, 7, 10 and 15 years compared'])
 ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
