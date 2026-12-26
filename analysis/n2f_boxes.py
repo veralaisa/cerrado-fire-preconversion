@@ -58,7 +58,7 @@ def title(ax, letter, text, size=9):
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
                                        (31, FIXED, 'fE4-boxes-fixed', (-31, -5, 0, 5, 31))]:      # fixed group
-    fig, axes = plt.subplots(1, 2, figsize=(8.6, 4.3))
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.7))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
         panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True)
@@ -71,11 +71,11 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
         ax.tick_params(labelsize=9)
         ax.set_ylim(0)
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
-    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.115)
+    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.105)
     grey = '#5c625e'
     fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='o', ms=3, color=grey, label='Dots: extreme values'),
                         Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
-    fig.tight_layout(rect=(0, .1, 1, 1))
+    fig.tight_layout(rect=(0, .065, 1, 1))
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)
     for ax in axes:

@@ -243,7 +243,7 @@ select, input[type="number"] {
     padding: 0.2rem 0 0.2rem 0.7rem;
     margin: -0.3rem 0 0.8rem;
 }
-.plot { width: 100%; min-height: 460px; }
+.plot { width: 100%; min-height: 300px; }
 
 @media (max-width: 768px) {
     .toc ol { columns: 1; }

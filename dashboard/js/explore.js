@@ -74,7 +74,7 @@ function deepMerge(a, b) {
     return out;
 }
 // Larger type in every figure: scales all the font sizes of a chart, its margins and its height.
-const TYPE_SCALE = 1.25;
+const TYPE_SCALE = 1.36;
 function larger(node, k = TYPE_SCALE, key = '') {
     if (typeof node === 'string') return node.replace(/font-size:([\d.]+)px/g, (_, v) => `font-size:${+(v * k).toFixed(1)}px`);
     if (Array.isArray(node)) return node.length && (typeof node[0] === 'object' || typeof node[0] === 'string') ? node.map((v) => larger(v, k)) : node;
@@ -97,18 +97,20 @@ function blackTitles(lay) {
 }
 // One typographic standard for every figure, applied after each chart is built: Montserrat, semi-bold (600)
 // for titles, axis titles and highlighted values, the same sizes everywhere, and no grid lines.
-const SIZE = { panel: 17, axis: 16, tick: 14, legend: 15 };
+// In a page 190 mm wide, 16 px in a chart of 1000 px are 8.6 pt.
+const SIZE = { panel: 18.5, axis: 17.5, tick: 16, small: 14.5, legend: 16.5 };
 const strong = (v) => `<span style="font-weight:800">${v}</span>`; // heading of a list of tests: heavier than the significant values
 const semi = (v) => (typeof v !== 'string' ? v : v.replace(/<b style="/g, '<span style="font-weight:600;').replace(/<b>/g, '<span style="font-weight:600">').replace(/<\/b>/g, '</span>'));
 function standard(traces, lay) {
     const L = { ...lay }, up = (lay.meta && lay.meta.type) || 1; // meta.type: larger letters in one chart
     for (const k of Object.keys(L)) {
         if (/^[xy]axis/.test(k)) {
-            const ax = { ...L[k], showgrid: false }, small = (ax.tickfont || {}).size < 13; // dense supplementary panels keep smaller numbers
-            ax.tickfont = { ...ax.tickfont, size: (small ? 12.5 : SIZE.tick) * up, color: '#2f3437' };
+            const ax = { ...L[k], showgrid: false }, small = (ax.tickfont || {}).size < 14; // dense supplementary panels keep smaller numbers
+            ax.tickfont = { ...ax.tickfont, size: (small ? SIZE.small : SIZE.tick) * up, color: '#1f2326' };
+            if (ax.showline !== false) Object.assign(ax, { linecolor: '#222', linewidth: 1.4, ...(ax.ticks === '' ? {} : { tickcolor: '#222', tickwidth: 1.4, ticklen: ax.ticklen || 6 }) });
             if (ax.title && ax.title.text) ax.title = { ...ax.title, text: semi(ax.title.text), font: { ...ax.title.font, size: SIZE.axis * up, color: '#000' } };
             L[k] = ax;
-        } else if (/^legend/.test(k)) L[k] = { ...L[k], font: { ...L[k].font, size: (L[k].bordercolor ? 13.5 : SIZE.legend) * up } };
+        } else if (/^legend/.test(k)) L[k] = { ...L[k], font: { ...L[k].font, size: (L[k].bordercolor ? 14.5 : SIZE.legend) * up } };
     }
     L.annotations = (L.annotations || []).map((q) => {
         const plain = /^<b>\((\w)\)<\/b> /.test(q.text), panel = plain || /^<b>\(\w\) /.test(q.text), axis = /^<b>(Years relative|Years on each|Conversion year)/.test(q.text);
@@ -131,15 +133,24 @@ async function embeddedFonts() {
     fontCss = latin.map((b) => b.replace(/url\(([^)]+)\)/, (_, u) => `url(${data[u]})`)).join('');
     return fontCss;
 }
+// always drawn 1000 px wide, so the letters have the same size in every figure and on every screen
+const PNG_WIDTH = 1000;
 async function chartPng(plot, scale = 5) {
-    const width = Math.max(plot.clientWidth, 900), height = plot._fullLayout.height;
-    const uri = await Plotly.toImage(plot, { format: 'svg', width, height });
+    const copy = (v) => JSON.parse(JSON.stringify(v)), box = el('div', { style: `position:absolute;left:-9999px;top:0;width:${PNG_WIDTH}px`, 'aria-hidden': 'true' });
+    document.body.append(box);
+    let uri, height;
+    try {
+        await Plotly.newPlot(box, copy(plot.data), { ...copy(plot.layout), width: PNG_WIDTH }, { staticPlot: true });
+        await compact(box);
+        height = box._fullLayout.height;
+        uri = await Plotly.toImage(box, { format: 'svg', width: PNG_WIDTH, height });
+    } finally { Plotly.purge(box); box.remove(); }
     const svg = decodeURIComponent(uri.slice(uri.indexOf(',') + 1)).replace(/(<svg[^>]*>)/, `$1<style>${await embeddedFonts()}</style>`);
     const img = new Image();
     img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     await img.decode();
     const c = document.createElement('canvas');
-    c.width = width * scale; c.height = height * scale;
+    c.width = PNG_WIDTH * scale; c.height = height * scale;
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
@@ -151,12 +162,42 @@ async function savePng(plot, name) {
         Plotly.downloadImage(plot, { format: 'png', scale: 5, filename: name, width: Math.max(plot.clientWidth, 900), height: plot._fullLayout.height });
     }
 }
+// No empty space around a chart: the margins are measured from what is drawn (numbers, titles, labels and the
+// legend below), and the height follows them. The size of the panels does not change.
+async function compact(div) {
+    for (let pass = 0; pass < 2; pass++) {
+        const F = div._fullLayout, svg = div.querySelector('.main-svg');
+        if (!F || !svg || !div.clientWidth) return;
+        const g = F._size, o = svg.getBoundingClientRect(), W = F.width, below = !!(F.meta && F.meta.below), PAD = 6;
+        let x0 = g.l, x1 = g.l + g.w, y0 = g.t, y1 = g.t + g.h;
+        for (const n of div.querySelectorAll('[class*="axislayer"] text, .infolayer .annotation, .infolayer [class^="g-"] text')) {
+            const b = n.getBoundingClientRect();
+            if (!b.width) continue;
+            x0 = Math.min(x0, b.left - o.left); x1 = Math.max(x1, b.right - o.left); y0 = Math.min(y0, b.top - o.top); y1 = Math.max(y1, b.bottom - o.top);
+        }
+        const leg = below && div.querySelector('.infolayer .legend'), lh = leg ? leg.getBoundingClientRect().height + 8 : 0;
+        const m = { l: g.l - x0 + PAD, r: x1 - g.l - g.w + PAD, t: g.t - y0 + PAD, b: y1 - g.t - g.h + lh + PAD };
+        await Plotly.relayout(div, { 'margin.l': m.l, 'margin.r': m.r, 'margin.t': m.t, 'margin.b': m.b, height: g.h + m.t + m.b, ...(leg ? { 'legend.x': (W / 2 - m.l) / (W - m.l - m.r) } : {}) });
+    }
+}
+const compactOnResize = new WeakMap();
 function draw(div, traces, lay, name) {
     [traces, lay] = standard(...largerChart(traces, blackTitles(lay)));
+    const g = lay.legend || {}, below = lay.showlegend !== false && g.orientation === 'h' && g.y < 0;
+    lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
     Plotly.react(div, traces, lay, {
         responsive: true, displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d', 'toImage'], // the PNG comes from the button above the chart
+    }).then(() => (document.fonts ? document.fonts.ready : null)).then(() => compact(div));
+    if (compactOnResize.has(div)) return;
+    let width = div.clientWidth, timer;
+    const seen = new ResizeObserver(() => {
+        if (!div.clientWidth || div.clientWidth === width) return;
+        width = div.clientWidth;
+        clearTimeout(timer); timer = setTimeout(() => { if (div._fullLayout && div.querySelector('.main-svg')) compact(div); }, 250);
     });
+    seen.observe(div);
+    compactOnResize.set(div, seen);
 }
 // line with a shaded band (two traces)
 function band(x, y, lo, hi, color, name, opts = {}) {
@@ -526,7 +567,7 @@ function figure3(d) {
             // legendrank: pasture first in the legend, agriculture at the bottom of the bars in (a)
             const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, y: d.converted[k].map((v) => v / 1e6), customdata: d.converted[k], name: cap(k), legendgroup: k, legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: `${cap(k)}: %{customdata:,.0f} ha<extra></extra>` }))));
             Object.assign(r.lay, { barmode: 'stack', bargap: 0.15 });
-            r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
+            r.lay.yaxis2.title = axisTitle('Burned area<br>(% of converted area)');
             Object.assign(r.lay.yaxis2, { range: [0, 14], dtick: 2 });
             return yearly(r, s.type);
         },
@@ -567,7 +608,7 @@ function monotone(y, n = 40) {
 // The first row of the data (burned at least once) goes in the corner of (a, b).
 function frequencyChart(d, kind, top) {
     const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
-    const t = [], L = { height: strip ? 740 : 880, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
+    const t = [], L = { height: strip ? 700 : 810, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
         const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
         if (top === 'dots') t.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: D.flatMap((q) => [q.pre.rate, q.post.rate, null]), line: { color: '#c9cfca', width: 3 }, showlegend: false, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
@@ -672,8 +713,8 @@ function trajectoryTools(d, hf = ',.0f', fixed = false) {
     function windowLabels(xa, ya, post, postText) {
         const yd = ya + ' domain';
         return [
-            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Before conversion')}</b>`, showarrow: false, bgcolor: 'rgba(255,255,255,0.75)', font: { size: 11, color: C.native } },
-            { xref: xa, yref: yd, x: R / 2, y: 0.97, text: `<b>${postText}</b>`, showarrow: false, font: { size: 11, color: post } },
+            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Before conversion')}</b>`, showarrow: false, bgcolor: 'rgba(255,255,255,0.75)', font: { size: 11, color: '#1f2326' } },
+            { xref: xa, yref: yd, x: R / 2, y: 0.97, text: `<b>${postText}</b>`, showarrow: false, font: { size: 11, color: '#1f2326' } },
         ];
     }
     return { series, bands, decor, windowLabels, ticks: [-40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40], fewTicks: [-40, -20, 0, 20, 40] };
@@ -769,7 +810,7 @@ function figure4(dE, dP) {
             const view = s.view, isF = s.unit === 'frac', { hf } = UNIT[s.unit];
             const { series, bands, decor, windowLabels, ticks } = source(s);
             const near = s.span === 'fix', xr = near ? [-far(s) - 0.6, far(s) + 0.6] : [-40.6, 40.6];
-            const yTitle = isF ? 'Burned area (% of converted area per year)' : T('Mean annual burned area (ha/year)');
+            const yTitle = isF ? 'Burned area<br>(% of converted area per year)' : T('Mean annual burned area (ha/year)');
             const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 60, b: 125 }, annotations: [], shapes: [],
                         font: { family: FONT.family, size: 14, color: '#2f3437' },
                         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.29, font: { size: 13 } } };
@@ -1020,7 +1061,7 @@ function periodPanels(dB, kind) {
         ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
         [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ]);
-    const t = [], ends = [0], L = { height: 920, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
+    const t = [], ends = [0], L = { height: 830, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
     TARGETS.forEach((tg, i) => {
         const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, S = series(tg, i), wide = (1 - L.bargap) / S.length;
         S.forEach(([name, color, value], k) => {
@@ -1032,7 +1073,7 @@ function periodPanels(dB, kind) {
             Q.forEach((q, n) => { if (!q.test) return; const down = q.y < 0;
                 L.annotations.push({ xref: xa, yref: ya, x: n + (k - (S.length - 1) / 2) * wide, y: down ? q.lo : q.hi, yanchor: down ? 'top' : 'bottom', yshift: down ? -3 : 3, xshift: !change && (k === 2 || dB[tg][rows[n]].three.early.hi > q.hi) ? 9 : 0, showarrow: false, font: { size: plotNarrow() ? 11 : 14, color: '#000' }, text: mark(`${sg(q.test.change)}%`, q.test.significant) }); });
         });
-        L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
+        L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.56, x1: 0.56, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
         if (change) L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
         L['xaxis' + sx] = { domain: [0, 1], anchor: ya, range: [-0.55, x.length - 0.45], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), tickangle: 0, linecolor: '#333', ticks: '', zeroline: false };
         L['yaxis' + sx] = { domain: ROW[i], anchor: xa, linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: change ? '<b>Change in burned area (%)</b>' : '<b>Burned area (% of<br>converted area per year)</b>', standoff: 10 } };
@@ -1075,7 +1116,7 @@ function figure9(d) {
         controls: [],
         render(s) {
             const bars = s.view === 'bars', cols = [[0, 0.455], [0.545, 1]], rows = [[0.57, 1], [0, 0.4]];
-            const t = [], L = { height: 820, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
+            const t = [], L = { height: 780, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
             const span = (keys) => { const v = TARGETS.flatMap((tg) => keys.flatMap((k) => [...d[tg][k].lo, ...d[tg][k].hi])); return [Math.min(...v), Math.max(...v)]; };
             const top = span(['pre', 'post'])[1], [lo, hi] = span(['delta']), pad = (hi - lo) * 0.13, range = [[0, top * 1.05], [lo - pad, hi + pad]];
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
@@ -1095,7 +1136,7 @@ function figure9(d) {
                     add(Q.post, C[tg], `After conversion (${tg})`, true);
                 }
                 const axis = { showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickfont: { size: 12 } };
-                L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: [0.4, 12.6], tickvals: idx, ticktext: M, tickangle: 'auto', autotickangles: [0, -45, -90], title: r ? axisTitle('Month') : '' };
+                L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: [0.4, 12.6], tickvals: idx, ticktext: M, tickfont: { size: 10 }, tickangle: plotNarrow() ? -45 : 0, title: r ? axisTitle('Month') : '' };
                 L['yaxis' + sx] = { ...axis, domain: yd, anchor: xa, range: range[r], title: c ? '' : axisTitle(r ? 'Change in monthly share<br>(percentage points)' : 'Monthly share of<br>burned area (%)') };
                 L.annotations.push({ xref: 'paper', yref: 'paper', x: (cols[c][0] + cols[c][1]) / 2, xanchor: 'center', y: yd[1], yanchor: 'bottom', yshift: 10, showarrow: false, font: { size: 14, color: '#000' },
                     text: `<b>(${'abcd'[k - 1]}) ${r ? 'Change after conversion' : 'Native vegetation'} to ${tg}</b>` });
