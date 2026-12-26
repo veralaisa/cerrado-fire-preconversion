@@ -528,8 +528,10 @@ function figure7(dShare) {
     card({
         id: 'fig7',
         views: Object.fromEntries(Object.entries(what).map(([k, label]) => [k, { legend: true, label: `${X('Panels (c) and (d)', 'Painéis (c) e (d)')}: ${label.toLowerCase()}`, desc: '',
-            read: () => X('In (a, b), the distance between the two curves is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre as duas curvas é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.') }])),
-        render: (s) => frequencyChart(dShare.long, s.view),
+            read: () => X('In (a, b), the distance between before and after is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre antes e depois é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.') }])),
+        controls: [{ key: 'top', label: X('Panels (a) and (b)', 'Painéis (a) e (b)'), options: [['curves', X('Filled curves', 'Curvas preenchidas')], ['dots', X('Dots joined in each class', 'Pontos ligados em cada classe')],
+            ['steps', X('Steps', 'Degraus')], ['sticks', X('Dots on thin stems', 'Pontos com hastes')]] }],
+        render: (s) => frequencyChart(dShare.long, s.view, s.top),
     });
 }
 // Smooth curve through the points without inventing peaks (monotone cubic interpolation)
@@ -540,21 +542,24 @@ function monotone(y, n = 40) {
         X1.push(i + 1 + u); Y1.push((2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * m[i] + (3 * u2 - 2 * u3) * y[i + 1] + (u3 - u2) * m[i + 1]); } });
     return [X1, Y1];
 }
-// (a, b) filled curves before and after conversion; (c, d) change of each class, with its value: bars, circles or strip.
+// (a, b) before and after conversion: filled curves, or marks for discrete classes (joined dots, steps, stems); (c, d) change of each class, with its value: bars, circles or strip.
 // The first row of the data (burned at least once) goes in the corner of (a, b).
-function frequencyChart(d, kind) {
+function frequencyChart(d, kind, top) {
     const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
     const t = [], L = { height: strip ? 740 : 880, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
-        const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3', high = Math.max(...D.map((q) => q.pre.rate));
+        const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
+        if (top === 'dots') t.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: D.flatMap((q) => [q.pre.rate, q.post.rate, null]), line: { color: '#c9cfca', width: 3 }, showlegend: false, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
-            const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y);
-            t.push({ type: 'scatter', mode: 'lines', name, legendgroup: name, showlegend: show, x: [1, ...X1], y: [0, ...Y1], fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45), line: { color, width: 2.8 }, xaxis: xa, yaxis: ya, hoverinfo: 'skip' },
-                { type: 'scatter', mode: 'markers', showlegend: false, legendgroup: name, x, y, marker: { size: 8, color }, xaxis: xa, yaxis: ya, customdata: D.map((q) => [q.name, q[w].lo, q[w].hi]),
+            const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y), side = top === 'sticks' ? (w === 'pre' ? -0.15 : 0.15) : 0, own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
+            if (top === 'curves') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [1, ...X1], y: [0, ...Y1], line: { color, width: 2.8 }, hoverinfo: 'skip' });
+            if (top === 'steps') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.flatMap((v) => [v - 0.5, v + 0.5]), n + 0.5], y: [0, ...y.flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' });
+            if (top === 'sticks') t.push({ ...own, mode: 'lines', showlegend: false, x: x.flatMap((v) => [v + side, v + side, null]), y: y.flatMap((v) => [0, v, null]), line: { color, width: 2 }, hoverinfo: 'skip' });
+            t.push({ ...own, mode: 'markers', showlegend: show && ['dots', 'sticks'].includes(top), x: x.map((v) => v + side), y, marker: { size: top === 'curves' ? 8 : 11, color, opacity: top === 'steps' ? 0 : 1 }, customdata: D.map((q) => [q.name, q[w].lo, q[w].hi]),
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
         }
         L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 14, color: '#2f3437' },
-            text: `${strong('Burned at least once')}<br>${fmt(once.pre.rate, 1)}% → ${fmt(once.post.rate, 1)}%<br>${mark(`${sg(once.change)}%`, once.significant)}` });
+            text: `${strong('Burned at least once')}<br>Before ${fmt(once.pre.rate, 1)}%, after ${fmt(once.post.rate, 1)}%<br>${mark(`${sg(once.change)}%`, once.significant)}` });
         const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
         const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
         const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });
@@ -573,9 +578,9 @@ function frequencyChart(d, kind) {
         if (!strip) L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
         const ax = { domain: DOM[i], range: [0.45, n + 0.55], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
         L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya };
-        L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, high * 1.2], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
+        L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, 20], dtick: 5, linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
         L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: { text: '<b>Number of years with fire</b>', standoff: 12 }, ...(strip ? { ticks: '', showline: false } : {}) };
-        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Change (%)</b>', standoff: 12 }, ...(strip ? { range: [0, 1], showticklabels: false, ticks: '', showline: false } : { range: [kind === 'bars' ? -118 : -112, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' }) };
+        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Change in<br>converted area (%)</b>', standoff: 12 }, ...(strip ? { range: [0, 1], showticklabels: false, ticks: '', showline: false } : { range: [kind === 'bars' ? -118 : -112, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' }) };
         [`(${'ab'[i]}) Native vegetation to ${tg}`, `(${'cd'[i]}) Change after conversion to ${tg}`].forEach((text, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>${text}</b>` }));
     });
     return { traces: t, lay: layout(L), sig: true };
