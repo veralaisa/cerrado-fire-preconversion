@@ -887,10 +887,10 @@ function figure6(dB) {
             return X(`Fixed groups: only the 31 conversion years (1990–2020) with the 5 years before and the 5 years after observed, so the areas are the same on both sides. ${link('Why fixed groups and why five years')}. In all native vegetation, burned area changes by ${g('pasture')} in pasture and ${g('agriculture')} in agriculture (A, B). It decreases in every vegetation type (C, D).`,
                 `Grupos fixos: só os 31 anos de conversão (1990–2020) com os 5 anos antes e os 5 depois observados, então as áreas são as mesmas nos dois lados. ${link('Por que grupos fixos e por que 5 anos')}. Em toda a vegetação nativa, a área queimada muda ${g('pasture')} na pastagem e ${g('agriculture')} na agricultura (A, B). Ela diminui em todas as fitofisionomias (C, D).`); } },
             rise: { legend: true, label: X('Increase before conversion, vs the earlier years', 'Aumento antes da conversão, em relação aos anos anteriores'),
-                desc: X('(A, B) Difference between the burned area in each of the five years before conversion and the mean of the earlier years (t = −31 to −6; zero line) of the same areas, for all native vegetation converted to (A) pasture and (B) agriculture. (C, D) The same for the mean of the five years, by native vegetation type. Conversions of 1995–2020, with at least five earlier years observed. Error bars: 95% confidence intervals.', '(A, B) Diferença entre a área queimada em cada um dos cinco anos antes da conversão e a média dos anos anteriores (t = −31 a −6; linha do zero) das mesmas áreas, para toda a vegetação nativa convertida em (A) pastagem e (B) agricultura. (C, D) O mesmo para a média dos cinco anos, por fitofisionomia. Conversões de 1995–2020, com pelo menos cinco anos anteriores observados. Barras de erro: intervalo de confiança de 95%.') + starNote(),
-                read: () => { const m = (tg, ty) => `${sg(dB[tg][ty].earlier.mean.change)}%`, y = (tg, k) => `${sg(dB[tg].All.earlier.years[k].change)}%`;
-                    return X(`Above zero = more fire than in the past of the same areas. Before conversion to agriculture, fire peaks at t = −2 (${y('agriculture', 3)}). Forest has the clear increase: ${m('pasture', 'Forest')} before pasture and ${m('agriculture', 'Forest')} before agriculture. The number of earlier years observed differs among conversion years (5 to 26).`,
-                        `Acima de zero = mais fogo do que no passado das mesmas áreas. Antes da conversão para agricultura, o fogo tem um pico em t = −2 (${y('agriculture', 3)}). O aumento claro é na Floresta: ${m('pasture', 'Forest')} antes da pastagem e ${m('agriculture', 'Forest')} antes da agricultura. O número de anos anteriores observados varia entre os anos de conversão (5 a 26).`); } } },
+                desc: X('Difference between the mean annual burned area in the five years before conversion (t = −5 to −1) and in the earlier years (t = −31 to −6; zero line) of the same areas, for native vegetation converted to (A) pasture and (B) agriculture. First bar: all native vegetation; other bars: each native vegetation type. Conversions of 1995–2020, with at least five earlier years observed. Error bars: 95% confidence intervals. The two panels have different scales.', 'Diferença entre a área queimada média por ano nos cinco anos antes da conversão (t = −5 a −1) e nos anos anteriores (t = −31 a −6; linha do zero) das mesmas áreas, para vegetação nativa convertida em (A) pastagem e (B) agricultura. Primeira barra: toda a vegetação nativa; outras barras: cada fitofisionomia. Conversões de 1995–2020, com pelo menos cinco anos anteriores observados. Barras de erro: intervalo de confiança de 95%. Os dois painéis têm escalas diferentes.') + starNote(),
+                read: () => { const m = (tg, ty) => `${sg(dB[tg][ty].earlier.mean.change)}%`;
+                    return X(`Above zero = more fire than in the past of the same areas. Forest has the clear increase: ${m('pasture', 'Forest')} before pasture and ${m('agriculture', 'Forest')} before agriculture. In all native vegetation the difference is small: ${m('pasture', 'All')} and ${m('agriculture', 'All')}. The number of earlier years observed differs among conversion years (5 to 26).`,
+                        `Acima de zero = mais fogo do que no passado das mesmas áreas. O aumento claro é na Floresta: ${m('pasture', 'Forest')} antes da pastagem e ${m('agriculture', 'Forest')} antes da agricultura. Em toda a vegetação nativa a diferença é pequena: ${m('pasture', 'All')} e ${m('agriculture', 'All')}. O número de anos anteriores observados varia entre os anos de conversão (5 a 26).`); } } },
         render: (s) => (s.view === 'rise' ? riseChart(dB) : { ...stacked(directYears(dB), directTypes(dB, TYPES)), sig: true }),
     });
 }
@@ -949,22 +949,24 @@ const directTypes = (dB, rows = ['All', ...TYPES]) => directPanels(dB, (t, L, tg
 
 // Figure 7: (A, B) burned % per year, 5 years before x 5 after; (C, D) the same means by vegetation type
 const plotNarrow = () => { const p = document.querySelector('#fig6 .plot'); return !!p && p.clientWidth < 760; };
-// Option of Figure 7: years before conversion compared with the earlier years of the same areas (n2j_before_after.py)
+// Option of Figure 7: the five years before conversion together, compared with the earlier years of the same areas
+// (n2j_before_after.py): (A) pasture and (B) agriculture, all native vegetation and each vegetation type
 function riseChart(dB) {
-    const t = [], L = { height: 980, hovermode: 'closest', bargap: 0.3, separators: '.,', margin: { l: 95, r: 15, t: 50, b: 120 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
-    const ROW = [[0.6, 1], [0, 0.4]], DOM = [[0, 0.45], [0.55, 1]];
-    [0, 1].forEach((r) => TARGETS.forEach((tg, i) => {
-        const k = 2 * r + i, sx = k ? k + 1 : '', xa = 'x' + sx, ya = 'y' + sx, Q = r ? TYPES.map((ty) => dB[tg][ty].earlier.mean) : dB[tg].All.earlier.years, x = Q.map((_, n) => n);
-        const names = r ? TYPES : Q.map((q) => `${q.from}`.replace('-', '−')), hi = Math.max(0, ...Q.map((q) => q.hi)), lo = Math.min(0, ...Q.map((q) => q.lo)), pad = (hi - lo) * 0.16;
-        t.push({ type: 'bar', xaxis: xa, yaxis: ya, showlegend: false, x, y: Q.map((q) => q.change), marker: { color: r ? TYPES.map((ty) => TYPE_COLORS[ty]) : C.native },
+    const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), DOM = [[0, 0.45], [0.55, 1]];
+    const t = [], L = { height: 600, hovermode: 'closest', bargap: 0.3, separators: '.,', margin: { l: 95, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2 } };
+    TARGETS.forEach((tg, i) => {
+        const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, Q = rows.map((ty) => dB[tg][ty].earlier.mean);
+        const hi = Math.max(0, ...Q.map((q) => q.hi)), lo = Math.min(0, ...Q.map((q) => q.lo)), pad = (hi - lo) * 0.12;
+        t.push({ type: 'bar', xaxis: xa, yaxis: ya, showlegend: false, x, y: Q.map((q) => q.change), marker: { color: rows.map((ty) => TYPE_COLORS[ty] && ty !== 'All' ? TYPE_COLORS[ty] : C.native) },
             error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.change), arrayminus: Q.map((q) => q.change - q.lo), color: '#333', thickness: 1.2, width: 3 },
             customdata: Q.map((q, n) => [names[n], sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: '%{customdata[0]}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>' });
-        Q.forEach((q, n) => L.annotations.push({ xref: xa, yref: ya, x: n, y: q.change < 0 ? q.lo : q.hi, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -3 : 3, showarrow: false, font: { size: 13.5, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
-        L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
-        L['xaxis' + sx] = { domain: DOM[i], anchor: ya, range: [-0.6, x.length - 0.4], tickvals: x, ticktext: names, tickangle: r && plotNarrow() ? -45 : 0, linecolor: '#333', ticks: r ? '' : 'outside', zeroline: false, ...(r ? {} : { title: { text: '<b>Years relative to conversion</b>' } }) };
-        L['yaxis' + sx] = { domain: ROW[r], anchor: xa, range: [lo - pad, hi + pad], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Difference from the<br>earlier years (%)</b>', standoff: 10 } };
-        L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'ABCD'[k]}) ${r ? 'Vegetation types' : 'Native vegetation'} to ${tg}</b>` });
-    }));
+        Q.forEach((q, n) => L.annotations.push({ xref: xa, yref: ya, x: n, y: q.change < 0 ? q.lo : q.hi, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -3 : 3, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+        L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } },
+            { type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
+        L['xaxis' + sx] = { domain: DOM[i], anchor: ya, range: [-0.6, x.length - 0.4], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), tickangle: plotNarrow() ? -45 : 0, tickfont: { size: 12 }, linecolor: '#333', ticks: '', zeroline: false };
+        L['yaxis' + sx] = { domain: [0, 1], anchor: xa, range: [lo - pad, hi + pad], linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Five years before conversion<br>vs earlier years (%)</b>', standoff: 10 } };
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: 1, yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'AB'[i]}) Native vegetation to ${tg}</b>` });
+    });
     return { traces: t, lay: layout(L), sig: true };
 }
 function stacked(top, bottom) {
