@@ -11,12 +11,12 @@ from common import FONTS, save_figure
 
 plt.rcParams.update({'font.family': FONTS, 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
 NAT, PAST, AGRI, INK, GREY = '#3d5a35', '#d4a328', '#b574b1', '#222222', '#6b6b6b'
+EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#b4b9b5', '#b3261e'     # earlier years, after, conversion year, not observed: same in Figures 2, 3, 5 and 7
 
 # ------------------------------------------------ Figure 2: workflow
-# Layout and colours of the author's own diagram; coordinates in a 2000 x 1130 canvas, y downwards.
+# Layout of the author's own diagram, colours of the other figures; coordinates in a 2000 x 1130 canvas, y downwards.
 LINE, MUTED, ARROW = '#e0dccb', '#66665f', '#55554f'
-W_NAT, W_PAST, W_AGRI, T0 = '#3f7d5b', '#eddf8f', '#e974ed', '#d97b58'
-TYPES = [('Forest', '#1f8d49', 'white'), ('Savanna', '#7dc975', INK), ('Grassland', '#d6bc74', INK), ('Wetland', '#519799', 'white')]
+TYPES = [('Forest', '#1f8d49', 'white'), ('Savanna', '#7dc975', INK), ('Grassland', '#d6bc74', INK), ('Wetlands', '#519799', 'white')]
 fig = plt.figure(figsize=(10, 5.65))
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, 2000)
@@ -69,7 +69,7 @@ txt(56, 254, 'Study area', 14, MUTED, 'bold')
 txt(56, 296, 'Cerrado biome, Brazil', 18.5, weight='bold')
 txt(56, 336, '1985 to 2025', 15, MUTED)
 rng = np.random.default_rng(7)
-LULC = ['#1f8d49', '#7dc975', '#d6bc74', '#519799', W_AGRI, W_PAST]
+LULC = ['#1f8d49', '#7dc975', '#d6bc74', '#519799', AGRI, PAST]
 
 
 def stack(y, cells):
@@ -96,17 +96,17 @@ for y, a, b, c in [(634, 'MapBiomas Land Cover and Land Use', 'Collection 11', '
 # 2a. time relative to conversion, drawn to scale
 sub(506, 1206, 216, 'a. Time relative to conversion')
 X = lambda t: 541 + (t + 15) * 31.9
-line([X(0)] * 2, [280, 498], T0, 1.6)
-box(X(0) - 102, 255, X(0) + 102, 297, T0, 'none')
-txt(X(0), 276, 'Conversion year  t = 0', 13.5, 'white', 'bold', 'center')
+line([X(0)] * 2, [297, 498], '#8f9692', 1.6)
+box(X(0) - 102, 255, X(0) + 102, 297, MID, 'none')
+txt(X(0), 276, 'Conversion year  t = 0', 13.5, INK, 'bold', 'center')
 txt(507, 322, 'Land cover', 13, MUTED, 'bold')
 txt(507, 420, 'Fire analysis windows', 13, MUTED, 'bold')
-box(X(-15.5), 349, X(-.5), 386, W_NAT, 'none', 14)
+box(X(-15.5), 349, X(-.5), 386, NAT, 'none', 14)
 txt((X(-15.5) + X(-.5)) / 2, 367, 'Native vegetation', 14, 'white', 'bold', 'center')
-for y, fc, t in [(349, W_PAST, 'Pasture'), (368, W_AGRI, 'Agriculture')]:
+for y, fc, t in [(349, PAST, 'Pasture'), (368, AGRI, 'Agriculture')]:
     box(X(.5), y, X(5.5), y + 18, fc, 'none', 8)
     txt(X(3), y + 9, t, 12, INK, 'bold', 'center')
-for a, b, fc, t in [(-15, -6, '#c9d3dc', 'Earlier years (trajectories)'), (-5, -1, '#db4241', 'Before'), (1, 5, '#9ca3b0', 'After')]:
+for a, b, fc, t in [(-15, -6, EARLY, 'Earlier years'), (-5, -1, NAT, 'Before'), (1, 5, POST, 'After')]:
     box(X(a - .5) + 3, 447, X(b + .5) - 3, 483, fc, 'none', 14)
     txt((X(a) + X(b)) / 2, 465, t, 13.5, INK if a == -15 else 'white', 'bold', 'center')
 line([X(-15), X(5)], [498, 498], INK)
@@ -115,14 +115,14 @@ for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t =
     txt(X(t), 521, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 13, weight='bold' if t == 0 else 'normal', ha='center')
 txt(X(-5), 542, 'Relative year (t = calendar year − conversion year)', 13, MUTED, ha='center')
 txt(507, 567, 'Conversion event: native vegetation in one year, pasture or agriculture in the next (1986–2025).', 12, MUTED)
-txt(507, 588, 'Fixed groups: conversions of 1990–2020, with all years from t = −5 to t = +5 observed.', 12, MUTED)
+txt(507, 588, 'Conversion years analyzed: 1990–2020 (n = 31), with all years from t = −5 to t = +5 observed.', 12, MUTED)
 line([506, 1207], [609, 609], LINE)
 
 # 2b. trajectories and levels of analysis
 sub(506, 1206, 639, 'b. Conversion trajectories and levels of analysis', 'Table 1')
 for x, t in [(573, 'Whole Cerrado'), (806, 'By native vegetation type'), (1116, 'Destination')]:
     txt(x, 683, t, 13.5, MUTED, 'bold', 'center')
-box(507, 718, 639, 962, W_NAT, 'none', 16)
+box(507, 718, 639, 962, NAT, 'none', 16)
 txt(573, 827, 'Native\nvegetation', 14.5, 'white', 'bold', 'center', linespacing=1.1)
 txt(573, 873, '(sum of the 4 types)', 11, 'white', ha='center')
 line([639, 663], [840, 840])
@@ -136,9 +136,9 @@ for k, (t, fc, tc) in enumerate(TYPES):
     line([925, 970], [y, y])
 arrow(970, 1028, 780)
 arrow(970, 1028, 900)
-box(1031, 745, 1200, 815, W_PAST, 'none', 16)
+box(1031, 745, 1200, 815, PAST, 'none', 16)
 txt(1116, 780, 'Pasture', 15.5, weight='bold', ha='center')
-box(1031, 865, 1200, 935, W_AGRI, 'none', 16)
+box(1031, 865, 1200, 935, AGRI, 'none', 16)
 txt(1116, 889, 'Agriculture', 15.5, weight='bold', ha='center')
 txt(1116, 917, 'temporary + perennial crops', 10.5, ha='center')
 line([573, 573, 970, 970], [962, 983, 983, 938], ls=(0, (4, 3)))
@@ -148,44 +148,45 @@ txt(507, 1060, 'All analyses use all native vegetation; step 3b is also run for 
 
 # 3. analyses
 R = 1963
-sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 4 and S1')
+sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 4 and S2')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
 sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 5 to 7 and S3, Tables S1 and S2')
-bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the five years before to the five years after conversion,',
-              '>in the same 31 conversion years (fixed groups, 1990–2020)'])
-line([1287, R], [454, 454], LINE)
-sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
-bullets(514, ['Number of fires in the five years before and the five years after conversion', '% of the converted area burned 1, 2, 3 and 4 or more times'])
-clip = FancyBboxPatch((1296, 574), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
+bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from earlier years (t = −31 to −6) to the five years before conversion',
+              'Change (%) from the five years before to the five years after conversion',
+              'Conversion years analyzed: 1990–2020 (n = 31); in Figure 7, 1995–2020 (n = 26)'])
+line([1287, R], [484, 484], LINE)
+sub(1287, R, 512, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
+bullets(544, ['Number of years with fire in all years observed before and after conversion', '% of the converted area by number of years with fire: classes 1 to 9 and 10+'])
+clip = FancyBboxPatch((1296, 604), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
 cmap = plt.get_cmap('RdBu_r')
 h = 15.6
 for r in range(10):
     for c in range(9):
-        x, y = 1296 + (c + .5 * (r % 2)) * h * 3 ** .5, 574 + r * h * 1.5
-        v = .95 * np.sin((x - 1330) / 62) * np.cos((y - 560) / 75) * -1 + rng.normal(0, .22)
+        x, y = 1296 + (c + .5 * (r % 2)) * h * 3 ** .5, 604 + r * h * 1.5
+        v = .95 * np.sin((x - 1330) / 62) * np.cos((y - 590) / 75) * -1 + rng.normal(0, .22)
         p = RegularPolygon((x, y), 6, radius=h, fc=cmap((np.clip(v, -1, 1) + 1) / 2), ec='white', lw=.6)
         ax.add_patch(p)
         p.set_clip_path(clip)
-txt(1405, 783, '20 km² hexagonal cells (illustration)', 12, MUTED, ha='center')
+txt(1405, 813, '20 km² hexagonal cells (illustration)', 12, MUTED, ha='center')
 for k in range(95):                     # colour bar, +1 at the top
-    ax.add_patch(Rectangle((1534, 574 + 2 * k), 13, 2.4, fc=cmap(1 - k / 94), ec='none'))
-for y, t in [(576, '+1'), (669, '0'), (762, '−1')]:
+    ax.add_patch(Rectangle((1534, 604 + 2 * k), 13, 2.4, fc=cmap(1 - k / 94), ec='none'))
+for y, t in [(606, '+1'), (699, '0'), (792, '−1')]:
     line([1547, 1551], [y, y], INK, .5)
     txt(1555, y, t, 12)
-txt(1618, 594, 'Normalized Fire Frequency Change', 13.5, weight='bold')
-txt(1790, 656, r'$\mathrm{NFFC}=\dfrac{F_{post}-F_{pre}}{F_{post}+F_{pre}}$', 20, ha='center')
-txt(1618, 717, 'F: mean annual fire frequency (area burned /', 12, MUTED)
-txt(1618, 736, 'area observed), in all years before (pre)', 12, MUTED)
-txt(1618, 755, 'and all years after (post) conversion', 12, MUTED)
-line([1287, R], [806, 806], LINE)
-sub(1287, R, 834, 'd. Fire seasonality', 'Figure 10')
-bullets(866, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
-line([1287, R], [924, 924], LINE)
-sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 5 to 8 and S2')
-bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years', '>(Figure S1)'], 28)
+txt(1618, 624, 'Normalized Fire Frequency Change', 13.5, weight='bold')
+txt(1790, 686, r'$\mathrm{NFFC}=\dfrac{F_{after}-F_{before}}{F_{after}+F_{before}}$', 17, ha='center')
+txt(1618, 747, 'F: mean annual fire frequency (area burned /', 12, MUTED)
+txt(1618, 766, 'area observed), in all years before', 12, MUTED)
+txt(1618, 785, 'and all years after conversion', 12, MUTED)
+line([1287, R], [836, 836], LINE)
+sub(1287, R, 864, 'd. Fire seasonality', 'Figure 10')
+bullets(896, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
+line([1287, R], [954, 954], LINE)
+sub(1287, R, 982, 'e. Uncertainty and robustness', 'Figure S1')
+bullets(1014, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
+              'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
@@ -194,7 +195,6 @@ save_figure(fig, 'm2-workflow', facecolor='white')
 # One row per conversion year (examples), one cell per calendar year. "After" is neutral, because yellow and purple
 # mean pasture and agriculture in the other figures. Two optional details are saved as separate files, for the
 # buttons of the Methods page: light = excluded rows in the legend, flat = horizontal text.
-POST, MID, OUT = '#5f84a2', '#b4b9b5', '#b3261e'
 ROWS = [(1987, '1986–1989 excluded: years before 1985 not observed'), (1990, 'First conversion year analyzed'), (2005, ''),
         (2020, 'Last conversion year analyzed'), (2023, '2021–2025 excluded: years after 2025 not observed')]
 STEP, H = 1.5, .8
