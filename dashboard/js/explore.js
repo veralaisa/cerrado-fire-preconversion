@@ -190,7 +190,7 @@ const compactOnResize = new WeakMap();
 function draw(div, traces, lay, name) {
     [traces, lay] = standard(...largerChart(traces, blackTitles(lay)));
     const g = lay.legend || {}, below = lay.showlegend !== false && g.orientation === 'h' && g.y < 0;
-    lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
+    lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { tracegroupgap: 18, ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
     const rows = below && lay.meta.rows; // meta.rows: one pattern per row of the legend; each row is a legend of its own, centered below the chart
     if (rows) {
         traces = traces.map((t) => { const k = t.name && t.showlegend !== false ? rows.findIndex((r) => new RegExp(r).test(t.name)) : 0; return k > 0 ? { ...t, legend: `legend${k + 1}`, legendgroup: t.legendgroup || t.name } : t; });
