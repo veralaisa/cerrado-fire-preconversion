@@ -613,15 +613,16 @@ function monotone(y, n = 40) {
 // (a, b) before and after conversion: steps (proposal), filled curves, joined dots or stems; (c, d) change of each class, with its value: bars, circles or strip.
 // The first row of the data (burned at least once) goes in the corner of (a, b).
 function frequencyChart(d, kind, top) {
-    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
+    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + (k === n - 1 ? 1.5 : 1)), strip = kind === 'strip', DOM = [[0, 0.46], [0.54, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
     const t = [], L = { height: strip ? 700 : 810, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
         const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
         if (top === 'dots') t.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: D.flatMap((q) => [q.pre.rate, q.post.rate, null]), line: { color: '#c9cfca', width: 3 }, showlegend: false, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
-            const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y), side = top === 'sticks' ? (w === 'pre' ? -0.15 : 0.15) : 0, own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
+            const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y.slice(0, -1)), side = top === 'sticks' ? (w === 'pre' ? -0.15 : 0.15) : 0, own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
             if (top === 'curves') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [1, ...X1], y: [0, ...Y1], line: { color, width: 2.8 }, hoverinfo: 'skip' });
-            if (top === 'steps') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.flatMap((v) => [v - 0.5, v + 0.5]), n + 0.5], y: [0, ...y.flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' });
+            if (top === 'steps') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.slice(0, -1).flatMap((v) => [v - 0.5, v + 0.5]), n - 0.5], y: [0, ...y.slice(0, -1).flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' },
+                { ...own, ...area, mode: 'lines', showlegend: false, x: [n, n, n + 1, n + 1], y: [0, y[n - 1], y[n - 1], 0], line: { color, width: 2.4 }, hoverinfo: 'skip' }); // 10+ apart: it groups several classes
             if (top === 'sticks') t.push({ ...own, mode: 'lines', showlegend: false, x: x.flatMap((v) => [v + side, v + side, null]), y: y.flatMap((v) => [0, v, null]), line: { color, width: 2 }, hoverinfo: 'skip' });
             t.push({ ...own, mode: 'markers', showlegend: show && ['dots', 'sticks'].includes(top), x: x.map((v) => v + side), y, marker: { size: top === 'curves' ? 8 : 11, color, opacity: top === 'steps' ? 0 : 1 }, customdata: D.map((q) => [q.name, q[w].lo, q[w].hi]),
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
@@ -631,20 +632,20 @@ function frequencyChart(d, kind, top) {
         const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
         const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
         const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });
-        const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: k + 1, y, showarrow: false, font: { size: 12, color }, text: value(D[k]), ...extra });
+        const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: x[k], y, showarrow: false, font: { size: 12, color }, text: value(D[k]), ...extra });
         if (kind === 'bars') {
             t.push({ ...own, type: 'bar', y: change, marker: { color: C[tg] }, error_y: ci('#333') });
             D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3 }));
         } else if (kind === 'circles') {
-            D.forEach((q, k) => L.shapes.push({ type: 'line', layer: 'below', xref: xb, yref: yb, x0: k + 1, x1: k + 1, y0: 0, y1: q.change, line: { color: rgba(C[tg], 0.55), width: 5 } }));
+            D.forEach((q, k) => L.shapes.push({ type: 'line', layer: 'below', xref: xb, yref: yb, x0: x[k], x1: x[k], y0: 0, y1: q.change, line: { color: rgba(C[tg], 0.55), width: 5 } }));
             t.push({ ...own, type: 'scatter', mode: 'markers', y: change, marker: { size: 37, color: '#fff', line: { color: C[tg], width: 2.6 } } });
             D.forEach((q, k) => write(k, q.change, '#000', { yanchor: 'middle', font: { size: 12, color: '#000' } }));
         } else {
-            D.forEach((q, k) => { L.shapes.push({ type: 'rect', layer: 'below', xref: xb, yref: yb, x0: k + 0.5, x1: k + 1.5, y0: 0, y1: 1, fillcolor: rgba(C[tg], 0.1 + 0.75 * Math.min(1, Math.abs(q.change) / 100) ** 2), line: { color: '#fff', width: 2 } }); write(k, 0.5, '#000', { yanchor: 'middle' }); });
+            D.forEach((q, k) => { L.shapes.push({ type: 'rect', layer: 'below', xref: xb, yref: yb, x0: x[k] - 0.5, x1: x[k] + 0.5, y0: 0, y1: 1, fillcolor: rgba(C[tg], 0.1 + 0.75 * Math.min(1, Math.abs(q.change) / 100) ** 2), line: { color: '#fff', width: 2 } }); write(k, 0.5, '#000', { yanchor: 'middle' }); });
             t.push({ ...own, type: 'scatter', mode: 'markers', y: x.map(() => 0.5), marker: { size: 30, color: 'rgba(0,0,0,0)' } });
         }
         if (!strip) L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
-        const ax = { domain: DOM[i], range: [0.45, n + 0.55], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
+        const ax = { domain: DOM[i], range: [0.45, n + 1.05], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
         L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya };
         L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, 20], dtick: 5, linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
         L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: { text: '<b>Number of years with fire</b>', standoff: 12 }, ...(strip ? { ticks: '', showline: false } : {}) };
