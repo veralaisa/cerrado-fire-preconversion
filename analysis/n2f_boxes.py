@@ -45,9 +45,11 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, split=False, fliers=True):
     # split: thin straight segments that stop at the conversion year, so the line does not join before and after
     for m, c in [(t[t < 0], C_NAT), (t[t > 0], color)] if split else [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
         ax.plot(m, line[m], color=c, lw=1 if split else 2, zorder=5)
-    ax.axvspan(-60, 0, color=C_NAT, alpha=.06, lw=0)
-    ax.axvspan(0, 60, color=color, alpha=.07, lw=0)
-    ax.axvline(0, color='black', lw=.8, ls='--')
+    edge = .5 if split else 0               # split: the conversion year belongs to neither period, as in Figure 5
+    ax.axvspan(-60, -edge, color=C_NAT, alpha=.06, lw=0)
+    ax.axvspan(edge, 60, color=color, alpha=.07, lw=0)
+    if not split:
+        ax.axvline(0, color='black', lw=.8, ls='--')
     ax.set_xlim(min(t.min(), -1) - 1, max(t.max(), 1) + 1)
     return line, t
 
@@ -59,11 +61,11 @@ def title(ax, letter, text, size=9):
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
                                        (31, FIXED, 'fE4-boxes-fixed', (-31, -5, 0, 5, 31))]:      # fixed group
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.7))
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.9))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
         panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True, fliers=False)
-        for x in (-5,) if keep is None else (-5, 5):
+        for x in (-5.5,) if keep is None else (-5.5, 5.5):      # outside the boxes, as in Figure 5
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
         ax.set_xticks(list(ticks), [f'{v:+d}'.replace('-', '−') if v else '0' for v in ticks])
@@ -72,10 +74,10 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
         ax.tick_params(labelsize=9)
         ax.set_ylim(0)
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
-    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.105)
+    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.145)
     grey = '#5c625e'
-    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=3, columnspacing=1.4, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
-    fig.tight_layout(rect=(0, .065, 1, 1))
+    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=10, mew=.9, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, columnspacing=2, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
+    fig.tight_layout(rect=(0, .11, 1, 1))
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)
     for ax in axes:
