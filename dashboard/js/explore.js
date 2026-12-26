@@ -519,19 +519,19 @@ function figure7Share(d) {
     TARGETS.forEach((tg, c) => {
         const q = d[tg], top = Math.max(...q.before.slice(0, 4)) * 1.62, T7 = TESTS.fig7[0], tr = (k) => c * 5 + k, a = c ? 2 : 1, xa = c ? 'x2' : 'x', ya = c ? 'y2' : 'y';
         // (a, b) curves: the line joins the measured values (dots)
-        for (const [k, name, color, alpha] of [['before', '5 years before conversion (native)', C.native, 0.25], ['after', `5 years after conversion (${tg})`, C[tg], 0.4]]) {
+        for (const [k, name, color, alpha] of [['before', '5 years before (native vegetation)', C.native, 0.25], ['after', `5 years after (${tg})`, C[tg], 0.4]]) {
             const y = q[k].slice(0, 4), [cx, cy] = monotone(y);
-            t.push({ x: [1, ...cx, 4], y: [0, ...cy, 0], type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(color, alpha), line: { color, width: 2.5 }, name, showlegend: false, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
+            t.push({ x: [1, ...cx, 4], y: [0, ...cy, 0], type: 'scatter', mode: 'lines', fill: 'tozeroy', fillcolor: rgba(color, alpha), line: { color, width: 2.5 }, name, legendgroup: name, legendrank: k === 'before' ? 1 : 2, showlegend: k === 'after' || !c, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
             t.push({ x, y, type: 'scatter', mode: 'markers+text', marker: { color, size: 7 }, text: k === 'before' ? y.map((v, j) => `<b>${one(v)} → ${one(q.after[j])}</b>`) : [], textposition: 'top right', textfont: { size: 11.5, color: '#2f3437' },
                 cliponaxis: false, showlegend: false, hovertemplate: `${name}<br>%{x} fires: %{y:.2f}%<extra></extra>`, xaxis: xa, yaxis: ya });
         }
         L[c ? 'xaxis2' : 'xaxis'] = xAxis(cols[c], ya);
         L[c ? 'yaxis2' : 'yaxis'] = { ...axis, domain: rows[0], anchor: xa, range: [0, top], gridcolor: '#d5dad6', griddash: 'dash', title: '<b>Converted area (%)</b>' };
         title(c, 0, 'ab'[c], `Conversion to ${tg}`);
-        // legend box with the test of the area burned at least once (row 5 of each destination in the table of tests)
-        const p = T7.rows[tr(4)][T7.rows[tr(4)].length - 1], key = (color) => `<span style="color:${color}"><b>━</b></span> `;
+        // box with the test of the area burned at least once (row 5 of each destination in the table of tests)
+        const p = T7.rows[tr(4)][T7.rows[tr(4)].length - 1];
         L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'left', showarrow: false, bgcolor: 'rgba(255,255,255,0.9)', bordercolor: '#bcc4be', borderwidth: 1, borderpad: 5, font: { size: 11, color: '#2f3437' },
-            text: `${key(C.native)}5 years before (native vegetation)<br>${key(C[tg])}5 years after (${tg})<br>Burned at least once: ${one(q.before[all])}% → ${one(q.after[all])}%<br>Change: ${mark(`${sg(q.change[all])}%`, T7.significant[tr(4)])} [${sg(q.lo[all])}, ${sg(q.hi[all])}], p ${p.startsWith('<') ? p.replace('<', '&lt;') : `= ${p}`}` });
+            text: `Burned at least once: ${one(q.before[all])}% → ${one(q.after[all])}%<br>Change: ${mark(`${sg(q.change[all])}%`, T7.significant[tr(4)])} [${sg(q.lo[all])}, ${sg(q.hi[all])}], p ${p.startsWith('<') ? p.replace('<', '&lt;') : `= ${p}`}` });
         // (c, d) absolute change on the left axis, relative change on the right axis
         const diff = x.map((_, k) => q.after[k] - q.before[k]), rel = q.change.slice(0, 4), xb = 'x' + (a + 2), yb = 'y' + (a + 2), yr = 'y' + (a + 4);
         t.push({ type: 'bar', x, y: diff, name: `Absolute change (${tg})`, marker: { color: rgba(C[tg], 0.8) }, xaxis: xb, yaxis: yb, hovertemplate: '%{x} fires: %{y:.2f} p.p.<extra></extra>' });
