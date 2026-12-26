@@ -98,6 +98,7 @@ function blackTitles(lay) {
 // One typographic standard for every figure, applied after each chart is built: Montserrat, semi-bold (600)
 // for titles, axis titles and highlighted values, the same sizes everywhere, and no grid lines.
 const SIZE = { panel: 17, axis: 16, tick: 14, legend: 15 };
+const strong = (v) => `<span style="font-weight:800">${v}</span>`; // heading of a list of tests: heavier than the significant values
 const semi = (v) => (typeof v !== 'string' ? v : v.replace(/<b style="/g, '<span style="font-weight:600;').replace(/<b>/g, '<span style="font-weight:600">').replace(/<\/b>/g, '</span>'));
 function standard(traces, lay) {
     const L = { ...lay }, up = (lay.meta && lay.meta.type) || 1; // meta.type: larger letters in one chart
@@ -120,7 +121,7 @@ function standard(traces, lay) {
 let fontCss;
 async function embeddedFonts() {
     if (fontCss) return fontCss;
-    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap')).text();
+    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap')).text();
     const latin = css.split('/*').filter((b) => /^ latin \*\//.test(b)).map((b) => b.replace(/^[^@]*/, ''));
     const url = [...new Set(latin.map((b) => /url\(([^)]+)\)/.exec(b)[1]))], data = {};
     for (const u of url) {
@@ -328,9 +329,9 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
         }
         if (plot.querySelector(':scope > img')) plot.innerHTML = '';
         inEnglish(() => {
-            const { traces, lay, sig } = render(state), own = sig && sig.y;
+            const { traces, lay, sig } = render(state);
             const base = v.legend ? lay : directLabels(traces, lay);
-            draw(plot, sig ? [...traces, ...sigTraces(own)] : traces, own ? { ...base, legend3: { orientation: 'h', x: 0.5, xanchor: 'center', yanchor: 'top', y: sig.y } } : base, `${cap.n.replace(' ', '-')}-${state.view}`);
+            draw(plot, sig ? [...traces, ...sigTraces()] : traces, base, `${cap.n.replace(' ', '-')}-${state.view}`);
         });
     };
     bar.addEventListener('change', update);
@@ -383,8 +384,8 @@ function figure3(d) {
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
     function twoPanels(s, build) {
-        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 75, r: 30, t: 100, b: 70 }, annotations: [], separators: '.,',
-                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.14, yanchor: 'bottom', traceorder: 'reversed' } };
+        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 75, r: 30, t: 50, b: 125 }, annotations: [], separators: '.,',
+                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.24, traceorder: 'normal' } };
         METRICS.forEach((m, i) => {
             const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 1] : [0, 0.44];
             t.push(...build(m, i).map((tr) => ({ ...tr, xaxis: xa, yaxis: ya, showlegend: i === 0 && tr.showlegend !== false })));
@@ -402,12 +403,11 @@ function figure3(d) {
             const share = i && s.burned === 'pct', un = share ? ' p.p.' : '%';
             const lines = rows.map(([lab, first]) => { const k = metric(first, i, share); return k == null ? null : mark(`${lab} ${q.rows[k][q.rows[k].length - 3].split(' ')[0]}${un}`, q.significant[k]); }).filter(Boolean);
             if (lines.length) r.lay.annotations.push({ xref: (i ? 'x2' : 'x') + ' domain', yref: (i ? 'y2' : 'y') + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false,
-                bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `<b>Sen’s slope per year${share ? '<br>(% burned in each group)' : ''}</b><br>${lines.join('<br>')}` });
+                bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `${strong('Sen’s slope per year')}${share ? `<br>${strong('(% burned in each group)')}` : ''}<br>${lines.join('<br>')}` });
             const ya = r.lay[i ? 'yaxis2' : 'yaxis'], top = Math.max(...x.map((_, k) => sum(r.traces.filter((t) => t.yaxis === (i ? 'y2' : 'y')).map((t) => t.y[k] || 0))));
             r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
-        r.lay.margin = { ...r.lay.margin, b: 125 }; r.lay.height += 55;
-        return { ...r, sig: { y: -0.24 } };
+        return { ...r, sig: true };
     }
     // Supplement, fewer panels: the same two panels as Figure 4, stacked by native vegetation type
     function stackedTypes(s) {
@@ -826,7 +826,7 @@ function figure5(dE) {
                 title: k % 2 ? '' : { text: isF ? '<b>Burned area (% of converted<br>area per year)</b>' : '<b>Mean annual burned area<br>(ha per year)</b>', standoff: 10 } };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (d[0] + d[1]) / 2, xanchor: 'center', y: row[1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'ABCD'[k]}) ${name}</b>` });
             if (s.fit === 'yes') L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 12.5, color: '#2f3437' },
-                text: `<b>Slope, t = −5 to −1</b><br>${lines.map(([label, tg, ty]) => mark(label, TESTS.fig5[0].significant[TARGETS.indexOf(tg) * 4 + TYPES.indexOf(ty)])).join('<br>')}` });
+                text: `${strong('Slope, t = −5 to −1')}<br>${lines.map(([label, tg, ty]) => mark(label, TESTS.fig5[0].significant[TARGETS.indexOf(tg) * 4 + TYPES.indexOf(ty)])).join('<br>')}` });
         });
         if (s.ylim === 'same') { const top = Math.max(...panels.map((_, k) => L['yaxis' + (k ? k + 1 : '')].range[1])); panels.forEach((_, k) => { L['yaxis' + (k ? k + 1 : '')].range = [0, top]; }); }
         return { traces: t, lay: layout(L), sig: s.fit === 'yes' };
@@ -905,8 +905,8 @@ function figure6(dB) {
 // * significant: Holm-corrected p < 0.05 of the test tables (analysis/n6_tests.py; Figure 7: 0 all native vegetation, 1 by type)
 // significant values in semi-bold with an asterisk; the others in regular weight, without a mark
 const mark = (text, on) => (on ? `<b>${text}*</b>` : text);
-// entry of the legend, the same in every figure with a test on the chart; own = position of a legend of its own
-const sigTraces = (own) => [{ type: 'scatter', mode: 'markers', x: [null], y: [null], name: '<b>*</b> Significant (p < 0.05)', legendrank: 2000, hoverinfo: 'skip', marker: { size: 1, color: 'rgba(0,0,0,0)' }, ...(own ? { legend: 'legend3' } : {}) }];
+// entry of the legend, the same in every figure with a test on the chart
+const sigTraces = () => [{ type: 'scatter', mode: 'markers', x: [null], y: [null], name: '<b>*</b> Significant (p < 0.05)', legendrank: 2000, hoverinfo: 'skip', marker: { size: 1, color: 'rgba(0,0,0,0)' } }];
 const sigAfter = (i, type) => (type === 'All' ? TESTS.fig6[0].significant[i] : TESTS.fig6[1].significant[i * 4 + TYPES.indexOf(type)]);
 const starNote = () => X(' * p < 0.05, corrected for multiple tests (Holm).', ' * p < 0,05, corrigido para vários testes (Holm).');
 
@@ -1023,7 +1023,7 @@ function figure9(d) {
         render(s) {
             const barRow = [s.view === 'bars', s.view === 'bars'];
             const cols = [[0, 0.455], [0.545, 1]], rows = [[0.58, 0.93], [0, 0.35]];
-            const t = [], L = { height: 860, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 40, b: 125 }, annotations: [], shapes: [], showlegend: true };
+            const t = [], L = { height: 860, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 40, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
             const text = (x, y, txt, size, extra = {}) => L.annotations.push({ xref: 'paper', yref: 'paper', x, y, text: txt, showarrow: false, yanchor: 'bottom', font: { size, color: '#000' }, ...extra });
             const all = barRow.map((bar) => TARGETS.map((tg) => stats(tg, !bar))); // row x target
             const span = (r, keys) => { // one y range per row, as in the article
@@ -1031,15 +1031,14 @@ function figure9(d) {
                 return [r ? a - p : Math.max(a - p, barRow[0] ? 0 : -Infinity), b + p];
             };
             const range = [span(0, ['pre', 'post']), span(1, ['delta'])];
-            range[0][1] += 7; // room for the legend above the peak
             const tested = barRow[1], roof = range[1][1]; // the test uses the months without smoothing, so only the bars show it
             if (tested) range[1][1] += (range[1][1] - range[1][0]) * 0.12;
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
-                const k = r * 2 + c + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, lg = 'legend' + (c ? 2 : ''), Q = all[r][c];
+                const k = r * 2 + c + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, Q = all[r][c];
                 const unit = r ? ' p.p.' : '%', hf = r ? '+.1f' : '.1f';
                 const line = (q, color, name, show) => t.push(...band(idx, q.c, q.lo, q.hi, color, name, { alpha: 0.18, width: 2.6, xaxis: xa, yaxis: ya, hf, showlegend: show })
-                    .map((tr) => ({ ...tr, legend: lg, ...(tr.hovertemplate ? { hovertemplate: tr.hovertemplate.replace('}<', `}${unit}<`) } : {}) })));
-                const bar = (q, color, name, show) => t.push({ type: 'bar', x: idx, y: q.c, name, marker: { color }, xaxis: xa, yaxis: ya, legend: lg, showlegend: show, offsetgroup: name,
+                    .map((tr) => ({ ...tr, ...(tr.hovertemplate ? { hovertemplate: tr.hovertemplate.replace('}<', `}${unit}<`) } : {}) })));
+                const bar = (q, color, name, show) => t.push({ type: 'bar', x: idx, y: q.c, name, marker: { color }, xaxis: xa, yaxis: ya, showlegend: show, offsetgroup: name,
                     error_y: { type: 'data', symmetric: false, array: q.c.map((v, i) => q.hi[i] - v), arrayminus: q.c.map((v, i) => v - Math.max(q.lo[i], r ? -Infinity : 0)), color: '#555', thickness: 0.9, width: 2 },
                     hovertemplate: `${name}: %{y:${hf}}${unit}<extra></extra>` });
                 const add = barRow[r] ? bar : line;
@@ -1051,9 +1050,8 @@ function figure9(d) {
                     if (barRow[1]) Q.delta.c.forEach((v, i) => { if (Math.abs(v) >= 2) // value of the months that changed most
                         L.annotations.push({ xref: xa, yref: ya, x: i + 1, y: v > 0 ? Q.delta.hi[i] : Q.delta.lo[i], yanchor: v > 0 ? 'bottom' : 'top', showarrow: false, font: { size: 10.5, color: '#2f3437' }, text: `<b>${sg(v)}</b>` }); });
                 } else {
-                    add(Q.pre, C.native, X('Pre conversion', 'Pré-conversão'), true);
-                    add(Q.post, C[tg], X('Post conversion', 'Pós-conversão'), true);
-                    L[lg] = { x: cols[c][0] + 0.01, y: yd[1], xanchor: 'left', yanchor: 'top', orientation: 'v', bgcolor: 'rgba(255,255,255,0.8)', bordercolor: '#ccc', borderwidth: 1, font: { size: 11.5 } };
+                    add(Q.pre, C.native, X('Before conversion (native vegetation)', 'Antes da conversão (vegetação nativa)'), !c);
+                    add(Q.post, C[tg], X(`After conversion (${tg})`, `Depois da conversão (${T(cap(tg)).toLowerCase()})`), true);
                 }
                 const axis = { showgrid: false, linecolor: '#000', ticks: 'outside', zeroline: false, tickfont: { size: 12 } };
                 L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: barRow[r] ? [0.4, 12.6] : [1, 12], tickvals: idx, ticktext: M, tickangle: 'auto', autotickangles: [0, -45, -90], title: r ? axisTitle(T('Month')) : '' };
@@ -1169,6 +1167,7 @@ async function getJSON(name) {
 // Called by the page once its sections exist, so each card mounts inside the
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
+    await document.fonts.load('800 12px Montserrat').catch(() => null);
     await document.fonts.ready; // legends are measured with Montserrat, not the fallback font
     const [fE, f3, f9, f7s, fB, fT, fG, fP] = await Promise.all([getJSON('fig4-6-every-fire'), getJSON('fig3'), getJSON('fig9').catch(() => null), getJSON('fig7-share'), getJSON('fig6-before-after'), getJSON('tests'), getJSON('fixed-groups-31'), getJSON('period-length')]);
     TESTS = fT;
