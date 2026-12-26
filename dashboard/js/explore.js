@@ -984,7 +984,7 @@ const plotNarrow = () => { const p = document.querySelector('#fig6 .plot'); retu
 // Figure 7 in two panels with the same scale, (a) pasture and (b) agriculture; colors only for the periods (n2j_before_after.py).
 // change: % change before (vs earlier years) and after (vs before) conversion; three: burned % in the three periods, same areas
 function periodPanels(dB, kind) {
-    const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), change = kind === 'change', ROW = [[0.54, 1], [0, 0.46]], EARLY = '#b3c0af';
+    const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), change = kind === 'change', ROW = [[0.575, 1], [0, 0.425]], EARLY = '#b3c0af';
     const series = (tg, i) => (change ? [
         ['5 years before vs earlier years', C.native, (d) => ({ y: d.earlier.mean.change, lo: d.earlier.mean.lo, hi: d.earlier.mean.hi, test: d.earlier.mean })],
         [`5 years after vs 5 years before (${tg})`, C[tg], (d, ty) => ({ y: d.change.change, lo: d.change.lo, hi: d.change.hi, test: { change: d.change.change, significant: sigAfter(i, ty) } })],
@@ -993,7 +993,7 @@ function periodPanels(dB, kind) {
         ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
         [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ]);
-    const t = [], ends = [0], L = { height: 860, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
+    const t = [], ends = [0], L = { height: 920, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
     TARGETS.forEach((tg, i) => {
         const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, S = series(tg, i), wide = (1 - L.bargap) / S.length;
         S.forEach(([name, color, value], k) => {
@@ -1007,7 +1007,7 @@ function periodPanels(dB, kind) {
         });
         L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
         if (change) L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } });
-        L['xaxis' + sx] = { domain: [0, 1], anchor: ya, range: [-0.55, x.length - 0.45], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), showticklabels: !!i, tickangle: 0, linecolor: '#333', ticks: '', zeroline: false };
+        L['xaxis' + sx] = { domain: [0, 1], anchor: ya, range: [-0.55, x.length - 0.45], tickvals: x, ticktext: rows.map((ty) => (ty === 'All' ? 'All native<br>vegetation' : ty)), tickangle: 0, linecolor: '#333', ticks: '', zeroline: false };
         L['yaxis' + sx] = { domain: ROW[i], anchor: xa, linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: change ? '<b>Change in burned area (%)</b>' : '<b>Burned area (% of<br>converted area per year)</b>', standoff: 10 } };
         L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: ROW[i][1], yanchor: 'bottom', yshift: 8, showarrow: false, text: `<b>(${'ab'[i]}) Native vegetation to ${tg}</b>` });
     });
