@@ -15,6 +15,7 @@ import sys
 
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.interpolate import PchipInterpolator
 
 from common import MISSING_DATA, save_figure
 from paper_common import COHORTS, C_NAT, LBL, ORIGINS, TARGETS, annual_missing, load_annual, relative
@@ -26,22 +27,32 @@ if annual_missing():
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
-def panel(ax, b, a, color, min_n, keep=None, span=99, focus=99):
+def smooth_line(ax, x, y, color):
+    """Curve through the values: observed from t = -5 to +5, 3-year centered mean farther away
+    (each side of conversion on its own). The boxes always show the observed values."""
+    m = np.array([y[k] if abs(x[k]) <= 5 else y[max(k - 1, 0):k + 2].mean() for k in range(len(x))])
+    fine = np.linspace(x[0], x[-1], 20 * len(x))
+    ax.plot(fine, PchipInterpolator(x, m)(fine), color=color, lw=2.2, zorder=5, solid_capstyle='round')
+
+
+def panel(ax, b, a, color, min_n, keep=None, span=99, smooth=False):
     keep = np.ones(len(COHORTS), bool) if keep is None else keep
     H, a = relative(b)[keep], a[keep]
     F = H.div(a, axis=0) * 100
     n = F.notna().sum()
     t = np.array([c for c in F.columns if n[c] >= min_n and abs(c) <= span])
     for x in t:
-        c, k = C_NAT if x < 0 else color, 1 if abs(x) <= focus else .4      # lighter outside the focus
+        c = C_NAT if x < 0 else color
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
-                   boxprops=dict(fc=c, ec=c, alpha=.35 * k, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7 * k),
-                   medianprops=dict(color=c, lw=.8, alpha=k), showcaps=False,
-                   flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6 * k))
+                   boxprops=dict(fc=c, ec=c, alpha=.35, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
+                   medianprops=dict(color=c, lw=.8), showcaps=False,
+                   flierprops=dict(marker='o', ms=1.6, mfc=c, mec='none', alpha=.6))
     line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
     for m, c in [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
-        ax.plot(m, line[m], color=c, lw=2, zorder=5, alpha=1 if focus == 99 else .4)
-        ax.plot(m[abs(m) <= focus], line[m[abs(m) <= focus]], color=c, lw=2, zorder=5)
+        if smooth:
+            smooth_line(ax, m, line[m].to_numpy(), c)
+        else:
+            ax.plot(m, line[m], color=c, lw=2, zorder=5)
     ax.axvspan(-60, 0, color=C_NAT, alpha=.06, lw=0)
     ax.axvspan(0, 60, color=color, alpha=.07, lw=0)
     ax.axvline(0, color='black', lw=.8, ls='--')
@@ -54,17 +65,17 @@ def title(ax, letter, text, size=9):
 
 
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
-for span, focus, keep, name, ticks in [(99, 99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
-                                       (31, 5, FIXED, 'fE4-boxes-fixed', (-31, -20, -5, 0, 5, 20, 31))]:      # fixed group
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7))
+for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
+                                       (31, FIXED, 'fE4-boxes-fixed', (-31, -20, -10, -5, 0, 5, 10, 20, 31))]:      # fixed group
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.9))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
-        panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, focus)
+        panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, smooth=True)
         for x in (-5,) if keep is None else (-5, 5):
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
         ax.set_xticks(list(ticks))
-        ax.tick_params(labelsize=9.5)
+        ax.tick_params(labelsize=9)
         ax.set_ylim(0)
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
     fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold')
