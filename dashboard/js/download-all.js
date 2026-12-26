@@ -3,7 +3,7 @@
 // Figures 1 and 9 are maps that are not on the site.
 const ALL_FIGURES = [ // name of the file (up to 4 words) · card: chart of this page · image: file in figures/ · draw: chart of another page
     { name: 'Figure 2 - Methodological workflow', image: 'm2-workflow' },
-    { name: 'Figure 3 - Fixed group', image: 'm3-fixed-group' },
+    { name: 'Figure 3 - Conversion years analyzed', image: 'm3-fixed-group' },
     { name: 'Figure 4 - Conversion and burned area', card: 'fig3' },
     { name: 'Figure 5 - Fire trajectories', card: 'fig4' },
     { name: 'Figure 6 - Trajectories by vegetation type', card: 'fig5' },

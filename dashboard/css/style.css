@@ -463,3 +463,9 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .tabs a.sub::before { content: '›'; margin-right: 0.4rem; color: var(--muted); }
 .nav-group .nav-group { margin-left: 0.9rem; padding-left: 0.5rem; border-left: 2px solid var(--line); }
 .nav-small .nav-group .nav-group { margin-left: 0; padding-left: 0; border-left: 0; }
+
+/* Optional details of a figure: buttons that stay pressed */
+.figure-extras { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+.toggle { font: 500 0.82rem inherit; font-family: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.9rem; cursor: pointer; }
+.toggle:hover { background: #eef3ee; }
+.toggle[aria-pressed="true"] { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }

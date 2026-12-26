@@ -13,7 +13,7 @@ const TX = {
 
 // Diagram: one row per length of the period, with the years compared, the conversion years left and the change after conversion
 function ranges(W) {
-    const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#c98b2b', GREY = '#8f9692';
+    const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#5f84a2', GREY = '#8f9692';
     const cw = 12.4, x = (t) => 92 + (t + 15) * cw, rh = 40, y0 = 58, COL = [555, 685, 818], o = [];
     const txt = (a, b, t, q = '') => o.push(`<text x="${a}" y="${b}" ${q}>${t}</text>`), mid = 'text-anchor="middle"', bold = `${mid} font-weight="600"`;
     const heads = tr([['Conversion', 'years in group'], ['Area included', 'past. / agric.'], ['Change after', 'past. / agric.']], [['Anos de conv.', 'no grupo'], ['Área incluída', 'past. / agric.'], ['Mudança depois', 'past. / agric.']]);
@@ -39,7 +39,7 @@ function ranges(W) {
 
 // Diagram: one row per conversion year, one cell per calendar year from t = -5 to +5
 function scheme() {
-    const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#c98b2b', GREY = '#8f9692';
+    const tr = (en, pt) => (LANG === 'pt' ? pt : en), G = '#3d5a35', POST = '#5f84a2', GREY = '#8f9692';
     const W = 900, x0 = 86, cw = 12.9, rh = 9.4, y0 = 62, xOf = (y) => x0 + (y - 1981) * cw, yOf = (g) => y0 + (g - 1986) * rh;
     const o = [], txt = (x, y, t, a = '') => o.push(`<text x="${x}" y="${y}" ${a}>${t}</text>`);
     o.push(`<rect x="${xOf(1985)}" y="${y0 - 6}" width="${41 * cw}" height="${40 * rh + 10}" fill="#f1f5f1"/>`);
