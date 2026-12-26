@@ -215,6 +215,10 @@ def conversion_years(flat):
     unseen = dict(fc='white', ec=OUT, lw=.7, ls=(0, (2.2, 1.6)))
     last = (len(ROWS) - 1) * STEP + H
     ax.add_patch(Rectangle((1985, -.28), 41, last + .56, fc='#eef2ed', ec='none'))
+    for x in (1985, 2026):                          # start and end of the fire record
+        ax.plot([x, x], [-.28, last + .28], color=INK, lw=.8)
+    for r in (1, 4):                                # between the years excluded and the years analyzed
+        ax.plot([1980.3, 2029.2], [r * STEP - (STEP - H) / 2] * 2, color=GREY, lw=.7, ls=(0, (5, 3)))
     ax.text(2005.5, -1.4, 'Fire record (1985–2025)', ha='center', **semi)
     for y in range(1985, 2026, 5):
         ax.text(y + .5, -.74, str(y), ha='center', **{**fs, 'fontsize': 8.2})
