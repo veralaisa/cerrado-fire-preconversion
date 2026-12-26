@@ -285,9 +285,10 @@ fig3 = {
         'pasture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToPast-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True),
         'agriculture': _by_origin(raw('csv-annual-area-cerrado-4origens-NatToAgr-FireMetrics-Col11.csv'), 'year_to', 'origin_class', 'area_fire_year_transition_ha', True)},
 }
-# Figure 4 (b), option by five-year period: burned area added up / converted area added up, in %
+# Figure S2 (b), by five-year period and native vegetation type, both destinations together:
+# burned area added up / converted area added up, in %
 starts = range(0, len(years_out), 5)
+both = lambda key, o, k: sum(sum(fig3[key][t][o][k:k + 5]) for t in ('pasture', 'agriculture'))
 fig3['periods'] = {'label': [f'{years_out[k]}–{years_out[k + 4]}' for k in starts],
-                   **{t: [100 * sum(fig3['burned'][t][k:k + 5]) / sum(fig3['converted'][t][k:k + 5]) for k in starts]
-                      for t in ('pasture', 'agriculture')}}
+                   'by_origin': {o: [100 * both('burned_by_origin', o, k) / both('converted_by_origin', o, k) for k in starts] for o in ORIGIN_LABELS.values()}}
 save_json(fig3, 'fig3')

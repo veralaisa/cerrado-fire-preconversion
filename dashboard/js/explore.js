@@ -369,7 +369,7 @@ function figure3(d) {
     // panel (b): own scale, same scale as (a), or % of the area converted in the year
     const burnedCtrl = (first, when) => ({ key: 'burned', label: X('Panel (b)', 'Painel (b)'), when, options: [['own', X('Hectares, own scale', 'Hectares, escala própria')],
         ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]].sort((a, b) => (b[0] === first) - (a[0] === first)) });
-    const burnedNote = (s) => (s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
+    const burnedNote = (s) => (s.burned === 'period' ? '' : s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
         : s.burned === 'same' ? X(' Both panels have the same scale.', ' Os dois painéis têm a mesma escala.') : X(' The two panels have different units.', ' Os dois painéis têm unidades diferentes.'));
     const trendNote = X(' Slopes: change per year from 1986 to 2025 (Sen), in % of the mean of the series or in percentage points (p.p.) of the area burned in each group; * p < 0.05, Mann–Kendall statistic with AR(1) sieve bootstrap, corrected for multiple tests (Holm).', ' Inclinações: mudança por ano de 1986 a 2025 (Sen), em % da média da série ou em pontos percentuais (p.p.) da área queimada em cada grupo; * p < 0,05, estatística de Mann–Kendall com bootstrap AR(1), corrigido para vários testes (Holm).');
     const yearTotal = x.map((_, i) => sum(TARGETS.map((tg) => d.converted[tg][i])));
@@ -401,7 +401,7 @@ function figure3(d) {
     // Sen's slope of each series in the corner of its panel; * = Holm-corrected p < 0.05 (analysis/n6_tests.py)
     function slopes(r, s, q, rows, metric) {
         [0, 1].forEach((i) => {
-            const share = i && s.burned === 'pct', un = share ? ' p.p.' : '%';
+            const share = i && ['pct', 'period'].includes(s.burned), un = share ? ' p.p.' : '%';
             const lines = rows.map(([lab, first]) => { const k = metric(first, i, share); return k == null ? null : mark(`${lab} ${q.rows[k][q.rows[k].length - 3].split(' ')[0]}${un}`, q.significant[k]); }).filter(Boolean);
             if (lines.length) r.lay.annotations.push({ xref: (i ? 'x2' : 'x') + ' domain', yref: (i ? 'y2' : 'y') + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false,
                 bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `${strong('Sen’s slope per year')}${share ? `<br>${strong('(% burned in each group)')}` : ''}<br>${lines.join('<br>')}` });
@@ -420,29 +420,25 @@ function figure3(d) {
         if (type === 'bars') r.lay.hovermode = 'closest';
         return r;
     }
-    // (b) in five-year periods: burned area added up in the period / converted area added up; dots: the five annual values, in order
-    function periodBars(r) {
-        const P = d.periods, W = 0.36;
-        TARGETS.forEach((tg, i) => {
-            const at = P[tg].map((_, k) => k + (i ? 1 : -1) * W / 2), Y = P[tg].flatMap((_, k) => [0, 1, 2, 3, 4].map((j) => 5 * k + j));
-            r.traces.push({ type: 'bar', name: cap(tg), showlegend: false, x: at, y: P[tg], width: W * 0.94, marker: { color: C[tg] }, customdata: P.label, hovertemplate: `${cap(tg)}, %{customdata}: <b>%{y:.2f}%</b><extra></extra>`, xaxis: 'x2', yaxis: 'y2' },
-                { type: 'scatter', mode: 'markers', name: 'Annual values', legendrank: 3, showlegend: !i, x: Y.map((n) => at[Math.floor(n / 5)] + (n % 5 - 2) * W * 0.17), y: Y.map((n) => 100 * d.burned[tg][n] / d.converted[tg][n]), customdata: Y.map((n) => x[n]),
-                    marker: { size: 5, color: '#333', opacity: 0.75, line: { color: '#fff', width: 0.6 } }, hovertemplate: `${cap(tg)}, %{customdata}: %{y:.1f}%<extra></extra>`, xaxis: 'x2', yaxis: 'y2' });
-        });
+    // panel (b) of Figure S2 by five-year period (analysis/n1_transitions.py)
+    function periodAxis(r) {
+        const label = d.periods.label, a = r.lay.annotations.find((o) => /^<b>\(b\)/.test(o.text));
         Object.assign(r.lay, { barmode: 'stack', bargap: 0.15, hovermode: 'closest' });
-        Object.assign(r.lay.xaxis2, { range: [-0.6, P.label.length - 0.4], tickvals: P.label.map((_, k) => k), ticktext: P.label.map((v) => v.replace('–', '–<br>')), minor: {}, title: axisTitle('Conversion period') });
-        Object.assign(r.lay.yaxis2, { range: [0, 14], dtick: 2, title: axisTitle('Burned area<br>(% of area converted to each land use)') });
-        const a = r.lay.annotations.find((o) => /^<b>\(b\)/.test(o.text)); a.text = '<b>(b) Converted area burned in the same year,<br>by five-year period</b>';
-        return r;
+        Object.assign(r.lay.xaxis2, { range: [-0.6, label.length - 0.4], tickvals: label.map((_, k) => k), ticktext: label.map((v) => v.replace('–', '–<br>')), minor: {}, title: { ...axisTitle('Conversion period'), standoff: 18 } });
+        a.text = '<b>(b) Converted area burned in the same year,<br>by five-year period</b>';
     }
     // Supplement, fewer panels: the same two panels as Figure 4, stacked by native vegetation type
     function stackedTypes(s) {
-        const r = twoPanels(s, (m) => TYPES.map((ty) => {
+        const period = s.burned === 'period', P = d.periods, W = 0.21;
+        const r = twoPanels(period ? { burned: 'pct' } : s, (m) => TYPES.map((ty, k) => {
+            if (period && m === 'burned') return { type: 'bar', name: ty, legendgroup: ty, x: P.label.map((_, n) => n + (k - 1.5) * W), y: P.by_origin[ty], width: W * 0.92, marker: { color: C[ty] }, customdata: P.label, hovertemplate: `${ty}, %{customdata}: <b>%{y:.2f}%</b><extra></extra>` };
             const by = d[m + '_by_origin'];
             return { x, ...inUnit(x.map((_, i) => sum(TARGETS.map((tg) => by[tg][ty][i]))), m, s), name: ty, legendgroup: ty, type: 'bar', marker: { color: C[ty] }, hovertemplate: `${ty}: %{customdata:,.0f} ha<extra></extra>` };
         }));
         r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
-        return slopes(r, s, TESTS.fig3s[1], TYPES.map((ty, k) => [ty, 2 * k]), (k, i, share) => (!i ? k : share ? k + 1 : null)); // no test for hectares burned by type
+        const q = slopes(r, s, TESTS.fig3s[1], TYPES.map((ty, k) => [ty, 2 * k]), (k, i, share) => (!i ? k : share ? k + 1 : null)); // no test for hectares burned by type
+        if (period) { periodAxis(q); Object.assign(q.lay.yaxis2, { range: [0, Math.max(...TYPES.flatMap((ty) => P.by_origin[ty])) * 1.6], title: axisTitle('Burned area<br>(% of converted area of each type)') }); }
+        return q;
     }
     // Supplementary panel grid
     function smallMultiples(s) {
@@ -504,22 +500,22 @@ function figure3(d) {
     card({
         id: 'fig3', views,
         controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['lines', X('Lines, one per land use', 'Linhas, uma por destino')], ['bars', X('Paired bars, each year', 'Barras pareadas, cada ano')],
-            ['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')], ['period', X('Paired bars, five-year periods', 'Barras pareadas, períodos de cinco anos')]] }],
+            ['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')]] }],
         render(s) {
             // legendrank: pasture first in the legend, agriculture at the bottom of the bars in (a)
             const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, y: d.converted[k].map((v) => v / 1e6), customdata: d.converted[k], name: cap(k), legendgroup: k, legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: `${cap(k)}: %{customdata:,.0f} ha<extra></extra>` }))));
             Object.assign(r.lay, { barmode: 'stack', bargap: 0.15 });
             r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
-            return s.type === 'period' ? periodBars(r) : yearly(r, s.type);
+            return yearly(r, s.type);
         },
     });
     card({
-        id: 'fig3s', proposal: { view: 'types', burned: 'pct' }, title: X('Figure S2. Annual conversion and burned area by native vegetation type', 'Figura S2. Conversão anual e área queimada por fitofisionomia'),
+        id: 'fig3s', proposal: { view: 'types', burned: 'period' }, title: X('Figure S2. Annual conversion and burned area by native vegetation type', 'Figura S2. Conversão anual e área queimada por fitofisionomia'),
         views: { types: { legend: true, label: X('Two panels, types stacked', 'Dois painéis, fitofisionomias empilhadas'), desc: (s) => X('(a) Area converted each year and (b) area burned in the conversion year, pasture and agriculture together, stacked by native vegetation type.',
                 '(a) Área convertida em cada ano e (b) área queimada no ano da conversão, pastagem e agricultura juntas, empilhadas por fitofisionomia.') + burnedNote(s) + trendNote },
             smallmult: { legend: true, label: X('Panel by vegetation type', 'Painel por fitofisionomia'), desc: X('One column per native vegetation type, with all native vegetation first. (a) Area converted each year and (b) area burned in the conversion year, agriculture stacked under pasture; (c) % of the converted area that burned in the conversion year, with the 1986–2025 mean as a dashed line.',
             'Uma coluna por fitofisionomia, com toda a vegetação nativa primeiro. (a) Área convertida em cada ano e (b) área queimada no ano da conversão, agricultura embaixo e pastagem em cima; (c) % da área convertida que queimou no ano da conversão, com a média de 1986–2025 tracejada.') } },
-        controls: [burnedCtrl('pct', ['types']), { key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
+        controls: [{ ...burnedCtrl('pct', ['types']), options: [['period', X('% burned in each type, five-year periods', '% queimada em cada fitofisionomia, períodos de cinco anos')], ...burnedCtrl('pct').options] }, { key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
         render: (s) => (s.view === 'smallmult' ? smallMultiples(s) : stackedTypes(s)),
     });
 }
@@ -801,7 +797,7 @@ function figure4(dE, dP) {
 
 // ---------------------------------------------------------------- Figure 6
 function figure5(dE) {
-    const FIX = 20, fixTicks = [-20, -15, -10, -5, 0, 5, 10, 15, 20], reach = (q) => (q.span === 'fix' ? FIX : 40), spanNote5 = (q) => spanNote(q, 20, 16); // small panels
+    const FIX = 20, reach = (q) => (q.span === 'fix' ? FIX : 40), spanNote5 = (q) => spanNote(q, 20, 16); // small panels
     const ownNote = (s) => (s.ylim === 'auto' ? X(' Each panel has its own scale, so compare the shape of the curves, not their height.', ' Cada painel tem sua escala: compare a forma das curvas, não a altura.') : '');
     const source = trajectorySources(dE);
     // the line options have no lighter years, so the note only tells how many conversion years are observed
@@ -838,7 +834,7 @@ function figure5(dE) {
             });
             const vline = (x, dash, width) => ({ type: 'line', xref: xa, yref: ya + ' domain', x0: x, x1: x, y0: 0, y1: 1, line: { color: '#000', width, dash } });
             L.shapes.push({ type: 'rect', layer: 'below', xref: xa, yref: ya + ' domain', x0: -5, x1: 5, y0: 0, y1: 1, fillcolor: '#f0f2f0', line: { width: 0 } }, vline(0, 'dash', 1.4), vline(-5, 'dot', 1), vline(5, 'dot', 1));
-            L['xaxis' + sx] = { domain: d, anchor: ya, range: [-far - 0.6, far + 0.6], tickvals: s.span === 'fix' ? fixTicks : [-40, -20, 0, 20, 40], tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: !four || k > 1 ? { text: '<b>Years relative to conversion (t = 0)</b>' } : '' };
+            L['xaxis' + sx] = { domain: d, anchor: ya, range: [-far - 0.6, far + 0.6], tickvals: s.span === 'fix' ? REGULAR : [-40, -20, 0, 20, 40], ...(s.span === 'fix' ? { ticktext: REGULAR.map((v) => sg(v)) } : {}), tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: !four || k > 1 ? { text: '<b>Years relative to conversion (t = 0)</b>' } : '' };
             L['yaxis' + sx] = { domain: row, anchor: xa, range: [0, Math.max(...peak) * (s.fit === 'yes' ? 1.12 : 1.05)], linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none',
                 title: k % 2 ? '' : { text: isF ? '<b>Burned area (% of converted<br>area per year)</b>' : '<b>Mean annual burned area<br>(ha per year)</b>', standoff: 10 } };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (d[0] + d[1]) / 2, xanchor: 'center', y: row[1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'abcd'[k]}) ${name}</b>` });
@@ -883,7 +879,7 @@ function figure5(dE) {
                     L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.5 ${y - m * 0.025} L -5.5 ${y} L -0.5 ${y} L -0.5 ${y - m * 0.025}`, line: { color: '#000', width: 1.3 } });
                     L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: 1, showarrow: false, font: { size: 20, color: '#000' }, text: '<b>*</b>' });
                 }
-                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? [-20, -5, 5, 20] : fewTicks, 
+                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? REGULAR : fewTicks, ...(near ? { ticktext: REGULAR.map((v) => sg(v)) } : {}),
                     showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                 L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false,
                     separatethousands: true, exponentformat: 'none', title: ci ? '' : { text: `<b>To ${tg}</b><br>${yTitle}`, font: { size: 12 } },
