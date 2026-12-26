@@ -10,8 +10,8 @@ const ALL_FIGURES = [ // name of the file (up to 4 words) · card: chart of this
     { name: 'Figure 7 - Five years before after', card: 'fig6' },
     { name: 'Figure 8 - Fire frequency', card: 'fig7' },
     { name: 'Figure 10 - Fire seasonality', card: 'fig9' },
-    { name: 'Figure S1 - Conversion by vegetation type', card: 'fig3s' },
-    { name: 'Figure S2 - Length of period', draw: periodLengthPng },
+    { name: 'Figure S1 - Choice of five years', draw: periodLengthPng },
+    { name: 'Figure S2 - Conversion by vegetation type', card: 'fig3s' },
     { name: 'Figure S3 - Variation among conversion years', card: 'fig4s' },
 ];
 
@@ -20,12 +20,12 @@ async function filePng(url) {
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r.blob();
 }
-// Figure S2 belongs to the Methods page: drawn out of sight, saved and removed
+// Figure S1 belongs to the Methods page: drawn out of sight, saved and removed
 async function periodLengthPng() {
     const box = el('div', { id: 'cards-figP', style: 'position:absolute;left:-9999px;top:0;width:1060px', 'aria-hidden': 'true' });
     document.body.append(box);
     try {
-        figureP(...await Promise.all([getJSON('period-length'), getJSON('window-choice')]));
+        figureP(await getJSON('window-choice'));
         return await chartPng(box.querySelector('.plot'));
     } finally { box.remove(); }
 }

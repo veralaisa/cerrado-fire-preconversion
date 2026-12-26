@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Check of the trend test of Table 2 and Figures S1 and S3 (not part of run_all.py).
+"""Check of the trend test of Table 2 and Figures S2 and S3 (not part of run_all.py).
 
 Simulated series of 40 years with autocorrelation 0 to 0.6: share of p < 0.05 without a trend (should be
 0.05), with a trend, and share of 95% intervals that contain the true slope (should be 0.95).

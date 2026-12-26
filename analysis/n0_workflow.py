@@ -185,7 +185,7 @@ bullets(866, ['Monthly share of the burned area, all years before and all years 
 line([1287, R], [924, 924], LINE)
 sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 5 to 8 and S2')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
-              'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years', '>(Figure S2)'], 28)
+              'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years', '>(Figure S1)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')

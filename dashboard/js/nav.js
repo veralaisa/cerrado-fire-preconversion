@@ -9,7 +9,7 @@
             ['m2-workflow', '2', 'Workflow', 'Fluxograma', 1],
             ['m23', '2.3', 'Fire before and after conversion', 'Fogo antes e depois da conversão'],
             ['m3-fixed-group', '3', 'Fixed group', 'Grupo fixo', 1],
-            ['cards-figP', 'S2', 'Why five years', 'Por que cinco anos', 1],
+            ['cards-figP', 'S1', 'Why five years', 'Por que cinco anos', 1],
             ['m24', '2.4', 'Fire frequency', 'Frequência do fogo'],
             ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['m-supp', 'S', 'Supplementary methods', 'Métodos suplementares'],
@@ -18,12 +18,12 @@
         ] },
         { file: 'improvements.html', parent: 'methodology.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
             ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
-            ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
+            ['d-tests', 'S1', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
         ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
             ['highlights', '★', 'Key messages', 'Mensagens-chave'],
             ['fig-4', '4', 'Conversion and burned area', 'Conversão e área queimada'],
-            ['fig3s', 'S1', 'By native vegetation type', 'Por fitofisionomia', 1],
+            ['fig3s', 'S2', 'By native vegetation type', 'Por fitofisionomia', 1],
             ['fig-5', '5', 'Fire trajectories', 'Trajetórias do fogo'],
             ['fig4s', 'S3', 'Variation among conversion years', 'Variação entre anos de conversão', 1],
             ['fig-6', '6', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],

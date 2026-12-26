@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Trend test shared by Table 2 (n1b_table2.py) and Figure S1 (n6_tests.py)."""
+"""Trend test shared by Table 2 (n1b_table2.py) and Figure S2 (n6_tests.py)."""
 import numpy as np
 from scipy import stats
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Statistical tests shown as an option under each figure of the New version.
 
-  Figure S1      trend over the conversion years (Figure 4: Table 2, n1b_table2.py): Mann-Kendall with an AR(1)
+  Figure S2      trend over the conversion years (Figure 4: Table 2, n1b_table2.py): Mann-Kendall with an AR(1)
                  sieve bootstrap (trends.py), and Sen's slope
   Figures 5, 6   slope of the burned % from t = -5 to t = -1, and year of the peak
   Figure 7       5 years after x 5 years before conversion, all and by native vegetation type
@@ -24,9 +24,9 @@ import numpy as np
 import pandas as pd
 
 from common import DATA, MISSING_DATA, raw, save_json, save_table
-from n3c_frequency_share import CLASSES, by_class
+from n3c_frequency_share import long as FREQUENCY
 from trends import holm, mann_kendall
-from paper_common import COHORTS, LBL, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, converted, load_annual, relative
+from paper_common import COHORTS, LBL, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, load_annual, relative
 
 if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
@@ -68,7 +68,7 @@ ANNUAL = {t: load_annual(t) for t, _ in TARGETS}
 NAMES = ['All', *[LBL[o] for o in ORIGINS]]
 pick = lambda X, name: X.sum(0) if name == 'All' else X[NAMES.index(name) - 1]
 
-# ---------- Figure S1: trends ----------
+# ---------- Figure S2: trends ----------
 MK = L('Sen’s slope (median change per year); 95% CI and p of the Mann–Kendall statistic from an AR(1) sieve bootstrap, which accounts for autocorrelation. Hectares are divided by the mean of the 40 years.',
        'Inclinação de Sen (mudança mediana por ano); IC 95% e p da estatística de Mann–Kendall por bootstrap AR(1), que considera a autocorrelação. Os hectares são divididos pela média dos 40 anos.')
 SLOPE = L('Slope per year [95% CI]', 'Inclinação por ano [IC 95%]')
@@ -91,7 +91,7 @@ for t, _ in TARGETS:
             ps.append(p)
 add('fig3s', L('Trend from 1986 to 2025', 'Tendência de 1986 a 2025'), [H_DEST, H_TYPE, L('Series', 'Série'), SLOPE], rows, ps, MK)
 rows, ps = [], []
-for name in NAMES[1:]:                                                    # the series drawn in Figure S1
+for name in NAMES[1:]:                                                    # the series drawn in Figure S2
     for key, lab in WHAT:
         e, lo, hi, p = mann_kendall(series(None, name)[key])
         rows.append([TYPE[name], lab, rng(e, lo, hi, 2)])
@@ -145,22 +145,15 @@ for names in [['All'], NAMES[1:]]:
         L('Conversions of 1990–2020, observed in all the years of both periods. Block bootstrap over conversion years.', 'Conversões de 1990–2020, observadas em todos os anos dos dois períodos. Bootstrap em blocos de anos de conversão.'))
 
 # ---------- Figure 8: number of fires ----------
-AIDX = np.vstack([np.arange(len(COHORTS)), boot_index(len(COHORTS))])
-CLS = {'1': '1', '2': '2', '3': '3', '4 or more': L('4 or more', '4 ou mais'), '1 or more': L('1 or more', '1 ou mais')}
+CLS = {'At least once': L('At least once', 'Pelo menos uma vez'), 'More than 10': L('More than 10', 'Mais de 10')}
 rows, ps = [], []
 for t, _ in TARGETS:
-    b, a, W = by_class(t, 'freq_before_5_year_ha'), by_class(t, 'freq_after_5_year_ha'), converted(t).to_numpy()
-    for k, (n, *_) in enumerate(CLASSES):
-        if n in CLS:
-            w = W[AIDX].sum(1)
-            d = 100 * (a[AIDX, k].sum(1) - b[AIDX, k].sum(1)) / w
-            e, lo, hi, p = boot(d[0], d[1:])
-            rows.append([DEST[t], CLS[n], f'{100 * b[:, k].sum() / W.sum():.1f}', f'{100 * a[:, k].sum() / W.sum():.1f}', rng(e, lo, hi, 1)])
-            ps.append(p)
-add('fig7', L('Did the area with each number of fires change?', 'A área com cada número de fogos mudou?'),
-    [H_DEST, L('Fires in 5 years', 'Fogos em 5 anos'), L('Before (% of the area)', 'Antes (% da área)'), L('After (% of the area)', 'Depois (% da área)'),
-     L('Difference, percentage points [95% CI]', 'Diferença, pontos percentuais [IC 95%]')], rows, ps,
-    L('The chi-square test on hectares is not used: it treats each hectare as independent and is always significant.', 'O teste qui-quadrado sobre hectares não é usado: ele trata cada hectare como independente e dá sempre significativo.'))
+    for r in FREQUENCY[t.lower()]:
+        rows.append([DEST[t], CLS.get(r['name'], r['name']), f"{r['pre']['rate']:.1f}", f"{r['post']['rate']:.1f}", rng(r['change'], r['lo'], r['hi'])])
+        ps.append(r['p'])
+add('fig7', L('Did the area with each number of years with fire change?', 'A área com cada número de anos com fogo mudou?'),
+    [H_DEST, L('Years with fire', 'Anos com fogo'), L('Before (% of the area)', 'Antes (% da área)'), L('After (% of the area)', 'Depois (% da área)'), H_CH], rows, ps,
+    L('Conversions of 1990–2020, all the years observed, with the same weight for each conversion year. The chi-square test on hectares is not used: it treats each hectare as independent and is always significant.', 'Conversões de 1990–2020, todos os anos observados, com o mesmo peso para cada ano de conversão. O teste qui-quadrado sobre hectares não é usado: ele trata cada hectare como independente e dá sempre significativo.'))
 
 # ---------- Figure 10: seasonality ----------
 ANG = 2 * np.pi * (np.arange(12) + .5) / 12
@@ -208,7 +201,7 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
 PATTERN = {'fig3s': ['1010011000001000', '10100110'], 'fig4': ['00'], 'fig5': ['10101010'], 'fig6': ['11', '11111111'],
-           'fig7': ['1111111111'], 'fig9': ['1111', '111110110111111111011001']}
+           'fig7': ['111111101111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
     """Slope, interval and corrected p of one row, as written in a paper."""
     c = out[fig][table]['rows'][row]
@@ -226,18 +219,20 @@ SUMMARY = {
     'fig3s': [(1, L(f'Converted area declined in Forest ({fs[0][0]}), Savanna ({fs[2][0]}) and Wetlands ({fs[6][0]}).', f'A área convertida diminuiu na Floresta ({fs[0][1]}), na Savana ({fs[2][1]}) e nas Áreas úmidas ({fs[6][1]}).')),
               (1, L(f'The proportion burned in the conversion year declined only in Grassland ({fs[5][0]}).', f'A proporção queimada no ano da conversão diminuiu só no Campo ({fs[5][1]}).')),
               (0, L(f'No significant trend in the converted area of Grassland ({fs[4][0]}) or in the proportion burned in Forest, Savanna and Wetlands.', f'Sem tendência significativa na área convertida de Campo ({fs[4][1]}) nem na proporção queimada na Floresta, na Savana e nas Áreas úmidas.')),
-              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S1).”')))],
+              (None, HOW((f' Sentence for the caption: “{CAPTION}” Sentence for the Results: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S2).”', f' Frase para a legenda: “{CAPTION}” Frase para os Resultados: “Converted area declined significantly in forest, savanna and wetlands. The proportion burned in the conversion year declined significantly in grassland, and no significant trend was detected in the other vegetation types (Figure S2).”')))],
     'fig4': [(0, L(f"In the five years before conversion, burned area had no steady rise or fall: slope of {out['fig4'][0]['rows'][0][1]} p.p. per year in pasture and {out['fig4'][0]['rows'][1][1]} in agriculture.", f"Nos cinco anos antes da conversão, a área queimada não teve subida nem queda contínua: inclinação de {out['fig4'][0]['rows'][0][1]} p.p. por ano na pastagem e {out['fig4'][0]['rows'][1][1]} na agricultura.")),
-             (None, L('Slopes from t = −5 to t = −1, conversions of 1990–2020 (by vegetation type: Table S2). The decrease after conversion is tested in Figure 7, and the period length in Figure S2, in Methods.', 'Inclinações de t = −5 a t = −1, conversões de 1990–2020 (por fitofisionomia: Tabela S2). A queda depois da conversão é testada na Figura 7, e o tamanho do período, na Figura S2, na Metodologia.'))],
+             (None, L('Slopes from t = −5 to t = −1, conversions of 1990–2020 (by vegetation type: Table S2). The decrease after conversion is tested in Figure 7, and the period length in Figure S1, in Methods.', 'Inclinações de t = −5 a t = −1, conversões de 1990–2020 (por fitofisionomia: Tabela S2). A queda depois da conversão é testada na Figura 7, e o tamanho do período, na Figura S1, na Metodologia.'))],
     'fig5': [(1, L('Forest: fire rises before conversion to pasture and to agriculture.', 'Floresta: o fogo sobe antes da conversão para pastagem e para agricultura.')),
              (1, L('Grassland: the opposite, fire decreases before conversion to pasture and to agriculture.', 'Campo: o contrário, o fogo diminui antes da conversão para pastagem e para agricultura.')),
              (0, L('Savanna and Wetlands: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana e Áreas úmidas: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
-    'fig6': [(1, L('All native vegetation: burned area falls after conversion, by 53% in pasture and 77% in agriculture.', 'Toda a vegetação nativa: a área queimada cai depois da conversão, 53% na pastagem e 77% na agricultura.')),
+    'fig6': [(1, L('Before conversion: in Forest, fire in the last five years was above that of the earlier years (+104% before pasture, +211% before agriculture).', 'Antes da conversão: na Floresta, o fogo dos últimos cinco anos foi maior que o dos anos anteriores (+104% antes da pastagem, +211% antes da agricultura).')),
+             (1, L('All native vegetation: burned area falls after conversion, by 53% in pasture and 77% in agriculture.', 'Toda a vegetação nativa: a área queimada cai depois da conversão, 53% na pastagem e 77% na agricultura.')),
              (1, L('Every native vegetation type burns less in the 5 years after conversion than in the 5 years before, in both destinations.', 'Todas as fitofisionomias queimam menos nos 5 anos depois da conversão do que nos 5 anos antes, nos dois destinos.')),
              (1, L('Pasture: the largest decreases are in Grassland (−64%) and Savanna (−59%), and the smallest is in Forest (−26%).', 'Pastagem: as maiores quedas são no Campo (−64%) e na Savana (−59%), e a menor é na Floresta (−26%).')),
              (1, L('Agriculture: the largest decrease is in Savanna (−81%), and the smallest is in Wetlands (−29%).', 'Agricultura: a maior queda é na Savana (−81%), e a menor é nas Áreas úmidas (−29%).'))],
-    'fig7': [(1, L('All the frequency classes decreased after conversion, in pasture and in agriculture: the areas burn less often.', 'Todas as classes de frequência diminuíram depois da conversão, na pastagem e na agricultura: as áreas queimam menos vezes.')),
-             (1, L('The largest change is in agriculture: the area burned at least once in 5 years goes from 51.0% to 12.6%. In pasture, from 17.0% to 8.2%.', 'A maior mudança é na agricultura: a área queimada pelo menos uma vez em 5 anos passa de 51.0% para 12.6%. Na pastagem, de 17.0% para 8.2%.'))],
+    'fig7': [(1, L('Pasture: all the frequency classes decreased after conversion. The area burned at least once goes from 40.7% to 17.8%.', 'Pastagem: todas as classes de frequência diminuíram depois da conversão. A área queimada pelo menos uma vez passa de 40,7% para 17,8%.')),
+             (1, L('Agriculture: the classes with 2 or more years with fire decreased by 74 to 91%. The area burned at least once goes from 74.0% to 23.5%.', 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 74 a 91%. A área queimada pelo menos uma vez passa de 74,0% para 23,5%.')),
+             (0, L('Agriculture, areas with a single year with fire: the decrease (−23%) is not significant.', 'Agricultura, áreas com um só ano com fogo: a queda (−23%) não é significativa.'))],
     'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
              (1, L('Agriculture: 14 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 14 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),
              (0, L('No change in June and September (pasture) or in July, October and November (agriculture).', 'Sem mudança em junho e setembro (pastagem) nem em julho, outubro e novembro (agricultura).'))],

@@ -1,5 +1,5 @@
 // Fixed groups: why the 31 conversion years with 5 years before conversion and 5 after. The result is Figure 7, in Results.
-// The test of the length of the period is Figure S2: the same chart of the Methods page (figureP in explore.js, loaded before this file).
+// The test of the length of the period is Figure S1: the same chart of the Methods page (figureP in explore.js, loaded before this file).
 
 const TX = {
     lead: { en: ['<b>Fixed groups.</b> To compare fire before and after conversion, the areas have to be the same on both sides. Only conversion years with every year of the period observed enter. With 5 years on each side they are 31, from 1990 to 2020, and hold 72% of the area converted to pasture and 84% of the area converted to agriculture.',
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
         root.append(el('section', { class: 'section lead' }, ...L(TX.lead).map((p) => rich('p', p))));
         const get = async (f) => { const r = await fetch(`data/${f}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); };
-        const [P, W] = await Promise.all([get('period-length'), get('window-choice')]);
+        const W = await get('window-choice');
         add('d-why', L(TX.why),
             el('p', {}, L({ en: 'The number of years on each side defines which conversion years can be compared, because the fire record goes from 1985 to 2025. Long periods leave out many conversion years, and the change after conversion is similar with all of them. Five years cover the stages of land preparation and keep 31 conversion years, from 1990 to 2020.', pt: 'O número de anos de cada lado define quais anos de conversão podem ser comparados, porque o registro de fogo vai de 1985 a 2025. Períodos longos deixam de fora muitos anos de conversão, e a mudança depois da conversão é parecida em todos. Cinco anos cobrem as etapas de preparo da área e mantêm 31 anos de conversão, de 1990 a 2020.' })), diagram(W),
             rich('p', L({ en: '<b>(A)</b> Change after: mean of the years after conversion compared with the mean of the same number of years before it.', pt: '<b>(A)</b> Mudança depois: média dos anos depois da conversão em comparação com a média do mesmo número de anos antes dela.' }), { class: 'source' }),
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             rich('p', L({ en: '<b>(C)</b> With all conversions, a change between two years could come from the set of areas and not from fire. With fixed groups, the 31 conversion years are the same in every column.', pt: '<b>(C)</b> Com todas as conversões, uma mudança entre dois anos pode vir do conjunto de áreas, e não do fogo. Com grupos fixos, os 31 anos de conversão são os mesmos em todas as colunas.' }), { class: 'source' }));
         add('d-tests', L(TX.tests), el('div', { id: 'cards-figP', class: 'inline-cards' }));
         await document.fonts.ready;
-        figureP(P, W);
+        figureP(W);
     } catch (err) {
         const box = document.getElementById('error');
         box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;

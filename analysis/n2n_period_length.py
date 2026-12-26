@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Burned area before conversion with periods of 3 to 15 years (Figure S2, Table S11).
+"""Burned area before conversion with periods of 3 to 15 years (Figure S1, Table S11).
 
   rise   last 3 years before conversion (t = -3 to -1) compared with the earlier years of the
          same period (t = -n to -4), for n = 5, 7, 10 and 15 years. With n = 3 there is no
