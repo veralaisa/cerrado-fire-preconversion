@@ -365,19 +365,18 @@ function figure3(d) {
         converted: { title: '(a) Native vegetation converted', y: 'Converted area (Mha)' },
         burned: { title: '(b) Converted area burned in the same year', y: 'Burned area (thousand ha)' },
     };
-    const XTICKS = [1990, 2000, 2010, 2020], MINOR = [1995, 2005, 2015, 2025];
+    const XTICKS = [1986, 1995, 2005, 2015, 2025], MINOR = [1990, 2000, 2010, 2020]; // first and last year of the data always numbered
     // panel (b): own scale, same scale as (a), or % of the area converted in the year
     const burnedCtrl = (first, when) => ({ key: 'burned', label: X('Panel (b)', 'Painel (b)'), when, options: [['own', X('Hectares, own scale', 'Hectares, escala própria')],
         ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]].sort((a, b) => (b[0] === first) - (a[0] === first)) });
-    const burnedNote = (s) => (s.burned === 'period' ? X(' In (b), each bar is the area burned in the conversion year divided by the area converted to that land use, both added up over five conversion years; dots are the annual values. Agriculture has the higher percentage in six of the eight periods, pasture in 2001–2005, and the two are nearly equal in 2011–2015.', ' Em (b), cada barra é a área queimada no ano da conversão dividida pela área convertida para aquele destino, ambas somadas em cinco anos de conversão; os pontos são os valores anuais. A agricultura tem a maior porcentagem em seis dos oito períodos, a pastagem em 2001–2005, e as duas são quase iguais em 2011–2015.')
-        : s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
+    const burnedNote = (s) => (s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
         : s.burned === 'same' ? X(' Both panels have the same scale.', ' Os dois painéis têm a mesma escala.') : X(' The two panels have different units.', ' Os dois painéis têm unidades diferentes.'));
     const trendNote = X(' Slopes: change per year from 1986 to 2025 (Sen), in % of the mean of the series or in percentage points (p.p.) of the area burned in each group; * p < 0.05, Mann–Kendall statistic with AR(1) sieve bootstrap, corrected for multiple tests (Holm).', ' Inclinações: mudança por ano de 1986 a 2025 (Sen), em % da média da série ou em pontos percentuais (p.p.) da área queimada em cada grupo; * p < 0,05, estatística de Mann–Kendall com bootstrap AR(1), corrigido para vários testes (Holm).');
     const yearTotal = x.map((_, i) => sum(TARGETS.map((tg) => d.converted[tg][i])));
     // one trace in the unit of its panel; the hover keeps hectares
     const inUnit = (ha, m, s) => ({ y: ha.map((v, i) => (v == null ? null : m === 'converted' || s.burned === 'same' ? v / 1e6 : s.burned === 'pct' ? 100 * v / yearTotal[i] : v / 1e3)), customdata: ha });
     const views = {
-        stackbar: { legend: true, label: '', desc: (s) => X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values in hectares are stacked (agriculture at the bottom, pasture on top), so the top is the total.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores em hectares são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total.`) + burnedNote(s) },
+        stackbar: { legend: true, label: '', desc: '' },
     };
     const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, minor: { tickvals: MINOR, ticks: 'outside', ticklen: 3, showgrid: false }, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
         showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false });
@@ -410,6 +409,16 @@ function figure3(d) {
             r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
         return { ...r, sig: true };
+    }
+    // (b) in each year: burned area / area converted to that land use, as lines, paired bars or joined dots
+    function yearly(r, type) {
+        const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42;
+        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#b9bfba', width: 2 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
+        TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
+            ...(type === 'bars' ? { type: 'bar', x: x.map((v) => v + (i ? 1 : -1) * W / 2), width: W, marker: { color: C[tg] }, hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>` }
+                : { type: 'scatter', x, mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 8 : 6 } }) }));
+        if (type === 'bars') r.lay.hovermode = 'closest';
+        return r;
     }
     // (b) in five-year periods: burned area added up in the period / converted area added up; dots: the five annual values, in order
     function periodBars(r) {
@@ -493,16 +502,15 @@ function figure3(d) {
     }
 
     card({
-        id: 'fig3', views, controls: [{ ...burnedCtrl('pct'), options: [['pct', X('% burned, one line per land use', '% queimada, uma linha por destino')], ['period', X('% burned, bars by five-year period', '% queimada, barras por período de cinco anos')], ...burnedCtrl('own').options.filter(([k]) => k !== 'pct')] }],
+        id: 'fig3', views,
+        controls: [{ key: 'type', label: X('Chart in panel (b)', 'Gráfico no painel (b)'), options: [['lines', X('Lines, one per land use', 'Linhas, uma por destino')], ['bars', X('Paired bars, each year', 'Barras pareadas, cada ano')],
+            ['dots', X('Dots joined in each year', 'Pontos ligados em cada ano')], ['period', X('Paired bars, five-year periods', 'Barras pareadas, períodos de cinco anos')]] }],
         render(s) {
-            const hov = (name) => `${name}: %{customdata:,.0f} ha<extra></extra>`;
-            if (s.burned === 'period') return periodBars(twoPanels(s, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], m, s), name: cap(k), legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })))));
-            // legendrank: pasture first in the legend, agriculture at the bottom of the bars
-            const r = twoPanels(s, (m) => (m === 'burned' && s.burned === 'pct' ? TARGETS.map((k) => ({ x, y: x.map((_, i) => 100 * d.burned[k][i] / d.converted[k][i]), customdata: d.burned[k], name: cap(k), type: 'scatter', mode: 'lines+markers', line: { color: C[k], width: 2.2 }, marker: { color: C[k], size: 6 }, hovertemplate: `${cap(k)}: %{y:.1f}% (%{customdata:,.0f} ha)<extra></extra>` }))
-                : ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], m, s), name: cap(k), legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) }))));
-            if (s.burned === 'pct') r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
-            r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
-            return r;
+            // legendrank: pasture first in the legend, agriculture at the bottom of the bars in (a)
+            const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, y: d.converted[k].map((v) => v / 1e6), customdata: d.converted[k], name: cap(k), legendgroup: k, legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: `${cap(k)}: %{customdata:,.0f} ha<extra></extra>` }))));
+            Object.assign(r.lay, { barmode: 'stack', bargap: 0.15 });
+            r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
+            return s.type === 'period' ? periodBars(r) : yearly(r, s.type);
         },
     });
     card({
