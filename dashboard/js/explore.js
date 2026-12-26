@@ -584,7 +584,7 @@ function frequencyChart(d, kind, top) {
         const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
         const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
         const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });
-        const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: k + 1, y, showarrow: false, font: { size: 13.5, color }, text: value(D[k]), ...extra });
+        const write = (k, y, color, extra) => L.annotations.push({ xref: xb, yref: yb, x: k + 1, y, showarrow: false, font: { size: 12, color }, text: value(D[k]), ...extra });
         if (kind === 'bars') {
             t.push({ ...own, type: 'bar', y: change, marker: { color: C[tg] }, error_y: ci('#333') });
             D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3 }));
