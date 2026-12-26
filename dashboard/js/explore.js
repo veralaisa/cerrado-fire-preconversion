@@ -448,14 +448,14 @@ function figure3(d) {
         Object.assign(L, { height: 600, barmode: 'stack', bargap: 0.15, hovermode: 'closest' });
         L.yaxis.range = [0, Math.max(...x.map((_, k) => sum(r.traces.map((t) => t.y[k])))) * 1.08];
         L.annotations.push({ ...corner, xref: 'x domain', yref: 'y domain', font: { size: 11.5, color: '#2f3437' }, text: `${strong('Sen’s slope')}<br>${strong('(% of series mean per year)')}<br>${TYPES.map((ty, k) => mark(`${ty} ${slope(2 * k)}%`, q.significant[2 * k])).join('<br>')}` });
-        const COL = [[0.55, 0.76], [0.79, 1]], ROW = [[0.55, 0.93], [0, 0.38]];
+        const COL = [[0.55, 0.742], [0.808, 1]], ROW = [[0.55, 0.93], [0, 0.38]];
         delete L.xaxis2; delete L.yaxis2;
         TYPES.forEach((ty, k) => {
             const xa = `x${k + 2}`, ya = `y${k + 2}`, dom = COL[k % 2], row = ROW[Math.floor(k / 2)], burned = x.map((_, i) => sum(TARGETS.map((tg) => d.burned_by_origin[tg][ty][i]))), area = x.map((_, i) => sum(TARGETS.map((tg) => d.converted_by_origin[tg][ty][i])));
             r.traces.push({ type: 'bar', name: ty, legendgroup: ty, showlegend: false, x, y: burned.map((v, i) => 100 * v / area[i]), customdata: burned, marker: { color: C[ty] }, xaxis: xa, yaxis: ya, hovertemplate: `${ty}, %{x}: <b>%{y:.1f}%</b> (%{customdata:,.0f} ha)<extra></extra>` });
             L[`xaxis${k + 2}`] = { ...xAx(dom, ya, k > 1 ? 'Conversion year' : ''), tickvals: [1986, 2005, 2025], minor: { tickvals: [1990, 1995, 2000, 2010, 2015, 2020], ticks: 'outside', ticklen: 3, showgrid: false }, ...(k > 1 ? {} : { title: '' }) };
             L[`yaxis${k + 2}`] = { ...yAx(xa, ''), title: '', domain: row, range: [0, 14], tickvals: [0, 5, 10], showticklabels: !(k % 2) };
-            L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], xanchor: 'left', y: row[1], yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${ty}</b> (${fmt(100 * sum(burned) / sum(area), 1)}% in 1986–2025)` },
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], xanchor: 'left', y: row[1], yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${ty}</b> (${fmt(100 * sum(burned) / sum(area), 1)}%)` },
                 { ...corner, xref: `${xa} domain`, yref: `${ya} domain`, font: { size: 11.5, color: '#2f3437' }, text: mark(`${slope(2 * k + 1)} p.p. per year`, q.significant[2 * k + 1]) });
         });
         L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.55, xanchor: 'right', xshift: -34, y: 0.465, yanchor: 'middle', textangle: -90, showarrow: false, font: { size: 13, color: '#000' }, text: '<b>Burned area (% of converted area of each type)</b>' });
