@@ -117,7 +117,7 @@ for t, n, r in cells:
     table.append({**key, 'Converted area (Mha)': f'{total / 1e6:.2f}',
                   '5 years before (% of area per year)': rng(r['pre']), '5 years after (% of area per year)': rng(r['post']),
                   'Change, after vs before [95% CI] (%)': chg(c), 'p (Holm)': ptxt(c['p_holm']), 'Conversion years with a decrease (of 31)': fall,
-                  '5 years before vs earlier years [95% CI] (%)': chg(e), 'p (Holm), earlier years': ptxt(e['p_holm'])})
+                  '5 years before vs earlier years (1995–2020) [95% CI] (%)': chg(e), 'p (Holm), earlier years (1995–2020)': ptxt(e['p_holm'])})
     summary.append({**key, 'Converted area (ha)': total, 'Burned before (ha per year)': pre.sum(), 'Burned after (ha per year)': post.sum(),
                     **{f'{l} (% of area per year){x}': r[k][v] for k, l in [('pre', '5 years before'), ('post', '5 years after')] for v, x in [('rate', ''), ('lo', ', CI low'), ('hi', ', CI high')]},
                     'Change, after vs before (%)': c['change'], 'CI low': c['lo'], 'CI high': c['hi'], 'p': c['p'], 'p (Holm)': c['p_holm'], 'Conversion years with a decrease (of 31)': fall})
