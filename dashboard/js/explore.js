@@ -799,7 +799,7 @@ function figure4(dE, dP) {
 // ---------------------------------------------------------------- Figure 6
 function figure5(dE) {
     const FIX = 20, reach = (q) => (q.span === 'fix' ? FIX : 40), spanNote5 = (q) => spanNote(q, 20, 16); // small panels
-    const ownNote = (s) => (s.ylim === 'auto' ? X(' Each panel has its own scale, so compare the shape of the curves, not their height.', ' Cada painel tem sua escala: compare a forma das curvas, não a altura.') : '');
+    const ownNote = (s) => (s.ylim === 'auto' || (s.view === 'dest' && s.ylim === 'row') ? X(' Each panel has its own scale, so compare the shape of the curves, not their height.', ' Cada painel tem sua escala: compare a forma das curvas, não a altura.') : '');
     const source = trajectorySources(dE);
     // the line options have no lighter years, so the note only tells how many conversion years are observed
     const lineNote = (s) => (s.span === 'fix' ? X(' Fixed group: areas converted in 1990–2020. The five years before and after conversion are observed for all 31 conversion years; the other years, for 16 to 30 of them.', ' Grupo fixo: áreas convertidas em 1990–2020. Os cinco anos antes e depois da conversão são observados em todos os 31 anos de conversão; os outros anos, em 16 a 30 deles.') : '');
@@ -848,51 +848,59 @@ function figure5(dE) {
     card({
         id: 'fig5',
         views,
-        proposal: { view: 'bars', unit: 'frac', smooth: '1', ylim: 'auto', span: 'fix' },
+        proposal: { view: 'bars', unit: 'frac', smooth: '1', ylim: 'row', fit: 'yes', span: 'fix' },
         controls: [
             unitCtrl(['bars', 'together', 'dest']),
             spanCtrl(['bars', 'together', 'dest']),
             { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['bars', 'together', 'dest'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Significance only (*)', 'Só a significância (*)')]] },
             smoothCtrl(['together', 'dest']),
-            { key: 'ylim', label: T('Y scale'), options: [['auto', T('Own scale per panel')], ['same', T('Same scale')]], when: ['bars', 'together', 'dest'] },
+            { key: 'ylim', label: T('Y scale'), options: [['row', T('Same scale along each row')], ['auto', T('Own scale per panel')], ['same', T('Same scale')]], when: ['bars', 'together', 'dest'] },
         ],
         render(s) {
             if (['together', 'dest'].includes(s.view)) return lineChart(s);
             const t = [], isF = s.unit === 'frac', { hf } = UNIT[s.unit];
-            const { series, decor, windowLabels, fewTicks } = source(s);
+            const { series, decor, fewTicks } = source(s), MARKS = [-20, -5, 0, 5, 20];
             const near = s.span === 'fix', xr = near ? [-FIX - 0.6, FIX + 0.6] : [-40.6, 40.6];
-            const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
+            const yTitle = isF ? 'Burned area<br>(% of converted area per year)' : T('Mean annual burned area (ha/year)');
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
             const rowDom = [[0.58, 1], [0, 0.42]];
-            const L = { height: 760, hovermode: 'x unified', margin: { l: 95, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
+            const L = { height: 760, hovermode: 'x unified', margin: { l: 105, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
                   legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14 }, bargap: 0.12, barmode: 'overlay' };
+            const peaks = [], stars = []; // highest bar of each panel; panels with a significant slope
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
                 const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, post = C[tg];
                 const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
                 const r = within(series(tg, ty), reach(s)), postName = `${T(cap(tg))} (${T('after conversion')})`;
-                for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (before conversion)'), C.native], [r.tPost, r.post, postName, post]])
+                for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (before conversion)'), C.native], [r.tPost.slice(0, 1), r.post.slice(0, 1), 'Conversion year (t = 0)', YEAR0], [r.tPost.slice(1), r.post.slice(1), postName, post]])
                     t.push({ x: xs, y: ys, type: 'bar', name, marker: { color, opacity: xs.map((v) => (faded(s, v) ? FADED : 1)) }, xaxis: xa, yaxis: ya, showlegend: false, hovertemplate: `%{y:${hf}}` });
-                if (ci === 0) for (const [name, color] of [[T('Native vegetation (before conversion)'), C.native], [postName, post]]) // full color in the legend
+                if (ci === 0) for (const [name, color] of [[T('Native vegetation (before conversion)'), C.native], ['Conversion year (t = 0)', YEAR0], [postName, post]]) // full color in the legend
                     t.push({ x: [null], y: [null], type: 'bar', name, marker: { color }, xaxis: xa, yaxis: ya });
-                if (s.fit === 'yes' && TESTS.fig5[0].significant[k - 1]) { // bracket only where the slope is significant
-                    const m = Math.max(...r.pre.filter((v) => v != null), ...r.post.filter((v) => v != null)), y = m * 1.06;
-                    L['yaxis' + sx + '-top'] = m * 1.38;
-                    L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.5 ${y - m * 0.025} L -5.5 ${y} L -0.5 ${y} L -0.5 ${y - m * 0.025}`, line: { color: '#000', width: 1.3 } });
-                    L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: 1, showarrow: false, font: { size: 20, color: '#000' }, text: '<b>*</b>' });
-                }
-                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? REGULAR : fewTicks, ...(near ? { ticktext: REGULAR.map((v) => sg(v)) } : {}),
+                const shown = (a, z) => Math.max(...[...r.tPre.slice(0, -1).map((x, n) => [x, r.pre[n]]), ...r.tPost.map((x, n) => [x, r.post[n]])].filter(([x, v]) => v != null && x >= a && x <= z).map((q) => q[1]));
+                peaks[k - 1] = shown(xr[0], xr[1]);
+                if (s.fit === 'yes' && TESTS.fig5[0].significant[k - 1]) stars.push([k, xa, ya, shown(-6, 0)]);
+                L['xaxis' + sx] = { domain: dom, anchor: ya, range: xr, tickvals: near ? MARKS : fewTicks, ...(near ? { ticktext: MARKS.map((v) => sg(v)) } : {}),
                     showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false, tickangle: 0, tickfont: { size: 10 }, titlefont: { size: 11 } };
                 L['yaxis' + sx] = { domain: rowDom[ri], anchor: xa, gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside', zeroline: false,
                     separatethousands: true, exponentformat: 'none', title: ci ? '' : { text: `<b>To ${tg}</b><br>${yTitle}`, font: { size: 12 } },
-                    rangemode: 'tozero', ...(L['yaxis' + sx + '-top'] && s.ylim !== 'same' ? { range: [0, L['yaxis' + sx + '-top']] } : {}), ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
-                delete L['yaxis' + sx + '-top'];
-                L.shapes.push(...decor(xa, ya, post));
-                L.annotations.push(...windowLabels(xa, ya, post, T('After')).map((a) => ({ ...a, x: near ? a.x * 0.62 : a.x, text: a.text.replace(T('Before conversion'), T('Before')), font: { ...a.font, size: 10 } })),
+                    rangemode: 'tozero' };
+                L.shapes.push(...decor(xa, ya, post, true));
+                L.annotations.push(
                     { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
                       text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty}` });
             }));
             L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -34, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${'Years relative to conversion (t = 0)'}</b>` });
-            let seen = false;
+            // y range: one per row (0-12 and 0-25 in the proposal), one for all the panels, or one per panel
+            const rowOf = (n) => Math.floor(n / nc), tops = peaks.map((v, n) => (s.ylim === 'auto' ? v * (stars.some((q) => q[0] === n + 1) ? 1.25 : 1.05) : s.ylim === 'same' ? Math.max(...peaks) * 1.1
+                : isF && near ? [12, 25][rowOf(n)] : Math.max(...peaks.filter((_, m) => rowOf(m) === rowOf(n))) * 1.1));
+            tops.forEach((top, n) => Object.assign(L['yaxis' + (n ? n + 1 : '')], { range: [0, top] }, isF && near && s.ylim === 'row' ? { dtick: n < nc ? 2 : 5 } : {}));
+            stars.forEach(([k, xa, ya, m]) => { // bracket over t = -5 to -1 only where the slope is significant
+                const top = tops[k - 1], y = m + top * 0.035;
+                L.shapes.push({ type: 'path', xref: xa, yref: ya, path: `M -5.4 ${y - top * 0.015} L -5.4 ${y} L -0.6 ${y} L -0.6 ${y - top * 0.015}`, line: { color: '#000', width: 1.3 } });
+                L.annotations.push({ xref: xa, yref: ya, x: -3, y, yanchor: 'bottom', yshift: -4, showarrow: false, font: { size: 20, color: '#000' }, text: '<b>*</b>' });
+            });
+            t.push({ x: [null], y: [null], type: 'bar', name: near ? 'Lighter bars: 16–30 of the 31 conversion years' : 'Lighter bars: fewer than 10 conversion years', marker: { color: '#c3cac4' }, xaxis: 'x', yaxis: 'y' });
+            let seen = false, seen0 = false;
+            for (const tr of t) if (tr.name === 'Conversion year (t = 0)' && tr.showlegend !== false) { tr.showlegend = !seen0; seen0 = true; }
             for (const tr of t) if (tr.name === T('Native vegetation (before conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
             return { traces: t, lay: layout(L), sig: s.fit === 'yes' };
         },
