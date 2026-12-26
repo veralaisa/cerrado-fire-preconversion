@@ -372,7 +372,7 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
         inEnglish(() => {
             const { traces, lay, sig } = render(state);
             const base = v.legend ? lay : directLabels(traces, lay);
-            draw(plot, sig ? [...traces, ...sigTraces()] : traces, base, `${cap.n.replace(' ', '-')}-${state.view}`);
+            draw(plot, sig ? [...traces, ...sigTraces(sig)] : traces, base, `${cap.n.replace(' ', '-')}-${state.view}`);
         });
     };
     bar.addEventListener('change', update);
@@ -975,7 +975,7 @@ function figure5(dE) {
             let seen = false, seen0 = false;
             for (const tr of t) if (tr.name === 'Conversion year (t = 0)' && tr.showlegend !== false) { tr.showlegend = !seen0; seen0 = true; }
             for (const tr of t) if (tr.name === T('Native vegetation (before conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
-            return { traces: t, lay: layout(L), sig: s.fit === 'yes' };
+            return { traces: t, lay: layout(L), sig: s.fit === 'yes' && 'slope from t = −5 to t = −1' };
         },
     });
 }
@@ -1003,7 +1003,7 @@ function figure6(dB) {
 // significant values in semi-bold with an asterisk; the others in regular weight, without a mark
 const mark = (text, on) => (on ? `<b>${text}*</b>` : text);
 // entry of the legend, the same in every figure with a test on the chart
-const sigTraces = () => [{ type: 'scatter', mode: 'markers', x: [null], y: [null], name: '<b>*</b> Significant (p < 0.05)', legendrank: 2000, hoverinfo: 'skip', marker: { size: 1, color: 'rgba(0,0,0,0)' } }];
+const sigTraces = (what) => [{ type: 'scatter', mode: 'markers', x: [null], y: [null], name: `<b>*</b> Significant${typeof what === 'string' ? ` ${what}` : ''} (p < 0.05)`, legendrank: 2000, hoverinfo: 'skip', marker: { size: 1, color: 'rgba(0,0,0,0)' } }];
 const sigAfter = (i, type) => (type === 'All' ? TESTS.fig6[0].significant[i] : TESTS.fig6[1].significant[i * 4 + TYPES.indexOf(type)]);
 const starNote = () => X(' * p < 0.05, corrected for multiple tests (Holm).', ' * p < 0,05, corrigido para vários testes (Holm).');
 
