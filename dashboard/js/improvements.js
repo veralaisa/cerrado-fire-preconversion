@@ -1,4 +1,4 @@
-// Fixed groups: why the 31 conversion years with 5 years before conversion and 5 after. The result is Figure 6, in Results.
+// Fixed groups: why the 31 conversion years with 5 years before conversion and 5 after. The result is Figure 7, in Results.
 // The test of the length of the period is Figure S2: the same chart of the Methods page (figureP in explore.js, loaded before this file).
 
 const TX = {

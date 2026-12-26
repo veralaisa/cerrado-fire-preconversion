@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Method diagrams: Figure 2 (workflow) and the fixed group of conversion years (Section 2.3).
+"""Method diagrams: Figure 2 (workflow) and Figure 3 (fixed group of conversion years).
 
 Drawn from code so they change with the method. No data needed.
 """
@@ -148,14 +148,14 @@ txt(507, 1060, 'All analyses use all native vegetation; step 3b is also run for 
 
 # 3. analyses
 R = 1963
-sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 3 and S1')
+sub(1287, R, 216, 'a. Conversion year', 'Table 2, Figures 4 and S1')
 bullets(248, ['Converted area and area burned at t = 0', 'Proportion burned and trends (40 conversion years)'])
 line([1287, R], [306, 306], LINE)
-sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 4 to 6 and S3, Table S1')
+sub(1287, R, 334, 'b. Fire before and after conversion', 'Figures 5 to 7 and S3, Tables S1 and S2')
 bullets(366, ['Mean annual burned area (ha and % of the converted area) per relative year', 'Change (%) from the five years before to the five years after conversion,',
               '>in the same 31 conversion years (fixed groups, 1990–2020)'])
 line([1287, R], [454, 454], LINE)
-sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 7 and 8')
+sub(1287, R, 482, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
 bullets(514, ['Number of fires in the five years before and the five years after conversion', '% of the converted area burned 1, 2, 3 and 4 or more times'])
 clip = FancyBboxPatch((1296, 574), 219, 190, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
@@ -180,17 +180,17 @@ txt(1618, 717, 'F: mean annual fire frequency (area burned /', 12, MUTED)
 txt(1618, 736, 'area observed), in all years before (pre)', 12, MUTED)
 txt(1618, 755, 'and all years after (post) conversion', 12, MUTED)
 line([1287, R], [806, 806], LINE)
-sub(1287, R, 834, 'd. Fire seasonality', 'Figure 9')
+sub(1287, R, 834, 'd. Fire seasonality', 'Figure 10')
 bullets(866, ['Monthly share of the burned area, all years before and all years after', 'Difference between shares (after − before, percentage points)'])
 line([1287, R], [924, 924], LINE)
-sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 4 to 7 and S2')
+sub(1287, R, 952, 'e. Uncertainty and robustness', 'Figures 5 to 8 and S2')
 bullets(984, ['95% confidence intervals: block bootstrap over conversion years', '>(4,000 replicates, blocks of 3 consecutive years)',
               'Length of the period: comparison repeated with 3, 5, 7, 10 and 15 years', '>(Figure S2)'], 28)
 ax.set_xlim(0, 2000)
 ax.set_ylim(1130, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
 
-# ------------------------------------------------ Fixed group of conversion years (Section 2.3)
+# ------------------------------------------------ Figure 3: fixed group of conversion years
 # One row per conversion year, one cell per calendar year; the same colours as the diagrams of the Fixed groups page.
 POST, MID, OUT = '#c98b2b', '#8f9692', '#b3261e'
 fig = plt.figure(figsize=(7.2, 2.5))

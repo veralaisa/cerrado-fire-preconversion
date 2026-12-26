@@ -125,15 +125,15 @@ OUTPUTS = [
          "title_pt": "Tabela S11. Mudança na área queimada antes da conversão com períodos de 3 a 15 anos"},
     ]},
     {"script": "n6_tests.py", "notebook": "", "page": "new", "items": [
-        {"type": "table", "id": "tableS10-slope-before-conversion",
-         "title": "Table S10. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 4 and 5; conversions of 1990–2020)",
-         "title_pt": "Tabela S10. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 4 e 5; conversões de 1990–2020)"},
+        {"type": "table", "id": "tableS2-slope-before-conversion",
+         "title": "Table S2. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 5 and 6; conversions of 1990–2020)",
+         "title_pt": "Tabela S2. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 5 e 6; conversões de 1990–2020)"},
     ]},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
         {"type": "figure", "id": "m3-fixed-group",
-         "title": "Fixed group of conversion years (Section 2.3)", "title_pt": "Grupo fixo de anos de conversão (Seção 2.3)"},
+         "title": "Figure 3. Fixed group of conversion years", "title_pt": "Figura 3. Grupo fixo de anos de conversão"},
     ]},
 ]
 

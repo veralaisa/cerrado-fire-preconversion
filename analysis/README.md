@@ -32,3 +32,5 @@ Figures go to `build/figures/` (PNG at 200 dpi for the page and at 800 dpi for d
 - `n5_hex_maps.py` reads the Cerrado limit, the states and the 20-km hexagons from GeoJSON files in `data/geo/` (exported from Earth Engine with [`gee/15_export-geometrias-geojson.js`](../gee/15_export-geometrias-geojson.js)). The notebook draws the maps twice; only the saved version (color limits −1 to 0.5) is kept.
 - **Missing geographic data:** the hexagon maps need the GeoJSON files in `data/geo/` (see the main README). Until they are added, the map is shown as "waiting for data".
 - `notebooks/3_col10_...py` (Collection 10) is kept as a record only.
+
+Figure numbers: the table above and the older scripts (`n2_*`, `n2b_*` … `n2k_*`, `paper_*`) use the numbering of the first manuscript. In the current one, Figure 3 is the fixed group of conversion years, and the previous Figures 3 to 9 are Figures 4 to 10. File and card ids (`fig3` … `fig9`) keep the first numbering.

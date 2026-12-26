@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figure 7 of the New version: share of the converted land by number of fires.
+"""Figure 8 of the New version: share of the converted land by number of fires.
 
 Same counts as n3b (five years before and five years after conversion, all
 conversions of 1986-2025), shown as % of the converted area instead of

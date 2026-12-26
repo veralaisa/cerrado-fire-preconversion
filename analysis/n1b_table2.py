@@ -3,7 +3,7 @@
 
 Same numbers as the table of n1_transitions.py (which feeds the Current version
 and stays as it is), with explicit row names, units, English number format and
-the trends of the series drawn in Figure 3.
+the trends of the series drawn in Figure 4.
 
   proportion burned   total burned in the conversion year / total converted, 1986-2025
   trends              Sen's slope [95% CI] over the 40 conversion years, with the Mann-Kendall

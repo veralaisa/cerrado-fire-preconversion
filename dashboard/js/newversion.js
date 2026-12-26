@@ -1,18 +1,18 @@
 // Results page: one section per figure of the manuscript, with its title, what it
 // shows, what is new, the figure itself and its supplementary figures.
-// The figure count and the numbering of the manuscript are kept; everything
-// added carries an S.
+// Figures 3 to 9 of the first manuscript are now Figures 4 to 10; supplementary figures carry an S.
 
 const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
-// One entry per figure of the manuscript, in the order of the paper. Titles, captions and notes: captions.js
+// One entry per figure of the manuscript, in the order of the paper. Card ids keep the first numbering
+// (fig3 = Figure 4 ... fig9 = Figure 10), because Figure 3 became the fixed group (Methods). Titles, captions and notes: captions.js
 const FIGURES = [
-    { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true },
-    { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true },
-    { n: 5, card: 'fig5', consolidated: true },
-    { n: 6, card: 'fig6', consolidated: true },
-    { n: 7, card: 'fig7', consolidated: true },
-    { n: 9, card: 'fig9', consolidated: true },
+    { n: 4, card: 'fig3', supplement: 'fig3s', consolidated: true },
+    { n: 5, card: 'fig4', supplement: 'fig4s', consolidated: true },
+    { n: 6, card: 'fig5', consolidated: true },
+    { n: 7, card: 'fig6', consolidated: true },
+    { n: 8, card: 'fig7', consolidated: true },
+    { n: 10, card: 'fig9', consolidated: true },
 ];
 
 const LABELS = {

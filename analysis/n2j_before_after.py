@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Figure 6 and Table S1: 5 years before x 5 years after conversion.
+"""Figure 7 and Table S1: 5 years before x 5 years after conversion.
 
   rate    hectares burned per year / hectares converted (% per year), every fire counted
   change  100 x (rate after / rate before - 1)
@@ -10,7 +10,7 @@ neither window. 95% CI: block bootstrap over conversion years.
 
   earlier  burned area in each of the 5 years before conversion compared with the mean of the
            earlier years (t = -31 to -6) of the same areas. Only conversion years with at
-           least 5 earlier years observed (1995-2020). Option of Figure 6.
+           least 5 earlier years observed (1995-2020). Option of Figure 7.
 
 p: two-sided, from the same replicates; Holm within each family (all native vegetation; types).
 """
@@ -80,7 +80,7 @@ for target, _ in TARGETS:
     out[target.lower()] = {n: compare(b, a) for n, (b, a) in parts.items()}
 
 cells = [(t, n, r) for t, d in out.items() for n, r in d.items()]
-for fam in (True, False):  # the families of Figure 6: all native vegetation, vegetation types
+for fam in (True, False):  # the families of Figure 7: all native vegetation, vegetation types
     own = [r for _, n, r in cells if (n == 'All') == fam]
     for q in ([r['change'] for r in own], [r['earlier']['mean'] for r in own], [y for r in own for y in r['earlier']['years']]):
         for x, v in zip(q, holm([x['p'] for x in q])):
@@ -111,8 +111,8 @@ for t, n, r in cells:
 save_json(out, 'fig6-before-after')
 save_table(pd.DataFrame(table), 'tableBA-before-after')
 notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years'], 'Content': [
-    'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020 (Figure 6)',
-    'Percentage of the converted area burned in each year from t = −5 to t = +5 (Figure 6A, B)',
+    'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020 (Figure 7)',
+    'Percentage of the converted area burned in each year from t = −5 to t = +5 (Figure 7A, B)',
     'The same comparison within each of the 31 conversion years',
     'Each of the five years before conversion, and their mean, compared with the mean of the earlier years (t = −31 to −6) of the same areas; conversions of 1995–2020, with at least five earlier years observed']})
 with pd.ExcelWriter(os.path.join(TABLES, 'tableBA-before-after.xlsx'), engine='openpyxl') as w:
