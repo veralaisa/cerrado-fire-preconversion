@@ -100,18 +100,17 @@ fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibo
 fig.tight_layout()
 save_figure(fig, 'fE5-boxes-by-vegetation', bbox_inches='tight', facecolor='white')
 
-rows = [(t, c, None) for t, c in TARGETS] + [(t, c, 0) for t, c in TARGETS]
-fig, axes = plt.subplots(4, 5, figsize=(9.6, 8.2), sharey='row')
-for i, (target, color, o) in enumerate(rows):
+fig, axes = plt.subplots(2, 5, figsize=(11, 5), sharey='row')
+for i, (target, color) in enumerate(TARGETS):
     B, A = load_annual(target)
-    b, a = (B.sum(0), A.sum(0)) if o is None else (B[o], A[o])
     for j, (y0, y1) in enumerate(PERIODS):
         ax = axes[i, j]
-        line, t = panel(ax, b, a, color, 4, (COHORTS >= y0) & (COHORTS <= y1))
-        title(ax, 'abcdefghijklmnopqrst'[5 * i + j], f'{y0}–{y1}')
-        print(target, 'All' if o is None else 'Forest', y0, y1, {int(k): round(float(line[k]), 1) for k in (-10, -5, -3, -2, -1, 0, 1, 5) if k in t})
+        line, t = panel(ax, B.sum(0), A.sum(0), color, 4, (COHORTS >= y0) & (COHORTS <= y1))
+        title(ax, 'abcdefghij'[5 * i + j], f'{y0}–{y1}', 10)
+        ax.tick_params(labelsize=9.5)
+        print(target, y0, y1, {int(k): round(float(line[k]), 1) for k in (-10, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5) if k in t})
     axes[i, 0].set_ylim(0)
-    axes[i, 0].set_ylabel(f"{'All types' if o is None else 'Forest'} to {target.lower()}\n(% burned per year)", fontsize=9)
-fig.supxlabel('Years relative to conversion (t = 0)', fontsize=9, weight='semibold')
+    axes[i, 0].set_ylabel(f'To {target.lower()}\n(% burned per year)', fontsize=10)
+fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold')
 fig.tight_layout()
 save_figure(fig, 'fE5p-boxes-by-period', bbox_inches='tight', facecolor='white')

@@ -784,9 +784,6 @@ function figure5(dE) {
     const lineNote = (s) => (s.span === 'fix' ? X(' Fixed group: areas converted in 1990–2020. The five years before and after conversion are observed for all 31 conversion years; the other years, for 16 to 30 of them.', ' Grupo fixo: áreas convertidas em 1990–2020. Os cinco anos antes e depois da conversão são observados em todos os 31 anos de conversão; os outros anos, em 16 a 30 deles.') : '');
     const slopeNote = (s) => (s.fit === 'yes' ? X(' Asterisk: slope from t = −5 to t = −1 (Table S2).', ' Asterisco: inclinação de t = −5 a t = −1 (Tabela S2).') + starNote() : '');
     const views = {
-        small: { legend: true, label: X('Trajectory, as in the paper', 'Trajetória, como no artigo'),
-            desc: (s) => X('Top row: conversion to pasture; bottom row: conversion to agriculture; one column per native vegetation type (a–h). Line: mean of each year; band: 95% confidence interval (where at least 10 conversion years are observed).', 'Linha de cima: conversão para pastagem; linha de baixo: conversão para agricultura; uma coluna por fitofisionomia (a–h). Linha: média de cada ano; faixa: intervalo de confiança de 95% (onde há pelo menos 10 anos de conversão observados).') + ownNote(s) + smoothNote(s) + spanNote5(s),
-            read: (s) => X('Compare the years just before the dashed line with the earlier ones. Fire rises before conversion in Forest (a, e) and, 2 years before, in Savanna to agriculture (f); after conversion it falls in every panel.', 'Compare os anos logo antes da linha tracejada com os anteriores. O fogo sobe antes da conversão na Floresta (a, e) e, 2 anos antes, na Savana para agricultura (f); depois da conversão ele cai em todos os painéis.') },
         bars: { legend: true, label: T('Bars per year'),
             desc: (s) => X('Same panels (a–h) with one bar per year relative to conversion; the bar at t = 0 is the conversion year.', 'Mesmos painéis (a–h) com uma barra por ano relativo à conversão; a barra em t = 0 é o ano da conversão.') + ownNote(s) + spanNote5(s) + (s.fit === 'yes' ? X(' Bracket with *: the slope from t = −5 to t = −1 is different from zero (p < 0.05, Holm; Table S2), an increase in Forest and a decrease in Grassland.', ' Colchete com *: a inclinação de t = −5 a t = −1 é diferente de zero (p < 0,05, Holm; Tabela S2), um aumento na Floresta e uma diminuição no Campo.') : ''),
             read: () => X('Compare the last green bars before t = 0 with the earlier ones: they rise in Forest (a, e) and in Savanna to agriculture (f).', 'Compare as últimas barras verdes antes de t = 0 com as anteriores: elas sobem na Floresta (a, e) e na Savana para agricultura (f).') },
@@ -796,32 +793,28 @@ function figure5(dE) {
         dest: { legend: true, label: X('Lines with 95% CI, by vegetation type', 'Linhas com IC 95%, por fitofisionomia'),
             desc: (s) => X('One panel per native vegetation type (A–D). Lines: burned percentage of the areas converted to pasture and to agriculture; bands: 95% confidence intervals. Grey area: five years before and after conversion.', 'Um painel por fitofisionomia (A–D). Linhas: porcentagem queimada das áreas convertidas em pastagem e em agricultura; faixas: intervalo de confiança de 95%. Área cinza: cinco anos antes e depois da conversão.') + ownNote(s) + smoothNote(s) + lineNote(s) + slopeNote(s),
             read: () => X('Compare the two destinations within the same type: before conversion, areas converted to agriculture burn more in Savanna, Grassland and Wetlands.', 'Compare os dois destinos na mesma fitofisionomia: antes da conversão, as áreas convertidas em agricultura queimam mais na Savana, no Campo e nas Áreas úmidas.') },
-        points: { legend: true, label: X('Points with 95% CI, 10 years on each side', 'Pontos com IC 95%, 10 anos de cada lado'),
-            desc: (s) => X('Native vegetation converted to (A) pasture and (B) agriculture, from t = −10 to t = +10. Points: burned percentage of each native vegetation type; error bars: 95% confidence intervals. Points of the same year are drawn side by side.', 'Vegetação nativa convertida em (A) pastagem e (B) agricultura, de t = −10 a t = +10. Pontos: porcentagem queimada de cada fitofisionomia; barras de erro: intervalo de confiança de 95%. Pontos do mesmo ano ficam lado a lado.') + lineNote(s) + slopeNote(s),
-            read: () => X('Shows the years around conversion in detail: the peak of Forest and Savanna before agriculture, and the drop at t = 0.', 'Mostra em detalhe os anos em torno da conversão: o pico da Floresta e da Savana antes da agricultura e a queda em t = 0.') },
         periods: { image: 'figures/fE5p-boxes-by-period.png', label: X('By period of conversion, % of converted area', 'Por período de conversão, % da área convertida'),
-            desc: X('Same measure, with the conversions split into five periods of 8 years, so each curve follows nearly the same areas from start to end. Rows: all native vegetation and Forest, to pasture and to agriculture. Each point needs at least 4 conversion years.', 'Mesma medida, com as conversões divididas em cinco períodos de 8 anos, então cada curva acompanha quase as mesmas áreas do começo ao fim. Linhas: toda a vegetação nativa e Floresta, para pastagem e para agricultura. Cada ponto exige pelo menos 4 anos de conversão.'),
-            read: () => X('The peak just before conversion in Forest (two lower rows) appears in every period; for all native vegetation it is smaller and not present in all of them.', 'O pico logo antes da conversão na Floresta (duas linhas de baixo) aparece em todos os períodos; para toda a vegetação nativa ele é menor e não aparece em todos.') },
+            desc: X('Same measure for all native vegetation converted to pasture (a–e) and agriculture (f–j), with the conversions split into five periods of 8 years, so each curve follows nearly the same areas from start to end. Each point needs at least 4 conversion years.', 'Mesma medida para toda a vegetação nativa convertida em pastagem (a–e) e agricultura (f–j), com as conversões divididas em cinco períodos de 8 anos, então cada curva acompanha quase as mesmas áreas do começo ao fim. Cada ponto exige pelo menos 4 anos de conversão.'),
+            read: () => X('Compare the periods in the same row: the drop after conversion appears in every one of them.', 'Compare os períodos na mesma linha: a queda depois da conversão aparece em todos eles.') },
     };
-    // lines or points with 95% CI: panels by destination (2) or by vegetation type (4)
+    // lines with 95% CI: panels by destination (2) or by vegetation type (4)
     function lineChart(s) {
-        const { series } = source(s), { hf } = UNIT[s.unit], isF = s.unit === 'frac', four = s.view === 'dest', pts = s.view === 'points', far = pts ? 10 : reach(s);
+        const { series } = source(s), { hf } = UNIT[s.unit], isF = s.unit === 'frac', four = s.view === 'dest', far = reach(s);
         const panels = four ? TYPES.map((ty) => [ty, TARGETS.map((tg) => [cap(tg), tg, ty, C[tg]])]) : TARGETS.map((tg) => [`Native vegetation to ${tg}`, TYPES.map((ty) => [ty, tg, ty, C[ty]])]);
         const t = [], L = { height: four ? 900 : 600, hovermode: 'closest', separators: '.,', margin: { l: 90, r: 20, t: 50, b: four ? 110 : 125 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: four ? -0.1 : -0.2 } };
         const DOM = [[0, 0.455], [0.545, 1]], ROW = four ? [[0.58, 1], [0, 0.42]] : [[0, 1]];
         panels.forEach(([name, lines], k) => {
             const sx = k ? k + 1 : '', xa = 'x' + sx, ya = 'y' + sx, d = DOM[k % 2], row = ROW[four ? Math.floor(k / 2) : 0], peak = [];
-            lines.forEach(([label, tg, ty, color], n) => {
-                const q = within(smoothed(series(tg, ty), pts ? 1 : +s.smooth), far), x = [...q.tPre, ...q.tPost.slice(1)], y = [...q.pre, ...q.post.slice(1)], lo = [...q.preLo, ...q.postLo.slice(1)], hi = [...q.preHi, ...q.postHi.slice(1)];
+            lines.forEach(([label, tg, ty, color]) => {
+                const q = within(smoothed(series(tg, ty), +s.smooth), far), x = [...q.tPre, ...q.tPost.slice(1)], y = [...q.pre, ...q.post.slice(1)], lo = [...q.preLo, ...q.postLo.slice(1)], hi = [...q.preHi, ...q.postHi.slice(1)];
                 const o = { xaxis: xa, yaxis: ya, name: label, legendgroup: label, showlegend: !k, hovertemplate: `${label}, t = %{x:.0f}: <b>%{y:${hf}}</b><extra></extra>` };
-                if (pts) t.push({ ...o, type: 'scatter', mode: 'lines+markers', x: x.map((v) => v + (n - 1.5) * 0.17), y, line: { color, width: 1.3 }, marker: { color, size: 7 },
-                    error_y: { type: 'data', symmetric: false, array: hi.map((v, m) => v - y[m]), arrayminus: lo.map((v, m) => y[m] - v), color, thickness: 1.1, width: 0 } });
-                else { const [area, curve] = band(x, y, lo, hi, color, label, { alpha: 0.16, width: 2.6, xaxis: xa, yaxis: ya }); t.push({ ...area, legendgroup: label }, { ...curve, ...o }); }
+                const [area, curve] = band(x, y, lo, hi, color, label, { alpha: 0.16, width: 2.6, xaxis: xa, yaxis: ya });
+                t.push({ ...area, legendgroup: label }, { ...curve, ...o });
                 peak.push(...hi.filter((v) => v != null), ...y.filter((v) => v != null));
             });
             const vline = (x, dash, width) => ({ type: 'line', xref: xa, yref: ya + ' domain', x0: x, x1: x, y0: 0, y1: 1, line: { color: '#000', width, dash } });
             L.shapes.push({ type: 'rect', layer: 'below', xref: xa, yref: ya + ' domain', x0: -5, x1: 5, y0: 0, y1: 1, fillcolor: '#f0f2f0', line: { width: 0 } }, vline(0, 'dash', 1.4), vline(-5, 'dot', 1), vline(5, 'dot', 1));
-            L['xaxis' + sx] = { domain: d, anchor: ya, range: [-far - 0.6, far + 0.6], tickvals: pts ? [-10, -5, 0, 5, 10] : s.span === 'fix' ? fixTicks : [-40, -20, 0, 20, 40], tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: !four || k > 1 ? { text: '<b>Years relative to conversion (t = 0)</b>' } : '' };
+            L['xaxis' + sx] = { domain: d, anchor: ya, range: [-far - 0.6, far + 0.6], tickvals: s.span === 'fix' ? fixTicks : [-40, -20, 0, 20, 40], tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: !four || k > 1 ? { text: '<b>Years relative to conversion (t = 0)</b>' } : '' };
             L['yaxis' + sx] = { domain: row, anchor: xa, range: [0, Math.max(...peak) * (s.fit === 'yes' ? 1.12 : 1.05)], linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none',
                 title: k % 2 ? '' : { text: isF ? '<b>Burned area (% of converted<br>area per year)</b>' : '<b>Mean annual burned area<br>(ha per year)</b>', standoff: 10 } };
             L.annotations.push({ xref: 'paper', yref: 'paper', x: (d[0] + d[1]) / 2, xanchor: 'center', y: row[1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>(${'ABCD'[k]}) ${name}</b>` });
@@ -836,16 +829,16 @@ function figure5(dE) {
         views,
         proposal: { view: 'bars', unit: 'frac', smooth: '1', ylim: 'auto', span: 'fix' },
         controls: [
-            unitCtrl(['small', 'bars', 'together', 'dest', 'points']),
-            spanCtrl(['small', 'bars', 'together', 'dest', 'points']),
-            { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['small', 'bars', 'together', 'dest', 'points'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Significance only (*)', 'Só a significância (*)')]] },
-            smoothCtrl(['small', 'together', 'dest']),
-            { key: 'ylim', label: T('Y scale'), options: [['auto', T('Own scale per panel')], ['same', T('Same scale')]], when: ['small', 'bars', 'together', 'dest', 'points'] },
+            unitCtrl(['bars', 'together', 'dest']),
+            spanCtrl(['bars', 'together', 'dest']),
+            { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['bars', 'together', 'dest'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Significance only (*)', 'Só a significância (*)')]] },
+            smoothCtrl(['together', 'dest']),
+            { key: 'ylim', label: T('Y scale'), options: [['auto', T('Own scale per panel')], ['same', T('Same scale')]], when: ['bars', 'together', 'dest'] },
         ],
         render(s) {
-            if (['together', 'dest', 'points'].includes(s.view)) return lineChart(s);
+            if (['together', 'dest'].includes(s.view)) return lineChart(s);
             const t = [], isF = s.unit === 'frac', { hf } = UNIT[s.unit];
-            const { series, bands, decor, windowLabels, fewTicks } = source(s);
+            const { series, decor, windowLabels, fewTicks } = source(s);
             const near = s.span === 'fix', xr = near ? [-FIX - 0.6, FIX + 0.6] : [-40.6, 40.6];
             const yTitle = isF ? X('% of converted area burned/yr', '% da área convertida queimada/ano') : T('Mean annual burned area (ha/year)');
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
@@ -855,11 +848,10 @@ function figure5(dE) {
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
                 const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, post = C[tg];
                 const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
-                const r = within(smoothed(series(tg, ty), s.view === 'small' ? +s.smooth : 1), reach(s)), postName = `${T(cap(tg))} (${T('post-conversion')})`;
-                if (s.view === 'small') t.push(...bands(r, post, postName, { x: xa, y: ya }, ci === 0));
-                else for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (pre-conversion)'), C.native], [r.tPost, r.post, postName, post]])
+                const r = within(series(tg, ty), reach(s)), postName = `${T(cap(tg))} (${T('post-conversion')})`;
+                for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (pre-conversion)'), C.native], [r.tPost, r.post, postName, post]])
                     t.push({ x: xs, y: ys, type: 'bar', name, marker: { color, opacity: xs.map((v) => (faded(s, v) ? FADED : 1)) }, xaxis: xa, yaxis: ya, showlegend: false, hovertemplate: `%{y:${hf}}` });
-                if (s.view === 'bars' && ci === 0) for (const [name, color] of [[T('Native vegetation (pre-conversion)'), C.native], [postName, post]]) // full color in the legend
+                if (ci === 0) for (const [name, color] of [[T('Native vegetation (pre-conversion)'), C.native], [postName, post]]) // full color in the legend
                     t.push({ x: [null], y: [null], type: 'bar', name, marker: { color }, xaxis: xa, yaxis: ya });
                 if (s.fit === 'yes' && TESTS.fig5[0].significant[k - 1]) { // bracket only where the slope is significant
                     const m = Math.max(...r.pre.filter((v) => v != null), ...r.post.filter((v) => v != null)), y = m * 1.06;
