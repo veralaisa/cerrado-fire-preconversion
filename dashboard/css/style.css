@@ -57,7 +57,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .nav-fold:hover { background: var(--sage); }
 .nav-group summary { cursor: pointer; padding: 0.42rem 0.5rem; font-weight: 600; border-radius: 8px; }
 .nav-group summary:hover { background: #eef3ee; }
-.nav-group.here summary { color: var(--sage-dark); }
+.nav-group.here > summary { color: var(--sage-dark); }
 .nav-group ul { list-style: none; margin: 0.1rem 0 0.5rem; }
 .sidenav li a { display: flex; align-items: center; gap: 0.6rem; padding: 0.32rem 0.45rem; border-radius: 8px; color: var(--ink); text-decoration: none; line-height: 1.25; }
 .sidenav li a:hover { background: #eef3ee; }
@@ -86,7 +86,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 @media (min-width: 961px) {
     main.layout-side.nav-small { grid-template-columns: 70px minmax(0, 1fr); }
     .nav-small .sidenav { padding: 0.6rem 0.45rem; }
-    .nav-small .nav-head input, .nav-small .name, .nav-small .nav-label, .nav-small .nav-foot, .nav-small .nav-group:not(.here), .nav-small .nav-group summary { display: none; }
+    .nav-small .nav-head input, .nav-small .name, .nav-small .nav-label, .nav-small .nav-foot, .nav-small .nav-group:not(.here):not(:has(.here)), .nav-small .nav-group:has(.here) > ul, .nav-small .nav-group summary { display: none; }
     .nav-small .nav-fold { flex: 1; height: 32px; }
     .nav-small .sidenav li a { justify-content: center; margin: 0; padding: 0.28rem 0; }
 }
@@ -462,3 +462,4 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 /* Fixed groups is a sub-item of Methods, in the tabs and in the side menu */
 .tabs a.sub::before { content: '›'; margin-right: 0.4rem; color: var(--muted); }
 .nav-group .nav-group { margin-left: 0.9rem; padding-left: 0.5rem; border-left: 2px solid var(--line); }
+.nav-small .nav-group .nav-group { margin-left: 0; padding-left: 0; border-left: 0; }

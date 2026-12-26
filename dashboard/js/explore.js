@@ -613,7 +613,7 @@ function within(r, n) {
     return q;
 }
 const spanNote = (s, far = 31, least = 5) => (s.span === 'fix' ? X(` Fixed group: areas converted in 1990–2020. Darker: the five years before and after conversion, observed for all 31 conversion years. Lighter: the other years, up to ${far} before and after, observed for ${least} to 30 of them; read them only as context.`, ` Grupo fixo: áreas convertidas em 1990–2020. Mais escuro: os cinco anos antes e depois da conversão, observados em todos os 31 anos de conversão. Mais claro: os outros anos, até ${far} antes e depois, observados em ${least} a 30 deles; servem só de contexto.`) : '');
-const fixTicks = [-31, -20, -10, -5, 0, 5, 10, 20, 31];
+const fixTicks = [-31, -20, -10, -5, 0, 5, 10, 20, 31], fixText = fixTicks.map((v) => ([10, 20].includes(Math.abs(v)) ? '' : `${v}`.replace('-', '−'))); // ±10 and ±20: marks without numbers
 const EVERY_R = 40; // half-width of the axis when every fire is counted
 function trajectoryTools(d, hf = ',.0f', fixed = false) {
     const R = EVERY_R;
@@ -786,7 +786,7 @@ function figure4(dE, dP) {
                         }
                     }
                 }
-                L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: xr, tickvals: near ? fixTicks : ticks.filter((v) => Math.abs(v) !== 5), tickangle: 0,
+                L[i ? 'xaxis2' : 'xaxis'] = { domain: dom, anchor: ya, range: xr, ...(near ? { tickvals: fixTicks, ticktext: fixText } : { tickvals: ticks.filter((v) => Math.abs(v) !== 5) }), tickangle: 0,
                     title: { text: `<b>${'Years relative to conversion (t = 0)'}</b>`, font: { size: 12.5 } }, showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false };
                 L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: i ? '' : { text: `<b>${yTitle}</b>`, font: { size: 13 } }, gridcolor: '#d5dad6',
                     linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };

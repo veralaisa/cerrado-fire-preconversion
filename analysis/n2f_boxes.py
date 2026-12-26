@@ -66,7 +66,7 @@ def title(ax, letter, text, size=9):
 
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
-                                       (31, FIXED, 'fE4-boxes-fixed', (-31, -20, -10, -5, 0, 5, 10, 20, 31))]:      # fixed group
+                                       (31, FIXED, 'fE4-boxes-fixed', (-31, -5, 0, 5, 31))]:      # fixed group
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.9))
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
@@ -75,6 +75,8 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
         ax.set_xticks(list(ticks))
+        if keep is not None:
+            ax.set_xticks([-20, -10, 10, 20], minor=True)      # marks without numbers
         ax.tick_params(labelsize=9)
         ax.set_ylim(0)
     axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
