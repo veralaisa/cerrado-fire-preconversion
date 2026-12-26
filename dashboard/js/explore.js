@@ -11,11 +11,11 @@ const PAPER_COLORS = {
     fig4:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig5:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
     fig6:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // notebook 2
-    fig7:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 3
+    fig7:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as the other figures
     fig3s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 4
     figP:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 7
     fig4s: { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as Figure 5
-    fig9:  { native: '#446b3c', pasture: '#d49b00', agriculture: '#bd73b8', ...TYPE_COLORS }, // notebook 4
+    fig9:  { native: '#3d5a35', pasture: '#d4a328', agriculture: '#b574b1', ...TYPE_COLORS }, // same as the other figures
 };
 let C = PAPER_COLORS.fig4;
 const TYPES = ['Forest', 'Savanna', 'Grassland', 'Wetlands'];
@@ -623,7 +623,7 @@ function trajectoryTools(d, hf = ',.0f', fixed = false) {
     function bands(r, post, postName, axes, showlegend) {
         const o = { alpha: 0.12, width: 3, xaxis: axes.x, yaxis: axes.y, hf };
         return [
-            ...band(r.tPre, r.pre, r.preLo, r.preHi, C.native, T('Native vegetation (pre-conversion)'), { ...o, showlegend }),
+            ...band(r.tPre, r.pre, r.preLo, r.preHi, C.native, T('Native vegetation (before conversion)'), { ...o, showlegend }),
             ...band(r.tPost, r.post, r.postLo, r.postHi, post, postName, { ...o, showlegend }),
         ];
     }
@@ -645,7 +645,7 @@ function trajectoryTools(d, hf = ',.0f', fixed = false) {
     function windowLabels(xa, ya, post, postText) {
         const yd = ya + ' domain';
         return [
-            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Pre-conversion')}</b>`, showarrow: false, bgcolor: 'rgba(255,255,255,0.75)', font: { size: 11, color: C.native } },
+            { xref: xa, yref: yd, x: -R / 2, y: 0.97, text: `<b>${T('Before conversion')}</b>`, showarrow: false, bgcolor: 'rgba(255,255,255,0.75)', font: { size: 11, color: C.native } },
             { xref: xa, yref: yd, x: R / 2, y: 0.97, text: `<b>${postText}</b>`, showarrow: false, font: { size: 11, color: post } },
         ];
     }
@@ -748,13 +748,13 @@ function figure4(dE, dP) {
             TARGETS.forEach((tg, i) => {
                 const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.555, 1] : [0, 0.445], post = C[tg];
                 if (view === 'band') {
-                    t.push(...bands(within(smoothed(series(tg, 'All'), +s.smooth), reach(s)), post, `${T(cap(tg))} (${T('post-conversion')})`, { x: xa, y: ya }, true));
+                    t.push(...bands(within(smoothed(series(tg, 'All'), +s.smooth), reach(s)), post, `${T(cap(tg))} (${T('after conversion')})`, { x: xa, y: ya }, true));
                 } else {
                     const r = within(series(tg, 'All'), reach(s));
                     r.tPre = r.tPre.slice(0, -1); r.pre = r.pre.slice(0, -1); // t = 0 belongs to the bars after conversion
                     const zero = r.tPost.indexOf(0), part = (k0, k1) => [r.tPost, r.post].map((v) => v.slice(k0, k1));
-                    const native = T('Native vegetation (pre-conversion)');
-                    for (const [[xs, ys], name, color, show, rank] of [[[r.tPre, r.pre], native, C.native, !i, 1], [part(zero, zero + 1), 'Conversion year (t = 0)', YEAR0, !i, 2], [part(zero + 1), `${T(cap(tg))} (${T('post-conversion')})`, post, true, 3 + i]]) {
+                    const native = T('Native vegetation (before conversion)');
+                    for (const [[xs, ys], name, color, show, rank] of [[[r.tPre, r.pre], native, C.native, !i, 1], [part(zero, zero + 1), 'Conversion year (t = 0)', YEAR0, !i, 2], [part(zero + 1), `${T(cap(tg))} (${T('after conversion')})`, post, true, 3 + i]]) {
                         for (const few of [false, true]) {
                             const at = xs.map((x, k) => k).filter((k) => faded(s, xs[k]) === few), pick = (v) => at.map((k) => v[k]);
                             if (!at.length) continue;
@@ -769,7 +769,7 @@ function figure4(dE, dP) {
                 L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: i ? '' : { text: `<b>${yTitle}</b>`, font: { size: 13 } }, gridcolor: '#d5dad6',
                     linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post, view === 'bars'));
-                L.annotations.push(...windowLabels(xa, ya, post, `${T('Post-conversion')}<br>(${T(cap(tg))})`).map((a) => ({ ...a, ...(near ? { x: a.x * (far(s) === 20 ? 0.6 : 0.85), font: { ...a.font, size: 10 } } : {}) })),
+                L.annotations.push(...windowLabels(xa, ya, post, `${T('After conversion')}<br>(${T(cap(tg))})`).map((a) => ({ ...a, ...(near ? { x: a.x * (far(s) === 20 ? 0.6 : 0.85), font: { ...a.font, size: 10 } } : {}) })),
                     { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
                       text: `<b>(${'ab'[i]}) Native vegetation to ${tg}</b>` });
             });
@@ -789,7 +789,7 @@ function figure4(dE, dP) {
                 });
             }
             if (view === 'bars') { L.bargap = 0.15; L.barmode = 'overlay'; }
-            if (view === 'band') t.forEach((tr) => { if (tr.xaxis === 'x2' && tr.name === T('Native vegetation (pre-conversion)')) tr.showlegend = false; }); // native vegetation once
+            if (view === 'band') t.forEach((tr) => { if (tr.xaxis === 'x2' && tr.name === T('Native vegetation (before conversion)')) tr.showlegend = false; }); // native vegetation once
             return { traces: t, lay: layout(L), sig: s.fit !== 'no' };
         },
     });
@@ -868,10 +868,10 @@ function figure5(dE) {
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
                 const k = ri * nc + ci + 1, sx = k > 1 ? k : '', xa = 'x' + sx, ya = 'y' + sx, post = C[tg];
                 const dom = [ci * (cw + gap), ci * (cw + gap) + cw];
-                const r = within(series(tg, ty), reach(s)), postName = `${T(cap(tg))} (${T('post-conversion')})`;
-                for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (pre-conversion)'), C.native], [r.tPost, r.post, postName, post]])
+                const r = within(series(tg, ty), reach(s)), postName = `${T(cap(tg))} (${T('after conversion')})`;
+                for (const [xs, ys, name, color] of [[r.tPre.slice(0, -1), r.pre.slice(0, -1), T('Native vegetation (before conversion)'), C.native], [r.tPost, r.post, postName, post]])
                     t.push({ x: xs, y: ys, type: 'bar', name, marker: { color, opacity: xs.map((v) => (faded(s, v) ? FADED : 1)) }, xaxis: xa, yaxis: ya, showlegend: false, hovertemplate: `%{y:${hf}}` });
-                if (ci === 0) for (const [name, color] of [[T('Native vegetation (pre-conversion)'), C.native], [postName, post]]) // full color in the legend
+                if (ci === 0) for (const [name, color] of [[T('Native vegetation (before conversion)'), C.native], [postName, post]]) // full color in the legend
                     t.push({ x: [null], y: [null], type: 'bar', name, marker: { color }, xaxis: xa, yaxis: ya });
                 if (s.fit === 'yes' && TESTS.fig5[0].significant[k - 1]) { // bracket only where the slope is significant
                     const m = Math.max(...r.pre.filter((v) => v != null), ...r.post.filter((v) => v != null)), y = m * 1.06;
@@ -886,13 +886,13 @@ function figure5(dE) {
                     rangemode: 'tozero', ...(L['yaxis' + sx + '-top'] && s.ylim !== 'same' ? { range: [0, L['yaxis' + sx + '-top']] } : {}), ...(s.ylim === 'same' && k > 1 ? { matches: 'y' } : {}) };
                 delete L['yaxis' + sx + '-top'];
                 L.shapes.push(...decor(xa, ya, post));
-                L.annotations.push(...windowLabels(xa, ya, post, T('Post')).map((a) => ({ ...a, x: near ? a.x * 0.62 : a.x, text: a.text.replace(T('Pre-conversion'), T('Pre')), font: { ...a.font, size: 10 } })),
+                L.annotations.push(...windowLabels(xa, ya, post, T('After')).map((a) => ({ ...a, x: near ? a.x * 0.62 : a.x, text: a.text.replace(T('Before conversion'), T('Before')), font: { ...a.font, size: 10 } })),
                     { xref: xa + ' domain', yref: ya + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom', showarrow: false, font: { size: 13 },
                       text: `<b>(${'abcdefgh'[k - 1]})</b> ${ty}` });
             }));
             L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -34, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${'Years relative to conversion (t = 0)'}</b>` });
             let seen = false;
-            for (const tr of t) if (tr.name === T('Native vegetation (pre-conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
+            for (const tr of t) if (tr.name === T('Native vegetation (before conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
             return { traces: t, lay: layout(L), sig: s.fit === 'yes' };
         },
     });
@@ -1076,7 +1076,7 @@ function figure9(d) {
                 const add = barRow[r] ? bar : line;
                 if (r) {
                     L.shapes.push({ type: 'line', xref: xa, yref: ya, x0: barRow[1] ? 0.4 : 1, x1: barRow[1] ? 12.6 : 12, y0: 0, y1: 0, line: { color: '#333', width: 1 }, layer: barRow[1] ? 'above' : 'below' });
-                    add(Q.delta, C[tg], X('Post minus pre', 'Depois menos antes'), false);
+                    add(Q.delta, C[tg], X('After minus before', 'Depois menos antes'), false);
                     if (tested) { const on = idx.filter((_, i) => TESTS.fig9[1].significant[c * 12 + i]); // asterisk above the months with a significant change
                         t.push({ type: 'scatter', mode: 'text', x: on, y: on.map(() => roof + (range[1][1] - roof) * 0.3), text: on.map(() => '<b>*</b>'), textfont: { size: 18, color: '#000' }, xaxis: xa, yaxis: ya, showlegend: false, hoverinfo: 'skip' }); }
                     if (barRow[1]) Q.delta.c.forEach((v, i) => { if (Math.abs(v) >= 2) // value of the months that changed most
@@ -1088,7 +1088,7 @@ function figure9(d) {
                 const axis = { showgrid: false, linecolor: '#000', ticks: 'outside', zeroline: false, tickfont: { size: 12 } };
                 L['xaxis' + sx] = { ...axis, domain: cols[c], anchor: ya, range: barRow[r] ? [0.4, 12.6] : [1, 12], tickvals: idx, ticktext: M, tickangle: 'auto', autotickangles: [0, -45, -90], title: r ? axisTitle(T('Month')) : '' };
                 L['yaxis' + sx] = { ...axis, domain: yd, anchor: xa, range: range[r], showgrid: true, gridcolor: '#e1e5e1',
-                    title: c ? '' : axisTitle(r ? X('Monthly share difference<br>(post minus pre, p.p.)', 'Diferença da proporção mensal<br>(depois menos antes, p.p.)') : X('Monthly share of<br>annual burned area (%)', 'Proporção mensal da<br>área queimada anual (%)')) };
+                    title: c ? '' : axisTitle(r ? X('Monthly share difference<br>(after minus before, p.p.)', 'Diferença da proporção mensal<br>(depois menos antes, p.p.)') : X('Monthly share of<br>annual burned area (%)', 'Proporção mensal da<br>área queimada anual (%)')) };
                 text(cols[c][0], yd[1] + 0.012, `<b>(${'abcd'[k - 1]})</b> ${X('Native vegetation to', 'Vegetação nativa →')} ${T(cap(tg)).toLowerCase()}`, 13, { xanchor: 'left' });
             }));
             text(0.5, 0.985, `<b>${X('Normalized seasonality within converted pixels', 'Sazonalidade normalizada nos pixels convertidos')}</b>`, 15, { xanchor: 'center' });
