@@ -453,3 +453,8 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 @media (max-width: 760px) { .card-top { flex-wrap: wrap; } .card-top .options { flex: 1 1 100%; } }
 @media (max-width: 760px) { #figP .plot-scroll > .plot { min-width: 900px; } } /* larger letters need more width */
 .more-notes { margin: 1rem 0; } .more-notes summary { cursor: pointer; font-weight: 600; color: #3d5a35; } #m23 .figure { margin: 1rem 0 1.25rem; }
+
+/* Download of all the figures, at the top of the Results page */
+.download-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; font-size: 0.86rem; color: var(--muted); }
+.download-all .btn { margin-left: 0; font-size: 0.92rem; font-weight: 600; padding: 0.5rem 1.2rem; }
+.download-all .btn:disabled { cursor: progress; opacity: 0.75; }

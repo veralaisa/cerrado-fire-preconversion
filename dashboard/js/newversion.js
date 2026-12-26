@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (built) built.textContent = modified ? new Date(modified).toLocaleString('en-GB') : '';
         await build(root, manifest);
         if (typeof buildExploreCards === 'function') await buildExploreCards();
+        root.prepend(downloadAllBar()); // the button appears when the charts are ready
     } catch (err) {
         const box = document.getElementById('error');
         box.textContent = L({ en: 'Could not load the results: ', pt: 'Não foi possível carregar os resultados: ' }) + err.message;
