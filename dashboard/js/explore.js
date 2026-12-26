@@ -369,7 +369,7 @@ function figure3(d) {
     // panel (b): own scale, same scale as (a), or % of the area converted in the year
     const burnedCtrl = (first, when) => ({ key: 'burned', label: X('Panel (b)', 'Painel (b)'), when, options: [['own', X('Hectares, own scale', 'Hectares, escala própria')],
         ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]].sort((a, b) => (b[0] === first) - (a[0] === first)) });
-    const burnedNote = (s) => (s.burned === 'period' ? '' : s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
+    const burnedNote = (s) => (['mini', 'period'].includes(s.burned) ? '' : s.burned === 'pct' ? X(' In (b), each bar is the % of the area converted in that year that burned in the same year; the colors show how much each class contributes to it.', ' Em (b), cada barra é a % da área convertida naquele ano que queimou no mesmo ano; as cores mostram quanto cada classe contribui.')
         : s.burned === 'same' ? X(' Both panels have the same scale.', ' Os dois painéis têm a mesma escala.') : X(' The two panels have different units.', ' Os dois painéis têm unidades diferentes.'));
     const trendNote = X(' Slopes: change per year from 1986 to 2025 (Sen), in % of the mean of the series or in percentage points (p.p.) of the area burned in each group; * p < 0.05, Mann–Kendall statistic with AR(1) sieve bootstrap, corrected for multiple tests (Holm).', ' Inclinações: mudança por ano de 1986 a 2025 (Sen), em % da média da série ou em pontos percentuais (p.p.) da área queimada em cada grupo; * p < 0,05, estatística de Mann–Kendall com bootstrap AR(1), corrigido para vários testes (Holm).');
     const yearTotal = x.map((_, i) => sum(TARGETS.map((tg) => d.converted[tg][i])));
@@ -404,7 +404,7 @@ function figure3(d) {
             const share = i && ['pct', 'period'].includes(s.burned), un = share ? ' p.p.' : '%';
             const lines = rows.map(([lab, first]) => { const k = metric(first, i, share); return k == null ? null : mark(`${lab} ${q.rows[k][q.rows[k].length - 3].split(' ')[0]}${un}`, q.significant[k]); }).filter(Boolean);
             if (lines.length) r.lay.annotations.push({ xref: (i ? 'x2' : 'x') + ' domain', yref: (i ? 'y2' : 'y') + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false,
-                bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `${strong('Sen’s slope per year')}${share ? `<br>${strong('(% burned in each group)')}` : ''}<br>${lines.join('<br>')}` });
+                bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11.5, color: '#2f3437' }, text: `${strong(share ? 'Sen’s slope of the annual<br>% burned in each type' : 'Sen’s slope<br>(% of series mean per year)')}<br>${lines.join('<br>')}` });
             const ya = r.lay[i ? 'yaxis2' : 'yaxis'], top = Math.max(...x.map((_, k) => sum(r.traces.filter((t) => t.yaxis === (i ? 'y2' : 'y')).map((t) => t.y[k] || 0))));
             r.lay[i ? 'yaxis2' : 'yaxis'] = { ...ya, ...(s.burned === 'same' ? {} : { range: [0, top * (!i ? 1.08 : rows.length > 2 ? 1.6 : 1.35)] }) };
         });
@@ -439,6 +439,27 @@ function figure3(d) {
         const q = slopes(r, s, TESTS.fig3s[1], TYPES.map((ty, k) => [ty, 2 * k]), (k, i, share) => (!i ? k : share ? k + 1 : null)); // no test for hectares burned by type
         if (period) { periodAxis(q); Object.assign(q.lay.yaxis2, { range: [0, Math.max(...TYPES.flatMap((ty) => P.by_origin[ty])) * 1.6], title: axisTitle('Burned area<br>(% of converted area of each type)') }); }
         return q;
+    }
+    // (b) as one small panel per type: % burned within each type in each year, same y scale, with its own slope
+    function typePanels() {
+        const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : TYPES.map((ty) => { const ha = x.map((_, i) => sum(TARGETS.map((tg) => d.converted_by_origin[tg][ty][i])));
+            return { x, y: ha.map((v) => v / 1e6), customdata: ha, name: ty, legendgroup: ty, type: 'bar', marker: { color: C[ty] }, hovertemplate: `${ty}: %{customdata:,.0f} ha<extra></extra>` }; })));
+        const L = r.lay, q = TESTS.fig3s[1], slope = (k) => q.rows[k][q.rows[k].length - 3].split(' ')[0], corner = { x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)' };
+        Object.assign(L, { height: 600, barmode: 'stack', bargap: 0.15, hovermode: 'closest' });
+        L.yaxis.range = [0, Math.max(...x.map((_, k) => sum(r.traces.map((t) => t.y[k])))) * 1.08];
+        L.annotations.push({ ...corner, xref: 'x domain', yref: 'y domain', font: { size: 11.5, color: '#2f3437' }, text: `${strong('Sen’s slope')}<br>${strong('(% of series mean per year)')}<br>${TYPES.map((ty, k) => mark(`${ty} ${slope(2 * k)}%`, q.significant[2 * k])).join('<br>')}` });
+        const COL = [[0.55, 0.76], [0.79, 1]], ROW = [[0.55, 0.93], [0, 0.38]];
+        delete L.xaxis2; delete L.yaxis2;
+        TYPES.forEach((ty, k) => {
+            const xa = `x${k + 2}`, ya = `y${k + 2}`, dom = COL[k % 2], row = ROW[Math.floor(k / 2)], burned = x.map((_, i) => sum(TARGETS.map((tg) => d.burned_by_origin[tg][ty][i]))), area = x.map((_, i) => sum(TARGETS.map((tg) => d.converted_by_origin[tg][ty][i])));
+            r.traces.push({ type: 'bar', name: ty, legendgroup: ty, showlegend: false, x, y: burned.map((v, i) => 100 * v / area[i]), customdata: burned, marker: { color: C[ty] }, xaxis: xa, yaxis: ya, hovertemplate: `${ty}, %{x}: <b>%{y:.1f}%</b> (%{customdata:,.0f} ha)<extra></extra>` });
+            L[`xaxis${k + 2}`] = { ...xAx(dom, ya, k > 1 ? 'Conversion year' : ''), tickvals: [1986, 2005, 2025], minor: { tickvals: [1990, 1995, 2000, 2010, 2015, 2020], ticks: 'outside', ticklen: 3, showgrid: false }, ...(k > 1 ? {} : { title: '' }) };
+            L[`yaxis${k + 2}`] = { ...yAx(xa, ''), title: '', domain: row, range: [0, 14], tickvals: [0, 5, 10], showticklabels: !(k % 2) };
+            L.annotations.push({ xref: 'paper', yref: 'paper', x: dom[0], xanchor: 'left', y: row[1], yanchor: 'bottom', yshift: 2, showarrow: false, font: { size: 13, color: '#000' }, text: `<b>${ty}</b> (${fmt(100 * sum(burned) / sum(area), 1)}% in 1986–2025)` },
+                { ...corner, xref: `${xa} domain`, yref: `${ya} domain`, font: { size: 11.5, color: '#2f3437' }, text: mark(`${slope(2 * k + 1)} p.p. per year`, q.significant[2 * k + 1]) });
+        });
+        L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.55, xanchor: 'right', xshift: -34, y: 0.465, yanchor: 'middle', textangle: -90, showarrow: false, font: { size: 13, color: '#000' }, text: '<b>Burned area (% of converted area of each type)</b>' });
+        return { ...r, sig: true };
     }
     // Supplementary panel grid
     function smallMultiples(s) {
@@ -511,13 +532,13 @@ function figure3(d) {
         },
     });
     card({
-        id: 'fig3s', proposal: { view: 'types', burned: 'period' }, title: X('Figure S2. Annual conversion and burned area by native vegetation type', 'Figura S2. Conversão anual e área queimada por fitofisionomia'),
+        id: 'fig3s', proposal: { view: 'types', burned: 'mini' }, title: X('Figure S2. Annual conversion and burned area by native vegetation type', 'Figura S2. Conversão anual e área queimada por fitofisionomia'),
         views: { types: { legend: true, label: X('Two panels, types stacked', 'Dois painéis, fitofisionomias empilhadas'), desc: (s) => X('(a) Area converted each year and (b) area burned in the conversion year, pasture and agriculture together, stacked by native vegetation type.',
                 '(a) Área convertida em cada ano e (b) área queimada no ano da conversão, pastagem e agricultura juntas, empilhadas por fitofisionomia.') + burnedNote(s) + trendNote },
             smallmult: { legend: true, label: X('Panel by vegetation type', 'Painel por fitofisionomia'), desc: X('One column per native vegetation type, with all native vegetation first. (a) Area converted each year and (b) area burned in the conversion year, agriculture stacked under pasture; (c) % of the converted area that burned in the conversion year, with the 1986–2025 mean as a dashed line.',
             'Uma coluna por fitofisionomia, com toda a vegetação nativa primeiro. (a) Área convertida em cada ano e (b) área queimada no ano da conversão, agricultura embaixo e pastagem em cima; (c) % da área convertida que queimou no ano da conversão, com a média de 1986–2025 tracejada.') } },
-        controls: [{ ...burnedCtrl('pct', ['types']), options: [['period', X('% burned in each type, five-year periods', '% queimada em cada fitofisionomia, períodos de cinco anos')], ...burnedCtrl('pct').options] }, { key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
-        render: (s) => (s.view === 'smallmult' ? smallMultiples(s) : stackedTypes(s)),
+        controls: [{ ...burnedCtrl('pct', ['types']), options: [['mini', X('% burned in each type, one small panel per type', '% queimada em cada fitofisionomia, um minipainel por fitofisionomia')], ['period', X('% burned in each type, five-year periods', '% queimada em cada fitofisionomia, períodos de cinco anos')], ...burnedCtrl('own').options.filter(([k]) => k !== 'pct')] }, { key: 'yshare', label: T('Y scale'), when: ['smallmult'], options: [['free', T('Own scale per panel')], ['shared', T('Same scale along each row')]] }],
+        render: (s) => (s.view === 'smallmult' ? smallMultiples(s) : s.burned === 'mini' ? typePanels() : stackedTypes(s)),
     });
 }
 
