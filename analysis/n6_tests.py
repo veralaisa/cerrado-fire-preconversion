@@ -165,9 +165,11 @@ def date(day):
     return L(f"{d.day} {MON[d.month - 1]['en']}", f"{d.day} {MON[d.month - 1]['pt'].lower()}")
 
 
-rows, ps, mrows, mps = [], [], [], []
+# conversions of 1990-2020, as in Figures 5 to 8; all the years observed before and after conversion
+rows, ps, mrows, mps, share = [], [], [], [], {}
 for t, _ in TARGETS:
     d = pd.read_csv(raw(MONTH_FILES[t]))
+    d = d[pd.to_numeric(d['year_to'], errors='coerce').between(1990, 2020)].sort_values('year_to')
     sh = []
     for side in ('pre', 'post'):
         m = d[[f'{side}_m{k:02d}' for k in range(1, 13)]].apply(pd.to_numeric, errors='coerce').fillna(0).to_numpy(float)
@@ -186,16 +188,18 @@ for t, _ in TARGETS:
     rows.append([DEST[t], L('Concentration of the season (0 to 1)', 'Concentração da estação (0 a 1)'), f'{abs(z0[0]):.2f}', f'{abs(z1[0]):.2f}', rng(e, lo, hi, 2)])
     ps.append(p)
     dm = 100 * (post - pre)
+    share[t.lower()] = {w: dict(zip(('c', 'lo', 'hi'), (v[0].tolist(), *np.percentile(v[1:], [2.5, 97.5], axis=0).tolist()))) for w, v in [('pre', 100 * pre), ('post', 100 * post), ('delta', dm)]}
     for k in range(12):
         e, lo, hi, p = boot(dm[0, k], dm[1:, k])
         mrows.append([DEST[t], MON[k], f'{100 * pre[0, k]:.1f}', f'{100 * post[0, k]:.1f}', rng(e, lo, hi, 1)])
         mps.append(p)
 H_B, H_A = L('Before', 'Antes'), L('After', 'Depois')
 add('fig9', L('Did the fire season change?', 'A estação do fogo mudou?'), [H_DEST, L('Measure', 'Medida'), H_B, H_A, L('Change [95% CI]', 'Mudança [IC 95%]')], rows, ps,
-    L('Circular statistics of the monthly shares; concentration 0 = fire spread over the year, 1 = all in one month. Mean of the conversion years with fire in both periods.',
-      'Estatística circular das proporções mensais; concentração 0 = fogo espalhado no ano, 1 = tudo em um mês. Média dos anos de conversão com fogo nos dois períodos.'))
+    L('Conversions of 1990–2020, all the years observed. Circular statistics of the monthly shares; concentration 0 = fire spread over the year, 1 = all in one month. Mean of the conversion years with fire in both periods.',
+      'Conversões de 1990–2020, todos os anos observados. Estatística circular das proporções mensais; concentração 0 = fogo espalhado no ano, 1 = tudo em um mês. Média dos anos de conversão com fogo nos dois períodos.'))
 add('fig9', L('Did the share of each month change?', 'A proporção de cada mês mudou?'), [H_DEST, L('Month', 'Mês'), L('Before (%)', 'Antes (%)'), L('After (%)', 'Depois (%)'),
-    L('Difference, percentage points [95% CI]', 'Diferença, pontos percentuais [IC 95%]')], mrows, mps, L('', ''))
+    L('Difference, percentage points [95% CI]', 'Diferença, pontos percentuais [IC 95%]')], mrows, mps, L('Conversions of 1990–2020. Figure 10 shows an asterisk only for significant changes of at least 2 percentage points.', 'Conversões de 1990–2020. A Figura 10 mostra asterisco só nas mudanças significativas de pelo menos 2 pontos percentuais.'))
+save_json({'months': [m['en'] for m in MON], **share}, 'fig9-share')      # Figure 10: means and 95% CI
 
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
@@ -238,7 +242,7 @@ SUMMARY = {
              (1, L('Agriculture: the classes with 2 or more years with fire decreased by 68 to 92%. The area burned at least once goes from 74.0% to 23.5%.', 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 68 a 92%. A área queimada pelo menos uma vez passa de 74,0% para 23,5%.')),
              (0, L('Agriculture, areas with a single year with fire: the decrease (−23%) is not significant.', 'Agricultura, áreas com um só ano com fogo: a queda (−23%) não é significativa.'))],
     'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
-             (1, L('Agriculture: 14 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 14 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),
+             (1, L('Agriculture: 13 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 13 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),
              (0, L('No change in June and September (pasture) or in July, October and November (agriculture).', 'Sem mudança em junho e setembro (pastagem) nem em julho, outubro e novembro (agricultura).'))],
 }
 for fig, tabs in out.items():

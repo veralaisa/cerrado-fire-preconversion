@@ -81,12 +81,13 @@ const CAPTIONS = {
         news: { en: 'all the years observed, with 95% confidence intervals and statistical test. The chi-square test is no longer used: hectares are not independent observations, so it is always significant.', pt: 'todos os anos observados, com intervalo de confiança de 95% e teste estatístico. O qui-quadrado sai: hectares não são observações independentes, então ele dá sempre significativo.' },
     },
     fig9: {
-        n: 'Figure 10', title: 'Fire seasonality before and after native vegetation conversion to pasture and agriculture in the Cerrado (1985–2025)',
-        titlePt: 'Sazonalidade do fogo antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado (1985–2025)',
-        caption: '(a, b) Mean monthly share of annual burned area in all years observed before (green) and after (yellow or purple) conversion to (a) pasture and (b) agriculture. (c, d) Change in the monthly share after conversion (after minus before conversion), in percentage points (p.p.), for (c) pasture and (d) agriculture. Values are means across conversion years (1986–2025), and error bars are ±0.6 standard deviation. Labels in (c, d) indicate changes of at least 2 p.p. ' + HOLM.replace('Asterisks', 'Asterisks above the months'),
+        n: 'Figure 10', title: 'Fire seasonality before and after native vegetation conversion to pasture and agriculture in the Cerrado',
+        titlePt: 'Sazonalidade do fogo antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado',
+        free: ['view'],
+        caption: '(a, b) Mean monthly share of the burned area in all the years observed before (green) and after (yellow or purple) conversion to (a) pasture and (b) agriculture. (c, d) Change in the monthly share after conversion (after minus before), in percentage points, for (c) pasture and (d) agriculture. Values are means across the conversion years 1990–2020, and error bars or bands are 95% confidence intervals. Labels in (c, d) indicate changes of at least 2 percentage points; asterisks indicate those that are significant (p < 0.05; block bootstrap over conversion years, with Holm correction for multiple tests).',
         shows: { en: 'whether conversion changes the months in which fire occurs.', pt: 'se a conversão muda os meses em que o fogo acontece.' },
         how: { en: 'for each conversion year, the area burned in each month was divided by the total burned area of the same period (before or after conversion), and the shares were averaged across conversion years. The result does not depend on how much area burned.', pt: 'para cada ano de conversão, a área queimada em cada mês foi dividida pela área queimada total do mesmo período (antes ou depois da conversão), e foi calculada a média entre os anos de conversão. O resultado não depende de quanta área queimou.' },
-        news: { en: 'same four panels as the article, with the monthly change in bars and the value of the months that changed most.', pt: 'mesmos quatro painéis do artigo, com a mudança mensal em barras e o valor dos meses que mais mudaram.' },
+        news: { en: 'conversions of 1990–2020, as in Figures 5 to 8, and 95% confidence intervals. Values and asterisks only for changes of at least 2 percentage points; the tests of all the months are in the test tables.', pt: 'conversões de 1990–2020, como nas Figuras 5 a 8, e intervalos de confiança de 95%. Valores e asteriscos só nas mudanças de pelo menos 2 pontos percentuais; os testes de todos os meses estão nas tabelas dos testes.' },
     },
 };
 
