@@ -1062,7 +1062,7 @@ function periodPanels(dB, kind) {
         ['5 years before vs earlier years', C.native, (d) => ({ y: d.earlier.mean.change, lo: d.earlier.mean.lo, hi: d.earlier.mean.hi, test: d.earlier.mean })],
         [`5 years after vs 5 years before (${tg})`, C[tg], (d, ty) => ({ y: d.change.change, lo: d.change.lo, hi: d.change.hi, test: { change: d.change.change, significant: sigAfter(i, ty) } })],
     ] : [
-        ['Earlier years', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
+        ['Earlier years (t = −31 to −6)', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
         ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
         [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ]);
