@@ -669,20 +669,21 @@ const riseOf = (dP, tg, type = 'All native vegetation') => dP.rows.find((r) => r
 // ---------------------------------------------------------------- Figure S1
 // How many years are needed: increase before (analysis/n2n_period_length.py) and decrease after conversion (analysis/n2m_windows.py)
 const numbers = (v) => v.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number);
-// Decrease in burned area after conversion by length of the period, and the conversion years that each length keeps
+// Change in burned area after conversion by length of the period, and the conversion years that each length keeps
 function lengthChart(LEN, after) {
-    const USED = '#bccdb8', t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', barmode: 'group', bargap: 0.38, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
+    const USED = '#e6e8e6', t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', barmode: 'group', bargap: 0.38, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
         shapes: [{ type: 'rect', layer: 'below', xref: 'x', yref: 'paper', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: USED, line: { width: 0 } }] };
     TARGETS.forEach((tg, i) => {
         const Q = LEN.map((n) => after(tg, n)), x = LEN.map((_, k) => k), c = C[tg];
-        t.push({ type: 'bar', name: `Conversion to ${tg}`, offsetgroup: tg, x, y: Q.map((q) => -q.change), marker: { color: c },
-            error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.change - q.lo), arrayminus: Q.map((q) => q.hi - q.change), color: '#333', thickness: 1.3, width: 4 },
-            customdata: Q.map((q, k) => [LEN[k], fmt(-q.change), fmt(-q.hi), fmt(-q.lo), q.n]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>${X('decrease of', 'queda de')} %{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<br>${X('Conversion years', 'Anos de conversão')}: %{customdata[4]}<extra>${cap(tg)}</extra>` });
-        Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: k + (i ? 0.155 : -0.155), y: -q.lo, yanchor: 'bottom', yshift: 3, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${fmt(-q.change)}%`, q.significant) }));
+        t.push({ type: 'bar', name: `Conversion to ${tg}`, offsetgroup: tg, x, y: Q.map((q) => q.change), marker: { color: c },
+            error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.change), arrayminus: Q.map((q) => q.change - q.lo), color: '#333', thickness: 1.3, width: 4 },
+            customdata: Q.map((q, k) => [LEN[k], sg(q.change), sg(q.lo), sg(q.hi), q.n]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<br>${X('Conversion years', 'Anos de conversão')}: %{customdata[4]}<extra>${cap(tg)}</extra>` });
+        Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: k + (i ? 0.155 : -0.155), y: q.lo, yanchor: 'top', yshift: -3, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
     });
     t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name: 'Period used in this study', marker: { size: 16, symbol: 'square', color: USED, line: { color: USED, width: 1 } } });
     L.xaxis = { range: [-0.5, 4.5], tickvals: LEN.map((_, k) => k), ticktext: LEN.map((n) => { const q = after('pasture', n).n; return n === 5 ? `<b>5 years</b><br><b>(${q})</b>` : `${n} years<br>(${q})`; }), linecolor: '#333', zeroline: false, tickangle: 0 };
-    L.yaxis = { range: [0, 100], tickvals: [0, 25, 50, 75, 100], linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Decrease in burned area<br>after conversion (%)</b>', standoff: 10 } };
+    L.shapes.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
+    L.yaxis = { range: [-100, 0], tickvals: [-100, -75, -50, -25, 0], ticktext: ['−100', '−75', '−50', '−25', '0'], linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Change in burned area (%)</b>', standoff: 10 } };
     L.annotations.push({ xref: 'paper', yref: 'paper', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', yshift: -58, showarrow: false, text: '<b>Years on each side of conversion (number of conversion years)</b>' });
     return { traces: t, lay: layout(L), sig: true };
 }
