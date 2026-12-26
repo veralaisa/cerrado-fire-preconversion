@@ -801,12 +801,12 @@ function figure4(dE, dP) {
     card({
         id: 'fig4',
         views,
-        proposal: { view: 'bars', unit: 'frac', span: 'fix', fit: 'no', years: '20', yscale: 'same' },
+        proposal: { view: 'bars', unit: 'frac', span: 'fix', fit: 'no', years: '31', yscale: 'same' },
         controls: [
             unitCtrl(['band', 'bars']),
             { key: 'fit', label: X('Test on the chart', 'Teste no gráfico'), when: ['band', 'bars'], options: [['no', X('Hide', 'Ocultar')], ['yes', X('Slope in the 5 years before conversion', 'Inclinação nos 5 anos antes da conversão')], ['rise', X('Last 3 years before conversion vs the 2 years before them', '3 últimos anos antes da conversão × 2 anos anteriores')]] },
             spanCtrl(['band', 'bars']),
-{ key: 'years', label: X('Years shown', 'Anos mostrados'), when: ['band', 'bars'], options: [['20', X('20 on each side', '20 de cada lado')], ['31', X('31 on each side', '31 de cada lado')]] },
+{ key: 'years', label: X('Years shown', 'Anos mostrados'), when: ['band', 'bars'], options: [['31', X('31 on each side', '31 de cada lado')], ['20', X('20 on each side', '20 de cada lado')]] },
             smoothCtrl(['band']),
             { key: 'yscale', label: T('Y scale'), options: [['own', T('Own scale in (a) and (b)')], ['same', T('Same scale in (a) and (b)')]], when: ['band', 'bars'] },
         ],
@@ -843,7 +843,7 @@ function figure4(dE, dP) {
                 L[i ? 'yaxis2' : 'yaxis'] = { anchor: xa, rangemode: 'tozero', title: i ? '' : { text: `<b>${yTitle}</b>`, font: { size: 13 } }, gridcolor: '#d5dad6',
                     linecolor: '#333', ticks: 'outside', zeroline: false, separatethousands: true, exponentformat: 'none', ...(s.yscale === 'same' && i ? { matches: 'y' } : {}) };
                 L.shapes.push(...decor(xa, ya, post, view === 'bars'));
-                L.annotations.push(...windowLabels(xa, ya, post, `${T('After conversion')}<br>(${T(cap(tg))})`).map((a) => ({ ...a, ...(near ? { x: a.x * (far(s) === 20 ? 0.6 : 0.85), font: { ...a.font, size: 10 } } : {}) })),
+                L.annotations.push(...windowLabels(xa, ya, post, `${T('After conversion')}<br>(${T(cap(tg))})`).map((a) => ({ ...a, ...(near ? { x: a.x * (far(s) === 20 ? 0.65 : 0.92), bgcolor: 'rgba(0,0,0,0)', font: { ...a.font, size: 10 } } : {}) })),
                     { xref: 'paper', yref: 'paper', x: (dom[0] + dom[1]) / 2, xanchor: 'center', y: 1.04, yanchor: 'bottom', showarrow: false, font: { size: 14 },
                       text: `<b>(${'ab'[i]}) Native vegetation to ${tg}</b>` });
             });
