@@ -252,18 +252,22 @@ def conversion_years(flat):
         ax.text(x + 1.6, (a + b) / 2, 'Conversion\nyears analyzed:\n1990–2020\n(n = 31)', ha='left', linespacing=1.35, **semi)
     else:
         ax.text(x + 2.9, (a + b) / 2, 'Conversion years analyzed:\n1990–2020 (n = 31)', ha='center', rotation=90, linespacing=1.35, **semi)
-    items = [(NAT, 'Five years before\n(t = −5 to −1)', 13), (MID, 'Conversion year\n(t = 0, not compared)', 15), (POST, 'Five years after\n(t = +1 to +5)', 12.5), (None, 'Not observed', 10), ('light', 'Lighter rows: excluded\nconversion years', 13)]
+    items = [(NAT, 'Five years before\n(t = −5 to −1)'), (MID, 'Conversion year\n(t = 0, not compared)'), (POST, 'Five years after\n(t = +1 to +5)'), (None, 'Not observed'), ('light', 'Lighter rows: excluded\nconversion years')]
     x0, x1 = ax.get_xlim()
-    x = (x0 + x1 - sum(w for *_, w in items) ) / 2
     y = last + 1.35
-    for c, label, w in items:
+    texts = [ax.text(0, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 8.1}) for _, label in items]
+    fig.canvas.draw()
+    widths = [2 + t.get_window_extent().width / ax.bbox.width * (x1 - x0) for t in texts]
+    gap = min(2.6, (x1 - x0 - sum(widths)) / (len(items) + 1))      # the same space between the entries, and the legend centered
+    x = (x0 + x1 - sum(widths) - gap * (len(items) - 1)) / 2
+    for (c, _), text, w in zip(items, texts, widths):
         if c == 'light':
             for k, q in enumerate((NAT, MID, POST)):
                 ax.add_patch(Rectangle((x + k * .5, y), .46, H, fc=q, ec='none', alpha=.32))
         else:
             ax.add_patch(Rectangle((x, y), 1.3, H, **(dict(fc=c, ec='none') if c else unseen)))
-        ax.text(x + 2, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 8.1})
-        x += w
+        text.set_x(x + 2)
+        x += w + gap
     save_figure(fig, 'm3-fixed-group' + '-flat' * flat, facecolor='white')
 
 

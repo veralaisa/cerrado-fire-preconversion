@@ -98,6 +98,7 @@ function blackTitles(lay) {
 // One typographic standard for every figure, applied after each chart is built: Montserrat, semi-bold (600)
 // for titles, axis titles and highlighted values, the same sizes everywhere, and no grid lines.
 // In a page 190 mm wide, 16 px in a chart of 1000 px are 8.6 pt.
+const SIG_LAST = ['^(?!<b>\\*)', '']; // legend in two rows: the colors, then the asterisk
 const SIZE = { panel: 18.5, axis: 17.5, tick: 16, small: 14.5, legend: 16.5 };
 const strong = (v) => `<span style="font-weight:800">${v}</span>`; // heading of a list of tests: heavier than the significant values
 const semi = (v) => (typeof v !== 'string' ? v : v.replace(/<b style="/g, '<span style="font-weight:600;').replace(/<b>/g, '<span style="font-weight:600">').replace(/<\/b>/g, '</span>'));
@@ -175,9 +176,14 @@ async function compact(div) {
             if (!b.width) continue;
             x0 = Math.min(x0, b.left - o.left); x1 = Math.max(x1, b.right - o.left); y0 = Math.min(y0, b.top - o.top); y1 = Math.max(y1, b.bottom - o.top);
         }
-        const leg = below && div.querySelector('.infolayer .legend'), lh = leg ? leg.getBoundingClientRect().height + 8 : 0;
+        const legs = below ? [...div.querySelectorAll('.infolayer > g')].map((n) => [(n.getAttribute('class') || '').split(' ')[0], n]).filter(([c]) => /^legend\d*$/.test(c))
+            .map(([id, n]) => ({ id, h: n.getBoundingClientRect().height })).sort((a, b) => (+b.id.slice(6) || 1) - (+a.id.slice(6) || 1)) : []; // from the last row to the first
+        const lh = legs.length ? legs.reduce((s, q) => s + q.h, 0) + 8 : 0;
         const m = { l: g.l - x0 + PAD, r: x1 - g.l - g.w + PAD, t: g.t - y0 + PAD, b: y1 - g.t - g.h + lh + PAD };
-        await Plotly.relayout(div, { 'margin.l': m.l, 'margin.r': m.r, 'margin.t': m.t, 'margin.b': m.b, height: g.h + m.t + m.b, ...(leg ? { 'legend.x': (W / 2 - m.l) / (W - m.l - m.r) } : {}) });
+        const H = g.h + m.t + m.b, place = {};
+        let up = 0;
+        for (const q of legs) { place[`${q.id}.x`] = (W / 2 - m.l) / (W - m.l - m.r); place[`${q.id}.y`] = up / H; up += q.h; }
+        await Plotly.relayout(div, { 'margin.l': m.l, 'margin.r': m.r, 'margin.t': m.t, 'margin.b': m.b, height: H, ...place });
     }
 }
 const compactOnResize = new WeakMap();
@@ -185,6 +191,11 @@ function draw(div, traces, lay, name) {
     [traces, lay] = standard(...largerChart(traces, blackTitles(lay)));
     const g = lay.legend || {}, below = lay.showlegend !== false && g.orientation === 'h' && g.y < 0;
     lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
+    const rows = below && lay.meta.rows; // meta.rows: one pattern per row of the legend; each row is a legend of its own, centered below the chart
+    if (rows) {
+        traces = traces.map((t) => { const k = t.name && t.showlegend !== false ? rows.findIndex((r) => new RegExp(r).test(t.name)) : 0; return k > 0 ? { ...t, legend: `legend${k + 1}`, legendgroup: t.legendgroup || t.name } : t; });
+        rows.forEach((_, k) => { if (k) lay[`legend${k + 1}`] = { ...lay.legend }; });
+    }
     Plotly.react(div, traces, lay, {
         responsive: true, displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d', 'toImage'], // the PNG comes from the button above the chart
@@ -613,16 +624,15 @@ function monotone(y, n = 40) {
 // (a, b) before and after conversion: steps (proposal), filled curves, joined dots or stems; (c, d) change of each class, with its value: bars, circles or strip.
 // The first row of the data (burned at least once) goes in the corner of (a, b).
 function frequencyChart(d, kind, top) {
-    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + (k === n - 1 ? 1.5 : 1)), strip = kind === 'strip', DOM = [[0, 0.47], [0.53, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
-    const t = [], L = { height: strip ? 700 : 810, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
+    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), strip = kind === 'strip', DOM = [[0, 0.47], [0.53, 1]], ROW = strip ? [[0.36, 1], [0, 0.13]] : [[0.48, 1], [0, 0.35]];
+    const t = [], L = { height: strip ? 700 : 810, meta: { rows: SIG_LAST }, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: strip ? -0.15 : -0.12 } };
     TARGETS.forEach((tg, i) => {
         const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
         if (top === 'dots') t.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: D.flatMap((q) => [q.pre.rate, q.post.rate, null]), line: { color: '#c9cfca', width: 3 }, showlegend: false, hoverinfo: 'skip', xaxis: xa, yaxis: ya });
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
             const y = D.map((q) => q[w].rate), [X1, Y1] = monotone(y.slice(0, -1)), side = top === 'sticks' ? (w === 'pre' ? -0.15 : 0.15) : 0, own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
             if (top === 'curves') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [1, ...X1], y: [0, ...Y1], line: { color, width: 2.8 }, hoverinfo: 'skip' });
-            if (top === 'steps') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.slice(0, -1).flatMap((v) => [v - 0.5, v + 0.5]), n - 0.5], y: [0, ...y.slice(0, -1).flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' },
-                { ...own, ...area, mode: 'lines', showlegend: false, x: [n, n, n + 1, n + 1], y: [0, y[n - 1], y[n - 1], 0], line: { color, width: 2.4 }, hoverinfo: 'skip' }); // 10+ apart: it groups several classes
+            if (top === 'steps') t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.flatMap((v) => [v - 0.5, v + 0.5]), n + 0.5], y: [0, ...y.flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' });
             if (top === 'sticks') t.push({ ...own, mode: 'lines', showlegend: false, x: x.flatMap((v) => [v + side, v + side, null]), y: y.flatMap((v) => [0, v, null]), line: { color, width: 2 }, hoverinfo: 'skip' });
             t.push({ ...own, mode: 'markers', showlegend: show && ['dots', 'sticks'].includes(top), x: x.map((v) => v + side), y, marker: { size: top === 'curves' ? 8 : 11, color, opacity: top === 'steps' ? 0 : 1 }, customdata: D.map((q) => [q.name, q[w].lo, q[w].hi]),
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
@@ -645,11 +655,11 @@ function frequencyChart(d, kind, top) {
             t.push({ ...own, type: 'scatter', mode: 'markers', y: x.map(() => 0.5), marker: { size: 30, color: 'rgba(0,0,0,0)' } });
         }
         if (!strip) L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
-        const ax = { domain: DOM[i], range: [0.45, n + 1.05], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
+        const ax = { domain: DOM[i], range: [0.4, n + 0.6], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
         L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya };
         L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, 20], dtick: 5, linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
         L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: { text: '<b>Number of years with fire</b>', standoff: 12 }, ...(strip ? { ticks: '', showline: false } : {}) };
-        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Change in<br>converted area (%)</b>', standoff: 12 }, ...(strip ? { range: [0, 1], showticklabels: false, ticks: '', showline: false } : { range: [kind === 'bars' ? -118 : -112, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' }) };
+        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Relative change in<br>converted area (%)</b>', standoff: 12 }, ...(strip ? { range: [0, 1], showticklabels: false, ticks: '', showline: false } : { range: [kind === 'bars' ? -118 : -112, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' }) };
         [`(${'ab'[i]}) Native vegetation to ${tg}`, `(${'cd'[i]}) Change after conversion to ${tg}`].forEach((text, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>${text}</b>` }));
     });
     return { traces: t, lay: layout(L), sig: true };
@@ -740,7 +750,7 @@ const riseOf = (dP, tg, type = 'All native vegetation') => dP.rows.find((r) => r
 const numbers = (v) => v.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number);
 // Change in burned area after conversion by length of the period, and the conversion years that each length keeps
 function lengthChart(LEN, after) {
-    const USED = '#e6e8e6', t = [], L = { height: 560, meta: { type: 1.1 }, hovermode: 'closest', barmode: 'group', bargap: 0.28, bargroupgap: 0.32, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
+    const USED = '#e6e8e6', t = [], L = { height: 560, meta: { type: 1.1, rows: SIG_LAST }, hovermode: 'closest', barmode: 'group', bargap: 0.28, bargroupgap: 0.32, separators: '.,', margin: { l: 95, r: 25, t: 30, b: 165 }, annotations: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.32 },
         shapes: [{ type: 'rect', layer: 'below', xref: 'x', yref: 'paper', x0: 0.5, x1: 1.5, y0: 0, y1: 1, fillcolor: USED, line: { width: 0 } }] };
     TARGETS.forEach((tg, i) => {
         const Q = LEN.map((n) => after(tg, n)), x = LEN.map((_, k) => k), c = C[tg];
@@ -772,7 +782,7 @@ function figureP(dW) {
 }
 
 // ---------------------------------------------------------------- Figure 5
-const YEAR0 = '#8f9692', REGULAR = [-20, -10, -5, 0, 5, 10, 20]; // conversion year in grey; marks up to 20 years on each side
+const YEAR0 = '#8f9692', REGULAR = [-20, -10, -5, 0, 5, 10, 20]; // conversion year in gray; marks up to 20 years on each side
 function figure4(dE, dP) {
     const far = (s) => +s.years, reach = (s) => (s.span === 'fix' ? far(s) : 40), least = (s) => 36 - far(s), note5 = (s) => spanNote(s, far(s), least(s)); // years shown on each side
     const source = trajectorySources(dE);
@@ -783,7 +793,7 @@ function figure4(dE, dP) {
     const edgeRead = (s) => (s.span === '40' ? X(' The ends of the record are not a trend: t = −40 comes only from the areas converted in 2025 and t = +39 only from those converted in 1986. In pasture, the high bars from t = −40 to −37 come from the conversions of 2022–2025 observed in 1985–1988, years with much fire in the areas of all conversion years; the rise at t = +38 and +39 appears only in hectares, because the areas converted in 1986 and 1987 are the largest.', ' As pontas da série não são uma tendência: t = −40 vem só das áreas convertidas em 2025, e t = +39 só das convertidas em 1986. Na pastagem, as barras altas de t = −40 a −37 vêm das conversões de 2022–2025 observadas em 1985–1988, anos com muito fogo nas áreas de todos os anos de conversão; a subida em t = +38 e +39 só aparece em hectares, porque as áreas convertidas em 1986 e 1987 são as maiores.') : '');
     const views = {
         bars: { legend: true, label: T('Bars per year'),
-            desc: (s) => X('(a) conversion to pasture, (b) conversion to agriculture. Mean burned area in each year relative to conversion; the grey bar is the conversion year (t = 0).', '(a) conversão para pastagem, (b) conversão para agricultura. Área queimada média em cada ano relativo à conversão; a barra cinza é o ano da conversão (t = 0).') + note5(s) + edgeNote(s) + fitNote(s),
+            desc: (s) => X('(a) conversion to pasture, (b) conversion to agriculture. Mean burned area in each year relative to conversion; the gray bar is the conversion year (t = 0).', '(a) conversão para pastagem, (b) conversão para agricultura. Área queimada média em cada ano relativo à conversão; a barra cinza é o ano da conversão (t = 0).') + note5(s) + edgeNote(s) + fitNote(s),
             read: (s) => (s.span !== 'fix' || s.unit !== 'frac' ? '' : X('Compare the green bars (before) with the yellow or purple ones (after). In pasture, the percentage stays close to 5% until the year before conversion. In agriculture, it has its highest value (18.9%) 2 years before conversion.', 'Compare as barras verdes (antes) com as amarelas ou roxas (depois). Na pastagem, a porcentagem fica perto de 5% até o ano anterior à conversão. Na agricultura, tem o maior valor (18,9%) 2 anos antes da conversão.')) + edgeRead(s) },
         band: { legend: true, label: X('Trajectory, as in the paper', 'Trajetória, como no artigo'),
             desc: (s) => X('(a) conversion to pasture, (b) conversion to agriculture. Line: mean burned area in each year relative to conversion; band: 95% confidence interval (where at least 10 conversion years are observed). Dashed line: conversion (t = 0); dotted line: t = −5.', '(a) conversão para pastagem, (b) conversão para agricultura. Linha: área queimada média em cada ano relativo à conversão; faixa: intervalo de confiança de 95% (onde há pelo menos 10 anos de conversão observados). Linha tracejada: conversão (t = 0); pontilhada: t = −5.') + smoothNote(s) + note5(s) + fitNote(s),
@@ -793,7 +803,7 @@ function figure4(dE, dP) {
         id: 'fig4s', title: X('Figure S3. Variability of the burned percentage among conversion years, by year relative to conversion', 'Figura S3. Variabilidade da porcentagem queimada entre anos de conversão, por ano relativo à conversão'),
         views: Object.fromEntries([['boxesfix', '-fixed', X('Fixed group, conversions of 1990–2020', 'Grupo fixo, conversões de 1990–2020')], ['boxes', '', X('All conversions, 1986–2025', 'Todas as conversões, 1986–2025')]].map(([k, file, label]) => [k, {
             image: (s) => `figures/fE4-boxes${file}${s.yscale === 'same' ? '-same-scale' : ''}.png`, label,
-            desc: X('Variability among conversion years in the percentage of the converted area that burned in each year relative to conversion (t), for native vegetation converted to (a) pasture and (b) agriculture in the Cerrado. For the areas converted in each year from 1986 to 2025, the area burned in each year from 1985 to 2025 was divided by the total converted area, and years were expressed relative to the conversion year. Each box summarizes the conversion years observed at t, and each conversion year contributes one value, regardless of its area. Boxes show the median and interquartile range (IQR); whiskers extend to the most extreme values within 1.5 × IQR; values beyond them are not shown. The line is the area-weighted mean (total burned area divided by total converted area of the conversion years observed at t), interrupted at the conversion year. Green: before conversion; grey: conversion year; yellow and purple: years after conversion. Dotted lines: limits of the five years before (and after) conversion.',
+            desc: X('Variability among conversion years in the percentage of the converted area that burned in each year relative to conversion (t), for native vegetation converted to (a) pasture and (b) agriculture in the Cerrado. For the areas converted in each year from 1986 to 2025, the area burned in each year from 1985 to 2025 was divided by the total converted area, and years were expressed relative to the conversion year. Each box summarizes the conversion years observed at t, and each conversion year contributes one value, regardless of its area. Boxes show the median and interquartile range (IQR); whiskers extend to the most extreme values within 1.5 × IQR; values beyond them are not shown. The line is the area-weighted mean (total burned area divided by total converted area of the conversion years observed at t), interrupted at the conversion year. Green: before conversion; gray: conversion year; yellow and purple: years after conversion. Dotted lines: limits of the five years before (and after) conversion.',
                 'Variabilidade, entre os anos de conversão, da porcentagem da área convertida que queimou em cada ano relativo à conversão (t), para vegetação nativa convertida em (a) pastagem e (b) agricultura no Cerrado. Para as áreas convertidas em cada ano de 1986 a 2025, a área queimada em cada ano de 1985 a 2025 foi dividida pela área convertida total, e os anos foram expressos em relação ao ano da conversão. Cada caixa resume os anos de conversão observados em t, e cada ano de conversão entra com um valor, qualquer que seja sua área. As caixas mostram a mediana e o intervalo interquartil (IIQ); as hastes vão até os valores mais extremos dentro de 1,5 × IIQ; os valores além delas não aparecem. A linha é a média ponderada pela área (soma da área queimada dividida pela soma da área convertida dos anos de conversão observados em t), interrompida no ano da conversão. Verde: antes da conversão; cinza: ano da conversão; amarelo e roxo: anos depois dela. Linhas pontilhadas: limites dos cinco anos antes (e depois) da conversão.')
                 + (file ? X(' Fixed group: areas converted in 1990–2020. The five years before and after conversion, between the dotted lines, are observed for all 31 conversion years; the other years, for 5 to 30 of them.', ' Grupo fixo: áreas convertidas em 1990–2020. Os cinco anos antes e depois da conversão, entre as linhas pontilhadas, são observados em todos os 31 anos de conversão; os outros anos, em 5 a 30 deles.')
                     : X(' The number of conversion years decreases with distance from conversion, from 40 at t = 0 to one at t = −40 (converted in 2025) and at t = +39 (converted in 1986).', ' O número de anos de conversão diminui com a distância da conversão, de 40 em t = 0 a um em t = −40 (convertidas em 2025) e em t = +39 (convertidas em 1986).')) }])),
@@ -818,7 +828,7 @@ function figure4(dE, dP) {
             const { series, bands, decor, windowLabels, ticks } = source(s);
             const near = s.span === 'fix', xr = near ? [-far(s) - 0.6, far(s) + 0.6] : [-40.6, 40.6];
             const yTitle = isF ? 'Burned area<br>(% of converted area per year)' : T('Mean annual burned area (ha/year)');
-            const L = { height: 540, hovermode: 'x unified', margin: { l: 100, r: 30, t: 60, b: 125 }, annotations: [], shapes: [],
+            const L = { height: 540, meta: { rows: ['before conversion|after conversion', ''] }, hovermode: 'x unified', margin: { l: 100, r: 30, t: 60, b: 125 }, annotations: [], shapes: [],
                         font: { family: FONT.family, size: 14, color: '#2f3437' },
                         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.29, font: { size: 13 } } };
             TARGETS.forEach((tg, i) => {
@@ -884,10 +894,10 @@ function figure5(dE) {
             desc: (s) => X('Same panels (a–h) with one bar per year relative to conversion; the bar at t = 0 is the conversion year.', 'Mesmos painéis (a–h) com uma barra por ano relativo à conversão; a barra em t = 0 é o ano da conversão.') + ownNote(s) + spanNote5(s) + (s.fit === 'yes' ? X(' Bracket with *: the slope from t = −5 to t = −1 is different from zero (p < 0.05, Holm; Table S2), an increase in Forest and a decrease in Grassland.', ' Colchete com *: a inclinação de t = −5 a t = −1 é diferente de zero (p < 0,05, Holm; Tabela S2), um aumento na Floresta e uma diminuição no Campo.') : ''),
             read: () => X('Compare the last green bars before t = 0 with the earlier ones: they rise in Forest (a, e) and in Savanna to agriculture (f).', 'Compare as últimas barras verdes antes de t = 0 com as anteriores: elas sobem na Floresta (a, e) e na Savana para agricultura (f).') },
         together: { legend: true, label: X('Lines with 95% CI, by destination', 'Linhas com IC 95%, por destino'),
-            desc: (s) => X('Native vegetation converted to (a) pasture and (b) agriculture. Lines: burned percentage of each native vegetation type in each year relative to conversion; bands: 95% confidence intervals. Grey area: five years before and after conversion.', 'Vegetação nativa convertida em (a) pastagem e (b) agricultura. Linhas: porcentagem queimada de cada fitofisionomia em cada ano relativo à conversão; faixas: intervalo de confiança de 95%. Área cinza: cinco anos antes e depois da conversão.') + smoothNote(s) + lineNote(s) + slopeNote(s),
+            desc: (s) => X('Native vegetation converted to (a) pasture and (b) agriculture. Lines: burned percentage of each native vegetation type in each year relative to conversion; bands: 95% confidence intervals. Gray area: five years before and after conversion.', 'Vegetação nativa convertida em (a) pastagem e (b) agricultura. Linhas: porcentagem queimada de cada fitofisionomia em cada ano relativo à conversão; faixas: intervalo de confiança de 95%. Área cinza: cinco anos antes e depois da conversão.') + smoothNote(s) + lineNote(s) + slopeNote(s),
             read: () => X('Compare the types within the same destination: Forest burns least far from conversion and rises just before it.', 'Compare as fitofisionomias no mesmo destino: a Floresta é a que menos queima longe da conversão e sobe logo antes dela.') },
         dest: { legend: true, label: X('Lines with 95% CI, by vegetation type', 'Linhas com IC 95%, por fitofisionomia'),
-            desc: (s) => X('One panel per native vegetation type (a–d). Lines: burned percentage of the areas converted to pasture and to agriculture; bands: 95% confidence intervals. Grey area: five years before and after conversion.', 'Um painel por fitofisionomia (a–d). Linhas: porcentagem queimada das áreas convertidas em pastagem e em agricultura; faixas: intervalo de confiança de 95%. Área cinza: cinco anos antes e depois da conversão.') + ownNote(s) + smoothNote(s) + lineNote(s) + slopeNote(s),
+            desc: (s) => X('One panel per native vegetation type (a–d). Lines: burned percentage of the areas converted to pasture and to agriculture; bands: 95% confidence intervals. Gray area: five years before and after conversion.', 'Um painel por fitofisionomia (a–d). Linhas: porcentagem queimada das áreas convertidas em pastagem e em agricultura; faixas: intervalo de confiança de 95%. Área cinza: cinco anos antes e depois da conversão.') + ownNote(s) + smoothNote(s) + lineNote(s) + slopeNote(s),
             read: () => X('Compare the two destinations within the same type: before conversion, areas converted to agriculture burn more in Savanna, Grassland and Wetlands.', 'Compare os dois destinos na mesma fitofisionomia: antes da conversão, as áreas convertidas em agricultura queimam mais na Savana, no Campo e nas Áreas úmidas.') },
         periods: { image: 'figures/fE5p-boxes-by-period.png', label: X('By period of conversion, % of converted area', 'Por período de conversão, % da área convertida'),
             desc: X('Same measure for all native vegetation converted to pasture (a–e) and agriculture (f–j), with the conversions split into five periods of 8 years, so each curve follows nearly the same areas from start to end. Each point needs at least 4 conversion years.', 'Mesma medida para toda a vegetação nativa convertida em pastagem (a–e) e agricultura (f–j), com as conversões divididas em cinco períodos de 8 anos, então cada curva acompanha quase as mesmas áreas do começo ao fim. Cada ponto exige pelo menos 4 anos de conversão.'),
@@ -1068,7 +1078,7 @@ function periodPanels(dB, kind) {
         ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
         [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ]);
-    const t = [], ends = [0], L = { height: 830, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
+    const t = [], ends = [0], L = { height: 830, meta: { rows: ['^Earlier|^5 years before', '^5 years after', ''] }, hovermode: 'closest', barmode: 'group', bargap: change ? 0.3 : 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
     TARGETS.forEach((tg, i) => {
         const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, S = series(tg, i), wide = (1 - L.bargap) / S.length;
         S.forEach(([name, color, value], k) => {
@@ -1123,7 +1133,7 @@ function figure9(d) {
         controls: [],
         render(s) {
             const bars = s.view === 'bars', cols = [[0, 0.455], [0.545, 1]], rows = [[0.57, 1], [0, 0.4]];
-            const t = [], L = { height: 780, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
+            const t = [], L = { height: 780, meta: { rows: SIG_LAST }, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
             const span = (keys) => { const v = TARGETS.flatMap((tg) => keys.flatMap((k) => [...d[tg][k].lo, ...d[tg][k].hi])); return [Math.min(...v), Math.max(...v)]; };
             const top = span(['pre', 'post'])[1], [lo, hi] = span(['delta']), pad = (hi - lo) * 0.13, range = [[0, Math.max(40, top * 1.05)], [lo - pad, hi + pad]];
             TARGETS.forEach((tg, c) => rows.forEach((yd, r) => {
