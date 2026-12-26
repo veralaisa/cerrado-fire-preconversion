@@ -27,12 +27,12 @@ function ranges(W) {
         const f = pick ? 700 : 500, at = (tg) => w.find((q) => q.target === tg);
         txt(COL[0], y + 16, `${w[0].n} (${w[0].first}–${w[0].last})`, `${mid} font-weight="${f}"`);
         txt(COL[1], y + 16, `${at('Pasture').share.toFixed(0)}% / ${at('Agriculture').share.toFixed(0)}%`, `${mid} font-weight="${f}"`);
-        txt(COL[2], y + 16, `${['Pasture', 'Agriculture'].map((tg) => at(tg).change.split(' ')[0] + '%').join(' / ')} ●`, `${mid} font-weight="${pick ? 700 : 600}"`); // every interval is below zero
+        txt(COL[2], y + 16, `${['Pasture', 'Agriculture'].map((tg) => at(tg).change.split(' ')[0] + '%').join(' / ')}*`, `${mid} font-weight="${pick ? 700 : 600}"`); // every interval is below zero
     });
     const ya = y0 + 5 * rh + 6;
     for (const t of [-15, -10, -5, 0, 5, 10, 15]) txt(x(t) + cw / 2, ya, `${t}`.replace('-', '−'), mid);
     txt(x(0) + cw / 2, ya + 20, tr('Years relative to conversion', 'Anos relativos à conversão'), bold);
-    const items = [[G, tr('years before', 'anos antes')], [GREY, tr('conversion year', 'ano da conversão')], [POST, tr('years after', 'anos depois')], [null, tr('● significant change', '● mudança significativa')]];
+    const items = [[G, tr('years before', 'anos antes')], [GREY, tr('conversion year', 'ano da conversão')], [POST, tr('years after', 'anos depois')], [null, tr('* significant change', '* mudança significativa')]];
     items.forEach(([c, l], i) => { if (c) o.push(`<rect x="${92 + i * 185}" y="${ya + 38}" width="13" height="13" fill="${c}"/>`); txt(111 + i * 185, ya + 49, l); });
     return [o.join(''), ya + 58];
 }
