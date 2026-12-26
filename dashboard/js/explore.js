@@ -552,13 +552,36 @@ function figure7(dShare) {
     card({
         id: 'fig7',
         views: {
-        share: { legend: true, label: '',
+        share: { legend: true, label: X('5 years before × 5 years after', '5 anos antes × 5 anos depois'),
                  desc: X('(a, b) Share of the converted area by number of fires in the 5 years before and in the 5 years after conversion; the dots are the measured values (labels: before → after) and the curve only joins them. (c, d) Bars: change in percentage points (left axis, own scale in each panel). Line: change in % of the value before conversion (right axis), with its 95% confidence interval (block bootstrap over conversion years). The area burned at least once fell by ' + `${drop('pasture')} for pasture and ${drop('agriculture')} for agriculture.`,
                      '(a, b) Parte da área convertida por número de fogos nos 5 anos antes e nos 5 anos depois da conversão; os pontos são os valores medidos (rótulos: antes → depois) e a curva só os une. (c, d) Barras: mudança em pontos percentuais (eixo da esquerda, escala própria em cada painel). Linha: mudança em % do valor de antes da conversão (eixo da direita), com seu intervalo de confiança de 95% (bootstrap em blocos de anos de conversão). A área que queimou pelo menos uma vez caiu ' + `${drop('pasture')} na pastagem e ${drop('agriculture')} na agricultura.`),
                  read: () => X('Above, the distance between the two curves is the area that stopped burning that often. Below, the lower the line, the larger the relative drop.', 'Em cima, a distância entre as duas curvas é a área que deixou de queimar com aquela frequência. Embaixo, quanto mais baixa a linha, maior a queda relativa.') },
+        long: { legend: true, label: X('All the years observed before and after, grouped classes', 'Todos os anos observados antes e depois, classes agrupadas'),
+                 desc: X('Percentage of the converted area by number of years with fire in all the years observed before (green) and after (yellow or purple) conversion to (A) pasture and (B) agriculture. First pair of bars: area that burned at least once. Fixed group: conversions of 1990–2020, with 5 to 35 years observed on each side. Each conversion year has the same weight, so the mean number of years observed is the same before and after (20). Values above the bars: relative change. Error bars: 95% confidence intervals. The two panels have different scales.',
+                     'Porcentagem da área convertida por número de anos com fogo em todos os anos observados antes (verde) e depois (amarelo ou roxo) da conversão em (A) pastagem e (B) agricultura. Primeiro par de barras: área que queimou pelo menos uma vez. Grupo fixo: conversões de 1990–2020, com 5 a 35 anos observados de cada lado. Cada ano de conversão tem o mesmo peso, então o número médio de anos observados é igual antes e depois (20). Valores acima das barras: mudança relativa. Barras de erro: intervalo de confiança de 95%. Os dois painéis têm escalas diferentes.') + starNote(),
+                 read: () => X('Compare the two bars of each class: the classes with more fires show whether the area that burned repeatedly shrank after conversion.', 'Compare as duas barras de cada classe: as classes com mais fogos mostram se a área que queimava repetidamente diminuiu depois da conversão.') },
         },
-        render: () => figure7Share(dShare),
+        render: (s) => (s.view === 'long' ? frequencyLong(dShare.long) : figure7Share(dShare)),
     });
+}
+
+// Option of Figure 8: every year observed before and after conversion (analysis/n3c_frequency_share.py)
+function frequencyLong(d) {
+    const names = d.pasture.map((r) => r.name);
+    const r = directPanels(d, (t, L, tg, i, xa, ya) => {
+        const D = d[tg];
+        for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
+            const R = D.map((q) => q[w]);
+            t.push({ type: 'bar', name, showlegend: show, offsetgroup: w, xaxis: xa, yaxis: ya, marker: { color }, x: names.map((_, k) => k), y: R.map((q) => q.rate), error_y: rateBars(R),
+                customdata: R.map((q, k) => [names[k], q.lo, q.hi]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra></extra>` });
+        }
+        D.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: Math.max(q.pre.hi, q.post.hi), yanchor: 'bottom', yshift: 3, showarrow: false, font: { size: 13, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+        L.shapes.push({ type: 'line', xref: xa, yref: ya + ' domain', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: '#5c625e', width: 1, dash: 'dot' } });
+        return Math.max(...D.flatMap((q) => [q.pre.hi, q.post.hi]));
+    }, { ticks: '', range: [-0.55, names.length - 0.45], tickvals: names.map((_, k) => k), ticktext: names.map((n) => n.replace('At least once', 'At least<br>once').replace('More than 10', 'More<br>than 10')), tickangle: 0, tickfont: { size: 12 } }, 'Number of years with fire');
+    r.lay.yaxis.title = { ...r.lay.yaxis.title, text: '<b>Converted area (%)</b>' };
+    r.lay.annotations[r.lay.annotations.length - 1].yshift = -48;
+    return { ...r, sig: true };
 }
 
 // ================================================================ Figures 5 and 6
