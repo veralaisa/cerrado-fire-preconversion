@@ -105,11 +105,15 @@ chg = lambda c: f"{num(c['change'])} [{num(c['lo'])}, {num(c['hi'])}]"
 name = lambda n: 'All native vegetation' if n == 'All' else n
 years = COHORTS[KEEP]
 table, summary, yearly, cohort, before = [], [], [], [], []
+periods = []
 for t, n, r in cells:
     pre, post = r.pop('cohorts')
     area, total, c, e = r.pop('conv'), r.pop('area'), r['change'], r['earlier']['mean']
     fall = int((post < pre).sum())
     key = {'Native vegetation type': name(n), 'Converted to': t.capitalize()}
+    w = r['three']
+    periods.append({**key, **{f'{l} (% of area per year){x}': w[k][v] for k, l in [('early', 'Earlier years, t = −31 to −6'), ('pre', '5 years before'), ('post', '5 years after')] for v, x in [('rate', ''), ('lo', ', CI low'), ('hi', ', CI high')]},
+                    'Before vs earlier years (%)': e['change'], 'After vs before (%)': w['change']['change'], 'After vs before, CI low': w['change']['lo'], 'After vs before, CI high': w['change']['hi'], 'p (Holm), after vs before': w['change']['p_holm']})
     table.append({**key, 'Converted area (Mha)': f'{total / 1e6:.2f}',
                   '5 years before (% of area per year)': rng(r['pre']), '5 years after (% of area per year)': rng(r['post']),
                   'Change, after vs before [95% CI] (%)': chg(c), 'p (Holm)': ptxt(c['p_holm']), 'Conversion years with a decrease (of 31)': fall,
@@ -124,13 +128,14 @@ for t, n, r in cells:
                for y in [*r['earlier']['years'], r['earlier']['mean']]]
 save_json(out, 'fig6-before-after')
 save_table(pd.DataFrame(table), 'tableBA-before-after')
-notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years'], 'Content': [
-    'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020 (Figure 7)',
+notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years', 'Three periods'], 'Content': [
+    'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020',
     'Percentage of the converted area burned in each year from t = −5 to t = +5 (option of Figure 7)',
     'The same comparison within each of the 31 conversion years',
-    'Each of the five years before conversion, and their mean, compared with the mean of the earlier years (t = −31 to −6) of the same areas; conversions of 1995–2020, with at least five earlier years observed']})
+    'Each of the five years before conversion, and their mean, compared with the mean of the earlier years (t = −31 to −6) of the same areas; conversions of 1995–2020, with at least five earlier years observed',
+    'Earlier years, five years before and five years after conversion, all with the same areas, conversions of 1995–2020 (Figure 7)']})
 with pd.ExcelWriter(os.path.join(TABLES, 'tableBA-before-after.xlsx'), engine='openpyxl') as w:
-    for sheet, d in [('Read me', notes), ('Summary', summary), ('By relative year', yearly), ('By conversion year', cohort), ('Before vs earlier years', before)]:
+    for sheet, d in [('Read me', notes), ('Summary', summary), ('By relative year', yearly), ('By conversion year', cohort), ('Before vs earlier years', before), ('Three periods', periods)]:
         d = pd.DataFrame(d)
         d.to_excel(w, sheet_name=sheet, index=False)
         ws = w.sheets[sheet]

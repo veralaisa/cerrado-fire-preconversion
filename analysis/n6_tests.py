@@ -200,6 +200,9 @@ add('fig9', L('Did the share of each month change?', 'A proporção de cada mês
 # ---------- interpreted summary ----------
 # mark: 1 significant, 0 not significant, i = how to read. PATTERN is the significance of every
 # row of the tables: if a result changes, the script stops and the text has to be reviewed.
+with open(os.path.join(DATA, 'fig6-before-after.json'), encoding='utf-8') as f:     # Figure 7, three periods with the same areas
+    PERIODS3 = json.load(f)
+fall = lambda t, name: round(-PERIODS3[t][name]['three']['change']['change'])
 PATTERN = {'fig3s': ['1010011000001000', '10100110'], 'fig4': ['00'], 'fig5': ['10101010'], 'fig6': ['11', '11111111'],
            'fig7': ['1111111111110111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
@@ -226,10 +229,11 @@ SUMMARY = {
              (1, L('Grassland: the opposite, fire decreases before conversion to pasture and to agriculture.', 'Campo: o contrário, o fogo diminui antes da conversão para pastagem e para agricultura.')),
              (0, L('Savanna and Wetlands: no steady rise or fall. Savanna to agriculture has a peak 2 years before, not a continuous rise.', 'Savana e Áreas úmidas: sem subida ou queda contínua. A Savana para agricultura tem um pico 2 anos antes, não uma subida contínua.'))],
     'fig6': [(1, L('Before conversion: in Forest, fire in the last five years was above that of the earlier years (+104% before pasture, +211% before agriculture).', 'Antes da conversão: na Floresta, o fogo dos últimos cinco anos foi maior que o dos anos anteriores (+104% antes da pastagem, +211% antes da agricultura).')),
-             (1, L('All native vegetation: burned area falls after conversion, by 53% in pasture and 77% in agriculture.', 'Toda a vegetação nativa: a área queimada cai depois da conversão, 53% na pastagem e 77% na agricultura.')),
+             (1, L(f"All native vegetation: burned area falls after conversion, by {fall('pasture', 'All')}% in pasture and {fall('agriculture', 'All')}% in agriculture.", f"Toda a vegetação nativa: a área queimada cai depois da conversão, {fall('pasture', 'All')}% na pastagem e {fall('agriculture', 'All')}% na agricultura.")),
              (1, L('Every native vegetation type burns less in the 5 years after conversion than in the 5 years before, in both destinations.', 'Todas as fitofisionomias queimam menos nos 5 anos depois da conversão do que nos 5 anos antes, nos dois destinos.')),
-             (1, L('Pasture: the largest decreases are in Grassland (−64%) and Savanna (−59%), and the smallest is in Forest (−26%).', 'Pastagem: as maiores quedas são no Campo (−64%) e na Savana (−59%), e a menor é na Floresta (−26%).')),
-             (1, L('Agriculture: the largest decrease is in Savanna (−81%), and the smallest is in Wetlands (−29%).', 'Agricultura: a maior queda é na Savana (−81%), e a menor é nas Áreas úmidas (−29%).'))],
+             (1, L(f"Pasture: the largest decreases are in Grassland (−{fall('pasture', 'Grassland')}%) and Savanna (−{fall('pasture', 'Savanna')}%), and the smallest is in Forest (−{fall('pasture', 'Forest')}%).", f"Pastagem: as maiores quedas são no Campo (−{fall('pasture', 'Grassland')}%) e na Savana (−{fall('pasture', 'Savanna')}%), e a menor é na Floresta (−{fall('pasture', 'Forest')}%).")),
+             (1, L(f"Agriculture: the largest decrease is in Savanna (−{fall('agriculture', 'Savanna')}%), and the smallest is in Wetlands (−{fall('agriculture', 'Wetlands')}%).", f"Agricultura: a maior queda é na Savana (−{fall('agriculture', 'Savanna')}%), e a menor é nas Áreas úmidas (−{fall('agriculture', 'Wetlands')}%).")),
+             (None, L('Values of Figure 7, conversions of 1995–2020. With all 31 conversion years (1990–2020), the decreases are 53% in pasture and 77% in agriculture (test tables and Table S1).', 'Valores da Figura 7, conversões de 1995–2020. Com todos os 31 anos de conversão (1990–2020), as quedas são de 53% na pastagem e 77% na agricultura (tabelas dos testes e Tabela S1).'))],
     'fig7': [(1, L('Pasture: all the frequency classes decreased after conversion, by 41 to 89%. The area burned at least once goes from 40.7% to 17.8%.', 'Pastagem: todas as classes de frequência diminuíram depois da conversão, de 41 a 89%. A área queimada pelo menos uma vez passa de 40,7% para 17,8%.')),
              (1, L('Agriculture: the classes with 2 or more years with fire decreased by 68 to 92%. The area burned at least once goes from 74.0% to 23.5%.', 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 68 a 92%. A área queimada pelo menos uma vez passa de 74,0% para 23,5%.')),
              (0, L('Agriculture, areas with a single year with fire: the decrease (−23%) is not significant.', 'Agricultura, áreas com um só ano com fogo: a queda (−23%) não é significativa.'))],
