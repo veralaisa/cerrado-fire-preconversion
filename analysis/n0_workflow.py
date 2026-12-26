@@ -193,14 +193,14 @@ save_figure(fig, 'm2-workflow', facecolor='white')
 
 # ------------------------------------------------ Figure 3: conversion years analyzed (fixed group)
 # One row per conversion year (examples), one cell per calendar year. "After" is neutral, because yellow and purple
-# mean pasture and agriculture in the other figures. Two optional details are saved as separate files, for the
-# buttons of the Methods page: light = excluded rows in the legend, flat = horizontal text.
+# mean pasture and agriculture in the other figures. The version with horizontal text (flat) is a
+# separate file, for the button of the Methods page.
 ROWS = [(1987, '1986–1989 excluded: years before 1985 not observed'), (1990, 'First conversion year analyzed'), (2005, ''),
         (2020, 'Last conversion year analyzed'), (2023, '2021–2025 excluded: years after 2025 not observed')]
 STEP, H = 1.5, .8
 
 
-def conversion_years(light, flat):
+def conversion_years(flat):
     fig = plt.figure(figsize=(7.2, 2.9))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(*((1972.3, 2042) if flat else (1971.5, 2036.5)))
@@ -238,11 +238,9 @@ def conversion_years(light, flat):
         ax.text(x + 1.6, (a + b) / 2, 'Conversion\nyears analyzed:\n1990–2020\n(n = 31)', ha='left', linespacing=1.35, **semi)
     else:
         ax.text(x + 2.9, (a + b) / 2, 'Conversion years analyzed:\n1990–2020 (n = 31)', ha='center', rotation=90, linespacing=1.35, **semi)
-    items = [(NAT, 'Five years before\n(t = −5 to −1)', 13), (MID, 'Conversion year\n(t = 0, not compared)', 15), (POST, 'Five years after\n(t = +1 to +5)', 12.5), (None, 'Not observed', 11)]
-    if light:
-        items.append(('light', 'Excluded\nconversion years', 11))
+    items = [(NAT, 'Five years before\n(t = −5 to −1)', 13), (MID, 'Conversion year\n(t = 0, not compared)', 15), (POST, 'Five years after\n(t = +1 to +5)', 12.5), (None, 'Not observed', 10), ('light', 'Lighter rows: excluded\nconversion years', 13)]
     x0, x1 = ax.get_xlim()
-    x = (x0 + x1 - sum(w for *_, w in items) + (0 if light else 2)) / 2
+    x = (x0 + x1 - sum(w for *_, w in items) ) / 2
     y = last + 1.35
     for c, label, w in items:
         if c == 'light':
@@ -252,9 +250,8 @@ def conversion_years(light, flat):
             ax.add_patch(Rectangle((x, y), 1.3, H, **(dict(fc=c, ec='none') if c else unseen)))
         ax.text(x + 2, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 7.5})
         x += w
-    save_figure(fig, 'm3-fixed-group' + '-light' * light + '-flat' * flat, facecolor='white')
+    save_figure(fig, 'm3-fixed-group' + '-flat' * flat, facecolor='white')
 
 
-for light in (False, True):
-    for flat in (False, True):
-        conversion_years(light, flat)
+for flat in (False, True):
+    conversion_years(flat)

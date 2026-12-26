@@ -413,7 +413,7 @@ function figure3(d) {
     // (b) in each year: burned area / area converted to that land use, as lines, paired bars or joined dots
     function yearly(r, type) {
         const rate = (tg) => x.map((_, i) => 100 * d.burned[tg][i] / d.converted[tg][i]), W = 0.42;
-        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#b9bfba', width: 2 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
+        if (type === 'dots') r.traces.push({ type: 'scatter', mode: 'lines', x: x.flatMap((v) => [v, v, null]), y: x.flatMap((_, i) => [rate('pasture')[i], rate('agriculture')[i], null]), line: { color: '#dde1de', width: 1 }, showlegend: false, hoverinfo: 'skip', xaxis: 'x2', yaxis: 'y2' });
         TARGETS.forEach((tg, i) => r.traces.push({ y: rate(tg), customdata: d.burned[tg].map((v, k) => [v, x[k]]), name: cap(tg), legendgroup: tg, showlegend: false, xaxis: 'x2', yaxis: 'y2', hovertemplate: `${cap(tg)}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>`,
             ...(type === 'bars' ? { type: 'bar', x: x.map((v) => v + (i ? 1 : -1) * W / 2), width: W, marker: { color: C[tg] }, hovertemplate: `${cap(tg)}, %{customdata[1]}: %{y:.1f}% (%{customdata[0]:,.0f} ha)<extra></extra>` }
                 : { type: 'scatter', x, mode: type === 'dots' ? 'markers' : 'lines+markers', line: { color: C[tg], width: 2.2 }, marker: { color: C[tg], size: type === 'dots' ? 8 : 6 } }) }));
@@ -506,6 +506,7 @@ function figure3(d) {
             const r = twoPanels({ burned: 'pct' }, (m) => (m === 'burned' ? [] : ['agriculture', 'pasture'].map((k) => ({ x, y: d.converted[k].map((v) => v / 1e6), customdata: d.converted[k], name: cap(k), legendgroup: k, legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: `${cap(k)}: %{customdata:,.0f} ha<extra></extra>` }))));
             Object.assign(r.lay, { barmode: 'stack', bargap: 0.15 });
             r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
+            Object.assign(r.lay.yaxis2, { range: [0, 14], dtick: 2 });
             return yearly(r, s.type);
         },
     });
