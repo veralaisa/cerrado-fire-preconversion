@@ -36,7 +36,7 @@ const PAPER = [
     ] },
     { id: 'm23', title: '2.3. Temporal alignment of fire history and land-use transitions', parts: [
         { p: 'For each converted area, the annual fire history was reconstructed relative to the transition year, with negative values representing years before conversion and positive values representing years after conversion. A pixel was counted in every year in which it burned. We compared the five years before conversion (t = −5 to −1) with the five years after it (t = +1 to +5). Because the record spans 1985–2025, only areas converted in 1990–2020 have all these years observed. These 31 conversion years form a fixed group, so that both periods describe the same areas (Figure 3). The conversion year (t = 0) was excluded from both periods.' },
-        { fig: 'm3-fixed-group', extras: { light: L({ en: 'Excluded years in the legend', pt: 'Anos excluídos na legenda' }), flat: L({ en: 'Horizontal text', pt: 'Textos na horizontal' }) }, pdf: true, cap: '<b>Figure 3.</b> Conversion years used to compare fire before and after native vegetation conversion in the Cerrado. Each row is one conversion year (examples; dots indicate the years between them) and each cell is one calendar year, from five years before (t = −5) to five years after conversion (t = +5). The conversion year (t = 0) is not included in the comparison. Only areas converted in 1990–2020 have all these years within the fire record (1985–2025, shaded), which results in 31 conversion years with the same areas in both periods. Areas converted in 1986–1989 and 2021–2025 (lighter rows) were excluded because part of the years before or after conversion was not observed (dashed cells).' },
+        { fig: 'm3-fixed-group', extras: { light: L({ en: 'Excluded years in the legend', pt: 'Anos excluídos na legenda' }), flat: L({ en: 'Horizontal text', pt: 'Textos na horizontal' }) }, cap: '<b>Figure 3.</b> Conversion years used to compare fire before and after native vegetation conversion in the Cerrado. Each row is one conversion year (examples; dots indicate the years between them) and each cell is one calendar year, from five years before (t = −5) to five years after conversion (t = +5). The conversion year (t = 0) is not included in the comparison. Only areas converted in 1990–2020 have all these years within the fire record (1985–2025, shaded), which results in 31 conversion years with the same areas in both periods. Areas converted in 1986–1989 and 2021–2025 (lighter rows) were excluded because part of the years before or after conversion was not observed (dashed cells).' },
         { p: 'The selection of a five-year window is consistent with previous observations in the Amazon–Cerrado transition, where deforestation abruptly increases fire activity between 3 and 4 years before land clearing (Ribeiro et al. 2024). This period accounts for the operational stages of land preparation, including biomass removal, subsequent drying periods, and recurrent fires used to eliminate woody debris before the final establishment of pasture or crops. We repeated the comparison with periods of 3, 7, 10, and 15 years. The decrease after conversion was significant and similar for all lengths, and five years retains 31 of the 40 conversion years, with 72% of the area converted to pasture and 84% of the area converted to agriculture (Figure S1).' },
         { lengthFigure: true },
         { p: 'To characterize fire activity, the mean annual burned area and the percentage of the converted area that burned were calculated for each relative year (t), without smoothing, for all native vegetation and disaggregated by native vegetation formation (forest, savanna, grassland, and wetlands), for both pasture and agricultural transition trajectories (Figures 5 and 6). Years beyond t = −5 and t = +5 are observed for fewer conversion years and are shown only as context. Relative years outside the fire record were treated as missing, not as zero. The change after conversion was the relative difference between the means of the five years after and the five years before it (Figure 7C, D); Table S1 gives its values by formation, and Figure S3 the variation among conversion years. The linear slope of the percentage burned from t = −5 to t = −1 was estimated to identify increases before conversion (Table S2), and the mean burned area in these five years was compared with that of the earlier years (t = −31 to −6) of the same areas, for conversions of 1995–2020, which have at least five earlier years observed (Figure 7A, B). Confidence intervals (95%) and p-values were obtained with a block bootstrap over conversion years (blocks of three years, 4,000 replicates), with Holm correction for multiple tests. Differences were considered statistically significant at p < 0.05 (Supplementary methods).' },
@@ -103,14 +103,14 @@ const PENDING_M = [
       'A Seção 2.1 traz 51,7 Mha de perda de vegetação nativa (do texto anterior), e a Tabela 2 soma 55,2 Mha de eventos de conversão. Os dois números medem coisas diferentes; confirme a origem dos 51,7 Mha.'),
 ];
 
-// extras: optional details, each one a button that shows another file (id-name.png); pdf: the figure also has a vector file
-function mFigure(id, cap, { extras = {}, pdf } = {}) {
+// extras: optional details, each one a button that shows another file (id-name.png)
+function mFigure(id, cap, { extras = {} } = {}) {
     const f = node('figure', { class: 'figure', id }), on = new Set();
     const img = node('img', { alt: cap.replace(/<[^>]+>/g, '').slice(0, 90), loading: 'lazy' }), link = node('a', { target: '_blank' }, img);
-    const png = node('a', { class: 'btn', download: '' }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' })), vector = node('a', { class: 'btn', download: '' }, L({ en: 'Download PDF (vector)', pt: 'Baixar PDF (vetorial)' }));
+    const png = node('a', { class: 'btn', download: `${FILE_NAMES[id]}.png` }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' }));
     const show = () => {
         const file = `figures/${id}${Object.keys(extras).filter((k) => on.has(k)).map((k) => `-${k}`).join('')}`;
-        img.src = link.href = `${file}.png`; png.href = `${file}-800dpi.png`; vector.href = `${file}.pdf`;
+        img.src = link.href = `${file}.png`; png.href = `${file}-800dpi.png`;
     };
     const bar = node('div', { class: 'figure-extras' }, ...Object.entries(extras).map(([k, label]) => {
         const b = node('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false' }, label);
@@ -119,7 +119,7 @@ function mFigure(id, cap, { extras = {}, pdf } = {}) {
     }));
     show();
     if (Object.keys(extras).length) f.append(bar);
-    f.append(link, rich('p', cap, { class: 'caption copy' }), node('figcaption', {}, png, ...(pdf ? [' ', vector] : [])));
+    f.append(link, rich('p', cap, { class: 'caption copy' }), node('figcaption', {}, png));
     return f;
 }
 

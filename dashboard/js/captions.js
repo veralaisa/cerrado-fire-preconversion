@@ -12,10 +12,10 @@ const CAPTIONS = {
     fig3: {
         n: 'Figure 4', title: 'Annual conversion of native vegetation to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025',
         titlePt: 'Conversão anual da vegetação nativa em pastagem e agricultura e área queimada no ano da conversão no Cerrado, 1986–2025',
-        caption: `(a) Area of native vegetation converted in each year. (b) Percentage of the area converted in each year that burned in the same year; bar height gives the percentage for both destinations combined, and colors show the contribution of each destination.`,
-        shows: { en: 'how much native vegetation was converted in each year, and what percentage of it burned in the conversion year. The bars are stacked, so their top is the total. Conversion decreased over the period, while the percentage that burned had no significant trend (Table 2).', pt: 'quanto de vegetação nativa foi convertido em cada ano e que porcentagem dela queimou no ano da conversão. As barras são empilhadas, então o topo é o total. A conversão diminuiu no período, e a porcentagem que queimou não teve tendência significativa (Tabela 2).' },
-        how: { en: 'the area burned in the conversion year was divided by the area converted in the same year. The trends over the 40 years are in Table 2.', pt: 'a área queimada no ano da conversão foi dividida pela área convertida no mesmo ano. As tendências nos 40 anos estão na Tabela 2.' },
-        news: { en: 'bars instead of lines. The panel by native vegetation type goes to the supplement (Figure S2).', pt: 'barras no lugar de linhas. O painel por fitofisionomia vai para o suplemento (Figura S2).' },
+        caption: '(a) Area of native vegetation converted to pasture and agriculture in each year; bars are stacked, so their height is the total. (b) Percentage of the area converted to each land use that burned in the conversion year. Each percentage was calculated with the area converted to that land use in the same year. Over the whole period, 3.02% of the area converted to pasture and 4.63% of the area converted to agriculture burned in the conversion year.',
+        shows: { en: 'how much native vegetation was converted in each year, and what percentage of the area converted to each land use burned in the conversion year. The percentage was higher in agriculture than in pasture in 30 of the 40 years. Conversion decreased over the period, while the percentages had no significant trend (Table 2).', pt: 'quanto de vegetação nativa foi convertido em cada ano e que porcentagem da área convertida para cada destino queimou no ano da conversão. A porcentagem foi maior na agricultura do que na pastagem em 30 dos 40 anos. A conversão diminuiu no período, e as porcentagens não tiveram tendência significativa (Tabela 2).' },
+        how: { en: 'for each land use, the area burned in the conversion year was divided by the area converted to that land use in the same year. The trends over the 40 years are in Table 2.', pt: 'para cada destino, a área queimada no ano da conversão foi dividida pela área convertida para esse destino no mesmo ano. As tendências nos 40 anos estão na Tabela 2.' },
+        news: { en: 'in (b), one line for each land use, divided by its own converted area. The panel by native vegetation type goes to the supplement (Figure S2).', pt: 'em (b), uma linha para cada destino, dividida pela própria área convertida. O painel por fitofisionomia vai para o suplemento (Figura S2).' },
     },
     fig3s: {
         n: 'Figure S2', title: 'Annual conversion of native vegetation and burned area in the conversion year, by native vegetation type, in the Cerrado, 1986–2025',
@@ -87,4 +87,19 @@ const CAPTIONS = {
         how: { en: 'for each conversion year, the area burned in each month was divided by the total burned area of the same period (before or after conversion), and the shares were averaged across conversion years. The result does not depend on how much area burned.', pt: 'para cada ano de conversão, a área queimada em cada mês foi dividida pela área queimada total do mesmo período (antes ou depois da conversão), e foi calculada a média entre os anos de conversão. O resultado não depende de quanta área queimou.' },
         news: { en: 'same four panels as the article, with the monthly change in bars and the value of the months that changed most.', pt: 'mesmos quatro painéis do artigo, com a mudança mensal em barras e o valor dos meses que mais mudaram.' },
     },
+};
+
+// File of each figure, the same name in its own button and in the ZIP with all of them: number and up to 4 words
+const FILE_NAMES = {
+    'm2-workflow': 'Figure 2 - Methodological workflow',
+    'm3-fixed-group': 'Figure 3 - Conversion years analyzed',
+    'fig3': 'Figure 4 - Conversion and burned area',
+    'fig4': 'Figure 5 - Fire trajectories',
+    'fig5': 'Figure 6 - Trajectories by vegetation type',
+    'fig6': 'Figure 7 - Five years before after',
+    'fig7': 'Figure 8 - Fire frequency',
+    'fig9': 'Figure 10 - Fire seasonality',
+    'figP': 'Figure S1 - Choice of five years',
+    'fig3s': 'Figure S2 - Conversion by vegetation type',
+    'fig4s': 'Figure S3 - Variation among conversion years',
 };

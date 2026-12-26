@@ -1,18 +1,18 @@
 // Button at the top of the Results page: every figure of the paper in one ZIP, named "Figure N - short description.png".
 // Charts are saved as they are on the screen (the proposal for the paper, unless another option was chosen).
 // Figures 1 and 9 are maps that are not on the site.
-const ALL_FIGURES = [ // name of the file (up to 4 words) · card: chart of this page · image: file in figures/ · draw: chart of another page
-    { name: 'Figure 2 - Methodological workflow', image: 'm2-workflow' },
-    { name: 'Figure 3 - Conversion years analyzed', image: 'm3-fixed-group' },
-    { name: 'Figure 4 - Conversion and burned area', card: 'fig3' },
-    { name: 'Figure 5 - Fire trajectories', card: 'fig4' },
-    { name: 'Figure 6 - Trajectories by vegetation type', card: 'fig5' },
-    { name: 'Figure 7 - Five years before after', card: 'fig6' },
-    { name: 'Figure 8 - Fire frequency', card: 'fig7' },
-    { name: 'Figure 10 - Fire seasonality', card: 'fig9' },
-    { name: 'Figure S1 - Choice of five years', draw: periodLengthPng },
-    { name: 'Figure S2 - Conversion by vegetation type', card: 'fig3s' },
-    { name: 'Figure S3 - Variation among conversion years', card: 'fig4s' },
+const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
+    { name: FILE_NAMES['m2-workflow'], image: 'm2-workflow' },
+    { name: FILE_NAMES['m3-fixed-group'], image: 'm3-fixed-group' },
+    { name: FILE_NAMES.fig3, card: 'fig3' },
+    { name: FILE_NAMES.fig4, card: 'fig4' },
+    { name: FILE_NAMES.fig5, card: 'fig5' },
+    { name: FILE_NAMES.fig6, card: 'fig6' },
+    { name: FILE_NAMES.fig7, card: 'fig7' },
+    { name: FILE_NAMES.fig9, card: 'fig9' },
+    { name: FILE_NAMES.figP, draw: periodLengthPng },
+    { name: FILE_NAMES.fig3s, card: 'fig3s' },
+    { name: FILE_NAMES.fig4s, card: 'fig4s' },
 ];
 
 async function filePng(url) {

@@ -47,17 +47,14 @@ def require(*paths):
         sys.exit(MISSING_DATA)
 
 
-def save_figure(fig, name, pdf=False, **kwargs):
+def save_figure(fig, name, **kwargs):
     """Save a figure twice: a lighter PNG shown on the page and an 800-dpi PNG
-    (the resolution the notebooks use for the paper) for download. pdf: also a vector file.
+    (the resolution the notebooks use for the paper) for download.
 
     kwargs are the savefig options used in the notebook (bbox_inches, facecolor).
     """
     fig.savefig(os.path.join(FIGURES, name + ".png"), dpi=200, **kwargs)
     fig.savefig(os.path.join(FIGURES, name + "-800dpi.png"), dpi=800, **kwargs)
-    if pdf:
-        with matplotlib.rc_context({"pdf.fonttype": 42}):      # text stays editable
-            fig.savefig(os.path.join(FIGURES, name + ".pdf"), **kwargs)
     print("saved figure", name)
 
 

@@ -203,7 +203,7 @@ STEP, H = 1.5, .8
 def conversion_years(light, flat):
     fig = plt.figure(figsize=(7.2, 2.9))
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(*((1974, 2041.5) if flat else (1971.5, 2036.5)))
+    ax.set_xlim(*((1972.3, 2042) if flat else (1971.5, 2036.5)))
     ax.set_ylim(9.55, -1.75)
     ax.axis('off')
     fs = dict(fontsize=8, color=INK, va='center')
@@ -252,7 +252,7 @@ def conversion_years(light, flat):
             ax.add_patch(Rectangle((x, y), 1.3, H, **(dict(fc=c, ec='none') if c else unseen)))
         ax.text(x + 2, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 7.5})
         x += w
-    save_figure(fig, 'm3-fixed-group' + '-light' * light + '-flat' * flat, pdf=True, facecolor='white')
+    save_figure(fig, 'm3-fixed-group' + '-light' * light + '-flat' * flat, facecolor='white')
 
 
 for light in (False, True):

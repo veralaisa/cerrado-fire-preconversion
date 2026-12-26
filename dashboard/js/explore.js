@@ -340,7 +340,8 @@ function card({ id, title, controls = [], views, render, help, proposal }) {
         copy.textContent = X('Copied', 'Copiada');
         setTimeout(() => { copy.textContent = X('Copy caption', 'Copiar legenda'); }, 1500);
     });
-    dl.addEventListener('click', () => (imageOf() ? el('a', { href: imageOf().replace(/\.png$/, '-800dpi.png'), download: `${cap.n.replace(' ', '-')}.png` }).click() : savePng(plot, `${cap.n.replace(' ', '-')}-${state.view}`)));
+    const file = FILE_NAMES[id] || cap.n;
+    dl.addEventListener('click', () => (imageOf() ? el('a', { href: imageOf().replace(/\.png$/, '-800dpi.png'), download: `${file}.png` }).click() : savePng(plot, file)));
     update();
 }
 function select(label, options, state, key, when) {
@@ -362,9 +363,9 @@ function figure3(d) {
     const METRICS = ['converted', 'burned'];
     const PANEL = {
         converted: { title: '(a) Native vegetation converted', y: 'Converted area (Mha)' },
-        burned: { title: '(b) Area burned in the conversion year', y: 'Burned area (thousand ha)' },
+        burned: { title: '(b) Converted area burned in the same year', y: 'Burned area (thousand ha)' },
     };
-    const XTICKS = [1986, 1995, 2005, 2015, 2025];
+    const XTICKS = [1990, 2000, 2010, 2020], MINOR = [1995, 2005, 2015, 2025];
     // panel (b): own scale, same scale as (a), or % of the area converted in the year
     const burnedCtrl = (first, when) => ({ key: 'burned', label: X('Panel (b)', 'Painel (b)'), when, options: [['own', X('Hectares, own scale', 'Hectares, escala própria')],
         ['same', X('Hectares, same scale as (a)', 'Hectares, mesma escala de (a)')], ['pct', X('% of the converted area', '% da área convertida')]].sort((a, b) => (b[0] === first) - (a[0] === first)) });
@@ -377,17 +378,17 @@ function figure3(d) {
     const views = {
         stackbar: { legend: true, label: '', desc: (s) => X(`(a) Area converted from native vegetation in each year. (b) Part of that area that burned in the same year. Values are stacked (agriculture at the bottom, pasture on top), so the top is the total.`, `(a) Área convertida de vegetação nativa em cada ano. (b) Parte dessa área que queimou no mesmo ano. Os valores são empilhados (agricultura embaixo, pastagem em cima), então o topo é o total.`) + burnedNote(s) },
     };
-    const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
+    const xAx = (dom, anchor, title = 'Conversion year') => ({ domain: dom, anchor, range: [1985.4, 2025.6], tickvals: XTICKS, minor: { tickvals: MINOR, ticks: 'outside', ticklen: 3, showgrid: false }, tickangle: 0, title: axisTitle(title), tickfont: { size: 12 },
         showgrid: false, linecolor: '#333', ticks: 'outside', zeroline: false });
     const yAx = (anchor, title, extra = {}) => ({ anchor, title: axisTitle(title), tickfont: { size: 12 }, rangemode: 'tozero', gridcolor: '#d5dad6', linecolor: '#333', ticks: 'outside',
         zeroline: false, separatethousands: true, exponentformat: 'none', ...extra });
 
     // two panels side by side; build(metric, axes) returns the traces of one panel
     function twoPanels(s, build) {
-        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 75, r: 30, t: 50, b: 125 }, annotations: [], separators: '.,',
-                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.24, traceorder: 'normal' } };
+        const t = [], L = { height: 500, hovermode: 'x unified', margin: { l: 75, r: 15, t: 50, b: 105 }, annotations: [], separators: '.,',
+                            legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.19, traceorder: 'normal' } };
         METRICS.forEach((m, i) => {
-            const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.56, 1] : [0, 0.44];
+            const xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', dom = i ? [0.55, 1] : [0, 0.455];
             t.push(...build(m, i).map((tr) => ({ ...tr, xaxis: xa, yaxis: ya, showlegend: i === 0 && tr.showlegend !== false })));
             L[i ? 'xaxis2' : 'xaxis'] = xAx(dom, ya);
             L[i ? 'yaxis2' : 'yaxis'] = yAx(xa, i && s.burned === 'same' ? 'Burned area (Mha)' : i && s.burned === 'pct' ? 'Burned (% of converted area)' : PANEL[m].y, i && s.burned === 'same' ? { matches: 'y' } : {});
@@ -479,7 +480,10 @@ function figure3(d) {
         id: 'fig3', views, controls: [burnedCtrl('pct')],
         render(s) {
             const hov = (name) => `${name}: %{customdata:,.0f} ha<extra></extra>`;
-            const r = twoPanels(s, (m) => ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], m, s), name: cap(k), type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) })));
+            // legendrank: pasture first in the legend, agriculture at the bottom of the bars
+            const r = twoPanels(s, (m) => (m === 'burned' && s.burned === 'pct' ? TARGETS.map((k) => ({ x, y: x.map((_, i) => 100 * d.burned[k][i] / d.converted[k][i]), customdata: d.burned[k], name: cap(k), type: 'scatter', mode: 'lines+markers', line: { color: C[k], width: 2.2 }, marker: { color: C[k], size: 6 }, hovertemplate: `${cap(k)}: %{y:.1f}% (%{customdata:,.0f} ha)<extra></extra>` }))
+                : ['agriculture', 'pasture'].map((k) => ({ x, ...inUnit(d[m][k], m, s), name: cap(k), legendrank: k === 'pasture' ? 1 : 2, type: 'bar', marker: { color: C[k] }, hovertemplate: hov(cap(k)) }))));
+            if (s.burned === 'pct') r.lay.yaxis2.title = axisTitle('Burned area<br>(% of area converted to each land use)');
             r.lay.barmode = 'stack'; r.lay.bargap = 0.15;
             return r;
         },
