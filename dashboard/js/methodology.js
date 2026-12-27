@@ -129,10 +129,10 @@ const PENDING_M = [
 function mFigure(id, cap, { extras = {} } = {}) {
     const f = node('figure', { class: 'figure', id }), on = new Set();
     const img = node('img', { alt: cap.replace(/<[^>]+>/g, '').slice(0, 90), loading: 'lazy' }), link = node('a', { target: '_blank' }, img);
-    const png = node('a', { class: 'btn', download: `${FILE_NAMES[id]}.png` }, L({ en: 'Download PNG (800 dpi)', pt: 'Baixar PNG (800 dpi)' }));
+    const png = node('a', { class: 'btn', download: `${FILE_NAMES[id]}.png` }, L({ en: 'Download PNG', pt: 'Baixar PNG' }));
     const show = () => {
         const file = `figures/${id}${Object.keys(extras).filter((k) => on.has(k)).map((k) => `-${k}`).join('')}`;
-        img.src = link.href = fresh(`${file}.png`); png.href = fresh(`${file}-800dpi.png`);
+        img.src = link.href = fresh(`${file}.png`); png.href = fresh(`${file}-1000dpi.png`);
     };
     const bar = node('div', { class: 'figure-extras' }, ...Object.entries(extras).map(([k, label]) => {
         const b = node('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false' }, label);
@@ -141,7 +141,8 @@ function mFigure(id, cap, { extras = {} } = {}) {
     }));
     show();
     if (Object.keys(extras).length) f.append(bar);
-    f.append(link, rich('p', cap, { class: 'caption copy' }), node('figcaption', {}, png));
+    f.prepend(shortTitle(id, 'h3'));
+    f.append(link, node('div', { class: 'paper-caption' }, rich('p', cap, { class: 'copy', lang: 'en' }), ...translation(CAPTIONS[id].captionPt)), node('div', { class: 'card-tools' }, node('span', { class: 'proposal' }, X('Version in the article', 'Versão do artigo')), png));
     return f;
 }
 
@@ -199,6 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
         node('p', { class: 'source' }, 'Scripts: ', node('a', { href: `${REPO_M}/tree/main/analysis` }, 'analysis/'), ' · ', node('a', { href: `${REPO_M}/tree/main/gee/v3` }, 'gee/v3/')));
 
     // Figure S2 (figureP in explore.js, loaded before this file)
-    Promise.all([getJSON('window-choice'), document.fonts.ready]).then(([W]) => figureP(W))
+    Promise.all([getJSON('window-choice'), loadStyle()]).then(([W]) => figureP(W))
         .catch((e) => { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; });
 });

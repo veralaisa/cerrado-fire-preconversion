@@ -24,7 +24,7 @@ cd analysis
 python run_all.py
 ```
 
-Figures go to `build/figures/` (PNG at 200 dpi for the page and at 800 dpi for download), tables to `build/tables/`.
+Figures go to `build/figures/` (PNG for the page and for download; article figures are 190 mm wide at 1000 dpi, 7480 px, with the style of `dashboard/figure-style.json`), tables to `build/tables/`.
 
 ## Notes
 

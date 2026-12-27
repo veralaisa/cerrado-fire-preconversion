@@ -7,11 +7,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Patch, Polygon, Rectangle, RegularPolygon
 
-from common import FONTS, save_figure
+from figure_style import COLOR, PT, WIDTH, save_article_figure
 
-plt.rcParams.update({'font.family': FONTS, 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
-NAT, PAST, AGRI, INK, GREY = '#3d5a35', '#d4a328', '#b574b1', '#222222', '#6b6b6b'
-EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 4 and 5), not observed
+plt.rcParams.update({'mathtext.fontset': 'dejavusans'})
+NAT, PAST, AGRI, INK, GREY = COLOR['native'], COLOR['pasture'], COLOR['agriculture'], COLOR['ink'], '#6b6b6b'
+EARLY, POST, MID, OUT = COLOR['earlier'], '#5f84a2', COLOR['year0'], '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 4 and 5), not observed
 
 # ------------------------------------------------ Figure 2: workflow
 # Same content and order of the author's own diagram, in the width of a journal page (190 mm): inputs on top, steps 2 and 3
@@ -19,7 +19,7 @@ EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier
 LINE, MUTED, ARROW = '#e0dccb', '#2e2e2a', '#55554f'
 TYPES = [('Forest', '#1f8d49', 'white'), ('Savanna', '#7dc975', INK), ('Grassland', '#d6bc74', INK), ('Wetlands', '#519799', 'white')]
 CW, CH = 1540, 1172
-fig = plt.figure(figsize=(7.5, 7.5 * CH / CW))
+fig = plt.figure(figsize=(WIDTH, WIDTH * CH / CW))
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
@@ -47,7 +47,7 @@ def head(n, x0, x1, y, t):
     box(x0, y, x1, y + 54, r=26)
     ax.add_patch(Circle((x0 + 29, y + 27), 21, fc='#8b8578', ec='none'))
     txt(x0 + 29, y + 26.5, str(n), 21, 'white', 'bold', 'center')
-    txt(x0 + 62, y + 27, t, 22, weight='bold')
+    txt(x0 + 62, y + 27, t, PT['panelTitle'] / 540 * CW, weight='bold')
 
 
 def sub(x, x1, y, title, ref=''):
@@ -69,8 +69,8 @@ head(1, 14, 1526, 8, 'Input datasets and study area')
 box(14, 72, 1526, 276)
 for a, b in [(26, 318), (330, 910), (922, 1514)]:
     box(a, 84, b, 264)
-txt(172, 134, 'Study area', 18, MUTED, 'bold', 'center')
-txt(172, 172, 'Cerrado, Brazil', 20, weight='bold', ha='center')
+txt(172, 134, 'Study area', 18, MUTED, 'normal', 'center')
+txt(172, 172, 'Cerrado, Brazil', 20, ha='center')
 txt(172, 210, '1985 to 2025', 18, MUTED, ha='center')
 rng = np.random.default_rng(7)
 LULC = ['#1f8d49', '#7dc975', '#d6bc74', '#519799', AGRI, PAST]
@@ -92,7 +92,7 @@ FIRE = {(0, 0), (0, 4), (0, 5), (1, 2), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), 
 stack(938, 112, [['#dc2626' if (r, c) in FIRE else '#eceef1' for c in range(8)] for r in range(5)])
 for x, rows in [(560, ['MapBiomas Land Cover', 'and Land Use, Collection 11', 'Annual maps, 30 m']), (1152, ['MapBiomas Fire,', 'Collection 5.1', 'Annual and monthly burned', 'area, 30 m'])]:
     for k, t in enumerate(rows):
-        txt(x, 174 + (k - (len(rows) - 1) / 2) * 30, t, 19 if k < 2 else 18, INK if k < 2 else MUTED, 'bold' if k < 2 else 'normal')
+        txt(x, 174 + (k - (len(rows) - 1) / 2) * 30, t, 19 if k < 2 else 18, INK if k < 2 else MUTED, 'normal')
 arrow((388, 278), (388, 304))
 
 # 2a. time relative to conversion, drawn to scale
@@ -103,21 +103,21 @@ head(3, R0, R1, TOP, 'Analytical steps')
 box(R0, TOP + 64, R1, END)
 arrow((754, 740), (788, 740))
 a0, a1 = L0 + 16, L1 - 14
-sub(a0, a1, 396, 'a. Time relative to conversion', 'Figure S1')
+sub(a0, a1, 396, '(a) Time relative to conversion', 'Figure S1')
 X = lambda t: 47 + (t + 15) * 32.4
 line([X(0)] * 2, [456, 650], MID, 1.6)
 box(X(0) - 136, 416, X(0) + 136, 456, MID, 'none')
-txt(X(0), 436, 'Conversion year, t = 0', 18, INK, 'bold', 'center')
-txt(a0, 484, 'Land cover', 18, MUTED, 'bold')
-txt(a0, 572, 'Fire analysis windows', 18, MUTED, 'bold')
+txt(X(0), 436, 'Conversion year, t = 0', 18, INK, 'normal', 'center')
+txt(a0, 484, 'Land cover', 18, MUTED, 'normal')
+txt(a0, 572, 'Fire analysis windows', 18, MUTED, 'normal')
 box(X(-15.5), 502, X(-.5), 548, NAT, 'none', 14)
-txt((X(-15.5) + X(-.5)) / 2, 525, 'Native vegetation', 18, 'white', 'bold', 'center')
+txt((X(-15.5) + X(-.5)) / 2, 525, 'Native vegetation', 18, 'white', 'normal', 'center')
 for y, fc, t in [(499, PAST, 'Pasture'), (526, AGRI, 'Agriculture')]:
     box(X(.5), y, X(5.5), y + 25, fc, 'none', 8)
-    txt(X(3), y + 12.5, t, 17, INK, 'bold', 'center')
+    txt(X(3), y + 12.5, t, 17, INK, 'normal', 'center')
 for a, b, fc, t in [(-15, -6, EARLY, 'Earlier years'), (-5, -1, NAT, 'Before'), (1, 5, POST, 'After')]:
     box(X(a - .5) + 3, 592, X(b + .5) - 3, 634, fc, 'none', 14)
-    txt((X(a) + X(b)) / 2, 613, t, 18, INK if a == -15 else 'white', 'bold', 'center')
+    txt((X(a) + X(b)) / 2, 613, t, 18, INK if a == -15 else 'white', 'normal', 'center')
 line([X(-15), X(-10.7)], [650, 650], INK)      # broken axis: t = -31 to -6 is not to scale
 line([X(-10.3), X(5)], [650, 650], INK)
 for t in (-10.7, -10.3):
@@ -125,18 +125,18 @@ for t in (-10.7, -10.3):
 for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -31, first relative year shown in the trajectories
     line([X(t)] * 2, [650, 659], INK)
     side = {-6: ('right', 9), -5: ('left', -9), -1: ('right', 9), 1: ('left', -9)}.get(t, ('center', 0))      # neighbouring labels move apart
-    txt(X(t) + side[1], 676, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 17, weight='bold' if t == 0 else 'normal', ha=side[0])
-txt((a0 + a1) / 2, 706, 'Relative year (t = calendar year − conversion year)', 18, INK, 'semibold', 'center')
+    txt(X(t) + side[1], 676, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 17, weight='normal', ha=side[0])
+txt((a0 + a1) / 2, 706, 'Relative year (t = calendar year − conversion year)', 18, INK, 'normal', 'center')
 txt(a0, 744, 'Conversion: native vegetation to pasture or agriculture', 18, MUTED)
 line([a0, a1], [772, 772], LINE)
 
 # 2b. trajectories and levels of analysis
-sub(a0, a1, 800, 'b. Conversion trajectories and levels of analysis', 'Table S1')
+sub(a0, a1, 800, '(b) Conversion trajectories and levels of analysis', 'Table S1')
 for x, t in [(366, 'By native vegetation type'), (657, 'Destination')]:
-    txt(x, 842, t, 18, MUTED, 'bold', 'center')
+    txt(x, 842, t, 18, MUTED, 'normal', 'center')
 Y = [888 + 64 * k for k in range(4)]
 box(a0, Y[0] - 26, 182, Y[3] + 26, NAT, 'none', 16)
-txt(106, 962, 'All native\nvegetation', 20, 'white', 'bold', 'center', linespacing=1.15)
+txt(106, 962, 'All native\nvegetation', 20, 'white', 'normal', 'center', linespacing=1.15)
 txt(106, 1026, '(sum of the\nfour types)', 17, 'white', ha='center', linespacing=1.15)
 line([182, 214], [984, 984])
 line([214, 214], [Y[0], Y[3]])
@@ -144,32 +144,32 @@ line([524, 524], [Y[0], Y[3]])
 for (t, fc, tc), y in zip(TYPES, Y):
     arrow((214, y), (242, y))
     box(244, y - 26, 488, y + 26, fc, 'none', 14)
-    txt(366, y, t, 19, tc, 'bold', 'center')
+    txt(366, y, t, 19, tc, 'normal', 'center')
     line([488, 524], [y, y])
 for y0, fc, t, extra in [(892, PAST, 'Pasture', ''), (992, AGRI, 'Agriculture', 'temporary and\nperennial crops')]:
     h = 100 if extra else 72
     arrow((524, y0 + h / 2), (568, y0 + h / 2))
     box(570, y0, a1 + 4, y0 + h, fc, 'none', 16)
-    txt(657, y0 + (26 if extra else h / 2), t, 20, weight='bold', ha='center')
+    txt(657, y0 + (26 if extra else h / 2), t, 20, ha='center')
     txt(654, y0 + 66, extra, 17, ha='center', linespacing=1.1)
 line([106, 106, 524, 524], [1106, 1124, 1124, 1080], ls=(0, (4, 3)))
 txt(315, 1140, 'all native vegetation', 17, MUTED, ha='center', style='italic')
 
 # 3. analyses
 b0, b1 = R0 + 16, R1 - 14
-sub(b0, b1, 396, 'a. Conversion year', 'Table S2, Figures 3 and S3')
+sub(b0, b1, 396, '(a) Conversion year', 'Table S2, Figures 3 and S3')
 step(428, 'Converted and burned area, trends', '1986–2025 (n = 40)')
 line([b0, b1], [456, 456], LINE)
-sub(b0, b1, 484, 'b. Before and after conversion', 'Figures 4–6, S4; Tables S3, S4')
+sub(b0, b1, 484, '(b) Before and after conversion', 'Figures 4–6, S4; Tables S3, S4')
 step(516, 'Burned area (% of converted area)', '1990–2020 (n = 31)')
 for x0, x1, fc, tc, t in [(b0, b0 + 166, EARLY, INK, 'Earlier years'), (b0 + 192, b0 + 286, NAT, 'white', 'Before'), (b0 + 312, b0 + 392, POST, 'white', 'After')]:
     box(x0, 538, x1, 572, fc, 'none', 12)
-    txt((x0 + x1) / 2, 555, t, 17, tc, 'bold', 'center')
+    txt((x0 + x1) / 2, 555, t, 17, tc, 'normal', 'center')
 arrow((b0 + 167, 555), (b0 + 191, 555))
 arrow((b0 + 287, 555), (b0 + 311, 555))
 step(555, '', '1995–2020 (n = 26)')
 line([b0, b1], [594, 594], LINE)
-sub(b0, b1, 622, 'c. Fire frequency and spatial change', 'Figures 7 and 8')
+sub(b0, b1, 622, '(c) Fire frequency and spatial change', 'Figures 7 and 8')
 step(654, 'Number of years with fire', 'Figure 7: 1990–2020 (n = 31)')
 step(690, 'Spatial change in hexagons', 'Figure 8: 1986–2025 (n = 40)')
 clip = FancyBboxPatch((b0, 716), 212, 182, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
@@ -189,21 +189,21 @@ for k in range(91):                     # colour bar, +1 at the top
 for y, t in [(722, '+1'), (807, '0'), (892, '−1')]:
     txt(b0 + 251, y, t, 17)
 c0 = b0 + 300
-txt(c0, 736, 'Normalized Fire Frequency', 19, weight='bold')
-txt(c0, 762, 'Change (NFFC)', 19, weight='bold')
+txt(c0, 736, 'Normalized Fire Frequency', 19)
+txt(c0, 762, 'Change (NFFC)', 19)
 txt(c0, 825, r'$\mathrm{NFFC}=\dfrac{\bar{F}_{after}-\bar{F}_{before}}{\bar{F}_{after}+\bar{F}_{before}}$', 29)
 txt(c0, 889, r'$\bar{F}$: mean annual fire frequency,', 17, MUTED)
 txt(c0, 916, 'all observed years', 17, MUTED)
 line([b0, b1], [940, 940], LINE)
-sub(b0, b1, 968, 'd. Fire seasonality', 'Figure 9')
+sub(b0, b1, 968, '(d) Fire seasonality', 'Figure 9')
 step(1000, 'Monthly share of the burned area', '1990–2020 (n = 31)')
 line([b0, b1], [1028, 1028], LINE)
-sub(b0, b1, 1056, 'e. Uncertainty and robustness', 'Figure S2')
+sub(b0, b1, 1056, '(e) Uncertainty and robustness', 'Figure S2')
 step(1088, '95% confidence intervals (block bootstrap)')
 step(1118, 'Windows of 3 to 15 years compared')
 ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
-save_figure(fig, 'm2-workflow', facecolor='white')
+save_article_figure(fig, 'm2-workflow')
 
 # ------------------------------------------------ Figure S1: conversion years compared and length of the window
 # (a) one row per conversion year and one cell per calendar year: only 1990-2020 have the five years on both sides.
@@ -229,13 +229,14 @@ def conversion_years():
     ax.set_xlim(0, WI)
     ax.set_ylim(HE, 0)
     ax.axis('off')
-    fs = dict(fontsize=9.5, color=INK, va='center')
-    semi = {**fs, 'weight': 'semibold'}
+    fs = dict(fontsize=PT['axisTitle'], color=INK, va='center')
+    semi = fs                                       # bold only in the titles of the panels
+    title = {**fs, 'weight': 'bold', 'fontsize': PT['panelTitle']}
     unseen = dict(fc='white', ec=OUT, lw=.6, ls=(0, (2, 1.4)))
     color = lambda t: NAT if t < 0 else POST if t else MID
 
     # (a) conversion years
-    ax.text(.08, .16, '(a) Conversion years with five years observed before and after conversion', **{**semi, 'fontsize': 10.5})
+    ax.text(.08, .16, '(a) Conversion years with five years observed before and after conversion', **title)
     cw, rh, x0, y0 = .108, .076, .92, .86
     X, Y = lambda c: x0 + (c - 1981) * cw, lambda g: y0 + (g - 1986) * rh
     end = Y(2026)
@@ -262,7 +263,7 @@ def conversion_years():
     # legend of the two panels, centered
     items = [(NAT, 'Years before'), (MID, 'Conversion year (t = 0)'), (POST, 'Years after'), (None, 'Not observed'), ('light', 'Excluded years')]
     y = end + .22
-    texts = [ax.text(0, y + .06, label, **{**fs, 'weight': 'medium'}) for _, label in items]
+    texts = [ax.text(0, y + .06, label, **fs) for _, label in items]
     fig.canvas.draw()
     widths = [.2 + (.1 if c == 'light' else 0) + t.get_window_extent().width / ax.bbox.width * WI for (c, _), t in zip(items, texts)]
     gap = min(.3, (WI - .2 - sum(widths)) / (len(items) - 1))
@@ -278,7 +279,7 @@ def conversion_years():
 
     # (b) length of the window
     top = y + .5
-    ax.text(.08, top, '(b) Conversion years and converted area kept with each window', **{**semi, 'fontsize': 10.5})
+    ax.text(.08, top, '(b) Conversion years and converted area kept with each window', **title)
     cw, x0, rh, first = .1, 2.42, .235, top + .66
     X = lambda t: x0 + t * cw
     COL = [4.86, 6.02, 6.9]
@@ -303,7 +304,7 @@ def conversion_years():
         ax.text(X(t), first + 5 * rh + .1, ('+' if t > 0 else '−' if t < 0 else '') + str(abs(t)), ha='center', **fs)
     ax.text(X(0), first + 5 * rh + .31, 'Year relative to conversion (t)', ha='center', **semi)
     print('S1 height', first + 5 * rh + .42)
-    save_figure(fig, 'm3-fixed-group', facecolor='white')
+    save_article_figure(fig, 'm3-fixed-group')
 
 
 conversion_years()

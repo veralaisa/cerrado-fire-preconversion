@@ -53,7 +53,7 @@ async function build(root, manifest) {
 
     for (const f of FIGURES) {
         const sec = el('section', { class: 'section', id: `fig-${f.n}` });
-        sec.append(...figureTitle(CAPTIONS[f.card]));
+        sec.append(shortTitle(f.card));
 
         for (const kind of ['corrected', 'complementary']) {
             // consolidated sections keep only their tables here; their figures live in the card
@@ -73,7 +73,7 @@ async function build(root, manifest) {
         if (f.card) {
             if (!f.consolidated) sec.append(el('h3', { class: 'item-title' }, L(LABELS.interactive)));
             sec.append(el('div', { id: `cards-${f.card}`, class: 'inline-cards' }));
-            if (f.supplement) sec.append(el('h3', { class: 'item-title' }, L(LABELS.complementary)), el('div', { id: `cards-${f.supplement}`, class: 'inline-cards' }));
+            if (f.supplement) sec.append(el('div', { id: `cards-${f.supplement}`, class: 'inline-cards fig-supplement' }));
         }
         root.append(sec);
     }

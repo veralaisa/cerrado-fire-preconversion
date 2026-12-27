@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const file = (lang, ext) => `figures/graphical-abstract-${lang}.${ext}`;
     const alt = X('Graphical abstract: burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado', 'Graphical abstract: área queimada antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado');
     const downloads = (lang, label) => el('p', { class: 'ga-downloads' }, el('span', {}, label), ...['png', 'pdf', 'tiff'].map((ext) => el('a', { class: 'btn', href: file(lang, ext), download: `Graphical abstract - ${lang.toUpperCase()}.${ext}` }, ext.toUpperCase())));
+    // full title of the paper: the bar at the top has only the short one
+    root.append(el('div', { class: 'paper-title' }, el('p', { lang: 'en' }, 'Burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado'),
+        ...(LANG === 'pt' ? [el('p', { class: 'title-pt' }, 'Área queimada antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado')] : [])));
     root.append(el('section', { class: 'section', id: 'graphical-abstract' }, el('h2', {}, 'Graphical abstract'),
         el('a', { href: file(LANG, 'png'), target: '_blank' }, el('img', { src: file(LANG, 'png'), alt, class: 'ga', width: 2656, height: 1062 })),
         downloads('en', X('Download (submission):', 'Baixar em inglês (submissão):')),

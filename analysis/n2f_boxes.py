@@ -21,11 +21,15 @@ from matplotlib.patches import Patch
 from common import MISSING_DATA, save_figure
 from paper_common import COHORTS, C_NAT, LBL, ORIGINS, TARGETS, annual_missing, load_annual, relative
 
+EARLIER_STYLE = plt.rcParams.copy()
+from figure_style import COLOR, WIDTH, save_article_figure  # noqa: E402 (sets the style of the article)
+
 if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
     sys.exit(MISSING_DATA)
 
-C_ZERO = '#8f9692'      # conversion year, the same grey as in Figures 2, S1, 4 and 5
+C_ZERO = COLOR['year0']  # conversion year, the same grey as in Figures 2, S1, 4 and 5
+STEP = 10               # numbers of the y axis of Figure S4
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
@@ -45,10 +49,9 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, split=False, fliers=True):
     # split: thin straight segments that stop at the conversion year, so the line does not join before and after
     for m, c in [(t[t < 0], C_NAT), (t[t > 0], color)] if split else [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
         ax.plot(m, line[m], color=c, lw=1 if split else 2, zorder=5)
-    edge = .5 if split else 0               # split: the conversion year belongs to neither period, as in Figure 4
-    ax.axvspan(-60, -edge, color=C_NAT, alpha=.06, lw=0)
-    ax.axvspan(edge, 60, color=color, alpha=.07, lw=0)
-    if not split:
+    if not split:                           # split (Figure S4): white background, as in Figure 4
+        ax.axvspan(-60, 0, color=C_NAT, alpha=.06, lw=0)
+        ax.axvspan(0, 60, color=color, alpha=.07, lw=0)
         ax.axvline(0, color='black', lw=.8, ls='--')
     ax.set_xlim(min(t.min(), -1) - 1, max(t.max(), 1) + 1)
     return line, t
@@ -58,41 +61,35 @@ def title(ax, letter, text, size=9):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=size, weight='semibold')
 
 
-def semibold(axes):
-    """Numbers of the axes in black semi-bold, as in the other figures."""
-    for ax in axes:
-        for t in ax.get_xticklabels() + ax.get_yticklabels():
-            t.set(fontweight='semibold', color='black')
-
-
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
                                        (31, FIXED, 'fE4-boxes-fixed', (-31, -5, 0, 5, 31))]:      # fixed group
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.9))
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.75))
+    highest = []                                                # end of the highest whisker or line of each panel
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
         panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True, fliers=False)
+        highest.append(max(np.nanmax(q.get_ydata()) for q in ax.lines))
         for x in (-5.5,) if keep is None else (-5.5, 5.5):      # outside the boxes, as in Figure 4
-            ax.axvline(x, color='black', lw=.7, ls=':')
-        title(ax, letter, f'Native vegetation to {target.lower()}', 10)
+            ax.axvline(x, color='black', lw=.6, ls=':')
+        ax.set_title(f'({letter}) Native vegetation to {target.lower()}')
         ax.set_xticks(list(ticks), [f'{v:+d}'.replace('-', '−') if v else '0' for v in ticks])
         if keep is not None:
             ax.set_xticks([-20, -10, 10, 20], minor=True)      # marks without numbers
-        ax.tick_params(labelsize=9)
-        ax.set_ylim(0)
-    axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10, weight='semibold', color='black')
-    fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.145)
+        ax.set_xlabel('Years relative to conversion (t = 0)')
+    axes[0].set_ylabel('Burned area\n(% of converted area per year)')
     grey = '#5c625e'
-    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=10, mew=.9, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, columnspacing=2, frameon=False, prop=dict(size=9, weight='medium'), labelcolor='black', bbox_to_anchor=(.5, 0))
-    semibold(axes)
-    fig.tight_layout(rect=(0, .11, 1, 1))
-    save_figure(fig, name, bbox_inches='tight', facecolor='white')
-    top = max(ax.get_ylim()[1] for ax in axes)
-    for ax in axes:
-        ax.set_ylim(0, top)
-    semibold(axes)
-    save_figure(fig, name + '-same-scale', bbox_inches='tight', facecolor='white')
+    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=9, mew=.8, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=4, columnspacing=1.2, handletextpad=.5, handlelength=1.5, bbox_to_anchor=(.5, 0))
+    fig.tight_layout(rect=(0, .065, 1, 1), pad=.4, w_pad=2)
+    # the last number of the axis covers the highest value
+    limits = [STEP * np.ceil(v / STEP) for v in highest]
+    for suffix, tops in (('', limits), ('-same-scale', [max(limits)] * 2)):
+        for ax, top in zip(axes, tops):
+            ax.set_ylim(0, top)
+            ax.set_yticks(np.arange(0, top + 1, STEP))
+        save_article_figure(fig, name + suffix)
 
+plt.rcParams.update(EARLIER_STYLE)                              # options of the site, not in the article
 fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)
 for i, (target, color) in enumerate(TARGETS):
     B, A = load_annual(target)

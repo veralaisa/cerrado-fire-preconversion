@@ -1,4 +1,4 @@
-// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP, named "Figure N - short description.png".
+// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_3.png, Figure_S1.png...).
 // Charts are saved as they are on the screen (the proposal for the paper, unless another option was chosen).
 // Figures 1 and 8 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
 const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
@@ -31,16 +31,14 @@ async function periodLengthPng() {
 }
 function figurePng(f) {
     if (f.draw) return f.draw();
-    if (f.image) return filePng(fresh(`figures/${f.image}-800dpi.png`));
+    if (f.image) return filePng(fresh(`figures/${f.image}-1000dpi.png`));
     const plot = document.querySelector(`#${f.card} .plot`);
     if (!plot) throw new Error(`no chart ${f.card}`);
     const img = plot.querySelector(':scope > img');
-    return img ? filePng(img.getAttribute('src').replace('.png', '-800dpi.png')) : chartPng(plot);
+    return img ? filePng(paperFile(img.getAttribute('src'))) : chartPng(plot);
 }
 
 // ZIP without compression (PNG files are already compressed)
-const CRC = Uint32Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
-function crc32(bytes) { let c = 0xffffffff; for (const b of bytes) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
 function zip(files) {
     const parts = [], central = [], now = new Date();
     const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
@@ -74,17 +72,17 @@ function setUpDownloadAll() {
         if (busy) return;
         busy = true;
         button.setAttribute('aria-disabled', 'true');
-        const files = [], failed = [];
+        const files = [], failed = []; let reason;
         for (const [k, f] of ALL_FIGURES.entries()) {
             text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
-            try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.split(' - ')[0]); }
+            try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.replace('_', ' ')); reason = e; }
         }
         if (files.length) {
             const url = URL.createObjectURL(zip(files));
             el('a', { href: url, download: 'Figures-Cerrado-fire.zip' }).click();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
-        status.textContent = failed.length ? X(`Could not include: ${failed.join(', ')}. Try again.`, `Não foi possível incluir: ${failed.join(', ')}. Tente de novo.`)
+        status.textContent = failed.length ? `${X('Not included', 'Não incluídas')}: ${failed.join(', ')}. ${pngError(reason).replace(/ (Nothing was downloaded|Nada foi baixado)\./, '')}`
             : X(`Done: ${files.length} figures in the ZIP.`, `Pronto: ${files.length} figuras no ZIP.`);
         text.textContent = label;
         button.removeAttribute('aria-disabled');

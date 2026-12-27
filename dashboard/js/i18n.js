@@ -248,7 +248,8 @@ function L(obj) {
 // ----------------------------------------------------------- static page text
 const STATIC = {
     en: {
-        siteTitle: 'Burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado',
+        siteTitle: 'Fire and land conversion in the Cerrado',
+        noticeMore: 'learn more',
         subtitleIndex: 'Figures and tables of the paper, drawn automatically from the data and scripts in the repository.',
         subtitleExplore: 'Exploratory views of the corrected numbers, drawn in other ways. Change the chart type to compare representations; colors are those of the paper.',
         subtitleNew: 'Figures and tables of the manuscript, with its titles, captions and numbering: conversion and burned area in the conversion year, fire trajectories, burned area before and after conversion, fire frequency, and seasonality. Figures 1 and 8 are maps and are not on this page.',
@@ -275,7 +276,8 @@ const STATIC = {
         langLabel: 'Language',
     },
     pt: {
-        siteTitle: 'Área queimada antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado',
+        siteTitle: 'Fogo e conversão da vegetação nativa no Cerrado',
+        noticeMore: 'saiba mais',
         subtitleIndex: 'Figuras e tabelas do artigo, geradas automaticamente a partir dos dados e dos scripts do repositório.',
         subtitleExplore: 'Visualizações exploratórias dos números corrigidos, desenhadas de outras maneiras. Troque o tipo de gráfico para comparar as representações; as cores são as do artigo.',
         subtitleNew: 'Figuras e tabelas do manuscrito, com os mesmos títulos, legendas e numeração: conversão e área queimada no ano da conversão, trajetórias do fogo, área queimada antes e depois da conversão, frequência e sazonalidade do fogo. As Figuras 1 e 8 são mapas e não estão nesta página.',
