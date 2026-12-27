@@ -489,3 +489,7 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .sidenav .nav-download { background: #f3cf6b; color: #1f2321; }
 .sidenav .nav-label, .sidenav .nav-foot { border-color: #6d8b64; }
 .sidenav a:focus-visible, .sidenav button:focus-visible, .sidenav summary:focus-visible, .sidenav input:focus-visible { outline-color: #fff; }
+
+/* Highlights page */
+.ga { display: block; width: 100%; height: auto; }
+.ga-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }

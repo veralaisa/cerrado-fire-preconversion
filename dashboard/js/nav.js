@@ -1,8 +1,14 @@
 // Navigation shared by the pages: language switch in the top bar, side menu with the contents of
-// every tab (Methods, then Results), search, current section, previous/next and links that open at a figure.
+// every tab (Highlights, Methods, Results), search, current section, previous/next and links that open at a figure.
 // To add a section to the menu, add one line to PAGES: [id in the page, chip, name in English, name in Portuguese, child?]
 (() => {
     const PAGES = [
+        { file: 'highlights.html', en: 'Highlights', pt: 'Highlights', items: [
+            ['graphical-abstract', '▣', 'Graphical abstract', 'Graphical abstract'],
+            ['highlights', '★', 'Highlights', 'Highlights'],
+            ['key-messages', '✓', 'Key messages', 'Mensagens-chave'],
+            ['supporting', '+', 'Supporting results', 'Resultados de apoio'],
+        ] },
         { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
             ['m21', '2.1', 'Study area', 'Área de estudo'],
             ['m22', '2.2', 'Land-use and land-cover transitions', 'Transições de cobertura e uso da terra'],
@@ -18,7 +24,6 @@
             ['m-pending', '!', 'To check before submission', 'A conferir antes de submeter'],
         ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
-            ['highlights', '★', 'Key messages', 'Mensagens-chave'],
             ['fig-3', '3', 'Annual conversion and burned area', 'Conversão anual e área queimada'],
             ['fig3s', 'S3', 'Annual conversion by vegetation type', 'Conversão anual por fitofisionomia', 1],
             ['fig-4', '4', 'Fire trajectories', 'Trajetórias do fogo'],
@@ -39,6 +44,7 @@
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
     const file = location.pathname.split('/').pop() || 'index.html', page = PAGES.find((p) => p.file === file);
     if (!page || !side) return;
+    if (file === 'index.html' && location.hash === '#highlights') { location.replace('highlights.html' + location.search + '#highlights'); return; } // old link of the key messages
     const main = side.closest('main');
 
     // ---- side menu

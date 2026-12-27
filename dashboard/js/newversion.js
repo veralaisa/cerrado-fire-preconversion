@@ -45,8 +45,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function build(root, manifest) {
-    root.append(el('div', { id: 'cards-keymsg' }));
-
     const owned = manifest.filter((nb) => nb.page === 'new');
     const scriptOf = {};
     owned.forEach((nb) => nb.items.forEach((it) => { scriptOf[it.id] = nb; }));

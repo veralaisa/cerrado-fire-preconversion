@@ -123,6 +123,7 @@ OUTPUTS = [
          "title": "Table S4. Linear slope of the percentage of the converted area burned from t = −5 to t = −1, by native vegetation type and land use, in the Cerrado (conversion years 1990–2020)",
          "title_pt": "Tabela S4. Inclinação linear da porcentagem da área convertida que queimou de t = −5 a t = −1, por fitofisionomia e uso da terra, no Cerrado (anos de conversão 1990–2020)"},
     ]},
+    {"script": "graphical_abstract.py", "notebook": "", "page": "highlights", "items": []},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
