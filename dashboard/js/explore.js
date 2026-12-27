@@ -1216,7 +1216,7 @@ function keyMessages(d7, dB, dG, d9) {
     const before = mini((t, L, tg, i, xa, ya) => {
         const Q = rows.map((v) => early(tg, v)), all = TARGETS.flatMap((g) => rows.map((v) => early(g, v).change)), hi = Math.max(...all), lo = Math.min(0, ...all);
         t.push({ type: 'bar', x: rows.map((_, k) => k), y: Q.map((q) => q.change), hoverinfo: 'skip', marker: { color: C.native }, xaxis: xa, yaxis: ya });
-        Q.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: q.change, xshift: rows[k] === 'Forest' ? 18 : 0, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -2 : 2, showarrow: false, font: { size: rows[k] === 'Forest' ? 26 : 17, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+        Q.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: q.change, xshift: rows[k] === 'Forest' ? 25 : 0, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -2 : 2, showarrow: false, font: { size: rows[k] === 'Forest' ? 26 : 17, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
         L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } }); split(L, xa, ya);
         return [lo - (hi - lo) * 0.14, hi + (hi - lo) * 0.16];
     }, axis);
@@ -1252,8 +1252,10 @@ function keyMessages(d7, dB, dG, d9) {
         const L = layout({ ...base, ...c.L });
         L.paper_bgcolor = 'rgba(0,0,0,0)'; L.plot_bgcolor = 'rgba(0,0,0,0)';
         L.autosize = false; L.width = plot.clientWidth || 260; // fixed to the card width (autosize drew them wider than the card)
+        const names = (w) => (w < 800 ? 10.5 : 14); // names of the vegetation types: smaller in narrow cards, so they do not overlap
+        for (const a of ['xaxis', 'xaxis2']) L[a].tickfont = { ...L[a].tickfont, size: names(L.width) };
         Plotly.newPlot(plot, c.t, L, { displayModeBar: false });
-        new ResizeObserver(() => { if (plot.clientWidth && plot.clientWidth !== plot._fullLayout.width) Plotly.relayout(plot, { width: plot.clientWidth }); }).observe(plot);
+        new ResizeObserver(() => { const w = plot.clientWidth; if (w && w !== plot._fullLayout.width) Plotly.relayout(plot, { width: w, 'xaxis.tickfont.size': names(w), 'xaxis2.tickfont.size': names(w) }); }).observe(plot);
     }
 }
 
