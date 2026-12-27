@@ -27,7 +27,7 @@ ax.axis('off')
 
 
 def txt(x, y, s, size=18, color=INK, weight='normal', ha='left', **kw):
-    size = {18: 20, 19: 20.5, 20: 21.5}.get(size, size)
+    size = {17: 20, 18: 20, 19: 20.5, 20: 21.5}.get(size, size)
     return ax.text(x, y, s, fontsize=size * 540 / CW, color=color, weight=weight, ha=ha, va=kw.pop('va', 'center'), **kw)
 
 
@@ -59,9 +59,9 @@ def step(y, t, years=''):
     """One short line of an analytical step, with its conversion years in a label on the right."""
     txt(b0, y, t, 18)
     if years:
-        w = 8.6 * len(years) + 22
+        label = txt(b1 - 11, y, years, 17, ha='right')
+        w = label.get_window_extent(fig.canvas.get_renderer()).width / fig.bbox.width * CW + 22
         box(b1 - w, y - 16, b1, y + 16, '#f1efe6', 'none', 14)
-        txt(b1 - w / 2, y, years, 17, ha='center')
 
 
 # 1. inputs
@@ -103,7 +103,7 @@ head(3, R0, R1, TOP, 'Analytical steps')
 box(R0, TOP + 64, R1, END)
 arrow((754, 740), (788, 740))
 a0, a1 = L0 + 16, L1 - 14
-sub(a0, a1, 396, 'a. Time relative to conversion')
+sub(a0, a1, 396, 'a. Time relative to conversion', 'Figure S1')
 X = lambda t: 47 + (t + 15) * 32.4
 line([X(0)] * 2, [456, 650], MID, 1.6)
 box(X(0) - 136, 416, X(0) + 136, 456, MID, 'none')
@@ -112,28 +112,32 @@ txt(a0, 484, 'Land cover', 18, MUTED, 'bold')
 txt(a0, 572, 'Fire analysis windows', 18, MUTED, 'bold')
 box(X(-15.5), 502, X(-.5), 548, NAT, 'none', 14)
 txt((X(-15.5) + X(-.5)) / 2, 525, 'Native vegetation', 18, 'white', 'bold', 'center')
-for y, fc, t in [(501, PAST, 'Pasture'), (526, AGRI, 'Agriculture')]:
-    box(X(.5), y, X(5.5), y + 23, fc, 'none', 8)
-    txt(X(3), y + 11.5, t, 17, INK, 'bold', 'center')
+for y, fc, t in [(499, PAST, 'Pasture'), (526, AGRI, 'Agriculture')]:
+    box(X(.5), y, X(5.5), y + 25, fc, 'none', 8)
+    txt(X(3), y + 12.5, t, 17, INK, 'bold', 'center')
 for a, b, fc, t in [(-15, -6, EARLY, 'Earlier years'), (-5, -1, NAT, 'Before'), (1, 5, POST, 'After')]:
     box(X(a - .5) + 3, 592, X(b + .5) - 3, 634, fc, 'none', 14)
     txt((X(a) + X(b)) / 2, 613, t, 18, INK if a == -15 else 'white', 'bold', 'center')
-line([X(-15), X(5)], [650, 650], INK)
+line([X(-15), X(-10.7)], [650, 650], INK)      # broken axis: t = -31 to -6 is not to scale
+line([X(-10.3), X(5)], [650, 650], INK)
+for t in (-10.7, -10.3):
+    line([X(t) - 5, X(t) + 5], [660, 640], INK, 1.1)
 for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -31, first relative year shown in the trajectories
     line([X(t)] * 2, [650, 659], INK)
-    txt(X(t), 676, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 17, weight='bold' if t == 0 else 'normal', ha='center')
+    side = {-6: ('right', 9), -5: ('left', -9), -1: ('right', 9), 1: ('left', -9)}.get(t, ('center', 0))      # neighbouring labels move apart
+    txt(X(t) + side[1], 676, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 17, weight='bold' if t == 0 else 'normal', ha=side[0])
 txt((a0 + a1) / 2, 706, 'Relative year (t = calendar year − conversion year)', 18, INK, 'semibold', 'center')
 txt(a0, 744, 'Conversion: native vegetation to pasture or agriculture', 18, MUTED)
 line([a0, a1], [772, 772], LINE)
 
 # 2b. trajectories and levels of analysis
 sub(a0, a1, 800, 'b. Conversion trajectories and levels of analysis', 'Table S1')
-for x, t in [(106, 'Whole Cerrado'), (366, 'By native vegetation type'), (657, 'Destination')]:
+for x, t in [(366, 'By native vegetation type'), (657, 'Destination')]:
     txt(x, 842, t, 18, MUTED, 'bold', 'center')
 Y = [888 + 64 * k for k in range(4)]
 box(a0, Y[0] - 26, 182, Y[3] + 26, NAT, 'none', 16)
-txt(106, 972, 'Native\nvegetation', 20, 'white', 'bold', 'center', linespacing=1.15)
-txt(106, 1022, '(sum of 4 types)', 17, 'white', ha='center')
+txt(106, 962, 'All native\nvegetation', 20, 'white', 'bold', 'center', linespacing=1.15)
+txt(106, 1026, '(sum of the\nfour types)', 17, 'white', ha='center', linespacing=1.15)
 line([182, 214], [984, 984])
 line([214, 214], [Y[0], Y[3]])
 line([524, 524], [Y[0], Y[3]])
@@ -156,14 +160,14 @@ b0, b1 = R0 + 16, R1 - 14
 sub(b0, b1, 396, 'a. Conversion year', 'Table S2, Figures 3 and S3')
 step(428, 'Converted and burned area, trends', '1986–2025 (n = 40)')
 line([b0, b1], [456, 456], LINE)
-sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 4–6, S4; Tables S3, S4')
+sub(b0, b1, 484, 'b. Before and after conversion', 'Figures 4–6, S4; Tables S3, S4')
 step(516, 'Burned area (% of converted area)', '1990–2020 (n = 31)')
-for x0, x1, fc, tc, t in [(b0, b0 + 142, EARLY, INK, 'Earlier years'), (b0 + 166, b0 + 246, NAT, 'white', 'Before'), (b0 + 270, b0 + 336, POST, 'white', 'After')]:
+for x0, x1, fc, tc, t in [(b0, b0 + 166, EARLY, INK, 'Earlier years'), (b0 + 192, b0 + 286, NAT, 'white', 'Before'), (b0 + 312, b0 + 392, POST, 'white', 'After')]:
     box(x0, 538, x1, 572, fc, 'none', 12)
     txt((x0 + x1) / 2, 555, t, 17, tc, 'bold', 'center')
-arrow((b0 + 143, 555), (b0 + 165, 555))
-arrow((b0 + 247, 555), (b0 + 269, 555))
-step(555, '', 'With earlier years: 1995–2020 (n = 26)')
+arrow((b0 + 167, 555), (b0 + 191, 555))
+arrow((b0 + 287, 555), (b0 + 311, 555))
+step(555, '', '1995–2020 (n = 26)')
 line([b0, b1], [594, 594], LINE)
 sub(b0, b1, 622, 'c. Fire frequency and spatial change', 'Figures 7 and 8')
 step(654, 'Number of years with fire', 'Figure 7: 1990–2020 (n = 31)')
@@ -179,7 +183,7 @@ for r in range(10):
         p = RegularPolygon((x, y), 6, radius=h, fc=cmap((np.clip(v, -1, 1) + 1) / 2), ec='white', lw=.6)
         ax.add_patch(p)
         p.set_clip_path(clip)
-txt(b0, 916, 'Hexagonal cells (illustration)', 17, MUTED)
+txt(b0, 916, 'Hexagons (illustrative)', 17, MUTED)
 for k in range(91):                     # colour bar, +1 at the top
     ax.add_patch(Rectangle((b0 + 230, 716 + 2 * k), 14, 2.4, fc=cmap(1 - k / 90), ec='none'))
 for y, t in [(722, '+1'), (807, '0'), (892, '−1')]:
@@ -187,9 +191,9 @@ for y, t in [(722, '+1'), (807, '0'), (892, '−1')]:
 c0 = b0 + 300
 txt(c0, 736, 'Normalized Fire Frequency', 19, weight='bold')
 txt(c0, 762, 'Change (NFFC)', 19, weight='bold')
-txt(c0, 822, r'$\mathrm{NFFC}=\dfrac{F_{after}-F_{before}}{F_{after}+F_{before}}$', 21)
-txt(c0, 876, 'F: mean annual fire frequency,', 17, MUTED)
-txt(c0, 901, 'all observed years', 17, MUTED)
+txt(c0, 825, r'$\mathrm{NFFC}=\dfrac{\bar{F}_{after}-\bar{F}_{before}}{\bar{F}_{after}+\bar{F}_{before}}$', 29)
+txt(c0, 889, r'$\bar{F}$: mean annual fire frequency,', 17, MUTED)
+txt(c0, 916, 'all observed years', 17, MUTED)
 line([b0, b1], [940, 940], LINE)
 sub(b0, b1, 968, 'd. Fire seasonality', 'Figure 9')
 step(1000, 'Monthly share of the burned area', '1990–2020 (n = 31)')
