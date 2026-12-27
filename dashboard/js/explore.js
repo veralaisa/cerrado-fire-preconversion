@@ -99,7 +99,7 @@ function blackTitles(lay) {
 // for titles, axis titles, numbers and names of the axes and highlighted values, black letters, the same sizes everywhere, and no grid lines.
 // In a page 190 mm wide, 16 px in a chart of 1000 px are 8.6 pt.
 const SIG_LAST = ['^(?!<b>\\*)', '']; // legend in two rows: the colors, then the asterisk
-const SIZE = { panel: 18.5, axis: 17.5, tick: 16, small: 14.5, legend: 16.5 };
+const SIZE = { panel: 18.5, axis: 17.5, tick: 16, small: 14.5, legend: 16 };
 const strong = (v) => `<span style="font-weight:800">${v}</span>`; // heading of a list of tests: heavier than the significant values
 const semi = (v) => (typeof v !== 'string' ? v : v.replace(/<b style="/g, '<span style="font-weight:600;').replace(/<b>/g, '<span style="font-weight:600">').replace(/<\/b>/g, '</span>'));
 function standard(traces, lay) {
@@ -116,7 +116,7 @@ function standard(traces, lay) {
     L.annotations = (L.annotations || []).map((q) => {
         const plain = /^<b>\((\w)\)<\/b> /.test(q.text), panel = plain || /^<b>\(\w\) /.test(q.text), axis = /^<b>(Years relative|Years on each|Conversion year)/.test(q.text);
         const text = plain ? `${q.text.replace('</b>', '')}</b>` : q.text;
-        q = { ...q, font: { ...q.font, color: !q.font || !q.font.color || q.font.color === FONT.color ? '#000' : q.font.color } }; // no gray letters: they fade in print
+        q = { ...q, font: { weight: 500, ...q.font, color: !q.font || !q.font.color || q.font.color === FONT.color ? '#000' : q.font.color } }; // no gray letters: they fade in print
         return { ...q, text: semi(text), ...(panel || axis ? { font: { ...q.font, size: (panel ? SIZE.panel : SIZE.axis) * up, color: '#000' } } : {}) };
     });
     return [traces.map((t) => (Array.isArray(t.text) ? { ...t, text: t.text.map(semi) } : t)), L];
@@ -191,7 +191,7 @@ const compactOnResize = new WeakMap();
 function draw(div, traces, lay, name) {
     [traces, lay] = standard(...largerChart(traces, blackTitles(lay)));
     const g = lay.legend || {}, below = lay.showlegend !== false && g.orientation === 'h' && g.y < 0;
-    lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { tracegroupgap: 18, ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
+    lay = { ...lay, margin: { ...lay.margin, autoexpand: false }, meta: { ...lay.meta, below }, ...(below ? { legend: { tracegroupgap: 14, ...g, yref: 'container', y: 0, yanchor: 'bottom' } } : {}) };
     const rows = below && lay.meta.rows; // meta.rows: one pattern per row of the legend; each row is a legend of its own, centered below the chart
     if (rows) {
         traces = traces.map((t) => { const k = t.name && t.showlegend !== false ? rows.findIndex((r) => new RegExp(r).test(t.name)) : 0; return k > 0 ? { ...t, legend: `legend${k + 1}`, legendgroup: t.legendgroup || t.name } : t; });
@@ -950,7 +950,7 @@ function figure5(dE) {
             const yTitle = isF ? 'Burned area<br>(% of converted area per year)' : T('Mean annual burned area (ha/year)');
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
             const rowDom = [[0.58, 1], [0, 0.42]];
-            const L = { height: 760, hovermode: 'x unified', margin: { l: 115, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
+            const L = { height: 760, meta: { rows: ['^Native|^Conversion year', 'after conversion', ''] }, hovermode: 'x unified', margin: { l: 115, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
                   legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14 }, bargap: 0.12, barmode: 'overlay' };
             const peaks = [], stars = []; // highest bar of each panel; panels with a significant slope
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
