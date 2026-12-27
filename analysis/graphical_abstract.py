@@ -37,6 +37,7 @@ for t in TARGETS:
 assert got == CHECK, f'values differ from the manuscript: { {k: (got[k], CHECK[k]) for k in CHECK if got[k] != CHECK[k]} }'
 
 NAT, INK, SOFT = '#3d5a35', '#1f2321', '#eef2ed'
+LS = .93 if FONTS[0] == 'Montserrat' else 1.12          # Montserrat has taller lines than DejaVu Sans
 COL = {'pasture': '#d4a328', 'agriculture': '#b574b1'}
 PX, PY, DPI = 2656, 1062, 2656 / (13 / 2.54)
 W, H = PX / DPI, PY / DPI
@@ -60,7 +61,7 @@ def draw(lang):
     ax.set_xlim(0, W)
     ax.set_ylim(H, 0)
     ax.axis('off')
-    txt = lambda x, y, s, size=7, weight='medium', color=INK, ha='center', va='center', **k: ax.text(x, y, s, fontsize=size, weight=weight, color=color, ha=ha, va=va, linespacing=k.pop('ls', 1.12), **k)
+    txt = lambda x, y, s, size=7, weight='medium', color=INK, ha='center', va='center', **k: ax.text(x, y, s, fontsize=size, weight=weight, color=color, ha=ha, va=va, linespacing=k.pop('ls', LS), **k)
     box = lambda x0, y0, x1, y1, fc, r=.05: ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f'round,pad=0,rounding_size={r}', fc=fc, ec='none'))
     arrow = lambda p, q, lw=1.1, m=6: ax.add_patch(FancyArrowPatch(p, q, arrowstyle='-|>', mutation_scale=m, lw=lw, color=INK, shrinkA=0, shrinkB=0))
     A, B, C = (.05, 1.93), (2.02, 2.96), (3.05, W - .05)
@@ -85,9 +86,9 @@ def draw(lang):
         h = tall * early[t]['change'] / top
         ax.add_patch(Rectangle((x - .2, base - h), .4, h, fc=NAT, ec='none'))
         txt(x, base - h - .075, sign(early[t]['change']), 10.5, 'bold')
-        txt(x, base + .125, T['bef'][t], 7, 'semibold')
+        txt(x, base + .12, T['bef'][t], 7, 'semibold')
     ax.plot([A[0] + .1, A[1] - .1], [base, base], color=INK, lw=.9)
-    txt(m, 1.445, T['na'], 7)
+    txt(m, 1.455, T['na'], 7)
 
     # b. conversion: native vegetation to pasture or agriculture
     m = (B[0] + B[1]) / 2
@@ -96,8 +97,8 @@ def draw(lang):
     for x, r in ((m - .26, .075), (m, .1), (m + .26, .075)):
         ax.add_patch(Rectangle((x - .016, .55), .032, .11, fc='#6b4a2b', ec='none'))
         ax.add_patch(Circle((x, .55 - r * .7), r, fc=NAT, ec='none'))
-    txt(m, .79, T['nat'], 7, 'bold')
-    arrow((m, .905), (m, 1.03))
+    txt(m, .785, T['nat'], 7, 'bold')
+    arrow((m, .915), (m, 1.035))
     for y, t in ((1.05, 'pasture'), (1.36, 'agriculture')):
         box(B[0], y, B[1], y + .27, COL[t], .04)
         x = B[0] + .15
@@ -122,7 +123,7 @@ def draw(lang):
         txt(x + .21, base - tall * ALL[t]['post']['rate'] / top - .205, sign(ALL[t]['change']['change']), 10.5, 'bold')
         txt(x, base + .185, T['dest'][t], 7, 'bold')
     ax.plot([C[0] + .06, C[1] - .06], [base, base], color=INK, lw=.9)
-    txt(m, 1.5, T['nc'], 7)
+    txt(m, 1.51, T['nc'], 7)
 
     box(.05, foot, W - .05, H - .03, NAT)
     txt(W / 2, (foot + H - .03) / 2 + .005, T['strip'], 7.6, 'semibold', 'white')

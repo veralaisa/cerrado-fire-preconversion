@@ -1169,14 +1169,14 @@ function figure9(d) {
 // Numbers are computed from the same data as the figures (every fire counted).
 function keyMessages(d7, dB, dG, d9) {
     C = PAPER_COLORS.fig6;
-    const dec = (v) => (LANG === 'pt' ? v.replace('.', ',') : v), pOf = (r) => dec(r.p_holm < 0.001 ? 'p < 0.001' : `p = ${r.p_holm.toFixed(r.p_holm < 0.1 ? 3 : 2)}`);
+    const dec = (v) => (LANG === 'pt' ? v.replace('.', ',') : v), pOf = (r) => dec(r.p_holm < 0.001 ? 'p < 0.001' : r.p_holm < 0.05 && r.p_holm >= 0.0495 ? 'p < 0.05' : `p = ${r.p_holm.toFixed(r.p_holm < 0.1 ? 3 : 2)}`);
     const ci = (r) => `${sg(r.change)}% [${sg(r.lo)}, ${sg(r.hi)}], ${pOf(r)}`, ch = (tg, v = 'All') => dB[tg][v].change;
     const early = (tg, v) => dB[tg][v].earlier.mean, pct = (tg, v) => `${sg(early(tg, v).change)}%`;
-    const once = (tg, w) => dec(fmt(d7.long[tg][0][w].rate));
+    const once = (tg, w) => dec(d7.long[tg][0][w].rate.toFixed(1));
     const share = (tg, w, a, b) => `${fmt(d9[tg][w].c.slice(a, b).reduce((s, v) => s + v, 0))}%`; // months a+1 to b
     const typeName = (ty) => X(ty, { Forest: 'Floresta', Savanna: 'Savana', Grassland: 'Campo', Wetlands: 'Áreas úmidas' }[ty]);
     const drop7 = (tg) => fmt(-dB[tg].All.three.change.change), drop = (tg) => fmt(-ch(tg).change), mean = (tg, w) => dec(`${dB[tg].All[w].rate.toFixed(1)}%`);
-    const [P, A] = ['pasture', 'agriculture'];
+    const [P, A] = ['pasture', 'agriculture'], every = dG.pasture.n_fall === 31 && dG.agriculture.n_fall === 31;
 
     // the messages follow Figure 6: before conversion, then after it; the other figures support them
     const points = [
@@ -1187,8 +1187,8 @@ function keyMessages(d7, dB, dG, d9) {
         [X('For all native vegetation combined, the change before conversion was small', 'Em toda a vegetação nativa, a mudança antes da conversão foi pequena'),
          X(`${ci(early(P, 'All'))} before pasture; ${ci(early(A, 'All'))} before agriculture. (Figure 6)`, `${ci(early(P, 'All'))} antes da pastagem; ${ci(early(A, 'All'))} antes da agricultura. (Figura 6)`)],
         [X(`After conversion, burned area was ${drop(P)}% lower in pasture and ${drop(A)}% lower in agriculture`, `Depois da conversão, a área queimada foi ${drop(P)}% menor na pastagem e ${drop(A)}% menor na agricultura`),
-         X(`${ci(ch(P))} in pasture, from ${mean(P, 'pre')} to ${mean(P, 'post')} of the converted area per year; ${ci(ch(A))} in agriculture, from ${mean(A, 'pre')} to ${mean(A, 'post')}. Burned area was lower in all vegetation types and in ${dG.pasture.n_fall} (pasture) and ${dG.agriculture.n_fall} (agriculture) of the 31 conversion years, 1990–2020 (Table S3). With the 26 conversion years of Figure 6, the decreases are ${drop7(P)}% and ${drop7(A)}%. This decrease reflects the replacement of native vegetation, not ecological recovery.`,
-             `${ci(ch(P))} na pastagem, de ${mean(P, 'pre')} para ${mean(P, 'post')} da área convertida por ano; ${ci(ch(A))} na agricultura, de ${mean(A, 'pre')} para ${mean(A, 'post')}. A área queimada foi menor em todas as fitofisionomias e em ${dG.pasture.n_fall} (pastagem) e ${dG.agriculture.n_fall} (agricultura) dos 31 anos de conversão, 1990–2020 (Tabela S3). Com os 26 anos de conversão da Figura 6, as quedas são de ${drop7(P)}% e ${drop7(A)}%. Essa queda reflete a substituição da vegetação nativa, e não uma recuperação ecológica.`)],
+         X(`${ci(ch(P))} in pasture, from ${mean(P, 'pre')} to ${mean(P, 'post')} of the converted area per year; ${ci(ch(A))} in agriculture, from ${mean(A, 'pre')} to ${mean(A, 'post')}. Burned area was lower in all vegetation types and in ${every ? 'all' : `${dG.pasture.n_fall} (pasture) and ${dG.agriculture.n_fall} (agriculture) of the`} 31 conversion years, 1990–2020 (Table S3). With the 26 conversion years of Figure 6, the decreases are ${drop7(P)}% and ${drop7(A)}%. This decrease reflects the replacement of native vegetation, not ecological recovery.`,
+             `${ci(ch(P))} na pastagem, de ${mean(P, 'pre')} para ${mean(P, 'post')} da área convertida por ano; ${ci(ch(A))} na agricultura, de ${mean(A, 'pre')} para ${mean(A, 'post')}. A área queimada foi menor em todas as fitofisionomias e em ${every ? 'todos os' : `${dG.pasture.n_fall} (pastagem) e ${dG.agriculture.n_fall} (agricultura) dos`} 31 anos de conversão, 1990–2020 (Tabela S3). Com os 26 anos de conversão da Figura 6, as quedas são de ${drop7(P)}% e ${drop7(A)}%. Essa queda reflete a substituição da vegetação nativa, e não uma recuperação ecológica.`)],
     ];
     const support = [
         X(`<b>Fire frequency (Figure 7).</b> The converted area that burned at least once, in all the years observed, was ${once(P, 'pre')}% before and ${once(P, 'post')}% after conversion to pasture, and ${once(A, 'pre')}% and ${once(A, 'post')}% for agriculture.`,
@@ -1216,7 +1216,7 @@ function keyMessages(d7, dB, dG, d9) {
     const before = mini((t, L, tg, i, xa, ya) => {
         const Q = rows.map((v) => early(tg, v)), all = TARGETS.flatMap((g) => rows.map((v) => early(g, v).change)), hi = Math.max(...all), lo = Math.min(0, ...all);
         t.push({ type: 'bar', x: rows.map((_, k) => k), y: Q.map((q) => q.change), hoverinfo: 'skip', marker: { color: C.native }, xaxis: xa, yaxis: ya });
-        Q.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: q.change, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -2 : 2, showarrow: false, font: { size: rows[k] === 'Forest' ? 26 : 17, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
+        Q.forEach((q, k) => L.annotations.push({ xref: xa, yref: ya, x: k, y: q.change, xshift: rows[k] === 'Forest' ? 18 : 0, yanchor: q.change < 0 ? 'top' : 'bottom', yshift: q.change < 0 ? -2 : 2, showarrow: false, font: { size: rows[k] === 'Forest' ? 26 : 17, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
         L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.4 } }); split(L, xa, ya);
         return [lo - (hi - lo) * 0.14, hi + (hi - lo) * 0.16];
     }, axis);
