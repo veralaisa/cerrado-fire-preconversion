@@ -127,7 +127,7 @@ txt(a0, 744, 'Conversion: native vegetation to pasture or agriculture', 18, MUTE
 line([a0, a1], [772, 772], LINE)
 
 # 2b. trajectories and levels of analysis
-sub(a0, a1, 800, 'b. Conversion trajectories and levels of analysis', 'Table 1')
+sub(a0, a1, 800, 'b. Conversion trajectories and levels of analysis', 'Table S1')
 for x, t in [(106, 'Whole Cerrado'), (366, 'By native vegetation type'), (657, 'Destination')]:
     txt(x, 842, t, 18, MUTED, 'bold', 'center')
 Y = [888 + 64 * k for k in range(4)]
@@ -153,10 +153,10 @@ txt(315, 1140, 'all native vegetation', 17, MUTED, ha='center', style='italic')
 
 # 3. analyses
 b0, b1 = R0 + 16, R1 - 14
-sub(b0, b1, 396, 'a. Conversion year', 'Table 2, Figures 4 and S2')
+sub(b0, b1, 396, 'a. Conversion year', 'Table S2, Figures 4 and S2')
 step(428, 'Converted and burned area, trends', '1986–2025 (n = 40)')
 line([b0, b1], [456, 456], LINE)
-sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 5–7, S3; Tables S1, S2')
+sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 5–7, S3; Tables S3, S4')
 step(516, 'Burned area (% of converted area)', '1990–2020 (n = 31)')
 for x0, x1, fc, tc, t in [(b0, b0 + 142, EARLY, INK, 'Earlier years'), (b0 + 166, b0 + 246, NAT, 'white', 'Before'), (b0 + 270, b0 + 336, POST, 'white', 'After')]:
     box(x0, 538, x1, 572, fc, 'none', 12)
