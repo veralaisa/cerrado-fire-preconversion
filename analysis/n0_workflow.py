@@ -207,7 +207,7 @@ save_article_figure(fig, 'm2-workflow')
 
 # ------------------------------------------------ Figure S1: conversion years compared and length of the window
 # (a) five examples of conversion years, one cell per calendar year: only 1990-2020 have the five years on both sides.
-# (b) table: conversion years and share of the converted area retained with windows of 3 to 15 years.
+# (b) scheme: years of each window (3 to 15), conversion years compared and share of the converted area retained.
 # "After" is blue, because yellow and purple mean pasture and agriculture in the other figures.
 WINDOWS, USED = (3, 5, 7, 10, 15), 5
 EXAMPLES = (1987, 1990, 2005, 2020, 2023)
@@ -234,7 +234,6 @@ def conversion_years():
     title = {**fs, 'weight': 'bold', 'fontsize': PT['panelTitle']}
     unseen = dict(fc='white', ec=OUT, lw=.6, ls=(0, (2, 1.4)))
     color = lambda t: NAT if t < 0 else POST if t else MID
-    rule = lambda y, a=.08, b=WI - .08, **kw: ax.plot([a, b], [y, y], **{'color': COLOR['axis'], 'lw': .5, 'solid_capstyle': 'butt', **kw})
 
     # (a) examples of conversion years; the dots are the years between them
     ax.text(.08, .13, '(a) Conversion years with five years observed before and after conversion', **title)
@@ -282,27 +281,34 @@ def conversion_years():
         text.set_x(x + p)
         x += w + gap
 
-    # (b) table: length of the window
-    top, rh = y + .36, .165
+    # (b) length of the window: its years, the conversion years that have all of them observed, and the area they represent
+    top, rh = y + .36, .178
     ax.text(.08, top, '(b) Conversion years and converted area retained with each window', **title)
-    COL = [.2, 2.75, 4.95, 6.6]
-    head1, head2, first = top + .24, top + .42, top + .53
-    rule(top + .14, lw=.8)
-    ax.text((COL[2] + COL[3]) / 2, head1, 'Converted area retained', ha='center', **fs)
-    rule(head1 + .09, COL[2] - .5, COL[3] + .5)
-    for q, t in zip(COL, ['Window', 'Conversion years', 'Pasture (%)', 'Agriculture (%)']):
-        ax.text(q, head2, t, ha='left' if q == COL[0] else 'center', **fs)
-    area = shares()
+    head1, head2, first = top + .2, top + .355, top + .455
+    cw, mid, x1, yr, full = .07, 1.8, 3.12, .025, .62            # cell, center of the windows, start of the 1986-2025 bar, one year, 100%
+    BARS = [(5.2, 'Pasture', PAST), (6.42, 'Agriculture', AGRI)]
+    ax.text(mid, head2, 'Years before and after conversion', ha='center', **fs)
+    ax.text(x1, head2, 'Conversion years compared', ha='left', **fs)
+    ax.text(BARS[0][0], head1, 'Converted area retained', ha='left', **fs)
+    for x, t, _ in BARS:
+        ax.text(x, head2, t, ha='left', **fs)
+    small, area = {**fs, 'fontsize': PT['value']}, shares()
     for r, n in enumerate(WINDOWS):
-        y = first + r * rh
+        y, h = first + r * rh, .105
+        yb, yt = y + (rh - h) / 2, y + rh / 2 + .004
         if n == USED:
             ax.add_patch(Rectangle((.08, y), WI - .16, rh, fc='#e9efe7', ec='none'))
-        rule(y, color='#c9cec9' if r else COLOR['axis'])
+        ax.text(.6, yt, f'{n} years', ha='right', **small)
+        for t in range(-n, n + 1):
+            ax.add_patch(Rectangle((mid + (t - .5) * cw + .005, yb), cw - .01, h, fc=color(t), ec='none'))
         k = YEARS[KEEP[n]]
-        cells = [f'{n} years', f'{len(k)} ({k[0]}–{k[-1]})'] + [f'{v:.0f}' for v in area[n]]
-        for q, t in zip(COL, cells):
-            ax.text(q, y + rh / 2 + .005, t, ha='left' if q == COL[0] else 'center', **fs)
-    rule(first + 5 * rh, lw=.8)
+        ax.add_patch(Rectangle((x1, yb), len(YEARS) * yr, h, fc='#d9dcd9', ec='none'))
+        ax.add_patch(Rectangle((x1 + (k[0] - YEARS[0]) * yr, yb), len(k) * yr, h, fc=GREY, ec='none'))
+        ax.text(x1 + len(YEARS) * yr + .06, yt, f'{len(k)} ({k[0]}–{k[-1]})', ha='left', **small)
+        for (x, _, c), v in zip(BARS, area[n]):
+            ax.add_patch(Rectangle((x, yb), full, h, fc='#d9dcd9', ec='none'))
+            ax.add_patch(Rectangle((x, yb), full * v / 100, h, fc=c, ec='none'))
+            ax.text(x + full + .06, yt, f'{v:.0f}%', ha='left', **small)
     assert first + 5 * rh < HE - .02
     save_article_figure(fig, 'm3-fixed-group')
 
