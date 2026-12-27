@@ -1,15 +1,15 @@
 // Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP, named "Figure N - short description.png".
 // Charts are saved as they are on the screen (the proposal for the paper, unless another option was chosen).
-// Figures 1 and 9 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
+// Figures 1 and 8 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
 const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
     { name: FILE_NAMES['m2-workflow'], image: 'm2-workflow' },
-    { name: FILE_NAMES['m3-fixed-group'], image: 'm3-fixed-group' },
     { name: FILE_NAMES.fig3, card: 'fig3' },
     { name: FILE_NAMES.fig4, card: 'fig4' },
     { name: FILE_NAMES.fig5, card: 'fig5' },
     { name: FILE_NAMES.fig6, card: 'fig6' },
     { name: FILE_NAMES.fig7, card: 'fig7' },
     { name: FILE_NAMES.fig9, card: 'fig9' },
+    { name: FILE_NAMES['m3-fixed-group'], image: 'm3-fixed-group' },
     { name: FILE_NAMES.figP, draw: periodLengthPng },
     { name: FILE_NAMES.fig3s, card: 'fig3s' },
     { name: FILE_NAMES.fig4s, card: 'fig4s' },
@@ -20,7 +20,7 @@ async function filePng(url) {
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r.blob();
 }
-// Figure S1 belongs to the Methods page: drawn out of sight, saved and removed
+// Figure S2 belongs to the Methods page: drawn out of sight, saved and removed
 async function periodLengthPng() {
     const box = el('div', { id: 'cards-figP', style: 'position:absolute;left:-9999px;top:0;width:1060px', 'aria-hidden': 'true' });
     document.body.append(box);

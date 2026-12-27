@@ -56,8 +56,8 @@ OUTPUTS = [
     {"script": "n1b_table2.py", "notebook": "1_analises_transicoes_cerrado.py",
      "page": "new", "items": [
         {"type": "table", "id": "table2-conversion-fire-year0",
-         "title": "Table 2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025",
-         "title_pt": "Tabela 2. Conversão da vegetação nativa e área queimada no ano da conversão (1986–2025)"},
+         "title": "Table S2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025",
+         "title_pt": "Tabela S2. Conversão da vegetação nativa e área queimada no ano da conversão (1986–2025)"},
     ]},
     {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": []},
@@ -73,8 +73,8 @@ OUTPUTS = [
     {"script": "n2j_before_after.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
         {"type": "table", "id": "tableBA-before-after", "figure": 6, "kind": "corrected",
-         "title": "Table S1. Burned area in the five years before and after native vegetation conversion, by native vegetation type (conversions of 1990–2020)",
-         "title_pt": "Tabela S1. Área queimada nos cinco anos antes e depois da conversão da vegetação nativa, por fitofisionomia (conversões de 1990–2020)"},
+         "title": "Table S3. Burned area in the five years before and after native vegetation conversion, by native vegetation type (conversions of 1990–2020)",
+         "title_pt": "Tabela S3. Área queimada nos cinco anos antes e depois da conversão da vegetação nativa, por fitofisionomia (conversões de 1990–2020)"},
     ]},
     {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
      "page": "new", "items": [
@@ -120,14 +120,14 @@ OUTPUTS = [
     ]},
     {"script": "n6_tests.py", "notebook": "", "page": "new", "items": [
         {"type": "table", "id": "tableS2-slope-before-conversion",
-         "title": "Table S2. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 5 and 6; conversions of 1990–2020)",
-         "title_pt": "Tabela S2. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 5 e 6; conversões de 1990–2020)"},
+         "title": "Table S4. Linear slope of the percentage of the converted area burned in the five years before conversion, with statistical test (Figures 4 and 5; conversions of 1990–2020)",
+         "title_pt": "Tabela S4. Inclinação linear da porcentagem da área convertida queimada nos cinco anos antes da conversão, com teste estatístico (Figuras 4 e 5; conversões de 1990–2020)"},
     ]},
     {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
         {"type": "figure", "id": "m2-workflow",
          "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
         {"type": "figure", "id": "m3-fixed-group",
-         "title": "Figure 3. Fixed group of conversion years", "title_pt": "Figura 3. Grupo fixo de anos de conversão"},
+         "title": "Figure S1. Fixed group of conversion years", "title_pt": "Figura S1. Grupo fixo de anos de conversão"},
     ]},
 ]
 

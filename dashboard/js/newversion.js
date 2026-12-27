@@ -1,18 +1,18 @@
 // Results page: one section per figure of the manuscript, with its title, what it
 // shows, what is new, the figure itself and its supplementary figures.
-// Figures 3 to 9 of the first manuscript are now Figures 4 to 10; supplementary figures carry an S.
+// Numbers of the current manuscript; supplementary figures carry an S.
 
 const REPO_N = 'https://github.com/veralaisa/cerrado-fire-preconversion';
 
 // One entry per figure of the manuscript, in the order of the paper. Card ids keep the first numbering
-// (fig3 = Figure 4 ... fig9 = Figure 10), because Figure 3 became the fixed group (Methods). Titles, captions and notes: captions.js
+// (fig3 = Figure 3 ... fig7 = Figure 7, fig9 = Figure 9). Titles, captions and notes: captions.js
 const FIGURES = [
-    { n: 4, card: 'fig3', supplement: 'fig3s', consolidated: true },
-    { n: 5, card: 'fig4', supplement: 'fig4s', consolidated: true },
-    { n: 6, card: 'fig5', consolidated: true },
-    { n: 7, card: 'fig6', consolidated: true },
-    { n: 8, card: 'fig7', consolidated: true },
-    { n: 10, card: 'fig9', consolidated: true },
+    { n: 3, card: 'fig3', supplement: 'fig3s', consolidated: true },
+    { n: 4, card: 'fig4', supplement: 'fig4s', consolidated: true },
+    { n: 5, card: 'fig5', consolidated: true },
+    { n: 6, card: 'fig6', consolidated: true },
+    { n: 7, card: 'fig7', consolidated: true },
+    { n: 9, card: 'fig9', consolidated: true },
 ];
 
 const LABELS = {
@@ -84,13 +84,13 @@ async function build(root, manifest) {
     tablesSec.append(el('h2', {}, L({ en: 'Tables', pt: 'Tabelas' })));
     tablesSec.append(el('div', { id: 'table-lulc-aggregation' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table 1. Land cover and land use classes of MapBiomas Collection 11 used in the analyses.',
-            pt: 'Tabela 1. Classes de cobertura e uso da terra da Coleção 11 do MapBiomas usadas nas análises.' })),
+            en: 'Table S1. Land cover and land use classes of MapBiomas Collection 11 used in the analyses.',
+            pt: 'Tabela S1. Classes de cobertura e uso da terra da Coleção 11 do MapBiomas usadas nas análises.' })),
         lulcTable()));
     tablesSec.append(el('div', { id: 'table2-conversion-fire-year0' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table 2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025.',
-            pt: 'Tabela 2. Conversão da vegetação nativa em pastagem e agricultura e área queimada no ano da conversão no Cerrado, 1986–2025.' })),
+            en: 'Table S2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025.',
+            pt: 'Tabela S2. Conversão da vegetação nativa em pastagem e agricultura e área queimada no ano da conversão no Cerrado, 1986–2025.' })),
         el('div', {}, await table('table2-conversion-fire-year0'),
             el('p', { class: 'source' }, L({
                 en: 'Converted area adds up all conversion events, so a pixel converted more than once is counted each time. The percentage burned is the total area burned in the conversion year divided by the total converted area. SD: standard deviation among years. Trends: Sen’s slope over the 40 conversion years, with 95% confidence interval in brackets; p-values from the Mann–Kendall statistic with an AR(1) sieve bootstrap that accounts for autocorrelation (Noguchi et al. 2011), with Holm correction for the six tests. *: p < 0.05.',
@@ -150,7 +150,7 @@ async function table(id) {
     return el('div', {}, el('div', { class: 'table-container' }, t),
         el('p', { class: 'source' }, el('a', { class: 'btn', href: url, download: '' },
             L({ en: 'Download CSV', pt: 'Baixar CSV' })),
-            ...(id === 'tableBA-before-after' ? [' ', el('a', { class: 'btn', href: `tables/${id}.xlsx`, download: 'Table-S1.xlsx' }, L({ en: 'Download spreadsheet (Excel)', pt: 'Baixar planilha (Excel)' }))] : [])));
+            ...(id === 'tableBA-before-after' ? [' ', el('a', { class: 'btn', href: `tables/${id}.xlsx`, download: 'Table-S3.xlsx' }, L({ en: 'Download spreadsheet (Excel)', pt: 'Baixar planilha (Excel)' }))] : [])));
 }
 
 function pending(nb) {
@@ -200,7 +200,7 @@ function el(tag, attrs = {}, ...children) {
     return node;
 }
 
-// Table 1 (LULC aggregation framework), as given by the author; the category cell spans its sub-categories
+// Table S1 (LULC aggregation framework), as given by the author; the category cell spans its sub-categories
 function lulcTable() {
     const groups = [
         ['Native Vegetation', [

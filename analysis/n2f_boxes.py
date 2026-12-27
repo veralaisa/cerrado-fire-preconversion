@@ -25,7 +25,7 @@ if annual_missing():
     print('MISSING DATA: data/v3 (script 45)')
     sys.exit(MISSING_DATA)
 
-C_ZERO = '#8f9692'      # conversion year, the same grey as in Figures 2, 3, 5 and 6
+C_ZERO = '#8f9692'      # conversion year, the same grey as in Figures 2, S1, 4 and 5
 PERIODS = [(1986, 1993), (1994, 2001), (2002, 2009), (2010, 2017), (2018, 2025)]
 
 
@@ -45,7 +45,7 @@ def panel(ax, b, a, color, min_n, keep=None, span=99, split=False, fliers=True):
     # split: thin straight segments that stop at the conversion year, so the line does not join before and after
     for m, c in [(t[t < 0], C_NAT), (t[t > 0], color)] if split else [(t[t <= 0], C_NAT), (t[t >= 0], color)]:
         ax.plot(m, line[m], color=c, lw=1 if split else 2, zorder=5)
-    edge = .5 if split else 0               # split: the conversion year belongs to neither period, as in Figure 5
+    edge = .5 if split else 0               # split: the conversion year belongs to neither period, as in Figure 4
     ax.axvspan(-60, -edge, color=C_NAT, alpha=.06, lw=0)
     ax.axvspan(edge, 60, color=color, alpha=.07, lw=0)
     if not split:
@@ -72,7 +72,7 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
     for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
         B, A = load_annual(target)
         panel(ax, B.sum(0), A.sum(0), color, 1, keep, span, split=True, fliers=False)
-        for x in (-5.5,) if keep is None else (-5.5, 5.5):      # outside the boxes, as in Figure 5
+        for x in (-5.5,) if keep is None else (-5.5, 5.5):      # outside the boxes, as in Figure 4
             ax.axvline(x, color='black', lw=.7, ls=':')
         title(ax, letter, f'Native vegetation to {target.lower()}', 10)
         ax.set_xticks(list(ticks), [f'{v:+d}'.replace('-', '−') if v else '0' for v in ticks])

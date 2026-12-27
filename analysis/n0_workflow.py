@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Method diagrams: Figure 2 (workflow) and Figure 3 (fixed group of conversion years).
+"""Method diagrams: Figure 2 (workflow) and Figure S1 (fixed group of conversion years).
 
 Drawn from code so they change with the method. No data needed.
 """
@@ -11,7 +11,7 @@ from common import FONTS, save_figure
 
 plt.rcParams.update({'font.family': FONTS, 'mathtext.fontset': 'dejavusans', 'font.size': 8.5})
 NAT, PAST, AGRI, INK, GREY = '#3d5a35', '#d4a328', '#b574b1', '#222222', '#6b6b6b'
-EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 5 and 6), not observed
+EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 4 and 5), not observed
 
 # ------------------------------------------------ Figure 2: workflow
 # Same content and order of the author's own diagram, in the width of a journal page (190 mm): inputs on top, steps 2 and 3
@@ -153,10 +153,10 @@ txt(315, 1140, 'all native vegetation', 17, MUTED, ha='center', style='italic')
 
 # 3. analyses
 b0, b1 = R0 + 16, R1 - 14
-sub(b0, b1, 396, 'a. Conversion year', 'Table S2, Figures 4 and S2')
+sub(b0, b1, 396, 'a. Conversion year', 'Table S2, Figures 3 and S3')
 step(428, 'Converted and burned area, trends', '1986–2025 (n = 40)')
 line([b0, b1], [456, 456], LINE)
-sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 5–7, S3; Tables S3, S4')
+sub(b0, b1, 484, 'b. Fire before and after conversion', 'Figures 4–6, S4; Tables S3, S4')
 step(516, 'Burned area (% of converted area)', '1990–2020 (n = 31)')
 for x0, x1, fc, tc, t in [(b0, b0 + 142, EARLY, INK, 'Earlier years'), (b0 + 166, b0 + 246, NAT, 'white', 'Before'), (b0 + 270, b0 + 336, POST, 'white', 'After')]:
     box(x0, 538, x1, 572, fc, 'none', 12)
@@ -165,9 +165,9 @@ arrow((b0 + 143, 555), (b0 + 165, 555))
 arrow((b0 + 247, 555), (b0 + 269, 555))
 step(555, '', 'With earlier years: 1995–2020 (n = 26)')
 line([b0, b1], [594, 594], LINE)
-sub(b0, b1, 622, 'c. Fire frequency and spatial change', 'Figures 8 and 9')
-step(654, 'Number of years with fire', 'Figure 8: 1990–2020 (n = 31)')
-step(690, 'Spatial change in hexagons', 'Figure 9: 1986–2025 (n = 40)')
+sub(b0, b1, 622, 'c. Fire frequency and spatial change', 'Figures 7 and 8')
+step(654, 'Number of years with fire', 'Figure 7: 1990–2020 (n = 31)')
+step(690, 'Spatial change in hexagons', 'Figure 8: 1986–2025 (n = 40)')
 clip = FancyBboxPatch((b0, 716), 212, 182, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
 cmap = plt.get_cmap('RdBu_r')
@@ -191,17 +191,17 @@ txt(c0, 822, r'$\mathrm{NFFC}=\dfrac{F_{after}-F_{before}}{F_{after}+F_{before}}
 txt(c0, 876, 'F: mean annual fire frequency,', 17, MUTED)
 txt(c0, 901, 'all observed years', 17, MUTED)
 line([b0, b1], [940, 940], LINE)
-sub(b0, b1, 968, 'd. Fire seasonality', 'Figure 10')
+sub(b0, b1, 968, 'd. Fire seasonality', 'Figure 9')
 step(1000, 'Monthly share of the burned area', '1990–2020 (n = 31)')
 line([b0, b1], [1028, 1028], LINE)
-sub(b0, b1, 1056, 'e. Uncertainty and robustness', 'Figure S1')
+sub(b0, b1, 1056, 'e. Uncertainty and robustness', 'Figure S2')
 step(1088, '95% confidence intervals (block bootstrap)')
 step(1118, 'Windows of 3 to 15 years compared')
 ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
 
-# ------------------------------------------------ Figure 3: conversion years analyzed (fixed group)
+# ------------------------------------------------ Figure S1: conversion years analyzed (fixed group)
 # One row per conversion year (examples), one cell per calendar year. "After" is neutral, because yellow and purple
 # mean pasture and agriculture in the other figures. The version with horizontal text (flat) is a
 # separate file, for the button of the Methods page.

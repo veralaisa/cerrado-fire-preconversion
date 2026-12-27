@@ -8,8 +8,8 @@
             ['m22', '2.2', 'Land-use transition data', 'Dados de transição de uso da terra'],
             ['m2-workflow', '2', 'Methodological workflow', 'Fluxograma metodológico', 1],
             ['m23', '2.3', 'Temporal alignment', 'Alinhamento temporal'],
-            ['m3-fixed-group', '3', 'Conversion years analyzed', 'Anos de conversão analisados', 1],
-            ['cards-figP', 'S1', 'Periods of 3 to 15 years', 'Períodos de 3 a 15 anos', 1],
+            ['m3-fixed-group', 'S1', 'Conversion years analyzed', 'Anos de conversão analisados', 1],
+            ['cards-figP', 'S2', 'Periods of 3 to 15 years', 'Períodos de 3 a 15 anos', 1],
             ['m24', '2.4', 'Fire frequency and spatial anomalies', 'Frequência do fogo e anomalias espaciais'],
             ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['m-supp', 'S', 'Supplementary methods', 'Métodos suplementares'],
@@ -18,22 +18,22 @@
         ] },
         { file: 'improvements.html', parent: 'methodology.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
             ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
-            ['d-tests', 'S1', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
+            ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
         ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
             ['highlights', '★', 'Key messages', 'Mensagens-chave'],
-            ['fig-4', '4', 'Annual conversion and burned area', 'Conversão anual e área queimada'],
-            ['fig3s', 'S2', 'Annual conversion by vegetation type', 'Conversão anual por fitofisionomia', 1],
-            ['fig-5', '5', 'Fire trajectories', 'Trajetórias do fogo'],
-            ['fig4s', 'S3', 'Variability among conversion years', 'Variabilidade entre anos de conversão', 1],
-            ['fig-6', '6', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],
-            ['fig-7', '7', 'Burned area 5 years before and after', 'Área queimada 5 anos antes e depois'],
-            ['fig-8', '8', 'Fire frequency', 'Frequência do fogo'],
-            ['fig-10', '10', 'Fire seasonality', 'Sazonalidade do fogo'],
+            ['fig-3', '3', 'Annual conversion and burned area', 'Conversão anual e área queimada'],
+            ['fig3s', 'S3', 'Annual conversion by vegetation type', 'Conversão anual por fitofisionomia', 1],
+            ['fig-4', '4', 'Fire trajectories', 'Trajetórias do fogo'],
+            ['fig4s', 'S4', 'Variability among conversion years', 'Variabilidade entre anos de conversão', 1],
+            ['fig-5', '5', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],
+            ['fig-6', '6', 'Burned area 5 years before and after', 'Área queimada 5 anos antes e depois'],
+            ['fig-7', '7', 'Fire frequency', 'Frequência do fogo'],
+            ['fig-9', '9', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['tables', 'T', 'Tables', 'Tabelas'],
-            ['table2-conversion-fire-year0', 'T2', 'Conversion and burned area', 'Conversão e área queimada', 1],
-            ['tableBA-before-after', 'TS1', 'Five years before and after', 'Cinco anos antes e depois', 1],
-            ['tableS2-slope-before-conversion', 'TS2', 'Slope before conversion', 'Inclinação antes da conversão', 1],
+            ['table2-conversion-fire-year0', 'TS2', 'Conversion and burned area', 'Conversão e área queimada', 1],
+            ['tableBA-before-after', 'TS3', 'Five years before and after', 'Cinco anos antes e depois', 1],
+            ['tableS2-slope-before-conversion', 'TS4', 'Slope before conversion', 'Inclinação antes da conversão', 1],
         ] },
     ];
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), side = document.getElementById('toc');
@@ -66,7 +66,7 @@
     };
     // every figure in one ZIP: download-all.js does it in the Results page, the other pages go there
     const downloadName = tr('Download all figures', 'Baixar todas as figuras');
-    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 11 figures in high resolution. Maps (Figures 1 and 9) are not included.', 'ZIP com 11 figuras em alta resolução. Os mapas (Figuras 1 e 9) não estão incluídos.'), 'aria-label': downloadName },
+    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 11 figures in high resolution. Maps (Figures 1 and 8) are not included.', 'ZIP com 11 figuras em alta resolução. Os mapas (Figuras 1 e 8) não estão incluídos.'), 'aria-label': downloadName },
         make('span', { 'aria-hidden': 'true' }, '⤓'), make('span', { class: 'nav-download-text' }, downloadName));
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Contents', 'Conteúdo'));
