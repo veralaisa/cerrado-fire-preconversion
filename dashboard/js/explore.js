@@ -96,7 +96,7 @@ function blackTitles(lay) {
     return L;
 }
 // One typographic standard for every figure, applied after each chart is built: Montserrat, semi-bold (600)
-// for titles, axis titles and highlighted values, the same sizes everywhere, and no grid lines.
+// for titles, axis titles, numbers and names of the axes and highlighted values, black letters, the same sizes everywhere, and no grid lines.
 // In a page 190 mm wide, 16 px in a chart of 1000 px are 8.6 pt.
 const SIG_LAST = ['^(?!<b>\\*)', '']; // legend in two rows: the colors, then the asterisk
 const SIZE = { panel: 18.5, axis: 17.5, tick: 16, small: 14.5, legend: 16.5 };
@@ -107,15 +107,16 @@ function standard(traces, lay) {
     for (const k of Object.keys(L)) {
         if (/^[xy]axis/.test(k)) {
             const ax = { ...L[k], showgrid: false }, small = (ax.tickfont || {}).size < 14; // dense supplementary panels keep smaller numbers
-            ax.tickfont = { ...ax.tickfont, size: (small ? SIZE.small : SIZE.tick) * up, color: '#1f2326' };
+            ax.tickfont = { ...ax.tickfont, size: (small ? SIZE.small : SIZE.tick) * up, color: '#000', weight: 600 };
             if (ax.showline !== false) Object.assign(ax, { linecolor: '#222', linewidth: 1.4, ...(ax.ticks === '' ? {} : { tickcolor: '#222', tickwidth: 1.4, ticklen: ax.ticklen || 6 }) });
-            if (ax.title && ax.title.text) ax.title = { ...ax.title, text: semi(ax.title.text), font: { ...ax.title.font, size: SIZE.axis * up, color: '#000' } };
+            if (ax.title && ax.title.text) ax.title = { ...ax.title, text: semi(ax.title.text), font: { ...ax.title.font, size: SIZE.axis * up, color: '#000', weight: 600 } };
             L[k] = ax;
-        } else if (/^legend/.test(k)) L[k] = { ...L[k], font: { ...L[k].font, size: (L[k].bordercolor ? 14.5 : SIZE.legend) * up } };
+        } else if (/^legend/.test(k)) L[k] = { ...L[k], font: { ...L[k].font, size: (L[k].bordercolor ? 14.5 : SIZE.legend) * up, color: '#000', weight: 500 } };
     }
     L.annotations = (L.annotations || []).map((q) => {
         const plain = /^<b>\((\w)\)<\/b> /.test(q.text), panel = plain || /^<b>\(\w\) /.test(q.text), axis = /^<b>(Years relative|Years on each|Conversion year)/.test(q.text);
         const text = plain ? `${q.text.replace('</b>', '')}</b>` : q.text;
+        q = { ...q, font: { ...q.font, color: !q.font || !q.font.color || q.font.color === FONT.color ? '#000' : q.font.color } }; // no gray letters: they fade in print
         return { ...q, text: semi(text), ...(panel || axis ? { font: { ...q.font, size: (panel ? SIZE.panel : SIZE.axis) * up, color: '#000' } } : {}) };
     });
     return [traces.map((t) => (Array.isArray(t.text) ? { ...t, text: t.text.map(semi) } : t)), L];

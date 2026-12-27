@@ -58,6 +58,13 @@ def title(ax, letter, text, size=9):
     ax.set_title(f'({letter}) {text}', loc='left', fontsize=size, weight='semibold')
 
 
+def semibold(axes):
+    """Numbers of the axes in black semi-bold, as in the other figures."""
+    for ax in axes:
+        for t in ax.get_xticklabels() + ax.get_yticklabels():
+            t.set(fontweight='semibold', color='black')
+
+
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),               # all conversions, every year
                                        (31, FIXED, 'fE4-boxes-fixed', (-31, -5, 0, 5, 31))]:      # fixed group
@@ -73,15 +80,17 @@ for span, keep, name, ticks in [(99, None, 'fE4-boxes', range(-40, 41, 10)),    
             ax.set_xticks([-20, -10, 10, 20], minor=True)      # marks without numbers
         ax.tick_params(labelsize=9)
         ax.set_ylim(0)
-    axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10)
+    axes[0].set_ylabel('Burned area\n(% of converted area per year)', fontsize=10, weight='semibold', color='black')
     fig.supxlabel('Years relative to conversion (t = 0)', fontsize=10, weight='semibold', y=.145)
     grey = '#5c625e'
-    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=10, mew=.9, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, columnspacing=2, frameon=False, fontsize=9, bbox_to_anchor=(.5, 0))
+    fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=10, mew=.9, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=2, columnspacing=2, frameon=False, prop=dict(size=9, weight='medium'), labelcolor='black', bbox_to_anchor=(.5, 0))
+    semibold(axes)
     fig.tight_layout(rect=(0, .11, 1, 1))
     save_figure(fig, name, bbox_inches='tight', facecolor='white')
     top = max(ax.get_ylim()[1] for ax in axes)
     for ax in axes:
         ax.set_ylim(0, top)
+    semibold(axes)
     save_figure(fig, name + '-same-scale', bbox_inches='tight', facecolor='white')
 
 fig, axes = plt.subplots(2, 4, figsize=(11, 5.6), sharey='row', sharex=True)

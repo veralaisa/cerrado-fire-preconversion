@@ -16,7 +16,7 @@ EARLY, POST, MID, OUT = '#b3c0af', '#5f84a2', '#8f9692', '#b3261e'     # earlier
 # ------------------------------------------------ Figure 2: workflow
 # Same content and order of the author's own diagram, in the width of a journal page (190 mm): inputs on top, steps 2 and 3
 # side by side. Short labels only: the details are in the Methods text. Coordinates in a 1540 x 1172 canvas, y downwards; 20 units of letter size are 7 pt in print.
-LINE, MUTED, ARROW = '#e0dccb', '#55554f', '#55554f'
+LINE, MUTED, ARROW = '#e0dccb', '#2e2e2a', '#55554f'
 TYPES = [('Forest', '#1f8d49', 'white'), ('Savanna', '#7dc975', INK), ('Grassland', '#d6bc74', INK), ('Wetlands', '#519799', 'white')]
 CW, CH = 1540, 1172
 fig = plt.figure(figsize=(7.5, 7.5 * CH / CW))
@@ -122,7 +122,7 @@ line([X(-15), X(5)], [650, 650], INK)
 for t in (-15, -6, -5, -1, 0, 1, 5):  # schematic: the first tick stands for t = -31, first relative year shown in the trajectories
     line([X(t)] * 2, [650, 659], INK)
     txt(X(t), 676, ('+' if t > 0 else '−' if t < 0 else '') + str(31 if t == -15 else abs(t)), 17, weight='bold' if t == 0 else 'normal', ha='center')
-txt((a0 + a1) / 2, 706, 'Relative year (t = calendar year − conversion year)', 18, MUTED, ha='center')
+txt((a0 + a1) / 2, 706, 'Relative year (t = calendar year − conversion year)', 18, INK, 'semibold', 'center')
 txt(a0, 744, 'Conversion: native vegetation to pasture or agriculture', 18, MUTED)
 line([a0, a1], [772, 772], LINE)
 
@@ -227,7 +227,7 @@ def conversion_years(flat):
         ax.plot([1980.3, 2029.2], [r * STEP - (STEP - H) / 2] * 2, color=GREY, lw=.7, ls=(0, (5, 3)))
     ax.text(2005.5, -1.4, 'Fire record (1985–2025)', ha='center', **semi)
     for y in range(1985, 2026, 5):
-        ax.text(y + .5, -.74, str(y), ha='center', **{**fs, 'fontsize': 8.2})
+        ax.text(y + .5, -.74, str(y), ha='center', **{**semi, 'fontsize': 8.2})
         ax.plot([y + .5] * 2, [-.42, -.28], color=MID, lw=.6)
     if flat:
         ax.text(1977.6, -1.05, 'Conversion year\n(examples)', ha='center', linespacing=1.2, **semi)
@@ -255,7 +255,7 @@ def conversion_years(flat):
     items = [(NAT, 'Five years before\n(t = −5 to −1)'), (MID, 'Conversion year\n(t = 0, not compared)'), (POST, 'Five years after\n(t = +1 to +5)'), (None, 'Not observed'), ('light', 'Lighter rows: excluded\nconversion years')]
     x0, x1 = ax.get_xlim()
     y = last + 1.35
-    texts = [ax.text(0, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 8.1}) for _, label in items]
+    texts = [ax.text(0, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 8.1, 'weight': 'medium'}) for _, label in items]
     fig.canvas.draw()
     widths = [2 + t.get_window_extent().width / ax.bbox.width * (x1 - x0) for t in texts]
     gap = min(2.6, (x1 - x0 - sum(widths)) / (len(items) + 1))      # the same space between the entries, and the legend centered
