@@ -3,13 +3,13 @@
 
 Every number is read from build/data/fig6-before-after.json (n2f_boxes.py and the tests write it); CHECK is used only to
 stop the script if the data no longer give the values quoted in the manuscript and in the highlights.
-2656 x 1062 px, drawn at its printed width (13 cm), so the letter sizes below are the printed ones: 7 pt or more.
+2656 x 1062 px, drawn at its printed width (13 cm), so the letter sizes below are the printed ones: 7 and 8 pt. All positions are in points.
 """
 import json
 import os
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import FancyArrowPatch, Rectangle
 from PIL import Image
 
 from common import DATA, FIGURES, FONTS, require
@@ -36,97 +36,126 @@ for t in TARGETS:
     assert round(early[t]['p_holm'], 3) == .004 and ALL[t]['change']['p_holm'] < .001, f'review the p-values: {t}'
 assert got == CHECK, f'values differ from the manuscript: { {k: (got[k], CHECK[k]) for k in CHECK if got[k] != CHECK[k]} }'
 
-NAT, INK, SOFT = '#3d5a35', '#1f2321', '#eef2ed'
-LS = .93 if FONTS[0] == 'Montserrat' else 1.12          # Montserrat has taller lines than DejaVu Sans
+NAT, INK, AXIS = '#3d5a35', '#333333', '#8c8c8c'          # native vegetation, text, thin lines; colors are used only for data
 COL = {'pasture': '#d4a328', 'agriculture': '#b574b1'}
+SMALL, LARGE, LEAD = 7, 8, 8.2
 PX, PY, DPI = 2656, 1062, 2656 / (13 / 2.54)
-W, H = PX / DPI, PY / DPI
+W, H = 72 * PX / DPI, 72 * PY / DPI                       # 368.5 x 147.3 pt
 TEXT = {
-    'en': dict(before='BEFORE', conv='CONVERSION', after='AFTER', a='Forest: burned area\nvs. earlier years', c='All native vegetation: converted\narea burned per year',
-               bef={'pasture': 'before\npasture', 'agriculture': 'before\nagriculture'}, dest={'pasture': 'Pasture', 'agriculture': 'Agriculture'}, nat='Native\nvegetation', pair=('before', 'after'),
-               na='Five years before (t = −5 to −1)\nvs. earlier years (t = −31 to −6),\nconversions of 1995–2020', nc='Five years before vs. five years after,\nconversions of 1990–2020',
-               strip='Lower burned area after conversion reflects the replacement\nof native vegetation, not ecological recovery.', dec='.'),
-    'pt': dict(before='ANTES', conv='CONVERSÃO', after='DEPOIS', a='Floresta: área queimada em\nrelação a anos anteriores', c='Toda a vegetação nativa: área\nconvertida que queimou por ano',
-               bef={'pasture': 'antes da\npastagem', 'agriculture': 'antes da\nagricultura'}, dest={'pasture': 'Pastagem', 'agriculture': 'Agricultura'}, nat='Vegetação\nnativa', pair=('antes', 'depois'),
-               na='Cinco anos antes (t = −5 a −1) e\nanos anteriores (t = −31 a −6),\nconversões de 1995–2020', nc='Cinco anos antes e cinco anos depois,\nconversões de 1990–2020',
-               strip='A área queimada menor depois da conversão reflete a substituição\nda vegetação nativa, e não uma recuperação ecológica.', dec=','),
+    'en': dict(time=[('Earlier years', '(t = −31 to −6)'), ('Five years before', '(t = −5 to −1)'), ('Conversion', '(t = 0)'), ('Five years after', '(t = +1 to +5)')],
+               a='Forest: burned area\nbefore conversion', b='Conversion', c='All native vegetation: burned\narea before and after conversion',
+               use={'pasture': 'Pasture', 'agriculture': 'Agriculture'}, zero='earlier years', nat='Native\nvegetation', pair=('Before', 'After'), axis='% of converted area burned per year',
+               na='Five years before vs. earlier\nyears, conversions of 1995–2020', nb='Illustrative', nc='Five years before vs. five years\nafter, conversions of 1990–2020',
+               end='Lower burned area after conversion reflects the replacement\nof native vegetation, not ecological recovery.',
+               ci='Points are means; lines are 95% confidence intervals.', dec='.'),
+    'pt': dict(time=[('Anos anteriores', '(t = −31 a −6)'), ('Cinco anos antes', '(t = −5 a −1)'), ('Conversão', '(t = 0)'), ('Cinco anos depois', '(t = +1 a +5)')],
+               a='Floresta: área queimada\nantes da conversão', b='Conversão', c='Toda a vegetação nativa: área\nqueimada antes e depois',
+               use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'}, zero='anteriores', nat='Vegetação\nnativa', pair=('Antes', 'Depois'), axis='% da área convertida queimada por ano',
+               na='Cinco anos antes e anteriores,\nconversões de 1995–2020', nb='Ilustrativo', nc='Cinco anos antes e cinco depois,\nconversões de 1990–2020',
+               end='A área queimada menor depois da conversão reflete a substituição\nda vegetação nativa, e não uma recuperação ecológica.',
+               ci='Pontos são médias; traços são intervalos de confiança de 95%.', dec=','),
 }
+# pixels of the illustrative grid after conversion: n = still native, p = pasture, a = agriculture
+GRID = ('ppppnp', 'pppppn', 'npppaa', 'nnpaaa', 'naaaaa', 'aaanaa')
 sign = lambda v: f'{v:+.0f}%'.replace('-', '−')
 
 
 def draw(lang):
     T = TEXT[lang]
-    fig = plt.figure(figsize=(W, H), dpi=DPI, facecolor='white')
+    fig = plt.figure(figsize=(W / 72, H / 72), dpi=DPI, facecolor='white')
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
     ax.set_ylim(H, 0)
     ax.axis('off')
-    txt = lambda x, y, s, size=7, weight='medium', color=INK, ha='center', va='center', **k: ax.text(x, y, s, fontsize=size, weight=weight, color=color, ha=ha, va=va, linespacing=k.pop('ls', LS), **k)
-    box = lambda x0, y0, x1, y1, fc, r=.05: ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f'round,pad=0,rounding_size={r}', fc=fc, ec='none'))
-    arrow = lambda p, q, lw=1.1, m=6: ax.add_patch(FancyArrowPatch(p, q, arrowstyle='-|>', mutation_scale=m, lw=lw, color=INK, shrinkA=0, shrinkB=0))
-    A, B, C = (.05, 1.93), (2.02, 2.96), (3.05, W - .05)
-    foot = 1.70
 
-    # panels a and c have different measures: separate boxes, each with its own title
-    for p in (A, C):
-        box(p[0], .11, p[1], foot - .05, SOFT)
+    def txt(x, y, s, size=SMALL, weight='medium', ha='left'):     # y = baseline of the first line, the same for any font
+        for i, line in enumerate(s.split('\n')):
+            ax.text(x, y + i * LEAD, line, fontsize=size, weight=weight, color=INK, ha=ha, va='baseline')
+
+    line = lambda xs, ys, color=AXIS, lw=.5, z=1: ax.plot(xs, ys, color=color, lw=lw, solid_capstyle='butt', zorder=z)
+    dot = lambda x, y, color: ax.plot([x], [y], 'o', ms=2.8, mfc=color, mec='white', mew=.3, zorder=4)
+    arrow = lambda x0, x1, y: ax.add_patch(FancyArrowPatch((x0, y), (x1, y), arrowstyle='->', mutation_scale=4, lw=.6, color=AXIS, shrinkA=0, shrinkB=0))
+    A, B, C, END = 6, 129, 223, W - 5
+    title, note, top, base = 32.5, 105.5, 54, 88
+
     # time line relative to conversion
-    arrow((.05, .11), (W - .02, .11), 1.2, 7)
-    for p, s, fc in ((A, T['before'], NAT), (B, T['conv'], INK), (C, T['after'], INK)):
-        m = (p[0] + p[1]) / 2
-        half = .36 if p is not B else .46
-        box(m - half, .03, m + half, .19, NAT if p is A else '#55554f', .04)
-        txt(m, .112, s, 7, 'bold', 'white')
+    y = 11.6
+    conv = 246
+    segments = ((A, 118), (124, 230), (262, END))
+    for (x0, x1), (name, years) in zip(segments, (T['time'][0], T['time'][1], T['time'][3])):
+        line([x0, x1], [y, y], lw=.7)
+        for x in (x0, x1):
+            line([x, x], [y - 1.6, y + 1.6], lw=.7)
+        txt((x0 + x1) / 2, y - 3.6, name, ha='center')
+        txt((x0 + x1) / 2, y + 8.4, years, ha='center')
+    m = sum(segments[0]) / 2
+    line([m - 1.6, m + 1.6], [y, y], 'white', 2.5, 2)            # //: the earlier years are not to scale
+    for d in (-1.6, 1.6):
+        line([m + d - 1, m + d + 1], [y + 2.2, y - 2.2], lw=.7, z=3)
+    line([conv, conv], [y - 2.8, y + 2.2], INK, 1.1)
+    txt(conv, y - 3.6, T['time'][2][0], ha='center')
+    txt(conv, y + 8.4, T['time'][2][1], ha='center')
 
-    # a. forest, five years before conversion against the earlier years
-    m = (A[0] + A[1]) / 2
-    txt(m, .335, T['a'], 7.3, 'bold')
-    base, tall, top = 1.02, .33, max(early[t]['change'] for t in TARGETS)
-    for x, t in ((m - .45, 'pasture'), (m + .45, 'agriculture')):
-        h = tall * early[t]['change'] / top
-        ax.add_patch(Rectangle((x - .2, base - h), .4, h, fc=NAT, ec='none'))
-        txt(x, base - h - .075, sign(early[t]['change']), 10.5, 'bold')
-        txt(x, base + .12, T['bef'][t], 7, 'semibold')
-    ax.plot([A[0] + .1, A[1] - .1], [base, base], color=INK, lw=.9)
-    txt(m, 1.455, T['na'], 7)
+    for x, s in ((A, T['a']), (B, T['b']), (C, T['c'])):
+        txt(x, title, s, weight='bold')
 
-    # b. conversion: native vegetation to pasture or agriculture
-    m = (B[0] + B[1]) / 2
-    txt(m, .265, 't = 0', 7, 'semibold')
-    ax.plot([m - .4, m + .4], [.66, .66], color=NAT, lw=1.6)
-    for x, r in ((m - .26, .075), (m, .1), (m + .26, .075)):
-        ax.add_patch(Rectangle((x - .016, .55), .032, .11, fc='#6b4a2b', ec='none'))
-        ax.add_patch(Circle((x, .55 - r * .7), r, fc=NAT, ec='none'))
-    txt(m, .785, T['nat'], 7, 'bold')
-    arrow((m, .915), (m, 1.035))
-    for y, t in ((1.05, 'pasture'), (1.36, 'agriculture')):
-        box(B[0], y, B[1], y + .27, COL[t], .04)
-        x = B[0] + .15
-        for k in (-1, 0, 1):
-            if t == 'pasture':                            # grass
-                for d in (-.022, 0, .022):
-                    ax.plot([x + k * .075, x + k * .075 + d], [y + .19, y + .08], color=INK, lw=.8, solid_capstyle='round')
-            else:                                         # crop rows
-                ax.add_patch(Polygon([(x + k * .08 - .024, y + .22), (x + k * .08 + .024, y + .22), (x + k * .035 + .009, y + .05), (x + k * .035 - .009, y + .05)], closed=True, fc=INK, ec='none'))
-        txt(B[0] + .61, y + .135, T['dest'][t], 7, 'bold')
+    # a. forest: change in the five years before conversion against the earlier years
+    zero, unit = 52, .232
+    X = lambda v: zero + unit * v
+    line([X(0), X(0)], [top - 2, base])
+    line([X(0), X(290)], [base, base])
+    for v in (100, 200):
+        line([X(v), X(v)], [base, base + 1.8])
+    txt(X(200), base + 8.4, '+200%', ha='center')
+    txt(X(0), base + 8.4, T['zero'], ha='center')
+    for y, t in ((65, 'pasture'), (81, 'agriculture')):
+        r = early[t]
+        line([X(r['lo']), X(r['hi'])], [y, y], NAT, .9, 3)
+        dot(X(r['change']), y, NAT)
+        txt(X(r['change']), y - 3.8, sign(r['change']), LARGE, 'bold', 'center')
+        txt(A, y + 2.5, T['use'][t])
+    txt(A, note, T['na'])
 
-    # c. all native vegetation, before and after conversion
-    m = (C[0] + C[1]) / 2
-    txt(m, .335, T['c'], 7.3, 'bold')
-    base, tall, top = 1.12, .5, max(ALL[t]['pre']['rate'] for t in TARGETS)
-    for x, t in ((m - .5, 'pasture'), (m + .5, 'agriculture')):
-        for dx, w, fc, s in ((-.21, 'pre', NAT, T['pair'][0]), (.21, 'post', COL[t], T['pair'][1])):
-            h = tall * ALL[t][w]['rate'] / top
-            ax.add_patch(Rectangle((x + dx - .15, base - h), .3, h, fc=fc, ec='none'))
-            txt(x + dx, base - h - .06, f"{ALL[t][w]['rate']:.1f}%".replace('.', T['dec']), 7, 'semibold')
-            txt(x + dx, base + .065, s, 7)
-        txt(x + .21, base - tall * ALL[t]['post']['rate'] / top - .205, sign(ALL[t]['change']['change']), 10.5, 'bold')
-        txt(x, base + .185, T['dest'][t], 7, 'bold')
-    ax.plot([C[0] + .06, C[1] - .06], [base, base], color=INK, lw=.9)
-    txt(m, 1.51, T['nc'], 7)
+    # b. conversion: illustrative pixels
+    cell, y0 = 5, 53.5
+    for x0, rows in ((B, ['n' * 6] * 6), (B + 46, GRID)):
+        for i, row in enumerate(rows):
+            for j, k in enumerate(row):
+                ax.add_patch(Rectangle((x0 + j * cell, y0 + i * cell), cell, cell, fc={'n': NAT, 'p': COL['pasture'], 'a': COL['agriculture']}[k], ec='white', lw=.5))
+    arrow(B + 32, B + 44, y0 + 3 * cell)
+    txt(B, y0 + 6 * cell + 8, T['nat'])
+    txt(B + 46, y0 - 3, T['use']['pasture'])
+    txt(B + 46, y0 + 6 * cell + 8, T['use']['agriculture'])
+    txt(B, note + LEAD, T['nb'])
 
-    box(.05, foot, W - .05, H - .03, NAT)
-    txt(W / 2, (foot + H - .03) / 2 + .005, T['strip'], 7.6, 'semibold', 'white')
+    # c. all native vegetation: percentage burned per year, before and after conversion
+    before, after, high = C + 31, C + 82, 17
+    Y = lambda v: base - (base - top) * v / high
+    txt(C, 49.5, T['axis'])
+    line([C + 10, C + 10], [top, base])
+    line([C + 10, after + 4], [base, base])
+    for v in (0, 5, 10, 15):
+        line([C + 8.2, C + 10], [Y(v), Y(v)])
+        if v in (0, 10):
+            txt(C + 7, Y(v) + 2.5, str(v), ha='right')
+    for t, d, shift in (('pasture', -1.5, 2.4), ('agriculture', 1.5, -2.4)):
+        pre, post = ALL[t]['pre'], ALL[t]['post']
+        line([before, after + d], [Y(pre['rate']), Y(post['rate'])], COL[t], 1, 2)
+        for x, r, color in ((before, pre, NAT), (after + d, post, COL[t])):
+            line([x, x], [Y(r['lo']), Y(r['hi'])], color, .9, 3)
+            dot(x, Y(r['rate']), color)
+        number = lambda r: f"{r['rate']:.1f}".replace('.', T['dec'])
+        txt(before - 4, Y(pre['rate']) + 2.5, number(pre), ha='right')
+        txt(after + 5, Y(post['rate']) + 2.5 + shift, f"{number(post)} {T['use'][t]}")
+    txt(before + 31, Y(ALL['agriculture']['pre']['rate']) + 7.5, sign(ALL['agriculture']['change']['change']), LARGE, 'bold')
+    txt(before + 1.5, Y(ALL['pasture']['pre']['rate']) - 2.6, sign(ALL['pasture']['change']['change']), LARGE, 'bold')
+    for x, s in zip((before, after), T['pair']):
+        txt(x, base + 8.4, s, ha='center')
+    txt(C, note, T['nc'])
+
+    line([A, END], [118.4, 118.4])
+    txt(A, 127, T['end'], LARGE)
+    txt(A, 144.2, T['ci'])
     return fig
 
 

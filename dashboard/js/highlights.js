@@ -1,18 +1,17 @@
-// Highlights page: graphical abstract (analysis/graphical_abstract.py), highlights of the journal and key messages.
-// The key messages and their charts are drawn by keyMessages() in explore.js.
+// Highlights page: graphical abstract (analysis/graphical_abstract.py) and highlights of the journal.
 
 // Journal rule: 3 to 5 items of up to 85 characters, spaces included. The English text goes to the journal: change it only with the author.
 const HIGHLIGHTS = {
-    en: ['Fire history was reconstructed per pixel before and after conversion (1985–2025)',
-        'In forest, burned area doubled before pasture and tripled before agriculture',
-        'After conversion, burned area was 53% lower in pasture and 77% in agriculture',
-        'Share of burning rose in April–June (agriculture) and October–November (pasture)',
-        'Lower burned area reflects native vegetation loss, not ecological recovery'],
-    pt: ['A história do fogo foi reconstruída por pixel antes e depois da conversão (1985–2025)',
-        'Na Floresta, a área queimada dobrou antes da pastagem e triplicou antes da agricultura',
-        'Depois da conversão, a área queimada foi 53% menor na pastagem e 77% na agricultura',
-        'A parcela da queima aumentou em abril–junho (agricultura) e outubro–novembro (pastagem)',
-        'A área queimada menor reflete a perda de vegetação nativa, e não recuperação ecológica'],
+    en: ['Pixel-level fire history before and after conversion in the Cerrado, 1985–2025',
+        'Forest burned area doubled before conversion to pasture, tripled for agriculture',
+        'After conversion, burned area was 53% lower in pasture and 77% lower in agriculture',
+        'Burning share rose in April–June in agriculture and October–November in pasture',
+        'Less fire after conversion reflects native vegetation loss, not ecological recovery'],
+    pt: ['História do fogo por pixel antes e depois da conversão no Cerrado, 1985–2025',
+        'A área queimada na Floresta dobrou antes da pastagem e triplicou antes da agricultura',
+        'Após a conversão, a área queimada foi 53% menor na pastagem e 77% na agricultura',
+        'Parcela da queima subiu em abril–junho na agricultura e outubro–novembro na pastagem',
+        'Menos fogo após conversão reflete perda da vegetação nativa, e não sua recuperação'],
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -37,15 +36,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     root.append(el('section', { class: 'section', id: 'highlights' }, el('h2', {}, 'Highlights'),
         el('ul', { class: 'spaced' }, ...HIGHLIGHTS[LANG === 'pt' ? 'pt' : 'en'].map((t) => el('li', {}, t))), el('p', {}, copy)));
-
-    try {
-        const [f7, fB, fT, fG, f9] = await Promise.all(['fig7-share', 'fig6-before-after', 'tests', 'fixed-groups-31', 'fig9-share'].map(getJSON));
-        await document.fonts.ready;
-        TESTS = fT;
-        keyMessages(f7, fB, fG, f9);
-    } catch (err) {
-        const box = document.getElementById('error');
-        box.textContent = X('Could not load the results: ', 'Não foi possível carregar os resultados: ') + err.message;
-        box.style.display = 'block';
-    }
 });

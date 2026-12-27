@@ -264,16 +264,8 @@ select, input[type="number"] {
     margin: 0.8rem 0 0.2rem;
 }
 
-/* Explore: key-message cards */
-.story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-.story { background: #f1f5f1; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1rem 0.4rem; }
-.story h3 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 700; }
-.story p { margin: 0 0 0.4rem; font-size: 0.88rem; line-height: 1.45; color: #3a3f42; }
-.story-plot { width: 100%; }
-.story .story-key { font-size: 0.78rem; color: #777; margin: 0 0 0.6rem; }
+/* Buttons */
 button.btn { border: none; cursor: pointer; margin-left: auto; }
-.story { min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
-.story-plot { margin-top: auto; }
 
 /* ---------- Language switch ---------- */
 .lang-switch { display: inline-flex; flex: none; gap: 0.15rem; padding: 0.15rem; background: #e6ece7; border-radius: 9px; }
@@ -400,7 +392,7 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 }
 
 /* titles in black */
-.section h2, .toc h2, .story h3, .finding h3, .fig-label { color: #000; }
+.section h2, .toc h2, .finding h3, .fig-label { color: #000; }
 /* the three baselines, explained below the selector */
 .base-help { border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.7rem; font-size: 0.86rem; line-height: 1.5; }
 .base-help ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
@@ -442,10 +434,8 @@ main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-wid
 /* small screens: charts keep a readable width and scroll sideways */
 .plot-scroll { overflow-x: auto; }
 @media (max-width: 760px) { .plot-scroll > .plot { min-width: 720px; } }
-.story-scroll { overflow-x: auto; }
-@media (max-width: 760px) { .story-scroll > .story-plot { min-width: 640px; } }
 html { overflow-y: scroll; } /* the charts are measured with the scroll bar already there */
-@media (min-width: 761px) { .plot-scroll, .story-scroll { overflow-x: hidden; } } /* widths round up by 1 px: no scroll bar when the chart fits */
+@media (min-width: 761px) { .plot-scroll { overflow-x: hidden; } } /* widths round up by 1 px: no scroll bar when the chart fits */
 .finding p + h3 { margin-top: 0.9rem; }
 .card-top .options { flex: 1; }
 .proposal { flex: none; font-size: 0.8rem; font-weight: 600; color: #3d5a35; border: 1px solid #3d5a35; border-radius: 999px; padding: 0.25rem 0.75rem; }

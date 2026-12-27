@@ -6,8 +6,6 @@
         { file: 'highlights.html', en: 'Highlights', pt: 'Highlights', items: [
             ['graphical-abstract', '▣', 'Graphical abstract', 'Graphical abstract'],
             ['highlights', '★', 'Highlights', 'Highlights'],
-            ['key-messages', '✓', 'Key messages', 'Mensagens-chave'],
-            ['supporting', '+', 'Supporting results', 'Resultados de apoio'],
         ] },
         { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
             ['m21', '2.1', 'Study area', 'Área de estudo'],
@@ -44,7 +42,7 @@
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
     const file = location.pathname.split('/').pop() || 'index.html', page = PAGES.find((p) => p.file === file);
     if (!page || !side) return;
-    if (file === 'index.html' && location.hash === '#highlights') { location.replace('highlights.html' + location.search + '#highlights'); return; } // old link of the key messages
+    if (file === 'index.html' && location.hash === '#highlights') { location.replace('highlights.html' + location.search + '#highlights'); return; } // old link of the highlights
     const main = side.closest('main');
 
     // ---- side menu
