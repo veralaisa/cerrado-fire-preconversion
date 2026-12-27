@@ -120,7 +120,7 @@ const CAPTIONS = {
     },
     'm3-fixed-group': {
         n: 'Figure S1', name: { en: 'Conversion years compared', pt: 'Anos de conversão comparados' },
-        captionPt: '<b>Figura S1.</b> Anos de conversão e janelas usados para comparar o fogo antes e depois da conversão da vegetação nativa no Cerrado. (a) Cada linha é um ano de conversão (1986–2025) e cada célula é um ano-calendário, de cinco anos antes (t = −5) a cinco anos depois da conversão (t = +5). Só as áreas convertidas em 1990–2020 têm todos esses anos dentro do registro de fogo (1985–2025, sombreado). As áreas convertidas em 1986–1989 e 2021–2025 (linhas mais claras) foram excluídas porque parte dos anos antes ou depois da conversão não foi observada (células tracejadas). (b) Anos de conversão com todos os anos observados e porcentagem da área convertida em 1986–2025 que eles representam, para janelas de 3, 5, 7, 10 e 15 anos de cada lado da conversão. A linha sombreada é a janela de cinco anos usada neste estudo.',
+        captionPt: '<b>Figura S1.</b> Anos de conversão usados para comparar o fogo antes e depois da conversão da vegetação nativa no Cerrado. (a) Exemplos de anos de conversão (linhas; os pontos indicam os anos entre eles), com os anos-calendário de cinco anos antes (t = −5) a cinco anos depois da conversão (t = +5). Só as áreas convertidas em 1990–2020 têm todos esses anos dentro do registro de fogo (1985–2025, sombreado). As áreas convertidas em 1986–1989 e 2021–2025 (linhas mais claras) foram excluídas porque alguns anos não foram observados (células tracejadas). (b) Número de anos de conversão e porcentagem da área convertida total mantida com janelas de 3 a 15 anos de cada lado da conversão. A linha destacada é a janela usada neste estudo.',
     },
 };
 
