@@ -2,7 +2,7 @@
 
 > **Article in preparation.** The analyses, data and figures in this repository are shared only so the co-authors can review the results. Please do not use, cite or redistribute them.
 
-Scripts, aggregated data and figures for the paper **"Widespread surge in fire use during the pre-transition window and subsequent dynamics in the Cerrado"** (Chapter 4 of Vera Arruda's PhD thesis, University of Brasília; to be submitted to the *Journal of Environmental Management*).
+Scripts, aggregated data and figures for the paper **"Burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado"** (Chapter 4 of Vera Arruda's PhD thesis, University of Brasília; to be submitted to the *Journal of Environmental Management*).
 
 We track native vegetation converted to pasture or agriculture in the Brazilian Cerrado, pixel by pixel, and reconstruct fire history before, during and after each conversion.
 
@@ -10,9 +10,8 @@ We track native vegetation converted to pasture or agriculture in the Brazilian 
 
 **Dashboard:** https://veralaisa.github.io/cerrado-fire-preconversion/
 - *Version 1 (old)*: the figures and tables of the first version of the manuscript, drawn by the analysis scripts.
-- *Results* (home page): the figures redrawn with every fire counted, comparing the five years before and after conversion, plus supplementary figures.
-- *Fixed groups*: the 31 conversion years (1990–2020) observed five years before and after conversion, and the test of how many years are needed to detect a change in fire.
-- *Methods*: Materials and methods text for the paper, with the updated workflow.
+- *Results* (home page): the figures and tables of the manuscript, with its titles, captions and numbering.
+- *Methods*: Material and methods of the manuscript (Section 2), with the workflow and the explanation of the fixed group (the 31 conversion years, 1990–2020, observed five years before and after conversion).
 
 ## Contents
 
