@@ -148,10 +148,10 @@ for (t, fc, tc), y in zip(TYPES, Y):
     line([488, 524], [y, y])
 for y0, fc, t, extra in [(892, PAST, 'Pasture', ''), (992, AGRI, 'Agriculture', 'temporary and\nperennial crops')]:
     h = 100 if extra else 72
-    arrow((524, y0 + h / 2), (576, y0 + h / 2))
-    box(578, y0, a1, y0 + h, fc, 'none', 16)
+    arrow((524, y0 + h / 2), (568, y0 + h / 2))
+    box(570, y0, a1 + 4, y0 + h, fc, 'none', 16)
     txt(657, y0 + (26 if extra else h / 2), t, 20, weight='bold', ha='center')
-    txt(657, y0 + 66, extra, 17, ha='center', linespacing=1.1)
+    txt(654, y0 + 66, extra, 17, ha='center', linespacing=1.1)
 line([106, 106, 524, 524], [1106, 1124, 1124, 1080], ls=(0, (4, 3)))
 txt(315, 1140, 'all native vegetation', 17, MUTED, ha='center', style='italic')
 
@@ -253,8 +253,8 @@ def conversion_years():
             ax.add_patch(Rectangle((X(c) + .006, Y(g) + .006), cw - .012, rh - .012, **cell))
         if g % 5 == 0:
             ax.text(x0 - .16 if g > 1986 else 0, Y(g) + rh / 2, str(g), ha='right', **(semi if ok else fs))
-    ax.text(X(1995.8), Y(1986) + 2 * rh, '1986–1989 excluded (n = 4):\nyears before 1985 not observed', ha='left', linespacing=1.25, **fs)
-    ax.text(X(2013.6), Y(2021) + 2.5 * rh, '2021–2025 excluded (n = 5):\nyears after 2025 not observed', ha='right', linespacing=1.25, **fs)
+    ax.text(X(1997), Y(1986) + 2 * rh, '1986–1989 excluded (n = 4):\nyears before 1985 not observed', ha='left', linespacing=1.05, **fs)
+    ax.text(X(2013), Y(2021) + 2.5 * rh, '2021–2025 excluded (n = 5):\nyears after 2025 not observed', ha='right', linespacing=1.05, **fs)
     b = X(2026) + .12
     ax.plot([b, b + .07, b + .07, b], [Y(1990), Y(1990), Y(2021), Y(2021)], color=INK, lw=1)
     ax.text(b + .17, Y(2003), '1990–2020\ncompared\n(n = 31)', ha='left', linespacing=1.35, **semi)
