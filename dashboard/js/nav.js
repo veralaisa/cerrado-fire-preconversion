@@ -1,24 +1,21 @@
 // Navigation shared by the pages: language switch in the top bar, side menu with the contents of
-// every tab (Methods, with Fixed groups inside it, then Results), search, current section, previous/next and links that open at a figure.
+// every tab (Methods, then Results), search, current section, previous/next and links that open at a figure.
 // To add a section to the menu, add one line to PAGES: [id in the page, chip, name in English, name in Portuguese, child?]
 (() => {
     const PAGES = [
         { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
             ['m21', '2.1', 'Study area', 'Área de estudo'],
-            ['m22', '2.2', 'Land-use transition data', 'Dados de transição de uso da terra'],
+            ['m22', '2.2', 'Land-use and land-cover transitions', 'Transições de cobertura e uso da terra'],
             ['m2-workflow', '2', 'Methodological workflow', 'Fluxograma metodológico', 1],
-            ['m23', '2.3', 'Temporal alignment', 'Alinhamento temporal'],
-            ['m3-fixed-group', 'S1', 'Conversion years analyzed', 'Anos de conversão analisados', 1],
-            ['cards-figP', 'S2', 'Periods of 3 to 15 years', 'Períodos de 3 a 15 anos', 1],
+            ['m23', '2.3', 'Temporal alignment of fire history', 'Alinhamento temporal do fogo'],
+            ['m3-fixed-group', 'S1', 'Conversion years compared', 'Anos de conversão comparados', 1],
+            ['fixed-group', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão', 1],
+            ['cards-figP', 'S2', 'Windows of 3 to 15 years', 'Janelas de 3 a 15 anos', 1],
             ['m24', '2.4', 'Fire frequency and spatial anomalies', 'Frequência do fogo e anomalias espaciais'],
             ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['m-supp', 'S', 'Supplementary methods', 'Métodos suplementares'],
             ['m-changes', '✎', 'What changed in the text', 'O que mudou no texto'],
             ['m-pending', '!', 'To check before submission', 'A conferir antes de submeter'],
-        ] },
-        { file: 'improvements.html', parent: 'methodology.html', en: 'Fixed groups', pt: 'Grupos fixos', items: [
-            ['d-why', '?', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
-            ['d-tests', 'S2', 'Tests for 3 to 15 years', 'Testes de 3 a 15 anos'],
         ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
             ['highlights', '★', 'Key messages', 'Mensagens-chave'],
@@ -27,13 +24,14 @@
             ['fig-4', '4', 'Fire trajectories', 'Trajetórias do fogo'],
             ['fig4s', 'S4', 'Variability among conversion years', 'Variabilidade entre anos de conversão', 1],
             ['fig-5', '5', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],
-            ['fig-6', '6', 'Burned area 5 years before and after', 'Área queimada 5 anos antes e depois'],
+            ['fig-6', '6', 'Burned area before and after conversion', 'Área queimada antes e depois da conversão'],
             ['fig-7', '7', 'Fire frequency', 'Frequência do fogo'],
             ['fig-9', '9', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['tables', 'T', 'Tables', 'Tabelas'],
-            ['table2-conversion-fire-year0', 'TS2', 'Conversion and burned area', 'Conversão e área queimada', 1],
+            ['table-lulc-aggregation', 'TS1', 'Land-use and land-cover classes', 'Classes de cobertura e uso da terra', 1],
+            ['table2-conversion-fire-year0', 'TS2', 'Fire in the conversion year', 'Fogo no ano da conversão', 1],
             ['tableBA-before-after', 'TS3', 'Five years before and after', 'Cinco anos antes e depois', 1],
-            ['tableS2-slope-before-conversion', 'TS4', 'Slope before conversion', 'Inclinação antes da conversão', 1],
+            ['tableS2-slope-before-conversion', 'TS4', 'Slope from t = −5 to t = −1', 'Inclinação de t = −5 a t = −1', 1],
         ] },
     ];
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), side = document.getElementById('toc');

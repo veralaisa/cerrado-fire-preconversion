@@ -84,13 +84,13 @@ async function build(root, manifest) {
     tablesSec.append(el('h2', {}, L({ en: 'Tables', pt: 'Tabelas' })));
     tablesSec.append(el('div', { id: 'table-lulc-aggregation' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table S1. Land cover and land use classes of MapBiomas Collection 11 used in the analyses.',
-            pt: 'Tabela S1. Classes de cobertura e uso da terra da Coleção 11 do MapBiomas usadas nas análises.' })),
+            en: 'Table S1. Land-use and land-cover (LULC) aggregation framework for biome-wide and physiognomy-stratified analyses (MapBiomas Collection 11).',
+            pt: 'Tabela S1. Classes de cobertura e uso da terra agregadas para as análises de todo o bioma e por fitofisionomia (Coleção 11 do MapBiomas).' })),
         lulcTable()));
     tablesSec.append(el('div', { id: 'table2-conversion-fire-year0' },
         el('p', { class: 'fig-label' }, L({
-            en: 'Table S2. Native vegetation conversion to pasture and agriculture and burned area in the conversion year in the Cerrado, 1986–2025.',
-            pt: 'Tabela S2. Conversão da vegetação nativa em pastagem e agricultura e área queimada no ano da conversão no Cerrado, 1986–2025.' })),
+            en: 'Table S2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (t = 0) in the Cerrado (1986–2025).',
+            pt: 'Tabela S2. Resumo da conversão da vegetação nativa em pastagem e agricultura e das métricas de fogo no ano da conversão (t = 0) no Cerrado (1986–2025).' })),
         el('div', {}, await table('table2-conversion-fire-year0'),
             el('p', { class: 'source' }, L({
                 en: 'Converted area adds up all conversion events, so a pixel converted more than once is counted each time. The percentage burned is the total area burned in the conversion year divided by the total converted area. SD: standard deviation among years. Trends: Sen’s slope over the 40 conversion years, with 95% confidence interval in brackets; p-values from the Mann–Kendall statistic with an AR(1) sieve bootstrap that accounts for autocorrelation (Noguchi et al. 2011), with Holm correction for the six tests. *: p < 0.05.',

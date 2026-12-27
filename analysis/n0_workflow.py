@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Method diagrams: Figure 2 (workflow) and Figure S1 (fixed group of conversion years).
+"""Method diagrams: Figure 2 (workflow) and Figure S1 (conversion years compared and length of the window).
 
-Drawn from code so they change with the method. No data needed.
+Drawn from code so they change with the method. Only the areas of Figure S1b come from the data.
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -201,75 +201,105 @@ ax.set_xlim(0, CW)
 ax.set_ylim(CH, 0)
 save_figure(fig, 'm2-workflow', facecolor='white')
 
-# ------------------------------------------------ Figure S1: conversion years analyzed (fixed group)
-# One row per conversion year (examples), one cell per calendar year. "After" is neutral, because yellow and purple
-# mean pasture and agriculture in the other figures. The version with horizontal text (flat) is a
-# separate file, for the button of the Methods page.
-ROWS = [(1987, '1986–1989 excluded: years before 1985 not observed'), (1990, 'First conversion year analyzed'), (2005, ''),
-        (2020, 'Last conversion year analyzed'), (2023, '2021–2025 excluded: years after 2025 not observed')]
-STEP, H = 1.5, .8
+# ------------------------------------------------ Figure S1: conversion years compared and length of the window
+# (a) one row per conversion year and one cell per calendar year: only 1990-2020 have the five years on both sides.
+# (b) the same count for windows of 3 to 15 years, with the share of the converted area that each one keeps.
+# "After" is blue, because yellow and purple mean pasture and agriculture in the other figures.
+WINDOWS, USED = (3, 5, 7, 10, 15), 5
+YEARS = np.arange(1986, 2026)
+KEEP = {n: (YEARS - n >= 1985) & (YEARS + n <= 2025) for n in WINDOWS}
 
 
-def conversion_years(flat):
-    fig = plt.figure(figsize=(7.2, 2.9))
+def shares():
+    """% of the area converted in 1986-2025 that is kept with each window, by destination."""
+    from paper_common import COHORTS, load_annual
+    assert list(COHORTS) == list(YEARS)
+    area = {t: load_annual(t)[1].sum(0) for t in ('Pasture', 'Agriculture')}
+    return {n: [100 * a[k].sum() / a.sum() for a in area.values()] for n, k in KEEP.items()}
+
+
+def conversion_years():
+    WI, HE = 7.5, 6.9
+    fig = plt.figure(figsize=(WI, HE))
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(*((1972.3, 2042) if flat else (1971.5, 2036.5)))
-    ax.set_ylim(9.55, -1.75)
+    ax.set_xlim(0, WI)
+    ax.set_ylim(HE, 0)
     ax.axis('off')
-    fs = dict(fontsize=9, color=INK, va='center')
+    fs = dict(fontsize=9.5, color=INK, va='center')
     semi = {**fs, 'weight': 'semibold'}
-    unseen = dict(fc='white', ec=OUT, lw=.7, ls=(0, (2.2, 1.6)))
-    last = (len(ROWS) - 1) * STEP + H
-    ax.add_patch(Rectangle((1985, -.28), 41, last + .56, fc='#eef2ed', ec='none'))
-    for x in (1985, 2026):                          # start and end of the fire record
-        ax.plot([x, x], [-.28, last + .28], color=INK, lw=.8)
-    for r in (1, 4):                                # between the years excluded and the years analyzed
-        ax.plot([1980.3, 2029.2], [r * STEP - (STEP - H) / 2] * 2, color=GREY, lw=.7, ls=(0, (5, 3)))
-    ax.text(2005.5, -1.4, 'Fire record (1985–2025)', ha='center', **semi)
-    for y in range(1985, 2026, 5):
-        ax.text(y + .5, -.74, str(y), ha='center', **{**semi, 'fontsize': 8.2})
-        ax.plot([y + .5] * 2, [-.42, -.28], color=MID, lw=.6)
-    if flat:
-        ax.text(1977.6, -1.05, 'Conversion year\n(examples)', ha='center', linespacing=1.2, **semi)
-    else:
-        ax.text(1973.1, last / 2, 'Conversion year (examples)', rotation=90, ha='center', **semi)
-    for r, (g, label) in enumerate(ROWS):
-        y, ok = r * STEP, 1990 <= g <= 2020
-        ax.text(1979.2, y + H / 2, str(g), ha='right', **(semi if ok else fs))
-        if r:                                       # years left out between two examples
-            for k in (-.17, 0, .17):
-                ax.plot(1978, y - (STEP - H) / 2 + k, 'o', ms=1.2, color=INK, mec='none')
+    unseen = dict(fc='white', ec=OUT, lw=.6, ls=(0, (2, 1.4)))
+    color = lambda t: NAT if t < 0 else POST if t else MID
+
+    # (a) conversion years
+    ax.text(.08, .16, '(a) Conversion years with five years observed before and after conversion', **{**semi, 'fontsize': 10.5})
+    cw, rh, x0, y0 = .108, .076, .92, .86
+    X, Y = lambda c: x0 + (c - 1981) * cw, lambda g: y0 + (g - 1986) * rh
+    end = Y(2026)
+    ax.add_patch(Rectangle((X(1985), y0 - .05), 41 * cw, end - y0 + .08, fc='#eef2ed', ec='none'))
+    ax.text(X(2005.5), .43, 'Fire record (1985–2025)', ha='center', **semi)
+    for c in range(1985, 2026, 5):
+        ax.text(X(c + .5), .64, str(c), ha='center', **fs)
+        ax.plot([X(c + .5)] * 2, [.74, y0 - .05], color=INK, lw=.7)
+    ax.text(.16, (y0 + end) / 2, 'Conversion year', rotation=90, ha='center', **semi)
+    for g in YEARS:
+        ok = KEEP[USED][g - 1986]
         for t in range(-5, 6):
             c = g + t
-            cell = dict(fc=NAT if t < 0 else POST if t else MID, ec='none', alpha=1 if ok else .32) if 1985 <= c <= 2025 else unseen
-            ax.add_patch(Rectangle((c + .07, y), .86, H, **cell))
-        left = g < 2005
-        ax.text(g + 6.6 if left else g - 5.6, y + H / 2, label, ha='left' if left else 'right', **{**fs, 'color': INK if ok else OUT})
-    a, b = STEP, 3 * STEP + H                       # bracket: the conversion years analyzed
-    x = 2030.2 if flat else 2031.2
-    ax.plot([x, x + .7, x + .7, x], [a, a, b, b], color=INK, lw=.9)
-    if flat:
-        ax.text(x + 1.6, (a + b) / 2, 'Conversion\nyears analyzed:\n1990–2020\n(n = 31)', ha='left', linespacing=1.35, **semi)
-    else:
-        ax.text(x + 2.9, (a + b) / 2, 'Conversion years analyzed:\n1990–2020 (n = 31)', ha='center', rotation=90, linespacing=1.35, **semi)
-    items = [(NAT, 'Five years before\n(t = −5 to −1)'), (MID, 'Conversion year\n(t = 0, not compared)'), (POST, 'Five years after\n(t = +1 to +5)'), (None, 'Not observed'), ('light', 'Lighter rows: excluded\nconversion years')]
-    x0, x1 = ax.get_xlim()
-    y = last + 1.35
-    texts = [ax.text(0, y + H / 2, label, linespacing=1.2, **{**fs, 'fontsize': 8.1, 'weight': 'medium'}) for _, label in items]
+            cell = dict(fc=color(t), ec='none', alpha=1 if ok else .32) if 1985 <= c <= 2025 else unseen
+            ax.add_patch(Rectangle((X(c) + .006, Y(g) + .006), cw - .012, rh - .012, **cell))
+        if g % 5 == 0:
+            ax.text(x0 - .16 if g > 1986 else 0, Y(g) + rh / 2, str(g), ha='right', **(semi if ok else fs))
+    ax.text(X(1995.8), Y(1986) + 2 * rh, '1986–1989 excluded (n = 4):\nyears before 1985 not observed', ha='left', linespacing=1.25, **fs)
+    ax.text(X(2013.6), Y(2021) + 2.5 * rh, '2021–2025 excluded (n = 5):\nyears after 2025 not observed', ha='right', linespacing=1.25, **fs)
+    b = X(2026) + .12
+    ax.plot([b, b + .07, b + .07, b], [Y(1990), Y(1990), Y(2021), Y(2021)], color=INK, lw=1)
+    ax.text(b + .17, Y(2003), '1990–2020\ncompared\n(n = 31)', ha='left', linespacing=1.35, **semi)
+
+    # legend of the two panels, centered
+    items = [(NAT, 'Years before'), (MID, 'Conversion year (t = 0)'), (POST, 'Years after'), (None, 'Not observed'), ('light', 'Excluded years')]
+    y = end + .22
+    texts = [ax.text(0, y + .06, label, **{**fs, 'weight': 'medium'}) for _, label in items]
     fig.canvas.draw()
-    widths = [2 + t.get_window_extent().width / ax.bbox.width * (x1 - x0) for t in texts]
-    gap = min(2.6, (x1 - x0 - sum(widths)) / (len(items) + 1))      # the same space between the entries, and the legend centered
-    x = (x0 + x1 - sum(widths) - gap * (len(items) - 1)) / 2
+    widths = [.2 + (.1 if c == 'light' else 0) + t.get_window_extent().width / ax.bbox.width * WI for (c, _), t in zip(items, texts)]
+    gap = min(.3, (WI - .2 - sum(widths)) / (len(items) - 1))
+    x = (WI - sum(widths) - gap * (len(items) - 1)) / 2
     for (c, _), text, w in zip(items, texts, widths):
         if c == 'light':
             for k, q in enumerate((NAT, MID, POST)):
-                ax.add_patch(Rectangle((x + k * .5, y), .46, H, fc=q, ec='none', alpha=.32))
+                ax.add_patch(Rectangle((x + k * .08, y), .072, .12, fc=q, ec='none', alpha=.32))
         else:
-            ax.add_patch(Rectangle((x, y), 1.3, H, **(dict(fc=c, ec='none') if c else unseen)))
-        text.set_x(x + 2)
+            ax.add_patch(Rectangle((x, y), .14, .12, **(dict(fc=c, ec='none') if c else unseen)))
+        text.set_x(x + (.3 if c == 'light' else .2))
         x += w + gap
-    save_figure(fig, 'm3-fixed-group' + '-flat' * flat, facecolor='white')
+
+    # (b) length of the window
+    top = y + .5
+    ax.text(.08, top, '(b) Conversion years and converted area kept with each window', **{**semi, 'fontsize': 10.5})
+    cw, x0, rh, first = .1, 2.42, .235, top + .66
+    X = lambda t: x0 + t * cw
+    COL = [4.86, 6.02, 6.9]
+    for q, t in zip(COL, ['Conversion years', 'Pasture', 'Agriculture']):
+        ax.text(q, top + .46, t, ha='center', **semi)
+    ax.text((COL[1] + COL[2]) / 2, top + .26, 'Converted area kept (%)', ha='center', **semi)
+    ax.text(X(0), top + .46, 'Years before and after conversion', ha='center', **semi)
+    area = shares()
+    for r, n in enumerate(WINDOWS):
+        y, pick = first + r * rh, n == USED
+        f = semi if pick else fs
+        if pick:
+            ax.add_patch(Rectangle((.08, y), WI - .16, rh, fc='#e0e8dd', ec='none'))
+        ax.text(.72, y + rh / 2, f'{n} years', ha='right', **f)
+        for t in range(-n, n + 1):
+            ax.add_patch(Rectangle((X(t - .5) + .006, y + .035), cw - .012, rh - .07, fc=color(t), ec='none'))
+        k = YEARS[KEEP[n]]
+        ax.text(COL[0], y + rh / 2, f'{len(k)} ({k[0]}–{k[-1]})', ha='center', **f)
+        for q, v in zip(COL[1:], area[n]):
+            ax.text(q, y + rh / 2, f'{v:.0f}', ha='center', **f)
+    for t in (-15, -10, -5, 0, 5, 10, 15):
+        ax.text(X(t), first + 5 * rh + .1, ('+' if t > 0 else '−' if t < 0 else '') + str(abs(t)), ha='center', **fs)
+    ax.text(X(0), first + 5 * rh + .31, 'Year relative to conversion (t)', ha='center', **semi)
+    print('S1 height', first + 5 * rh + .42)
+    save_figure(fig, 'm3-fixed-group', facecolor='white')
 
 
-for flat in (False, True):
-    conversion_years(flat)
+conversion_years()

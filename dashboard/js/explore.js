@@ -760,7 +760,7 @@ function lengthChart(LEN, after) {
             customdata: Q.map((q, k) => [LEN[k], sg(q.change), sg(q.lo), sg(q.hi), q.n]), hovertemplate: `%{customdata[0]} ${X('years', 'anos')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<br>${X('Conversion years', 'Anos de conversão')}: %{customdata[4]}<extra>${cap(tg)}</extra>` });
         Q.forEach((q, k) => L.annotations.push({ xref: 'x', yref: 'y', x: k + (i ? 0.18 : -0.18), y: q.lo, yanchor: 'top', yshift: -3, showarrow: false, font: { size: 12, color: '#000' }, text: mark(`${sg(q.change)}%`, q.significant) }));
     });
-    t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name: 'Period used in this study', marker: { size: 16, symbol: 'square', color: USED, line: { color: USED, width: 1 } } });
+    t.push({ type: 'scatter', mode: 'markers', x: [null], y: [null], name: 'Window used in this study', marker: { size: 16, symbol: 'square', color: USED, line: { color: USED, width: 1 } } });
     L.xaxis = { range: [-0.5, 4.5], tickvals: LEN.map((_, k) => k), ticktext: LEN.map((n) => { const q = after('pasture', n).n; return n === 5 ? `<b>5 years</b><br><b>(${q})</b>` : `${n} years<br>(${q})`; }), linecolor: '#333', zeroline: false, tickangle: 0 };
     L.shapes.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
     L.yaxis = { range: [-100, 0], tickvals: [-100, -75, -50, -25, 0], ticktext: ['−100', '−75', '−50', '−25', '0'], linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Change in burned area (%)</b>', standoff: 10 } };
@@ -998,7 +998,7 @@ function figure6(dB) {
     card({
         id: 'fig6', proposal: { view: 'three' },
         views: { pair: { legend: true, label: X('5 years before × 5 years after, year by year', '5 anos antes × 5 anos depois, ano a ano'), desc: '', read: () => {
-            const g = (tg) => `${sg(dB[tg].All.change.change)}%`, link = (t) => `<a href="improvements.html#d-why">${t}</a>`;
+            const g = (tg) => `${sg(dB[tg].All.change.change)}%`, link = (t) => `<a href="methodology.html#fixed-group">${t}</a>`;
             return X(`Fixed groups: only the 31 conversion years (1990–2020) with the 5 years before and the 5 years after observed, so the areas are the same on both sides. ${link('Why fixed groups and why five years')}. In all native vegetation, burned area changes by ${g('pasture')} in pasture and ${g('agriculture')} in agriculture (a, b). It decreases in every vegetation type (c, d).`,
                 `Grupos fixos: só os 31 anos de conversão (1990–2020) com os 5 anos antes e os 5 depois observados, então as áreas são as mesmas nos dois lados. ${link('Por que grupos fixos e por que 5 anos')}. Em toda a vegetação nativa, a área queimada muda ${g('pasture')} na pastagem e ${g('agriculture')} na agricultura (a, b). Ela diminui em todas as fitofisionomias (c, d).`); } },
             change: { legend: true, label: X('Change (%) before and after conversion', 'Mudança (%) antes e depois da conversão'), desc: '',
@@ -1173,7 +1173,6 @@ function keyMessages(d7, dB, dG) {
     const early = (tg, v) => dB[tg][v].earlier.mean, pct = (tg, v) => `${sg(early(tg, v).change)}%`, times = (tg) => fmt(1 + early(tg, 'Forest').change / 100);
     const once = (tg, w) => fmt(d7.long[tg][0][w].rate);
     const typeName = (ty) => X(ty, { Forest: 'Floresta', Savanna: 'Savana', Grassland: 'Campo', Wetlands: 'Áreas úmidas' }[ty]);
-    const days = (k) => { const r = TESTS.fig9[0].rows[k]; return Math.abs(parseInt(r[r.length - 3].replace('−', '-'), 10)); }; // shift of the mean date of fire
     const drop7 = (tg) => fmt(-dB[tg].All.three.change.change), drop = (tg) => fmt(-ch(tg).change), mean = (tg, w) => `${fmt(dB[tg].All[w].rate, 1)}%`;
 
     // the messages follow Figure 6: before conversion, then after it; the other figures support them
@@ -1187,8 +1186,8 @@ function keyMessages(d7, dB, dG) {
         [X(`After conversion, fire decreased by ${drop('pasture')}% in pasture and ${drop('agriculture')}% in agriculture, in every native vegetation type`, `Depois da conversão, o fogo diminuiu ${drop('pasture')}% na pastagem e ${drop('agriculture')}% na agricultura, em todas as fitofisionomias`),
          X(`From ${mean('pasture', 'pre')} to ${mean('pasture', 'post')} of the converted area per year in pasture and from ${mean('agriculture', 'pre')} to ${mean('agriculture', 'post')} in agriculture. The decrease occurred in ${dG.pasture.n_fall} (pasture) and ${dG.agriculture.n_fall} (agriculture) of the 31 conversion years (Table S3). With the 26 conversion years of Figure 6, the decreases are ${drop7('pasture')}% and ${drop7('agriculture')}%.`, `De ${mean('pasture', 'pre')} para ${mean('pasture', 'post')} da área convertida por ano na pastagem e de ${mean('agriculture', 'pre')} para ${mean('agriculture', 'post')} na agricultura. A queda ocorreu em ${dG.pasture.n_fall} (pastagem) e ${dG.agriculture.n_fall} (agricultura) dos 31 anos de conversão (Tabela S3). Com os 26 anos de conversão da Figura 6, as quedas são de ${drop7('pasture')}% e ${drop7('agriculture')}%.`)],
     ];
-    const support = X(`<b>Supporting results.</b> Area burned at least once in all the years observed: ${once('agriculture', 'pre')}% before and ${once('agriculture', 'post')}% after conversion to agriculture; ${once('pasture', 'pre')}% and ${once('pasture', 'post')}% for pasture (Figure 7). Mean date of fire: ${days(0)} days later in pasture and ${days(2)} days earlier in agriculture (Figure 9).`,
-        `<b>Resultados de apoio.</b> Área queimada pelo menos uma vez em todos os anos observados: ${once('agriculture', 'pre')}% antes e ${once('agriculture', 'post')}% depois da conversão para agricultura; ${once('pasture', 'pre')}% e ${once('pasture', 'post')}% na pastagem (Figura 7). Data média do fogo: ${days(0)} dias mais tarde na pastagem e ${days(2)} dias mais cedo na agricultura (Figura 9).`);
+    const support = X(`<b>Supporting results.</b> Area burned at least once in all the years observed: ${once('agriculture', 'pre')}% before and ${once('agriculture', 'post')}% after conversion to agriculture; ${once('pasture', 'pre')}% and ${once('pasture', 'post')}% for pasture (Figure 7). Share of burned area in October–November: from 19% to 33% in pasture; in April–June: from 6% to 24% in agriculture (Figure 9).`,
+        `<b>Resultados de apoio.</b> Área queimada pelo menos uma vez em todos os anos observados: ${once('agriculture', 'pre')}% antes e ${once('agriculture', 'post')}% depois da conversão para agricultura; ${once('pasture', 'pre')}% e ${once('pasture', 'post')}% na pastagem (Figura 7). Proporção da área queimada em outubro–novembro: de 19% para 33% na pastagem; em abril–junho: de 6% para 24% na agricultura (Figura 9).`);
 
     const base = { height: 250, barmode: 'group', bargap: 0.25, showlegend: false, hovermode: false };
     // condensed Figure 6: the same bars and means, without intervals; the change is the largest text

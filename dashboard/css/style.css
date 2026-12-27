@@ -472,3 +472,20 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .toggle { font: 500 0.82rem inherit; font-family: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.9rem; cursor: pointer; }
 .toggle:hover { background: #eef3ee; }
 .toggle[aria-pressed="true"] { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }
+
+/* Explanation of the fixed group, below Figure S1 */
+.why-box { margin: 1rem 0 1.4rem; padding: 0.9rem 1.1rem; background: #eef3ee; border-left: 5px solid var(--sage-dark); border-radius: 8px; }
+.why-box h3 { margin: 0 0 0.5rem; }
+.why-box p { margin: 0 0 0.6rem; }
+.why-box p:last-child { margin-bottom: 0; }
+
+/* Side menu in dark green, with the current item in yellow */
+.sidenav { background: #2f4a29; border-color: #2f4a29; color: #fff; }
+.sidenav .nav-group summary, .sidenav .nav-group.here > summary, .sidenav li a, .sidenav .nav-label, .sidenav .nav-none, .sidenav .nav-foot a, .sidenav .nav-download-status { color: #fff; }
+.sidenav .nav-group summary:hover, .sidenav li a:hover { background: #456a3c; }
+.sidenav .chip, .sidenav .child .chip { background: #dfe9e0; color: #1f331b; box-shadow: none; }
+.sidenav li a[aria-current] { background: #f3cf6b; color: #1f2321; }
+.sidenav li a[aria-current] .chip { background: #1f331b; color: #fff; }
+.sidenav .nav-download { background: #f3cf6b; color: #1f2321; }
+.sidenav .nav-label, .sidenav .nav-foot { border-color: #6d8b64; }
+.sidenav a:focus-visible, .sidenav button:focus-visible, .sidenav summary:focus-visible, .sidenav input:focus-visible { outline-color: #fff; }
