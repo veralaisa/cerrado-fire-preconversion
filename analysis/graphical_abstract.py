@@ -43,13 +43,13 @@ PX, PY, DPI = 5118, 2046, 1000                            # 130 mm wide
 W, H = 72 * PX / DPI, 72 * PY / DPI                       # 368.5 x 147.3 pt
 TEXT = {
     'en': dict(a='Forest: burned area\nbefore conversion', b='Conversion', c='All native vegetation:\nburned area before and after',
-               rows={'pasture': 'Before\npasture', 'agriculture': 'Before\nagriculture'}, sub='Change vs. earlier years', axis='% of converted area per year',
+               rows={'pasture': 'Before\npasture', 'agriculture': 'Before\nagriculture'}, sub='Change vs. earlier years', axis='% of converted area\nburned per year',
                use={'pasture': 'Pasture', 'agriculture': 'Agriculture'}, nat='Native vegetation', pair=('Before', 'After'),
                na='Conversions of 1995–2020', nb='Illustrative', nc='Conversions of 1990–2020',
                end='Lower burned area after conversion reflects the replacement\nof native vegetation, not ecological recovery.',
                key='Before: five years before conversion. After: five years after.\nEarlier years: t = −31 to −6. Points: estimates; lines: 95% CI.', dec='.'),
     'pt': dict(a='Floresta: área queimada\nantes da conversão', b='Conversão', c='Toda a vegetação nativa:\nárea queimada antes e depois',
-               rows={'pasture': 'Antes da\npastagem', 'agriculture': 'Antes da\nagricultura'}, sub='Mudança vs. anos anteriores', axis='% da área convertida por ano',
+               rows={'pasture': 'Antes da\npastagem', 'agriculture': 'Antes da\nagricultura'}, sub='Mudança vs. anos anteriores', axis='% da área convertida\nqueimada por ano',
                use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'}, nat='Vegetação nativa', pair=('Antes', 'Depois'),
                na='Conversões de 1995–2020', nb='Ilustrativo', nc='Conversões de 1990–2020',
                end='A área queimada menor depois da conversão reflete a substituição\nda vegetação nativa, e não uma recuperação ecológica.',
@@ -76,7 +76,7 @@ def draw(lang):
     line = lambda xs, ys, color=AXIS, lw=.5, z=1: ax.plot(xs, ys, color=color, lw=lw, solid_capstyle='butt', zorder=z)
     dot = lambda x, y, color: ax.plot([x], [y], 'o', ms=3, mfc=color, mec='white', mew=.3, zorder=4)
     A, B, C, END = 6, 150, 234, W - 5
-    title, sub, top, base, tick, note = 8.6, 26, 34.5, 83, 91.5, 102     # the same heights in the three panels
+    title, sub, top, base, tick, note = 8, 24.8, 39.5, 84, 92.5, 102.3     # the same heights in the three panels
     for x, t, s, n in ((A, 'a', 'sub', 'na'), (B, 'b', None, 'nb'), (C, 'c', 'axis', 'nc')):
         txt(x, title, T[t], weight='bold')
         if s:
@@ -90,7 +90,7 @@ def draw(lang):
     for v in (0, 100, 200, 300):
         line([X(v), X(v)], [base, base + 1.8])
         txt(X(v), tick, sign(v) if v else '0', ha='center')
-    for y, t in ((48.5, 'pasture'), (71, 'agriculture')):
+    for y, t in ((52.5, 'pasture'), (73.5, 'agriculture')):
         r = early[t]
         assert 0 <= r['lo'] and r['hi'] <= 300
         line([X(r['lo']), X(r['hi'])], [y, y], NAT, .9, 3)
@@ -108,7 +108,7 @@ def draw(lang):
     x0, y = B + 6 * cell, top + 3 * cell
     ax.add_patch(FancyArrowPatch((x0 + 1.5, y), (x0 + gap - 1.5, y), arrowstyle='->', mutation_scale=4, lw=.6, color=AXIS, shrinkA=0, shrinkB=0))
     for i, (k, s) in enumerate((('n', T['nat']), ('p', T['use']['pasture']), ('a', T['use']['agriculture']))):
-        y = 73.6 + i * 8.8
+        y = 75.4 + i * 8.6
         ax.add_patch(Rectangle((B, y - 4.9), 4.9, 4.9, fc=color[k], ec='none'))
         txt(B + 8, y, s)
 
@@ -128,7 +128,7 @@ def draw(lang):
             line([x, x], [Y(r['lo']), Y(r['hi'])], c, .7, 3)
             for v in (r['lo'], r['hi']):                          # caps: some intervals are shorter than a point
                 line([x - 2, x + 2], [Y(v), Y(v)], c, .45, 3)
-            ax.plot([x], [Y(r['rate'])], 'o', ms=1.7, mfc=c, mec='none', zorder=4)
+            dot(x, Y(r['rate']), c)
         number = lambda r: f"{r['rate']:.1f}".replace('.', T['dec'])
         txt(before - 4, Y(pre['rate']) + 2.5, number(pre), ha='right')
         txt(after + 5, Y(post['rate']) + {'agriculture': 0, 'pasture': 4.9}[t], f"{number(post)} {T['use'][t]}")    # only the texts are moved apart
