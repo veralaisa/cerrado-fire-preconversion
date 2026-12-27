@@ -207,7 +207,7 @@ save_article_figure(fig, 'm2-workflow')
 
 # ------------------------------------------------ Figure S1: conversion years compared and length of the window
 # (a) five examples of conversion years, one cell per calendar year: only 1990-2020 have the five years on both sides.
-# (b) scheme: years of each window (3 to 15), conversion years compared and share of the converted area retained.
+# (b) windows of 3 to 15 years: conversion years compared, on the year axis of (a), and share of the converted area retained.
 # "After" is blue, because yellow and purple mean pasture and agriculture in the other figures.
 WINDOWS, USED = (3, 5, 7, 10, 15), 5
 EXAMPLES = (1987, 1990, 2005, 2020, 2023)
@@ -224,7 +224,7 @@ def shares():
 
 
 def conversion_years():
-    WI, HE = 7.5, 3.9                               # 190 x 99 mm
+    WI, HE = 7.5, 3.93                              # 190 x 100 mm
     fig = plt.figure(figsize=(WI, HE))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, WI)
@@ -238,6 +238,7 @@ def conversion_years():
     # (a) examples of conversion years; the dots are the years between them
     ax.text(.08, .13, '(a) Conversion years with five years observed before and after conversion', **title)
     cw, rh, step, x0, y0 = .107, .15, .26, .68, .76
+    x0_a = x0
     X, Y = lambda c: x0 + (c - 1982) * cw, lambda r: y0 + r * step
     end = Y(len(EXAMPLES) - 1) + rh
     ax.add_patch(Rectangle((X(1985), y0 - .06), 41 * cw, end - y0 + .12, fc='#eef2ed', ec='none'))
@@ -281,35 +282,38 @@ def conversion_years():
         text.set_x(x + p)
         x += w + gap
 
-    # (b) length of the window: its years, the conversion years that have all of them observed, and the area they represent
-    top, rh = y + .36, .178
+    # (b) length of the window: conversion years compared, on the year axis of (a), and the area they represent
+    top, rh, h = y + .36, .15, .12
     ax.text(.08, top, '(b) Conversion years and converted area retained with each window', **title)
-    head1, head2, first = top + .2, top + .355, top + .455
-    cw, mid, x1, yr, full = .07, 1.8, 3.12, .025, .62            # cell, center of the windows, start of the 1986-2025 bar, one year, 100%
-    BARS = [(5.2, 'Pasture', PAST), (6.42, 'Agriculture', AGRI)]
-    ax.text(mid, head2, 'Years before and after conversion', ha='center', **fs)
-    ax.text(x1, head2, 'Conversion years compared', ha='left', **fs)
+    head1, head2, first = top + .185, top + .335, top + .46
+    KEPT, LEFT_OUT, full = '#595959', '#d4d7d4', .42             # compared, excluded, length of 100%
+    BARS = [(5.62, 'Pasture', PAST), (6.55, 'Agriculture', AGRI)]
+    ax.text(X(2005.5), head1, 'Conversion years compared', ha='center', **fs)
     ax.text(BARS[0][0], head1, 'Converted area retained', ha='left', **fs)
     for x, t, _ in BARS:
         ax.text(x, head2, t, ha='left', **fs)
+    for c in range(1985, 2026, 5):
+        ax.text(X(c + .5), head2, str(c), ha='center', **fs)
+        ax.plot([X(c + .5)] * 2, [head2 + .075, head2 + .115], color=COLOR['axis'], lw=.5)
     small, area = {**fs, 'fontsize': PT['value']}, shares()
     for r, n in enumerate(WINDOWS):
-        y, h = first + r * rh, .105
+        y = first + r * rh
         yb, yt = y + (rh - h) / 2, y + rh / 2 + .004
         if n == USED:
-            ax.add_patch(Rectangle((.08, y), WI - .16, rh, fc='#e9efe7', ec='none'))
-        ax.text(.6, yt, f'{n} years', ha='right', **small)
-        for t in range(-n, n + 1):
-            ax.add_patch(Rectangle((mid + (t - .5) * cw + .005, yb), cw - .01, h, fc=color(t), ec='none'))
+            ax.add_patch(Rectangle((.08, y), WI - .16, rh, fc='#e3ebe0', ec='none'))
+        ax.text(x0_a - .08, yt, f'±{n} years', ha='right', **small)
         k = YEARS[KEEP[n]]
-        ax.add_patch(Rectangle((x1, yb), len(YEARS) * yr, h, fc='#d9dcd9', ec='none'))
-        ax.add_patch(Rectangle((x1 + (k[0] - YEARS[0]) * yr, yb), len(k) * yr, h, fc=GREY, ec='none'))
-        ax.text(x1 + len(YEARS) * yr + .06, yt, f'{len(k)} ({k[0]}–{k[-1]})', ha='left', **small)
+        ax.add_patch(Rectangle((X(YEARS[0]), yb), X(YEARS[-1] + 1) - X(YEARS[0]), h, fc=LEFT_OUT, ec='none'))
+        ax.add_patch(Rectangle((X(k[0]), yb), X(k[-1] + 1) - X(k[0]), h, fc=KEPT, ec='none'))
+        ax.text(X((k[0] + k[-1] + 1) / 2), yt, f'{len(k)} ({k[0]}–{k[-1]})', ha='center', **{**small, 'color': 'white'})
         for (x, _, c), v in zip(BARS, area[n]):
-            ax.add_patch(Rectangle((x, yb), full, h, fc='#d9dcd9', ec='none'))
             ax.add_patch(Rectangle((x, yb), full * v / 100, h, fc=c, ec='none'))
-            ax.text(x + full + .06, yt, f'{v:.0f}%', ha='left', **small)
-    assert first + 5 * rh < HE - .02
+            ax.text(x + full + .05, yt, f'{v:.0f}%', ha='left', **small)
+    y = first + 5 * rh + .05
+    for x, c, label in ((X(1992), KEPT, 'Conversion years compared'), (X(2008), LEFT_OUT, 'Excluded conversion years')):
+        ax.add_patch(Rectangle((x, y), .13, .12, fc=c, ec='none'))
+        ax.text(x + .19, y + .06, label, ha='left', **{**fs, 'fontsize': PT['small']})
+    assert y + .12 < HE - .02
     save_article_figure(fig, 'm3-fixed-group')
 
 
