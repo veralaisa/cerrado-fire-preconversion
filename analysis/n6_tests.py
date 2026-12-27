@@ -252,8 +252,14 @@ save_json({**out, 'summary': {fig: [{'significant': m if m is None else bool(m),
 en = lambda c: c['en'] if isinstance(c, dict) else c
 # Table S4: slopes before conversion, Figures 4 and 5
 S10 = [[r[0]['en'], v, *r[k:]] for q, k in [(out['fig4'][0], 1), (out['fig5'][0], 2)] for r in q['rows'] for v in ['All native vegetation' if k == 1 else en(r[1])]]
-S10 = [r[:-1] + [r[-1] + ('*' if s else '')] for r, s in zip(S10, out['fig4'][0]['significant'] + out['fig5'][0]['significant'])]
-save_table(pd.DataFrame(S10, columns=['Converted to', 'Native vegetation', 'Slope from t = −5 to t = −1 (p.p. per year) [95% CI]', 'Year of the peak (% of bootstrap samples)', 'p', 'p (Holm)']), 'tableS2-slope-before-conversion')
+flags = out['fig4'][0]['significant'] + out['fig5'][0]['significant']
+rows = []
+for (dest, veg, slope, *_, p_holm), sig in zip(S10, flags):       # same columns as in the manuscript
+    value, ci = slope.rstrip(']').split(' [')
+    rows.append([veg, dest, value, ci.replace(', ', ' to '), p_holm + ('*' if sig else '')])
+order = [r[0] for r in rows]
+rows.sort(key=lambda r: order.index(r[0]))
+save_table(pd.DataFrame(rows, columns=['Native vegetation type', 'Converted to', 'Slope (p.p. per year)', '95% CI', 'p-value (Holm)']), 'tableS2-slope-before-conversion')
 for fig, tabs in out.items():
     for k, q in enumerate(tabs):
         df = pd.DataFrame([[en(c) for c in r] for r in q['rows']], columns=[en(h) for h in q['head']])

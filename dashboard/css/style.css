@@ -320,6 +320,14 @@ ol.spaced li, ul.spaced li { margin-bottom: 0.55rem; line-height: 1.6; }
 .cov-chart .cov-tick { font-size: 10px; fill: var(--muted); font-family: inherit; }
 .cov-chart .cov-axis { font-size: 10.5px; fill: var(--muted); font-family: inherit; font-weight: 600; }
 
+/* Tables S3 and S4, as in the manuscript: centered, thin horizontal lines only */
+.article-table th, .article-table td { text-align: center; border-left: 0; border-right: 0; background: #fff; white-space: normal; }
+.article-table td { white-space: nowrap; }
+.article-table thead th { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 700; }
+.article-table tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+#tableBA-before-after, #tableS2-slope-before-conversion { margin-top: 2.6rem; }
+.table-container:has(.article-table) { border: 0; border-radius: 0; margin-top: 0.6rem; }
+.table-note { margin: 0.6rem 0; font-size: 0.86rem; line-height: 1.5; }
 .data-table tr.highlight td { background: #f4f8f3; font-weight: 600; }
 
 /* ---------- New version page ---------- */

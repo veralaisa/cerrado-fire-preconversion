@@ -100,8 +100,6 @@ for fam in (True, False):  # the families of Figure 6: all native vegetation, ve
         for x, v in zip(q, holm([x['p'] for x in q])):
             x['p_holm'], x['significant'] = float(v), bool(v < .05)
 
-rng = lambda q: f"{q['rate']:.2f} [{q['lo']:.2f}, {q['hi']:.2f}]"
-chg = lambda c: f"{num(c['change'])} [{num(c['lo'])}, {num(c['hi'])}]"
 name = lambda n: 'All native vegetation' if n == 'All' else n
 years = COHORTS[KEEP]
 table, summary, yearly, cohort, before = [], [], [], [], []
@@ -114,10 +112,10 @@ for t, n, r in cells:
     w = r['three']
     periods.append({**key, **{f'{l} (% of area per year){x}': w[k][v] for k, l in [('early', 'Earlier years, t = −31 to −6'), ('pre', '5 years before'), ('post', '5 years after')] for v, x in [('rate', ''), ('lo', ', CI low'), ('hi', ', CI high')]},
                     'Before vs earlier years (%)': e['change'], 'After vs before (%)': w['change']['change'], 'After vs before, CI low': w['change']['lo'], 'After vs before, CI high': w['change']['hi'], 'p (Holm), after vs before': w['change']['p_holm']})
-    table.append({**key, 'Converted area (Mha)': f'{total / 1e6:.2f}',
-                  '5 years before (% of area per year)': rng(r['pre']), '5 years after (% of area per year)': rng(r['post']),
-                  'Change, after vs before [95% CI] (%)': chg(c), 'p (Holm)': ptxt(c['p_holm']), 'Conversion years with a decrease (of 31)': fall,
-                  '5 years before vs earlier years (1995–2020) [95% CI] (%)': chg(e), 'p (Holm), earlier years (1995–2020)': ptxt(e['p_holm'])})
+    star = lambda q: '*' if q['significant'] else ''
+    # same columns as in the manuscript; the confidence intervals are in the spreadsheet
+    table.append({**key, 'Five years before (% per year)': f"{r['pre']['rate']:.2f}", 'Five years after (% per year)': f"{r['post']['rate']:.2f}",
+                  'Change after conversion (%)': num(c['change']), 'p-value': ptxt(c['p_holm']) + star(c), 'Change before conversion vs. earlier years (%)': num(e['change']) + star(e)})
     summary.append({**key, 'Converted area (ha)': total, 'Burned before (ha per year)': pre.sum(), 'Burned after (ha per year)': post.sum(),
                     **{f'{l} (% of area per year){x}': r[k][v] for k, l in [('pre', '5 years before'), ('post', '5 years after')] for v, x in [('rate', ''), ('lo', ', CI low'), ('hi', ', CI high')]},
                     'Change, after vs before (%)': c['change'], 'CI low': c['lo'], 'CI high': c['hi'], 'p': c['p'], 'p (Holm)': c['p_holm'], 'Conversion years with a decrease (of 31)': fall})
@@ -127,6 +125,8 @@ for t, n, r in cells:
     before += [{**key, 'Years relative to conversion': f"{y['from']}" if y['from'] == y['to'] else 'mean of −5 to −1', 'Change vs mean of t = −31 to −6 (%)': y['change'], 'CI low': y['lo'], 'CI high': y['hi'], 'p': y['p'], 'p (Holm)': y['p_holm']}
                for y in [*r['earlier']['years'], r['earlier']['mean']]]
 save_json(out, 'fig6-before-after')
+order = [name(n) for _, n, _ in cells]
+table.sort(key=lambda q: order.index(q['Native vegetation type']))    # by vegetation type, pasture and then agriculture
 save_table(pd.DataFrame(table), 'tableBA-before-after')
 notes = pd.DataFrame({'Sheet': ['Summary', 'By relative year', 'By conversion year', 'Before vs earlier years', 'Three periods'], 'Content': [
     'Five years before (t = −5 to −1) and after (t = +1 to +5) conversion, conversions of 1990–2020',

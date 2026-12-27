@@ -137,15 +137,25 @@ function unitFigure(id) {
     return wrap;
 }
 
+// Tables S3 and S4: note below the table, as in the manuscript
+const TABLE_NOTES = {
+    'tableBA-before-after': {
+        en: 'Values are the mean percentage of the converted area that burned per year before (t = −5 to −1) and after conversion (t = +1 to +5), for conversions of 1990–2020 (31 conversion years). The last column compares the five years before conversion with the earlier years (t = −31 to −6) of the same areas, for conversions of 1995–2020 (26 conversion years). Significance was assessed with a block bootstrap and Holm correction; p-values refer to the change after conversion. * p < 0.05.',
+        pt: 'Os valores são a porcentagem média da área convertida que queimou por ano antes (t = −5 a −1) e depois da conversão (t = +1 a +5), para conversões de 1990–2020 (31 anos de conversão). A última coluna compara os cinco anos antes da conversão com os anos anteriores (t = −31 a −6) das mesmas áreas, para conversões de 1995–2020 (26 anos de conversão). A significância foi avaliada com bootstrap em blocos e correção de Holm; os valores de p se referem à mudança depois da conversão. * p < 0,05.' },
+    'tableS2-slope-before-conversion': {
+        en: 'Slopes are in percentage points (p.p.) per year. p-values were obtained with a block bootstrap and adjusted with the Holm correction. * p < 0.05.',
+        pt: 'As inclinações estão em pontos percentuais (p.p.) por ano. Os valores de p foram obtidos com bootstrap em blocos e ajustados com a correção de Holm. * p < 0,05.' },
+};
+
 async function table(id) {
     const url = `tables/${id}.csv`;
     const rows = parseCSV((await (await fetch(url, { cache: 'no-store' })).text()).trim());
-    const t = el('table', { class: 'data-table' });
-    t.append(el('thead', {}, el('tr', {}, ...rows[0].map((h) => el('th', {}, h)))));
+    const note = TABLE_NOTES[id], t = el('table', { class: `data-table${note ? ' article-table' : ''}` });
+    t.append(el('thead', {}, el('tr', {}, ...rows[0].map((h) => el('th', {}, h.replace('p-value', 'p\u2011value'))))));
     const tb = el('tbody');
     rows.slice(1).forEach((r) => tb.append(el('tr', {}, ...r.map((c) => el('td', {}, c)))));
     t.append(tb);
-    return el('div', {}, el('div', { class: 'table-container' }, t),
+    return el('div', {}, el('div', { class: 'table-container' }, t), ...(note ? [el('p', { class: 'table-note' }, L(note))] : []),
         el('p', { class: 'source' }, el('a', { class: 'btn', href: url, download: '' },
             L({ en: 'Download CSV', pt: 'Baixar CSV' })),
             ...(id === 'tableBA-before-after' ? [' ', el('a', { class: 'btn', href: `tables/${id}.xlsx`, download: 'Table-S3.xlsx' }, L({ en: 'Download spreadsheet (Excel)', pt: 'Baixar planilha (Excel)' }))] : [])));
