@@ -15,14 +15,14 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon,
 from figure_style import COLOR, NFFC_COLORS, PT, STYLE, WIDTH, save_article_figure
 
 plt.rcParams.update({'mathtext.fontset': 'dejavusans'})
-NAT, PAST, AGRI, INK, GREY = COLOR['native'], COLOR['pasture'], COLOR['agriculture'], COLOR['ink'], '#6b6b6b'
+NAT, PAST, AGRI, INK, GREY = COLOR['native'], COLOR['pasture'], COLOR['agriculture'], COLOR['ink'], '#333333'
 EARLY, POST, MID, OUT = COLOR['earlier'], '#5f84a2', COLOR['year0'], '#b3261e'     # earlier years, after, conversion year (same grey as in Figures 4 and 5), not observed
 
 # ------------------------------------------------ Figure 2: workflow
 # Same content and order of the author's own diagram, in the width of a journal page (190 mm): inputs on top, steps 2 and 3
 # side by side. Short labels only: the details are in the Methods text. Coordinates in a 1540 x 1172 canvas, y downwards; 20 units of letter size are 7 pt in print.
 TEXT = STYLE['weight']['text']                                      # semi-bold, as in the other figures
-LINE, MUTED, ARROW = '#e0dccb', '#2e2e2a', '#55554f'
+LINE, MUTED, ARROW = '#d2cdb6', INK, '#333333'
 TYPES = [('Forest', '#1f8d49', 'white'), ('Savanna', '#7dc975', INK), ('Grassland', '#d6bc74', INK), ('Wetlands', '#519799', 'white')]
 CW, CH = 1540, 1172
 fig = plt.figure(figsize=(WIDTH, WIDTH * CH / CW))

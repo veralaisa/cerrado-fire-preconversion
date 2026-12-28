@@ -35,12 +35,12 @@ def panel(ax, b, a, color, keep, span):
     for x in t:
         c = C_NAT if x < 0 else C_ZERO if x == 0 else color
         ax.boxplot(F[x].dropna(), positions=[x], widths=.7, whis=1.5, patch_artist=True, manage_ticks=False,
-                   boxprops=dict(fc=c, ec=c, alpha=.35 if x else .8, lw=.5), whiskerprops=dict(color=c, lw=.5, alpha=.7),
-                   medianprops=dict(color=c if x else 'black', lw=.8), showcaps=False, showfliers=False)
+                   boxprops=dict(fc=c, ec=c, alpha=.5 if x else .9, lw=.6), whiskerprops=dict(color=c, lw=.8),
+                   medianprops=dict(color='black', lw=1), showcaps=False, showfliers=False)
     line = 100 * H.sum() / H.notna().mul(a, axis=0).sum()
     # two segments that stop at the conversion year, so the line does not join before and after
     for m, c in [(t[t < 0], C_NAT), (t[t > 0], color)]:
-        ax.plot(m, line[m], color=c, lw=1, zorder=5)
+        ax.plot(m, line[m], color=c, lw=1.4, zorder=5)
     ax.set_xlim(min(t.min(), -1) - 1, max(t.max(), 1) + 1)
 
 
@@ -53,15 +53,15 @@ for ax, letter, (target, color) in zip(axes, 'ab', TARGETS):
     panel(ax, B.sum(0), A.sum(0), color, FIXED, 31)
     highest.append(max(np.nanmax(q.get_ydata()) for q in ax.lines))
     for x in (-5.5, 5.5):      # outside the boxes, as in Figure 4
-        ax.axvline(x, color='black', lw=.6, ls=':')
+        ax.axvline(x, color='black', lw=.8, ls=':')
     ax.set_title(f'({letter}) Native vegetation to {target.lower()}')
     ax.set_xticks(list(TICKS), [f'{v:+d}'.replace('-', '−') if v else '0' for v in TICKS])
     ax.set_xticks([-20, -10, 10, 20], minor=True)          # marks without numbers
     ax.set_xlabel('Years relative to conversion (t = 0)')
 axes[0].set_ylabel('Burned area\n(% of converted area per year)')
-grey = '#5c625e'
-fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Box: median and quartiles'), Line2D([], [], ls='', marker='|', ms=9, mew=.8, color=grey, label='Whiskers: up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1, label='Line: area-weighted mean')], loc='lower center', ncol=4, columnspacing=1.2, handletextpad=.5, handlelength=1.5, bbox_to_anchor=(.5, 0))
-fig.tight_layout(rect=(0, .065, 1, 1), pad=.4, w_pad=2)
+grey = '#333333'
+fig.legend(handles=[Patch(fc='#c3c8c4', ec=grey, lw=.6, label='Median and quartiles'), Line2D([], [], ls='', marker='|', ms=9, mew=.8, color=grey, label='Up to 1.5 × IQR'), Patch(fc=C_ZERO, label='Conversion year (t = 0)'), Line2D([], [], color=grey, lw=1.4, label='Area-weighted mean')], loc='lower center', ncol=4, columnspacing=1.2, handletextpad=.5, handlelength=1.5, bbox_to_anchor=(.5, 0))
+fig.tight_layout(rect=(0, .075, 1, 1), pad=.4, w_pad=2)
 # the last number of the axis covers the highest value
 top = STEP * np.ceil(max(highest) / STEP)
 for ax in axes:

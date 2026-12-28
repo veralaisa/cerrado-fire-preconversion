@@ -26,7 +26,6 @@ from figure_style import NFFC_COLORS, PT, WIDTH, save_article_figure
 MIN_HA = 15                                                           # converted area that a hexagon needs to be drawn
 CITED = {'pasture': 82, 'agriculture': 92}                            # % of the converted area in hexagons with a decrease: dashboard/js/captions.js, Section 3.5
 CLASSES = np.linspace(-1, 1, 41)                                      # steps of 0.05: the darkest colors only beyond −0.95 and +0.95
-plt.rcParams.update({k: 'black' for k in ('text.color', 'axes.labelcolor', 'xtick.labelcolor', 'ytick.labelcolor')})     # black letters over the map
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
 AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
