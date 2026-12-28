@@ -1,4 +1,4 @@
-// Highlights page: graphical abstract (analysis/graphical_abstract.py) and highlights of the journal.
+// Highlights page: graphical abstract and highlights of the journal.
 
 // Journal rule: 3 to 5 items of up to 85 characters, spaces included. The English text goes to the journal: change it only with the author.
 const HIGHLIGHTS = {
@@ -18,25 +18,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     console.table(HIGHLIGHTS.en.map((text) => ({ text, characters: [...text].length, ok: [...text].length <= 85 })));
 
-    // graphical abstract, in the language of the page; the files for the journal are the English ones
-    const file = (lang, ext) => `figures/graphical-abstract-${lang}.${ext}`;
+    // graphical abstract: version C, in English
+    const file = 'images/graphical-abstract-version-C.png';
     const alt = X('Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado', 'Graphical abstract: dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro');
-    const downloads = (lang, label) => el('p', { class: 'ga-downloads' }, el('span', {}, label), ...['png', 'pdf', 'tiff'].map((ext) => el('a', { class: 'btn', href: file(lang, ext), download: `Graphical abstract - ${lang.toUpperCase()}.${ext}` }, ext.toUpperCase())));
     // full title of the paper: the bar at the top has only the short one
     root.append(el('div', { class: 'paper-title' }, el('p', { lang: 'en' }, 'Fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado'),
         ...(LANG === 'pt' ? [el('p', { class: 'title-pt' }, 'Dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro')] : [])));
     root.append(el('section', { class: 'section', id: 'graphical-abstract' }, el('h2', {}, 'Graphical abstract'),
-        el('a', { href: file(LANG, 'png'), target: '_blank' }, el('img', { src: file(LANG, 'png'), alt, class: 'ga', width: 2656, height: 1062 })),
-        downloads('en', X('Download (submission):', 'Baixar em inglês (submissão):')),
-        ...(LANG === 'pt' ? [downloads('pt', 'Baixar em português:')] : []),
-        // versions A and C, drawn before the final one (B, above) was chosen; images kept in dashboard/images
-        el('h3', { id: 'graphical-abstract-versions' }, X('Other versions', 'Outras versões')),
-        el('p', {}, X('The figure above is version B, the final one. Versions A and C are kept only for comparison.', 'A figura acima é a versão B, a final. As versões A e C ficam aqui só para comparação.')),
-        ...[['A', X('Version A: heat map by conversion year', 'Versão A: mapa de calor por ano de conversão')], ['C', X('Version C: illustrated forest', 'Versão C: floresta ilustrada')]].flatMap(([v, text]) => {
-            const src = `images/graphical-abstract-version-${v}.png`;
-            return [el('p', { class: 'ga-downloads' }, el('span', {}, text), el('a', { class: 'btn', href: src, download: `Graphical abstract - version ${v}.png` }, 'PNG')),
-                el('a', { href: src, target: '_blank' }, el('img', { src, alt: text, class: 'ga', width: 2656, height: 1062, loading: 'lazy' }))];
-        })));
+        el('a', { href: file, target: '_blank' }, el('img', { src: file, alt, class: 'ga', width: 2656, height: 1062 })),
+        el('p', { class: 'ga-downloads' }, el('span', {}, X('Download:', 'Baixar (em inglês):')), el('a', { class: 'btn', href: file, download: 'Graphical abstract - EN.png' }, 'PNG'))));
 
     // highlights
     const label = X('Copy highlights', 'Copiar highlights em inglês'), copy = el('button', { class: 'btn', type: 'button' }, label);
