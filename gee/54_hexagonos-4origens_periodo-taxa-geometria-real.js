@@ -126,7 +126,7 @@ var SELECTORS = [
 ];
 
 if (TESTE) {
-  // Tamanho real da célula: o nome do asset diz 20 km e o artigo diz 20 km²
+  // Tamanho real da célula: 15 km² (menor no limite do Cerrado); o "20km" do nome do asset não é o tamanho
   print('Área de cada hexágono (km²):', hex.map(function(f) {
     return ee.Feature(null, {id: f.get('id'), area_km2: f.geometry().area(1).divide(1e6)});
   }));

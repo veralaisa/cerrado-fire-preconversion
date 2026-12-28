@@ -5,7 +5,7 @@ The map of the paper is made in Colab (notebooks/5_analises_transicoes_freq_hexa
 redrawn with the fire rates of data/v3/ (GEE script 54). This script needs files that are not in the repository.
 
 Output: Figure f5-maps-fire-frequency-change-v2 (maps of normalized fire
-frequency change per 20-km hexagon).
+frequency change per hexagon of 15 km²).
 Generated from ../notebooks/5_analises_transicoes_freq_hexagono20km.py.
 Changes: geometries are read from GeoJSON files in data/geo/ (exported from the
 Earth Engine assets the notebook downloads with geemap), CSVs from data/raw/.
@@ -36,7 +36,7 @@ gdf_cerrado = gpd.read_file(geo('cerrado_IBGE_2025.geojson')).to_crs(4326)
 # 🗺️ Estados do Cerrado  (projects/ee-veraarruda/assets/doutorado/estados_cerrado_IBGE_2025)
 gdf_estados = gpd.read_file(geo('estados_cerrado_IBGE_2025.geojson')).to_crs(4326)
 
-# 🗺️ Grid hexagonal de 20 km  (projects/ee-veraarruda/assets/doutorado/hexagonos_cerrado_20km)
+# 🗺️ Grid hexagonal, células de 15 km²  (projects/ee-veraarruda/assets/doutorado/hexagonos_cerrado_20km)
 gdf_grid = gpd.read_file(geo('hexagonos_cerrado_20km.geojson'))
 
 # 🔢 ID e ordenação

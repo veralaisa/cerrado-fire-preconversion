@@ -52,7 +52,7 @@ gdf_cerrado = geemap.ee_to_gdf(cerradoFc).to_crs(4326)
 # 🗺️ Estados do Cerrado
 gdf_estados = geemap.ee_to_gdf(ee.FeatureCollection("projects/ee-veraarruda/assets/doutorado/estados_cerrado_IBGE_2025")).to_crs(4326)
 
-# 🗺️ Grid hexagonal de 20 km
+# 🗺️ Grid hexagonal, células de 15 km²
 grid_fc = ee.FeatureCollection("projects/ee-veraarruda/assets/doutorado/hexagonos_cerrado_20km")
 gdf_grid = geemap.ee_to_gdf(grid_fc)
 

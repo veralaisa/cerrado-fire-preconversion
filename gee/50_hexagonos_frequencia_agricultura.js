@@ -5,7 +5,7 @@
  * =====================================================
  *
  * OBJETIVO:
- * Agregação espacial e temporal das métricas de fogo (script 32) em hexágonos de 20 km.
+ * Agregação espacial e temporal das métricas de fogo (script 32) em hexágonos de 15 km² de área (o "20km" do nome do asset não é o tamanho da célula).
  * Consolida o período inteiro (1986–2025) por origem, gerando:
  * - Área total queimada no ano de conversão (por hexágono)
  * - Frequência média de fogo antes e depois (por hexágono)
@@ -13,7 +13,7 @@
  *
  * ENTRADAS:
  * - ImageCollection de métricas de fogo (script 32)
- * - Hexagrid de 20 km do Cerrado
+ * - Hexagrid do Cerrado, células de 15 km²
  * - Limite do Cerrado (IBGE Biomas)
  *
  * SAÍDAS:

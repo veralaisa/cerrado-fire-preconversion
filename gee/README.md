@@ -34,6 +34,8 @@ In each pair written "agriculture, pasture", the first script is the first land 
 | Biomes (IBGE) | `projects/ee-ipam/assets/IBGE/IBGE_Biomas` |
 | Cerrado, states, hexagons | `projects/ee-veraarruda/assets/doutorado/{cerrado_IBGE_2025, estados_cerrado_IBGE_2025, hexagonos_cerrado_20km}` |
 
+The hexagons have 15 km² of area (138,634 cells; smaller where the limit of the Cerrado cuts them). The "20km" in the name of the asset is not the size of the cell.
+
 The conversion masks and fire metrics are public, in `projects/ee-veraarruda/assets/doutorado/transicoes_fogo_col5/`, so stages 2, 4 and 5 can be run without repeating stages 1 and 3.
 
 ## Classes (MapBiomas codes)
