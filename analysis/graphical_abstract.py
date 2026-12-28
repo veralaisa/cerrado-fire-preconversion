@@ -11,7 +11,7 @@ Panel 1: percentage of the converted area that burned in each year relative to c
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
 Panel 3: percentage of the converted area that burned at least once, with 95% CI (Figure 7).
 Panel 4: months of the fire peak before conversion, and months whose share of the burned area increased after it (Figure 9).
-At most 65 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
+At most 69 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm). All positions are in points, y downwards.
 """
@@ -77,16 +77,16 @@ PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wi
 W, H = 72 * PX / DPI, 72 * PY / DPI                                  # 368.5 x 147.3 pt
 TEXT = {
     'en': dict(title='Fire dynamics from native vegetation to pasture and agriculture in the Cerrado', native='Native vegetation', conversion='Conversion', use={'pasture': 'Pasture', 'agriculture': 'Agriculture'},
-               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Burned area change, %', '% burned at least once', 'Share of annual burning'),
+               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned\nat least once', '% of annual burning,\nbefore → after'),
                x='Years from conversion', pair=('Before', 'After'), types=TYPES, letters='JFMAMJJASOND', peak='peak before: Aug–Oct',
                end='Less fire after conversion reflects native vegetation loss, not recovery.'),
     'pt': dict(title='Dinâmica do fogo na transição da vegetação nativa para pastagem e agricultura no Cerrado', native='Vegetação nativa', conversion='Conversão', use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'},
-               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na área queimada, %', '% queimada alguma vez', '% da queima anual'),
+               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada\nao menos uma vez', '% da queima anual,\nantes → depois'),
                x='Anos relativos à conversão', pair=('Antes', 'Depois'), types=('Floresta', 'Savana', 'Campo', 'Alagado'), letters='JFMAMJJASOND', peak='pico antes: ago–out',
                end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação.'),
 }
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-MAX_WORDS = 65
+MAX_WORDS = 69
 
 
 def draw(lang):
@@ -194,15 +194,22 @@ def draw(lang):
     for m, s in enumerate(T['letters']):
         txt(X(m + .5), base + 7, s, ha='center')
     lo, hi = peak['pasture'][0], peak['pasture'][-1] + 1
-    share_of = lambda t: ' → '.join(f'{share[t, w]:.0f}' for w in ('pre', 'post')) + '%'
-    for y, a, b, color, s, side, w in ((77.5, lo, hi, NAT, T['peak'], 'above', 'medium'), (91.5, *SEASON['agriculture'], COL['agriculture'], share_of('agriculture'), 'left', 'bold'),
-                                       (105, *SEASON['pasture'], COL['pasture'], share_of('pasture'), 'right', 'bold')):
+    share_of = lambda t: (f"{share[t, 'pre']:.0f}", f"{share[t, 'post']:.0f}%")
+    width = lambda: texts[-1].get_window_extent(fig.canvas.get_renderer()).width * 72 / DPI      # of the last text, in points
+    for y, a, b, color, s, side in ((77.5, lo, hi, NAT, T['peak'], 'above'), (91.5, *SEASON['agriculture'], COL['agriculture'], share_of('agriculture'), 'left'),
+                                       (105, *SEASON['pasture'], COL['pasture'], share_of('pasture'), 'right')):
         box(X(a), y - 3.4, X(b) - X(a), 6.8, color, 3)
-        size = HEAD if w == 'bold' else LABEL
         if side == 'above':
             txt(end, y - 5.4, s, ha='right')
             continue
-        txt(X(a) - 2.4 if side == 'right' else X(b) + 2.4, y + .36 * size, s, size, w, side)
+        # share before, arrow, share after: from the bar to the right, or from the bar to the left
+        x, way = (X(b) + 2.4, 1) if side == 'left' else (X(a) - 2.4, -1)
+        txt(x, y + 2.5, s[0 if way == 1 else 1], HEAD, 'bold', side)
+        x += way * (width() + 1.6)
+        tail, tip = (x, x + 7.6) if way == 1 else (x - 7.6, x)
+        line([tail, tip - .3], [y] * 2, INK, .9, 5)
+        line([tip - 2.7, tip, tip - 2.7], [y - 2.2, y, y + 2.2], INK, .9, 5)
+        txt(x + way * 9.2, y + 2.5, s[1 if way == 1 else 0], HEAD, 'bold', side)
 
     # ---- bottom
     txt(4, 142.2, T['end'], HEAD)
