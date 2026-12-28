@@ -26,8 +26,8 @@ from figure_style import COLOR, PT, WIDTH, save_article_figure
 MIN_HA = 15                                                           # converted area that a hexagon needs to be drawn
 # Cited in dashboard/js/captions.js: decrease (% of the hexagons drawn) and % of the converted area in hexagons of at least MIN_HA
 CITED = {'pasture': (78, 99.9), 'agriculture': (81, 96.8)}
-CLASSES = np.linspace(-1, 1, 9)                                       # eight classes of 0.25; blue = decrease, red = increase
-COLORS = ['#4f8abd', '#86b2d6', '#b7d2e8', '#e0ebf4', '#fbe6da', '#f6c3a8', '#e6917a', '#c65a52']
+CLASSES = np.linspace(-1, 1, 9)                                       # eight classes of 0.25; teal = decrease, orange = increase
+COLORS = ['#1f5a66', '#5b8f98', '#a3c4c8', '#dfeaeb', '#fae6d8', '#f0b892', '#d9774a', '#a63d17']
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
 AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
