@@ -7,13 +7,13 @@ All heights share one scale (M points per metre); y grows downwards; depth d goe
 import numpy as np
 from matplotlib.path import Path
 from matplotlib.patches import PathPatch
-M, DEPTH = 1.73, 4.6; INKB = '#3a3128'
+M, DEPTH = 1.25, 3.7; INKB = '#3a3128'
 SAV = ['#5b6238', '#7a7f48', '#979858', '#b5b174']; SAV2 = ['#6a6436', '#8b8247', '#aa9d5b', '#c6b87a']; SAV3 = ['#525c36', '#6f7846', '#8d935a', '#adae78']
 FOR = ['#3c472b', '#525e36', '#6c7645', '#8d945c']; FOR2 = ['#46492b', '#626338', '#80804a', '#a09c65']; FAR = ['#8d9a7c', '#9daa8b', '#aeb99c', '#bfc8ae']
 BARK = ('#8a745c', '#5b4838')
 class Land:
     def __init__(s, ax, gr, seed): s.a, s.gr, s.r, s.z = ax, gr, np.random.default_rng(seed), 3.
-    def relief(s, x): return np.clip((214 - np.asarray(x, float)) / 50, 0, 1) * (.55 * np.sin(np.asarray(x) * .085 + 1.2) + .28 * np.sin(np.asarray(x) * .23) + .5)
+    def relief(s, x): return np.clip((290 - np.asarray(x, float)) / 50, 0, 1) * (.55 * np.sin(np.asarray(x) * .085 + 1.2) + .28 * np.sin(np.asarray(x) * .23) + .5)
     def gy(s, d, x=0): return s.gr - DEPTH * d - s.relief(x)     # gentle relief, flat under the crop
     def sc(s, d): return M * (1 - .10 * d)
     def _z(s): s.z += .0005; return s.z
@@ -57,10 +57,10 @@ class Land:
             for _ in range(200):                                                                                             # crown above the grass and wider than tall, but not lying down
                 B, T = s.skeleton(lean, tort or .26, .42, .72, levels, .66, .05); t = T[:, 1].max(); w = np.ptp(T[:, 0]) / t
                 if .7 < w < 1.25 and T[:, 1].min() > .45 * t and abs(T[:, 0].mean()) < .42 * t and min(P[:, 1].min() for P, _, _, q in B if q < levels) > .28 * t: break
-            R = cl or .10; n = 105; tw = tw or .030 * h + .05
+            R = cl or .10; n = 85; tw = tw or .030 * h + .05
         else: B, T = s.skeleton(lean, tort or .07, .95, .50, levels, .52, .10); R = cl or .135; n = 210; tw = tw or .017 * h + .06
         top = T[:, 1].max(); f = h * (1 - R * .7) / top; xy = lambda P: np.c_[x + P[:, 0] * f * k * wide, s.gy(d, x) - P[:, 1] * f * k]
-        H = h * k; o = np.argsort(T[:, 1]); T = xy(T[o]); back = r.random(len(T)) < .45; L = .40 if kind == 'savanna' else .46
+        H = h * k; o = np.argsort(T[:, 1]); T = xy(T[o]); back = r.random(len(T)) < .45; L = .32 if kind == 'savanna' else .36
         def fol(q): rr = R * H * r.uniform(.72, 1.25); m = int(n * dens * (rr / 1.4) ** 1.5) + 12; s.mass(q[0], q[1] - rr * .12, rr * r.uniform(1.1, 1.5), rr * r.uniform(.62, .85), pal, m, L)
         for q in T[back]: fol(q)
         if far:
@@ -135,7 +135,7 @@ class Land:
         body += [(.62, .72), (.1, .66), (-.5, .72), (-.80, .74), (-1.02, .90)]; A(body, tone); s.polys(q([(.62, .72), (.1, .66), (-.5, .72), (-.80, .74), (-.98, .92), (-.5, .92), (.1, .88), (.7, .95)])[None], '#b3a998', .8)
         s.polys(q([(.30, 1.52), (.36, 1.68), (.52, 1.72), (.64, 1.54)])[None], '#a59c8c', .8); hx, hy = (1.16, .74) if graze else (1.10, 1.60); s.polys(q([(hx, hy), (hx - .20, hy - .12), (hx - .22, hy - .26), (hx - .06, hy - .14)])[None], '#8f8575')
     def soy(s, x0, x1):
-        cx = (x0 + x1) / 2; n = 21; xf = np.linspace(x0 + .9, x1 - .9, n); y = lambda d: s.gr - DEPTH * d; X = lambda i, d: cx + (xf[i] - cx) * (1 - .07 * d)
+        cx = (x0 + x1) / 2; n = int((x1 - x0) / 1.95); xf = np.linspace(x0 + .9, x1 - .9, n); y = lambda d: s.gr - DEPTH * d; X = lambda i, d: cx + (xf[i] - cx) * (1 - .07 * d)
         for i in range(n - 1): t = np.array([0, 1.]); s.polys(np.r_[np.c_[(X(i, t) + X(i + 1, t)) / 2 - .32, y(t)], np.c_[(X(i, t) + X(i + 1, t)) / 2 + .32, y(t)][::-1]][None], '#93704e', .75)
         D = 1 - np.linspace(0, 1, 17) ** 1.1
         for d in D:
@@ -154,61 +154,63 @@ def landscape(ax, ground, x):
     I = Land(ax, ground, 11)
     r = I.r
     g0, g1, f0, n1, p0, p1, a0, a1 = x
+    s = lambda u: g1 + u * (f0 - g1)
+    f = lambda u: f0 + u * (n1 - f0)
     # ---- native vegetation, from the back to the front
     I.ground(g0, n1 + 1, '#e6dcc0', '#c9b68a', (1, 0))
-    I.blades(g0 + 2, f0 + 3, .5, .92, 260, .3, .08, DRY[:4], .09)                       # open terrain behind the grass
-    for u, h in ((.08, 11), (.24, 14.2), (.4, 13), (.55, 14.6), (.7, 13.4), (.8, 14.3)):
-        I.tree(f0 + u * (n1 - f0), 1, h, FAR, 'forest', r.normal(0, .05), far=True, dens=.8, cl=.17)
-    s = lambda u: g1 + u * (f0 - g1)
-    trees = ((.04, .55, 3.3, SAV, .30, .95, .34), (.145, .3, 5.3, SAV2, -.26, .95, .30), (.26, .75, 4.0, SAV3, .20, .95, .36), (.355, .25, 6.4, SAV, .24, .9, .32), (.47, .65, 3.7, SAV2, -.34, 1., .36),
-             (.575, .2, 5.7, SAV3, -.18, .95, .33), (.685, .7, 4.7, SAV2, .28, .9, .30), (.79, .25, 6.9, SAV, -.22, .85, .30), (.91, .5, 4.3, SAV3, .32, .95, .35))
-    for far in (True, False):                                                                # nine trees of 3 to 7 m; the grass in the middle
+    I.blades(g0 + 2, f0 + 3, .5, .92, 420, .3, .08, DRY[:4], .08)                            # open terrain behind the grass
+    for u, h in ((.05, 11), (.15, 13.6), (.26, 12.2), (.37, 14.4), (.48, 12.8), (.58, 14.2), (.68, 13), (.78, 14.6), (.88, 12.6)):
+        I.tree(f(u), 1, h, FAR, 'forest', r.normal(0, .05), far=True, dens=.7, cl=.17)
+    trees = ((.02, .55, 3.3, SAV, .30, .95, .34), (.09, .3, 5.3, SAV2, -.26, .95, .30), (.165, .75, 4.0, SAV3, .20, .95, .36), (.235, .25, 6.4, SAV, .24, .9, .32), (.31, .65, 3.7, SAV2, -.34, 1., .36),
+             (.385, .2, 5.7, SAV3, -.18, .95, .33), (.46, .7, 4.7, SAV2, .28, .9, .30), (.53, .3, 6.9, SAV, -.22, .85, .30), (.61, .6, 4.3, SAV3, .32, .95, .35), (.685, .25, 5.9, SAV2, .16, .95, .33),
+             (.76, .7, 3.6, SAV, -.30, 1., .36), (.835, .3, 6.6, SAV3, .22, .9, .31), (.92, .55, 5.0, SAV2, -.24, .95, .33))
+    for far in (True, False):                                                                # trees of 3 to 7 m; the grass in the middle
         for u, d, h, p, l, w, t in sorted(trees, key=lambda q: -q[1]):
             if (d > .4) == far:
                 I.tree(s(u), d, h, p, lean=l, wide=w, tort=t)
         if far:
-            for q, d, h, p in ((g0 + 6, .62, 1.3, SAV2), (g0 + 15, .7, 1.5, SAV), (s(.1), .7, 1.4, SAV3), (s(.2), .5, 1.6, SAV), (s(.41), .5, 1.3, SAV2), (s(.53), .62, 1.7, SAV3), (s(.74), .5, 1.5, SAV2), (s(.86), .72, 1.3, SAV)):
+            for q, d, h, p in ((g0 + 6, .62, 1.3, SAV2), (g0 + 16, .7, 1.5, SAV), (g0 + 30, .6, 1.2, SAV3), (s(.055), .7, 1.4, SAV3), (s(.13), .5, 1.6, SAV), (s(.27), .5, 1.3, SAV2), (s(.35), .62, 1.7, SAV3),
+                               (s(.5), .5, 1.5, SAV2), (s(.575), .72, 1.3, SAV), (s(.65), .6, 1.6, SAV3), (s(.8), .5, 1.4, SAV2), (s(.88), .7, 1.5, SAV)):
                 I.shrub(q, d, h, p)
-            I.blades(g0 + 1, f0 + 2, .25, .5, 520, .8, .13, DRY, .11)
-            I.palm(s(.3), .4, 2.1)
-            I.palm(s(.65), .35, 1.8)
-    f = lambda u: f0 + u * (n1 - f0)
-    for u, d, h, p in ((.2, .6, 13.2, FOR2), (.47, .65, 15.6, FOR), (.75, .6, 14.2, FOR2)):
-        I.tree(f(u), d, h, p, 'forest', r.normal(0, .06), wide=.92, dens=.8, cl=.125)
-    for q in np.arange(f0, n1 - 1, 2.):
+            I.blades(g0 + 1, f0 + 2, .25, .5, 860, .8, .13, DRY, .09)
+            I.palm(s(.2), .4, 2.1)
+            I.palm(s(.44), .35, 1.8)
+            I.palm(s(.73), .4, 2.)
+    for u, d, h, p in ((.1, .6, 12.6, FOR2), (.27, .65, 15.2, FOR), (.44, .6, 13.4, FOR2), (.62, .65, 15.4, FOR), (.8, .6, 13.8, FOR2)):
+        I.tree(f(u), d, h, p, 'forest', r.normal(0, .06), wide=.92, dens=.7, cl=.125)
+    for q in np.arange(f0, n1 - 1, 1.7):
         I.shrub(q + r.normal(0, .5), .5, r.uniform(1.4, 3.4), [FOR, FOR2, SAV3][r.integers(3)])
-    for u, d, h, p in ((.33, .3, 15., FOR), (.6, .28, 13.6, FOR2), (.86, .35, 15.7, FOR)):
-        I.tree(f(u), d, h, p, 'forest', r.normal(-.02, .06), wide=.9, dens=.8, cl=.125)
+    for u, d, h, p in ((.2, .3, 14.4, FOR), (.36, .28, 13, FOR2), (.53, .35, 15.6, FOR), (.7, .3, 13.6, FOR2), (.89, .33, 15.2, FOR)):
+        I.tree(f(u), d, h, p, 'forest', r.normal(-.02, .05), wide=.9, dens=.7, cl=.125)
     I.buriti(f0 - 1.5, .3, 13.6)
-    I.buriti(f0 + 3.4, .2, 11.2)
-    for q in np.arange(f0 + 4, n1 - 1, 3.):
+    I.buriti(f0 + 2.6, .2, 11.2)
+    for q in np.arange(f0 + 4, n1 - 1, 2.6):
         I.shrub(q + r.normal(0, .7), .12, r.uniform(.8, 2.), [FOR2, FOR, SAV3][r.integers(3)])
-    for u in np.linspace(.0, 1, 17):
-        I.tussock(g0 + 1.5 + u * (g1 - g0) + r.normal(0, .5), r.uniform(.02, .45), r.uniform(.8, 1.1), DRY)
-    I.blades(g0 + .8, f0 + 3, 0, .27, 780, .75, .14, DRY, .12)
+    for q in np.arange(g0 + 1.5, g1 + 1, 1.35):
+        I.tussock(q + r.normal(0, .5), r.uniform(.02, .45), r.uniform(.8, 1.1), DRY)
+    I.blades(g0 + .8, f0 + 3, 0, .27, 1300, .75, .14, DRY, .10)
     I.termite(g0 + .62 * (g1 - g0), .22, 1.7)
-    for q in np.arange(g1 + 1, f0, 3.8):
+    for q in np.arange(g1 + 1, f0, 3.2):
         I.tussock(q + r.normal(0, 1), r.uniform(.03, .35), r.uniform(.75, 1.05), DRY)
-    I.blades(f0 + 1, n1 - 1, 0, .3, 330, .5, .2, ['#5f7140', '#7b8a4e', '#4b5d36'], .13)
+    I.blades(f0 + 1, n1 - 1, 0, .3, 560, .5, .2, ['#5f7140', '#7b8a4e', '#4b5d36'], .11)
     # ---- conversion: bare soil, stumps and fallen branches
     I.ground(n1, p0 + 1, '#cfae88', '#a07c5a', (0, 0))
-    I.blades(n1 - 2, n1 + 1.3, 0, 1, 110, .55, .2, DRY[:4], .12)
-    I.blades(p0 - 1.6, p0 + 1, 0, 1, 90, .38, .06, GREEN, .12, .18)
-    I.branch(n1 + 1.6, .75, 2.6, .12)
-    I.stump(n1 + 3.2, .55, .7, .55)
-    I.stump(n1 + 8.4, .7, .5, .45)
-    I.branch(n1 + 4.8, .3, 2.9, .2, .2)
-    I.stump(n1 + 1.6, .15, .6, .6)
-    I.branch(n1 + 6.6, .08, 2., .1)
+    I.blades(n1 - 2, n1 + 1.3, 0, 1, 110, .55, .2, DRY[:4], .10)
+    I.blades(p0 - 1.6, p0 + 1, 0, 1, 90, .38, .06, GREEN, .10, .18)
+    k = (p0 - n1) / 12
+    for u, d, l, a in ((1.6, .75, 2.8, .12), (8.6, .85, 2.2, .1), (4.8, .3, 3.1, .2), (6.8, .08, 2.2, .1), (9.3, .35, 2.4, .15)):
+        I.branch(n1 + u * k, d, l, a)
+    for u, d, h, w in ((3.4, .55, .7, .55), (8.2, .6, .5, .45), (1.5, .15, .6, .6), (6.1, .7, .55, .5), (10.4, .12, .6, .55)):
+        I.stump(n1 + u * k, d, h, w)
     # ---- pasture
     I.ground(p0, p1, '#c9c488', '#a5a35f', (0, 0))
-    I.blades(p0 + .5, p1 - .5, .7, .9, 420, .42, .04, GREEN, .11, .18)
+    I.blades(p0 + .5, p1 - .5, .7, .9, 640, .42, .04, GREEN, .09, .18)
     I.fence(p0 + 1.5, p1 - .5, .8)
     I.tree(p0 + .8 * (p1 - p0), .62, 6.8, SAV3, lean=-.12, wide=1.2, tort=.2, dens=1.2, cl=.11)
-    I.blades(p0 + .5, p1 - .5, .22, .7, 1100, .45, .04, GREEN, .12, .18)
-    for u, d, face, graze, tone, size in ((.2, .42, 1, True, '#e9e4da', 1), (.46, .5, -1, False, '#ded7ca', .97), (.62, .24, 1, False, '#f0ece4', 1.02)):
+    I.blades(p0 + .5, p1 - .5, .22, .7, 1700, .45, .04, GREEN, .10, .18)
+    for u, d, face, graze, tone, size in ((.17, .42, 1, True, '#e9e4da', 1), (.42, .5, -1, False, '#ded7ca', .97), (.6, .24, 1, False, '#f0ece4', 1.02)):
         I.nelore(p0 + u * (p1 - p0), d, face, graze, tone, size)
-    I.blades(p0 + .3, p1 - .3, 0, .2, 900, .45, .04, GREEN, .13, .18)
+    I.blades(p0 + .3, p1 - .3, 0, .2, 1400, .45, .04, GREEN, .11, .18)
     # ---- agriculture
     I.ground(a0, a1, '#c8ab84', '#a58561', (0, 0))
     I.soy(a0 + .2, a1 - .2)

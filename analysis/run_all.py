@@ -13,7 +13,7 @@ from common import BUILD, MISSING_DATA
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # One entry per script: what it makes in the paper and the files shown on the site.
-# The order matters: the tests read the data of Figures 3 and 6, and the graphical abstract those of Figures 6 and 9.
+# The order matters: the tests read the data of Figures 3 and 6, and the graphical abstract those of Figures 6, 7 and 9.
 OUTPUTS = [
     {"script": "fig3_figS3_conversion.py", "paper": "Figures 3 and S3", "items": []},
     {"script": "fig4_fig5_trajectories.py", "paper": "Figures 4 and 5", "items": []},
