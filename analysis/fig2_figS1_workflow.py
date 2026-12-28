@@ -9,9 +9,10 @@ Both are diagrams drawn from code; only the areas of Figure S1b come from the da
 """
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle, RegularPolygon
 
-from figure_style import COLOR, PT, STYLE, WIDTH, save_article_figure
+from figure_style import COLOR, NFFC_COLORS, PT, STYLE, WIDTH, save_article_figure
 
 plt.rcParams.update({'mathtext.fontset': 'dejavusans'})
 NAT, PAST, AGRI, INK, GREY = COLOR['native'], COLOR['pasture'], COLOR['agriculture'], COLOR['ink'], '#6b6b6b'
@@ -179,7 +180,7 @@ step(654, 'Number of years with fire', 'Figure 7: 1990–2020 (n = 31)')
 step(690, 'Spatial change in hexagons', 'Figure 8: 1986–2025 (n = 40)')
 clip = FancyBboxPatch((b0, 716), 212, 182, boxstyle='round,pad=0,rounding_size=18', fc='none', ec='#bbbbbb', lw=.5)
 ax.add_patch(clip)
-cmap = plt.get_cmap('RdBu_r')
+cmap = LinearSegmentedColormap.from_list('nffc', NFFC_COLORS)
 h = 15.6
 for r in range(10):
     for c in range(9):

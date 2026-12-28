@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Style of the article figures drawn with matplotlib (Figures 2, S1 and S4).
+"""Style of the article figures drawn with matplotlib (Figures 2, 8, S1 and S4).
 
 Fonts, sizes, lines and colors come from dashboard/figure-style.json, the same file read by the charts of the site.
 """
@@ -14,6 +14,8 @@ from common import FIGURES, FONTS, ROOT
 with open(os.path.join(ROOT, 'dashboard', 'figure-style.json'), encoding='utf-8') as f:
     STYLE = json.load(f)
 PT, COLOR, LINE_PT = STYLE['sizePt'], STYLE['color'], STYLE['linePt']
+# NFFC maps (Figures 2 and 8): teal = decrease, pastel yellow = close to zero, orange = increase; one color at every 0.25
+NFFC_COLORS = ['#1f5a66', '#6fa3aa', '#a5c9c6', '#d8e6cf', '#fbf0c4', '#f9deae', '#f3bd8b', '#e08a5c', '#a63d17']
 WIDTH = STYLE['widthMm'] / 25.4         # inches
 PIXELS = round(WIDTH * STYLE['dpi'])    # 7480
 

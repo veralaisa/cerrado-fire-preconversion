@@ -21,13 +21,11 @@ from matplotlib.lines import Line2D
 from matplotlib.patheffects import withStroke
 
 from common import geo, require, ROOT
-from figure_style import PT, WIDTH, save_article_figure
+from figure_style import NFFC_COLORS, PT, WIDTH, save_article_figure
 
 MIN_HA = 15                                                           # converted area that a hexagon needs to be drawn
 CITED = {'pasture': 82, 'agriculture': 92}                            # % of the converted area in hexagons with a decrease: dashboard/js/captions.js, Section 3.5
 CLASSES = np.linspace(-1, 1, 41)                                      # steps of 0.05: the darkest colors only beyond −0.95 and +0.95
-# Teal = decrease, pastel yellow = close to zero, orange = increase; one color at every 0.25
-COLORS = ['#1f5a66', '#6fa3aa', '#a5c9c6', '#d8e6cf', '#fbf0c4', '#f9deae', '#f3bd8b', '#e08a5c', '#a63d17']
 plt.rcParams.update({k: 'black' for k in ('text.color', 'axes.labelcolor', 'xtick.labelcolor', 'ytick.labelcolor')})     # black letters over the map
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
@@ -38,7 +36,7 @@ LAYERS = [geo(f'{n}.zip') for n in ('cerrado_IBGE_2025', 'estados_cerrado_IBGE_2
 TABLES = {t: f'{ROOT}/data/v3/csv-period-hex-{n}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv' for t, n in FILES.items()}
 require(*LAYERS, *TABLES.values())
 cerrado, states, grid = (gpd.read_file(p) for p in LAYERS)
-cmap = LinearSegmentedColormap.from_list('nffc', COLORS, N=len(CLASSES) - 1)
+cmap = LinearSegmentedColormap.from_list('nffc', NFFC_COLORS, N=len(CLASSES) - 1)
 norm = BoundaryNorm(CLASSES, cmap.N)
 
 

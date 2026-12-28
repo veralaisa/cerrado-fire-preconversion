@@ -1,6 +1,6 @@
-// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
+// Button in the side menu (made in nav.js, on every page): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
 // Figure 1 is a map that is not on the site. The Methods page opens this one with ?download=figures, which starts the download.
-const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4'];
+const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4', 'ga-en', 'ga-pt']; // ga: graphical abstract
 
 async function filePng(url) {
     const r = await fetch(url);
@@ -8,6 +8,7 @@ async function filePng(url) {
     return r.blob();
 }
 function figurePng(id) {
+    if (/^ga-/.test(id)) return filePng(fresh(`figures/graphical-abstract-${id.slice(3)}.png`));
     if (id === 'fig2') return filePng(fresh('figures/figure-2-workflow-1000dpi.png')); // Methods page
     const plot = document.querySelector(`#${anchor(id)} .plot`);
     if (!plot) throw new Error(`no chart ${id}`);
@@ -63,7 +64,7 @@ function setUpDownloadAll() {
             setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
         status.textContent = failed.length ? `${X('Not included', 'Não incluídas')}: ${failed.join(', ')}. ${pngError(reason).replace(/ (Nothing was downloaded|Nada foi baixado)\./, '')}`
-            : X(`Done: ${files.length} figures in the ZIP.`, `Pronto: ${files.length} figuras no ZIP.`);
+            : X(`Done: ${files.length} images in the ZIP.`, `Pronto: ${files.length} imagens no ZIP.`);
         text.textContent = label;
         button.removeAttribute('aria-disabled');
         busy = false;
