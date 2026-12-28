@@ -135,7 +135,7 @@ def draw(lang):
     line([X(-2.65), X(-1) - 2.2], [Y(at('pasture', -1))] * 2, INK, .4, 5)
     txt(X(-2.65) - 1.5, Y(at('pasture', -1)) + 3.2, pct(at('pasture', -1)), LARGE, 'bold', 'right')
     txt(X(5) + 1, Y(at('pasture', 5)) - 4, pct(at('pasture', 5)), ha='center')
-    txt(X(5) + 1, Y(at('agriculture', 5)) + 8.2, pct(at('agriculture', 5)), ha='center')
+    txt(X(5) + 1, Y(at('agriculture', 5)) + 7.4, pct(at('agriculture', 5)), ha='center')
     line([axis] * 2, [Y(10), Y(0)])
     line([axis, right], [base] * 2)
     for v in (0, 5, 10):

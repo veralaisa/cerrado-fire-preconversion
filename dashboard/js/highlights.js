@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.table(HIGHLIGHTS.en.map((text) => ({ text, characters: [...text].length, ok: [...text].length <= 85 })));
 
     // graphical abstract, in the language of the page; the file for the journal is the English one. Former version: images/graphical-abstract-previous.png
-    const file = (lang) => `figures/graphical-abstract-${lang}.png?v=20261228e`;
+    const file = (lang) => `figures/graphical-abstract-${lang}.png?v=20261228f`;
     const button = (lang, label) => el('a', { class: 'btn', href: file(lang), download: `Graphical abstract - ${lang.toUpperCase()}.png` }, label);
     const alt = X('Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado', 'Graphical abstract: dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro');
     // full title of the paper: the bar at the top has only the short one
