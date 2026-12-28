@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Figure 7: share of the converted area by number of years with fire, before and after conversion.
 
-Generates  data/fig7-frequency.json, drawn by dashboard/js/explore.js; `long` is also read by fig9_tableS4_tests.py
+Generates  data/fig7-frequency.json, drawn by dashboard/js/explore.js; `long` is also read by fig9_tableS4_tests.py;
+           `two_or_more` is read only by graphical_abstract.py
 Reads      data/raw/csv-annual-area-cerrado-NatToPasture-FireMetrics-Col11.csv and NatToAgric-FireMetrics
 Paper      Sections 2.4 and 3.4
 
@@ -22,6 +23,7 @@ from paper_common import COHORTS, FREQ_FILES, TARGETS, boot_index, ci, converted
 
 require(*[raw(f) for f in FREQ_FILES.values()])
 LONG = [('At least once', 1, 99), *[(str(k), k, k) for k in range(1, 10)], ('10+', 10, 99)]
+TWO = [('2 or more', 2, 99)]                                          # graphical abstract; overlaps the classes of LONG, so it is kept apart from them
 FIXED = (COHORTS >= 1990) & (COHORTS <= 2020)
 
 
@@ -32,12 +34,12 @@ def by_class(target, col, classes):
     return np.array([[sum(v for k, v in c.items() if lo <= int(float(k)) <= hi) for _, lo, hi in classes] for c in counts])
 
 
-def long_window(target, area):
-    share = [100 * by_class(target, c, LONG)[FIXED] / area[FIXED][:, None] for c in ('freq_before_ha', 'freq_after_ha')]
+def long_window(target, area, classes=LONG):
+    share = [100 * by_class(target, c, classes)[FIXED] / area[FIXED][:, None] for c in ('freq_before_ha', 'freq_after_ha')]
     idx = boot_index(FIXED.sum())
     (b, bb), (a, ab) = [(s.mean(0), s[idx].mean(1)) for s in share]
     rows = []
-    for k, (n, *_) in enumerate(LONG):
+    for k, (n, *_) in enumerate(classes):
         d = ab[:, k] - bb[:, k]
         rate = lambda v, r: dict(zip(('rate', 'lo', 'hi'), (v[k], *ci(r[:, k]))))
         lo, hi = ci(100 * (ab[:, k] / bb[:, k] - 1))
@@ -51,4 +53,8 @@ tests = [r for rows in long.values() for r in rows]
 for r, v in zip(tests, holm([r['p'] for r in tests])):
     r['p_holm'], r['significant'] = float(v), bool(v < .05)
     print(r['name'], f"{r['pre']['rate']:.1f} -> {r['post']['rate']:.1f}% ({r['change']:+.0f} [{r['lo']:+.0f}, {r['hi']:+.0f}]), p Holm {v:.3f}")
-save_json({'long': long}, 'fig7-frequency')
+# 2 or more years with fire: same method, outside the Holm correction above (p without correction)
+two = {t.lower(): long_window(t, converted(t).to_numpy(), TWO)[0] for t, _ in TARGETS}
+for t, r in two.items():
+    print(t, r['name'], f"{r['pre']['rate']:.1f} -> {r['post']['rate']:.1f}% ({r['change']:+.0f} [{r['lo']:+.0f}, {r['hi']:+.0f}]), p {r['p']:.4f}")
+save_json({'long': long, 'two_or_more': two}, 'fig7-frequency')

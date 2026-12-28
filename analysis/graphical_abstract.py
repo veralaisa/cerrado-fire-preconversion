@@ -9,9 +9,9 @@ Paper      graphical abstract: one panel for each result of Sections 3.3 to 3.6
 Top: bars of the land use before and after conversion; their colors are the key of the four panels.
 Panel 1: percentage of the converted area that burned in each year relative to conversion, conversions of 1990-2020.
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
-Panel 3: percentage of the converted area that burned at least once, with 95% CI (Figure 7).
-Panel 4: months of the fire peak before conversion, and months whose share of the burned area increased after it (Figure 9).
-At most 69 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
+Panel 3: percentage of the converted area that burned in two or more years, with 95% CI (`two_or_more` of fig7_frequency.py).
+Panel 4: months whose share of the burned area increased after conversion, over the months of the peak before it (Figure 9).
+At most 74 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm). All positions are in points, y downwards.
 """
@@ -36,10 +36,9 @@ def read(name):
         return json.load(f)
 
 
-D, F, S = read('fig6-before-after'), read('fig7-frequency')['long'], read('fig9-seasonality')
+D, F, S = read('fig6-before-after'), read('fig7-frequency')['two_or_more'], read('fig9-seasonality')
 TARGETS = ('pasture', 'agriculture')
 TYPES = ('Forest', 'Savanna', 'Grassland', 'Wetlands')
-once = {t: next(r for r in F[t] if r['name'] == 'At least once') for t in TARGETS}
 SEASON = {'pasture': (9, 11), 'agriculture': (3, 6)}                 # months that changed: Oct-Nov and Apr-Jun
 share = {(t, w): sum(S[t][w]['c'][slice(*SEASON[t])]) for t in TARGETS for w in ('pre', 'post')}
 peak = {t: tuple(sorted(np.argsort(S[t]['pre']['c'])[-3:].tolist())) for t in TARGETS}      # the three months with the largest share before conversion
@@ -61,15 +60,16 @@ CHECK = {
     'curve': {'pasture': {-1: 5.0, 5: 1.9}, 'agriculture': {-2: 18.9, 5: 3.5}}, 'after': {'pasture': -53, 'agriculture': -77},
     'cells': {('early', 'pasture'): ((104, 1), (-19, 1), (-34, 1), (-32, 1)), ('early', 'agriculture'): ((211, 1), (5, 0), (-20, 1), (9, 0)),
               ('after', 'pasture'): ((-26, 1), (-59, 1), (-64, 1), (-47, 1)), ('after', 'agriculture'): ((-69, 1), (-81, 1), (-65, 1), (-29, 1))},
-    'once': {'pasture': (40.7, 17.8, -56), 'agriculture': (74.0, 23.5, -68)}, 'share': {'pasture': (19, 33), 'agriculture': (6, 24)}, 'peak': {t: (7, 8, 9) for t in TARGETS}}      # August to October
+    'twice': {'pasture': (21.4, 6.5, -70, -80, -55), 'agriculture': (55.7, 9.4, -83, -88, -74)}, 'share': {'pasture': (19, 33), 'agriculture': (6, 24)}, 'peak': {t: (7, 8, 9) for t in TARGETS}}      # August to October
 got = {
     'curve': {t: {k: round(curve[t][k + 15], 1) for k in v} for t, v in CHECK['curve'].items()}, 'after': {t: round(D[t]['All']['change']['change']) for t in TARGETS},
     'cells': {(w, t): tuple((round(cell[w, n, t]['change']), int(cell[w, n, t]['significant'])) for n in TYPES) for w, t in CHECK['cells']},
-    'once': {t: (round(once[t]['pre']['rate'], 1), round(once[t]['post']['rate'], 1), round(once[t]['change'])) for t in TARGETS},
+    'twice': {t: (round(F[t]['pre']['rate'], 1), round(F[t]['post']['rate'], 1), *(round(F[t][k]) for k in ('change', 'lo', 'hi'))) for t in TARGETS},
     'share': {t: tuple(round(share[t, w]) for w in ('pre', 'post')) for t in TARGETS}, 'peak': peak}
 assert got == CHECK, f'values differ from the manuscript: { {k: (got[k], CHECK[k]) for k in CHECK if got[k] != CHECK[k]} }'
 
 NAT, INK, GREY, AXIS, SHADE = '#3d5a35', '#2b2b2b', '#949494', '#8a8a8a', '#ececea'
+PEAK = '#dfe8d8'                                                     # light green: peak before conversion
 COL = {'pasture': '#d4a328', 'agriculture': '#b574b1'}
 CMAP = LinearSegmentedColormap.from_list('change', ['#2f6ea5', '#8fb6d6', '#ffffff', '#e8a08c', '#bf4a37'])      # limited to -100 and +100%
 TITLE, HEAD, LABEL = {'en': 8, 'pt': 7.4}, 7, 5.5                                       # sizes in points at 13 cm
@@ -77,16 +77,16 @@ PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wi
 W, H = 72 * PX / DPI, 72 * PY / DPI                                  # 368.5 x 147.3 pt
 TEXT = {
     'en': dict(title='Fire dynamics from native vegetation to pasture and agriculture in the Cerrado', native='Native vegetation', conversion='Conversion', use={'pasture': 'Pasture', 'agriculture': 'Agriculture'},
-               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned\nat least once', '% of annual burning,\nbefore → after'),
-               x='Years from conversion', pair=('Before', 'After'), types=TYPES, letters='JFMAMJJASOND', peak='peak before: Aug–Oct',
+               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned two\nor more times', 'Months with a larger share\nof burning after conversion'),
+               x='Years from conversion', pair=('Before', 'After'), types=TYPES, letters='JFMAMJJASOND', peak='peak before', months={'pasture': 'Oct–Nov', 'agriculture': 'Apr–Jun'},
                end='Less fire after conversion reflects native vegetation loss, not recovery.'),
     'pt': dict(title='Dinâmica do fogo na transição da vegetação nativa para pastagem e agricultura no Cerrado', native='Vegetação nativa', conversion='Conversão', use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'},
-               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada\nao menos uma vez', '% da queima anual,\nantes → depois'),
-               x='Anos relativos à conversão', pair=('Antes', 'Depois'), types=('Floresta', 'Savana', 'Campo', 'Alagado'), letters='JFMAMJJASOND', peak='pico antes: ago–out',
+               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada duas\nvezes ou mais', 'Meses com maior parcela da\nqueima depois da conversão'),
+               x='Anos relativos à conversão', pair=('Antes', 'Depois'), types=('Floresta', 'Savana', 'Campo', 'Alagado'), letters='JFMAMJJASOND', peak='pico antes', months={'pasture': 'Out–Nov', 'agriculture': 'Abr–Jun'},
                end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação.'),
 }
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-MAX_WORDS = 69
+MAX_WORDS = 74
 
 
 def draw(lang):
@@ -116,7 +116,7 @@ def draw(lang):
     txt(mid, y - 2.8, T['conversion'], ha='center')
 
     # ---- the four panels: same titles, same height
-    P = (4, 112, 215, 293)
+    P = (4, 112, 215, {'en': 288, 'pt': 284}[lang])                      # the Portuguese subtitle of panel 4 is wider
     head, sub, top, base = 47.5, 55, 68.5, 115.5
     for i, (x, a, b) in enumerate(zip(P, T['heads'], T['subs']), 1):
         txt(x, head, f'{i}  {a}', HEAD, 'bold')
@@ -162,20 +162,20 @@ def draw(lang):
     for i, s in enumerate(T['types']):
         txt(P[1], y0 + (i + .5) * rh + 1.9, s)
 
-    # 3: burned at least once
+    # 3: burned in two or more years
     axis, right = P[2] + 9, P[2] + 56
     Y = lambda v: base - (base - top) * v / 80
     xs = (axis + 12, axis + 36)
     for t in TARGETS:
-        r = once[t]
+        r = F[t]
         line(xs, [Y(r[w]['rate']) for w in ('pre', 'post')], COL[t], 1.1, 4)
         for x, w in zip(xs, ('pre', 'post')):
             line([x] * 2, [Y(r[w]['lo']), Y(r[w]['hi'])], INK, .5, 5)
             ax.plot([x], [Y(r[w]['rate'])], 'o', ms=2.1, mfc=COL[t], mec='white', mew=.35, zorder=7)
         txt(xs[0] - 2.2, Y(r['pre']['rate']) + 1.9, f"{r['pre']['rate']:.0f}", ha='right')
-        txt(xs[1] + 2.6, Y(r['post']['rate']) + (.7 if t == 'agriculture' else 4), f"{r['post']['rate']:.0f}")
-    txt(xs[0] + 13, Y(58), num(once['agriculture']['change']) + '%', HEAD, 'bold')
-    txt(xs[0] - 2, Y(12), num(once['pasture']['change']) + '%', HEAD, 'bold')
+        txt(xs[1] + 2.6, Y(r['post']['rate']) + (-1 if t == 'agriculture' else 3.7), f"{r['post']['rate']:.0f}")
+    txt(xs[0] + 14, Y(44), num(F['agriculture']['change']) + '%', HEAD, 'bold')
+    txt(xs[0] - 6.5, Y(1.2), num(F['pasture']['change']) + '%', HEAD, 'bold')
     line([axis] * 2, [top, base])
     line([axis, right], [base] * 2)
     for v in (0, 40, 80):
@@ -194,22 +194,12 @@ def draw(lang):
     for m, s in enumerate(T['letters']):
         txt(X(m + .5), base + 7, s, ha='center')
     lo, hi = peak['pasture'][0], peak['pasture'][-1] + 1
-    share_of = lambda t: (f"{share[t, 'pre']:.0f}", f"{share[t, 'post']:.0f}%")
-    width = lambda: texts[-1].get_window_extent(fig.canvas.get_renderer()).width * 72 / DPI      # of the last text, in points
-    for y, a, b, color, s, side in ((77.5, lo, hi, NAT, T['peak'], 'above'), (91.5, *SEASON['agriculture'], COL['agriculture'], share_of('agriculture'), 'left'),
-                                       (105, *SEASON['pasture'], COL['pasture'], share_of('pasture'), 'right')):
-        box(X(a), y - 3.4, X(b) - X(a), 6.8, color, 3)
-        if side == 'above':
-            txt(end, y - 5.4, s, ha='right')
-            continue
-        # share before, arrow, share after: from the bar to the right, or from the bar to the left
-        x, way = (X(b) + 2.4, 1) if side == 'left' else (X(a) - 2.4, -1)
-        txt(x, y + 2.5, s[0 if way == 1 else 1], HEAD, 'bold', side)
-        x += way * (width() + 1.6)
-        tail, tip = (x, x + 7.6) if way == 1 else (x - 7.6, x)
-        line([tail, tip - .3], [y] * 2, INK, .9, 5)
-        line([tip - 2.7, tip, tip - 2.7], [y - 2.2, y, y + 2.2], INK, .9, 5)
-        txt(x + way * 9.2, y + 2.5, s[1 if way == 1 else 0], HEAD, 'bold', side)
+    box(X(lo), top + 5.6, X(hi) - X(lo), base - top - 5.6, PEAK, 0)
+    txt(X((lo + hi) / 2), top + 3.4, T['peak'], ha='center')
+    for y, t in ((86, 'agriculture'), (102, 'pasture')):
+        a, b = SEASON[t]
+        box(X(a), y - 5, X(b) - X(a), 10, COL[t], 3)
+        txt(*((X(b) + 2.4, y + 2.5) if t == 'agriculture' else (X(a) - 2.4, y + 2.5)), T['months'][t], HEAD, 'bold', 'left' if t == 'agriculture' else 'right')
 
     # ---- bottom
     txt(4, 142.2, T['end'], HEAD)
