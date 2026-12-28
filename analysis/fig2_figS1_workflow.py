@@ -153,9 +153,9 @@ for (t, fc, tc), y in zip(TYPES, Y):
     line([488, 524], [y, y])
 for y0, fc, t, extra in [(892, PAST, 'Pasture', ''), (992, AGRI, 'Agriculture', 'temporary and\nperennial crops')]:
     h = 100 if extra else 72
-    arrow((524, y0 + h / 2), (568, y0 + h / 2))
-    box(570, y0, a1 + 4, y0 + h, fc, 'none', 16)
-    txt(657, y0 + (26 if extra else h / 2), t, 20, ha='center')
+    arrow((524, y0 + h / 2), (558, y0 + h / 2))
+    box(560, y0, a1 + 5, y0 + h, fc, 'none', 16)
+    txt(654, y0 + (26 if extra else h / 2), t, 20, ha='center')
     txt(654, y0 + 66, extra, 17, ha='center', linespacing=1.1)
 line([106, 106, 524, 524], [1106, 1124, 1124, 1080], ls=(0, (4, 3)))
 txt(315, 1140, 'all native vegetation', 17, MUTED, ha='center', style='italic')

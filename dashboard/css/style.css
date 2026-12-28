@@ -110,7 +110,7 @@ main { max-width: 1280px; margin: 0.9rem auto; padding: 0 1rem; }
 .btn:hover { background: #f5f6f5; }
 
 /* ---------- Tables ---------- */
-.table-container { overflow-x: auto; border: 1px solid var(--line); }
+.table-container { overflow-x: auto; margin-top: 0.6rem; border: 1px solid var(--line); }
 table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 thead { background: #f5f6f5; }
 th { padding: 0.75rem 0.9rem; text-align: left; font-weight: 600; color: #263238; }
