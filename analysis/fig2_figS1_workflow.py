@@ -316,7 +316,7 @@ def conversion_years():
             ax.add_patch(Rectangle((x, yb), full * v / 100, h, fc=c, ec='none'))
             ax.text(x + full + .05, yt, f'{v:.0f}%', ha='left', **small)
     y = first + 5 * rh + .05
-    for x, c, label in ((X(2000), KEPT, 'Compared'), (X(2006.5), LEFT_OUT, 'Excluded')):
+    for x, c, label in ((X(1998), KEPT, 'Compared'), (X(2008), LEFT_OUT, 'Excluded')):
         ax.add_patch(Rectangle((x, y), .13, .12, fc=c, ec='none'))
         ax.text(x + .19, y + .06, label, ha='left', **{**fs, 'fontsize': PT['small']})
     assert y + .12 < HE - .02
