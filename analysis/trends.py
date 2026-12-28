@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Trend test shared by Table S2 (n1b_table2.py) and Figure S3 (n6_tests.py)."""
+"""Trend test (Mann-Kendall with an AR(1) sieve bootstrap) and Holm correction.
+
+Module imported by the scripts of Tables S2, S3 and S4 and of Figures 7 and S2; it writes nothing.
+"""
 import numpy as np
 from scipy import stats
 

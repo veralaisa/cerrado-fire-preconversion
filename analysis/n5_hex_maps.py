@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Notebook 5 - 5_analises_transicoes_freq_hexagono20km (Colab).
+"""Figure 8, current map (previous index): local copy of the Google Colab notebook. Not run by run_all.py.
+
+The map of the paper is made in Colab (notebooks/5_analises_transicoes_freq_hexagono20km.py) and is pending: it will be
+redrawn with the fire rates of data/v3/ (GEE script 54). This script needs files that are not in the repository.
 
 Output: Figure f5-maps-fire-frequency-change-v2 (maps of normalized fire
 frequency change per 20-km hexagon).

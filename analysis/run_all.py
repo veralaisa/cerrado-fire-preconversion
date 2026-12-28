@@ -1,135 +1,48 @@
-"""Run every analysis script and write build/manifest.json for the dashboard.
+"""Run every script of the paper, in order, and write build/manifest.json for the site.
 
-Each script runs in its own Python process, like a separate Colab notebook, so
-style settings in one (e.g. seaborn themes) never leak into another.
-A script whose input files are not in the repository yet is recorded as
-"missing" (the page shows which files are needed) instead of failing the build.
+Each script runs in its own Python process, so style settings never leak from one to another. A script whose
+input files are not in the repository is recorded as "missing" instead of failing the build.
 """
 import json
 import os
 import subprocess
 import sys
 
-from common import BUILD, MISSING_DATA, ROOT
+from common import BUILD, MISSING_DATA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# What each notebook produces, in the order shown on the page.
+# One entry per script: what it makes in the paper and the files shown on the site.
+# The order matters: the tests read the data of Figures 3 and 6, and the graphical abstract those of Figures 6 and 9.
 OUTPUTS = [
-    {"script": "n1_transitions.py", "notebook": "1_analises_transicoes_cerrado.py", "items": [
-        {"type": "table", "id": "table1-summary-transitions-fire",
-         "title": "Table 1. Statistical summary of LULC transitions and fire metrics (1986–2025)",
-         "title_pt": "Tabela 1. Resumo estatístico das transições de uso da terra e das métricas de fogo (1986–2025)"},
-        {"type": "figure", "id": "f3-annual-conversion-burned-area",
-         "title": "Figure 3. Annual area converted from native vegetation and burned area on converted land",
-         "title_pt": "Figura 3. Área anual convertida de vegetação nativa e área queimada na terra convertida"},
+    {"script": "fig3_figS3_conversion.py", "paper": "Figures 3 and S3", "items": []},
+    {"script": "fig4_fig5_trajectories.py", "paper": "Figures 4 and 5", "items": []},
+    {"script": "fig6_tableS3_before_after.py", "paper": "Figure 6, Table S3", "items": [
+        {"type": "table", "id": "table-S3-before-after",
+         "title": "Table S3. Burned area in the five years before and after native vegetation conversion to pasture and agriculture in the Cerrado (1985–2025), for all native vegetation and by native vegetation type.",
+         "title_pt": "Tabela S3. Área queimada nos cinco anos antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado (1985–2025), para toda a vegetação nativa e por fitofisionomia."},
     ]},
-    {"script": "n2_trajectory.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py", "items": [
-        {"type": "figure", "id": "f4-burned-area-conversion-trajectory",
-         "title": "Figure 4. Fire trajectories associated with native vegetation conversion to pasture and agriculture",
-         "title_pt": "Figura 4. Trajetórias de fogo associadas à conversão de vegetação nativa em pastagem e agricultura"},
-        {"type": "figure", "id": "f5-burned-area-conversion-phytophysiognomy-trajectory",
-         "title": "Figure 5. Fire trajectories by native vegetation type",
-         "title_pt": "Figura 5. Trajetórias de fogo por fitofisionomia"},
-        {"type": "figure", "id": "f6-burned-area-increase-pre-conversion",
-         "title": "Figure 6. Pre-conversion fire intensification relative to the historical baseline",
-         "title_pt": "Figura 6. Intensificação do fogo antes da conversão em relação à linha de base histórica"},
-        {"type": "table", "id": "tableS1-pre-conversion-fire-intensification",
-         "title": "Table S1. Detailed metrics of pre-conversion fire intensification",
-         "title_pt": "Tabela S1. Métricas detalhadas da intensificação do fogo antes da conversão"},
+    {"script": "fig7_frequency.py", "paper": "Figure 7", "items": []},
+    {"script": "fig9_tableS4_tests.py", "paper": "Figure 9, Table S4, tests", "items": [
+        {"type": "table", "id": "table-S4-slope-before-conversion",
+         "title": "Table S4. Linear slope of the percentage of the converted area burned from t = −5 to t = −1, by native vegetation type and land use, in the Cerrado (conversion years 1990–2020).",
+         "title_pt": "Tabela S4. Inclinação linear da porcentagem da área convertida que queimou de t = −5 a t = −1, por fitofisionomia e uso da terra, no Cerrado (anos de conversão 1990–2020)."},
     ]},
-    {"script": "n3_frequency.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py", "items": [
-        {"type": "figure", "id": "f7-fire-frequency-change-in-conversion-col11",
-         "title": "Figure 7. Burned area by fire frequency class before and after conversion",
-         "title_pt": "Figura 7. Área queimada por classe de frequência de fogo antes e depois da conversão"},
-    ]},
-    {"script": "n4_monthly.py", "notebook": "4_analises_mensal_transicoes_cerrado.py", "items": [
-        {"type": "figure", "id": "f9-fire-seasonality-change-in-conversion",
-         "title": "Figure 9. Normalized fire seasonality within converted pixels",
-         "title_pt": "Figura 9. Sazonalidade normalizada do fogo nos pixels convertidos"},
-    ]},
-    {"script": "n5_hex_maps.py", "notebook": "5_analises_transicoes_freq_hexagono20km.py", "items": [
-        {"type": "figure", "id": "f5-maps-fire-frequency-change-v2",
-         "title": "Maps. Relative change in fire frequency per 20-km hexagon",
-         "title_pt": "Mapas. Mudança relativa da frequência de fogo por hexágono de 20 km"},
-    ]},
-    {"script": "n1b_table2.py", "notebook": "1_analises_transicoes_cerrado.py",
-     "page": "new", "items": [
-        {"type": "table", "id": "table2-conversion-fire-year0",
+    {"script": "tableS2_conversion_year.py", "paper": "Table S2", "items": [
+        {"type": "table", "id": "table-S2-conversion-year",
          "title": "Table S2. Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (t = 0) in the Cerrado (1986–2025)",
          "title_pt": "Tabela S2. Conversão da vegetação nativa e área queimada no ano da conversão (1986–2025)"},
     ]},
-    {"script": "n2e_every_fire.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n3c_frequency_share.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
-     "page": "new", "items": [
+    {"script": "fig2_figS1_workflow.py", "paper": "Figures 2 and S1", "items": [
+        {"type": "figure", "id": "figure-2-workflow"},
+        {"type": "figure", "id": "figure-S1-conversion-years"},
     ]},
-    {"script": "n2g_same_year.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n2h_own_baseline.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n2i_did_baseline.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n2j_before_after.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": [
-        {"type": "table", "id": "tableBA-before-after", "figure": 6, "kind": "corrected",
-         "title": "Table S3. Burned area in the five years before and after native vegetation conversion to pasture and agriculture in the Cerrado (1985–2025), for all native vegetation and by native vegetation type",
-         "title_pt": "Tabela S3. Área queimada nos cinco anos antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado (1985–2025), para toda a vegetação nativa e por fitofisionomia"},
+    {"script": "figS2_windows.py", "paper": "Figure S2", "items": []},
+    {"script": "figS4_variability.py", "paper": "Figure S4", "items": [
+        {"type": "figure", "id": "figure-S4-variability"},
     ]},
-    {"script": "n2f_boxes.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": [
-        {"type": "figure", "id": "fE4-boxes", "figure": 4, "kind": "complementary",
-         "title": "Figure 4 · distribution per year", "title_pt": "Figura 4 · distribuição por ano"},
-        {"type": "figure", "id": "fE5-boxes-by-vegetation", "figure": 5, "kind": "complementary",
-         "title": "Figure 5 · distribution per year", "title_pt": "Figura 5 · distribuição por ano"},
-        {"type": "figure", "id": "fE5p-boxes-by-period", "figure": 5, "kind": "complementary",
-         "title": "Figure 5 · by period of conversion", "title_pt": "Figura 5 · por período de conversão"},
-    ]},
-    {"script": "n2b_corrected.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n2c_fraction.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "new", "items": []},
-    {"script": "n3b_frequency_5yr.py", "notebook": "3_analises_transicoes_cerrado_trajetory_frequency_col11.py",
-     "page": "new", "items": [
-        {"type": "figure", "id": "fB7-fire-frequency-equal-windows", "figure": 7, "kind": "complementary",
-         "title": "Figure S7 · complementary, windows of equal length",
-         "title_pt": "Figura S7 · complementar, janelas de mesmo comprimento"},
-    ]},
-    {"script": "n2d_balanced.py", "notebook": "2_analises_transicoes_cerrado_trajetory.py",
-     "page": "improvements", "items": []},
-    {"script": "n2l_fixed_groups_31.py", "notebook": "", "page": "improvements", "items": [
-        {"type": "figure", "id": "fS-fixed-groups-31",
-         "title": "Fire 5 years before and after conversion with fixed conversion groups (1990–2020)",
-         "title_pt": "Fogo 5 anos antes e depois da conversão com grupos fixos de conversão (1990–2020)"},
-        {"type": "table", "id": "tableSD-fixed-groups-31",
-         "title": "Fixed groups, 1990–2020", "title_pt": "Grupos fixos, 1990–2020"},
-    ]},
-    {"script": "n2k_event_study.py", "notebook": "", "page": "new", "items": []},
-    {"script": "n2m_windows.py", "notebook": "", "page": "methodology", "items": [
-        {"type": "table", "id": "tableWIN-onset",
-         "title": "Table S8. Change in burned area before conversion relative to the past of the same areas (t ≤ −11)",
-         "title_pt": "Tabela S8. Mudança na área queimada antes da conversão em relação ao passado das mesmas áreas (t ≤ −11)"},
-        {"type": "table", "id": "tableWIN-windows",
-         "title": "Table S9. Change after conversion with windows of 3 to 15 years",
-         "title_pt": "Tabela S9. Mudança depois da conversão com janelas de 3 a 15 anos"},
-    ]},
-    {"script": "n2n_period_length.py", "notebook": "", "page": "improvements", "items": [
-        {"type": "table", "id": "tableS11-period-length",
-         "title": "Table S11. Change in burned area before conversion for periods of 3 to 15 years",
-         "title_pt": "Tabela S11. Mudança na área queimada antes da conversão com períodos de 3 a 15 anos"},
-    ]},
-    {"script": "n6_tests.py", "notebook": "", "page": "new", "items": [
-        {"type": "table", "id": "tableS2-slope-before-conversion",
-         "title": "Table S4. Linear slope of the percentage of the converted area burned from t = −5 to t = −1, by native vegetation type and land use, in the Cerrado (conversion years 1990–2020)",
-         "title_pt": "Tabela S4. Inclinação linear da porcentagem da área convertida que queimou de t = −5 a t = −1, por fitofisionomia e uso da terra, no Cerrado (anos de conversão 1990–2020)"},
-    ]},
-    {"script": "graphical_abstract.py", "notebook": "", "page": "highlights", "items": []},
-    {"script": "n0_workflow.py", "notebook": "", "page": "methodology", "items": [
-        {"type": "figure", "id": "m2-workflow",
-         "title": "Figure 2. Methodological workflow", "title_pt": "Figura 2. Fluxograma metodológico"},
-        {"type": "figure", "id": "m3-fixed-group",
-         "title": "Figure S1. Conversion years and windows compared", "title_pt": "Figura S1. Anos de conversão e janelas comparados"},
-    ]},
+    {"script": "supplementary_period_length.py", "paper": "Supplementary methods", "items": []},
+    {"script": "graphical_abstract.py", "paper": "Graphical abstract", "items": []},
 ]
 
 

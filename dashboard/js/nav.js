@@ -11,34 +11,29 @@
         { file: 'methodology.html', en: 'Methods', pt: 'Metodologia', items: [
             ['m21', '2.1', 'Study area', 'Área de estudo'],
             ['m22', '2.2', 'Land-use and land-cover transitions', 'Transições de cobertura e uso da terra'],
-            ['m2-workflow', 'Fig. 2', 'Methodological workflow', 'Fluxograma metodológico', 1],
+            ['figure-2-workflow', 'Fig. 2', 'Methodological workflow', 'Fluxograma metodológico', 1],
             ['m23', '2.3', 'Temporal alignment of fire history', 'Alinhamento temporal do fogo'],
-            ['m3-fixed-group', 'Fig. S1', 'Conversion years compared', 'Anos de conversão comparados', 1],
-            ['cards-figP', 'Fig. S2', 'Windows of 3 to 15 years', 'Janelas de 3 a 15 anos', 1],
+            ['figure-S1-conversion-years', 'Fig. S1', 'Conversion years compared', 'Anos de conversão comparados', 1],
+            ['fixed-group', '', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão', 1],
+            ['cards-figS2', 'Fig. S2', 'Windows of 3 to 15 years', 'Janelas de 3 a 15 anos', 1],
             ['m24', '2.4', 'Fire frequency and spatial anomalies', 'Frequência do fogo e anomalias espaciais'],
             ['m25', '2.5', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['m-supp', '', 'Supplementary methods', 'Métodos suplementares'],
         ] },
         { file: 'index.html', en: 'Results', pt: 'Resultados', items: [
             ['fig-3', 'Fig. 3', 'Annual conversion and burned area', 'Conversão anual e área queimada'],
-            ['fig3s', 'Fig. S3', 'Annual conversion by vegetation type', 'Conversão anual por fitofisionomia', 1],
+            ['figS3', 'Fig. S3', 'Annual conversion by vegetation type', 'Conversão anual por fitofisionomia', 1],
             ['fig-4', 'Fig. 4', 'Fire trajectories', 'Trajetórias do fogo'],
-            ['fig4s', 'Fig. S4', 'Variability among conversion years', 'Variabilidade entre anos de conversão', 1],
+            ['figS4', 'Fig. S4', 'Variability among conversion years', 'Variabilidade entre anos de conversão', 1],
             ['fig-5', 'Fig. 5', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],
             ['fig-6', 'Fig. 6', 'Burned area before and after conversion', 'Área queimada antes e depois da conversão'],
             ['fig-7', 'Fig. 7', 'Fire frequency', 'Frequência do fogo'],
             ['fig-9', 'Fig. 9', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['tables', '', 'Tables', 'Tabelas'],
-            ['table-lulc-aggregation', 'Table S1', 'Land-use and land-cover classes', 'Classes de cobertura e uso da terra', 1],
-            ['table2-conversion-fire-year0', 'Table S2', 'Fire in the conversion year', 'Fogo no ano da conversão', 1],
-            ['tableBA-before-after', 'Table S3', 'Five years before and after', 'Cinco anos antes e depois', 1],
-            ['tableS2-slope-before-conversion', 'Table S4', 'Slope from t = −5 to t = −1', 'Inclinação de t = −5 a t = −1', 1],
-        ] },
-        // not part of the article: closed, at the end of the menu; the sections stay where they are in the Methods page
-        { file: 'methodology.html', notes: true, en: 'Internal notes', pt: 'Notas internas', items: [
-            ['fixed-group', '', 'Why 5 years and 31 conversion years', 'Por que 5 anos e 31 anos de conversão'],
-            ['m-changes', '', 'What changed in the text', 'O que mudou no texto'],
-            ['m-pending', '', 'To check before submission', 'A conferir antes de submeter'],
+            ['table-S1-lulc-classes', 'Table S1', 'Land-use and land-cover classes', 'Classes de cobertura e uso da terra', 1],
+            ['table-S2-conversion-year', 'Table S2', 'Fire in the conversion year', 'Fogo no ano da conversão', 1],
+            ['table-S3-before-after', 'Table S3', 'Five years before and after', 'Cinco anos antes e depois', 1],
+            ['table-S4-slope-before-conversion', 'Table S4', 'Slope from t = −5 to t = −1', 'Inclinação de t = −5 a t = −1', 1],
         ] },
     ];
     const tr = (en, pt) => (LANG === 'pt' ? pt : en), side = document.getElementById('toc');
@@ -53,12 +48,12 @@
     const none = make('p', { class: 'nav-none', hidden: '' }, tr('Nothing found.', 'Nada encontrado.'));
     const links = [], groups = [];
     const group = (p) => {
-        const list = make('ul'), box = make('details', { class: 'nav-group' + (p.notes ? ' notes-group' : '') }, make('summary', {}, tr(p.en, p.pt)), list);
+        const list = make('ul'), box = make('details', { class: 'nav-group' }, make('summary', {}, tr(p.en, p.pt)), list);
         for (const [id, label, en, pt, child] of p.items) {
             const name = tr(en, pt), a = make('a', { href: (p.file === file ? '' : p.file) + '#' + id }, ...(label ? [make('span', { class: 'num' }, LANG === 'pt' ? label.replace('Table', 'Tabela') : label)] : []), make('span', { class: 'name' }, name));
             const kind = /^Fig/.test(label) ? 'figure figura' : /^Table/.test(label) ? 'table tabela' : '';
             const row = make('li', child ? { class: 'child' } : {}, a);
-            links.push({ id, a, row, box, own: p.file === file, label: label.toLowerCase(), text: `${kind} ${label} ${en} ${pt} ${p.notes ? `${p.en} ${p.pt}` : ''}`.toLowerCase() });
+            links.push({ id, a, row, box, own: p.file === file, label: label.toLowerCase(), text: `${kind} ${label} ${en} ${pt}`.toLowerCase() });
             list.append(row);
         }
         groups.push({ box, open: p === page });
@@ -72,7 +67,7 @@
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Contents', 'Conteúdo'));
     side.append(search, ...PAGES.map(group), none, download, make('p', { class: 'nav-download-status', role: 'status' }),
-        make('p', { class: 'nav-foot' }, make('a', { href: 'version1.html' }, tr('Version 1 (old)', 'Versão 1 (antiga)')), make('a', { href: 'https://github.com/veralaisa/cerrado-fire-preconversion' }, 'GitHub')));
+        make('p', { class: 'nav-foot' }, make('a', { href: 'https://github.com/veralaisa/cerrado-fire-preconversion' }, 'GitHub')));
 
     const plain = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bfig\./g, 'fig');
     search.addEventListener('input', () => {

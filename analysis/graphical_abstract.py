@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Graphical abstract of the article: English version for submission and Portuguese version for the site.
+"""Graphical abstract: English version for submission and Portuguese version for the site.
 
-Every number is read from build/data/fig6-before-after.json (n2f_boxes.py and the tests write it); CHECK is used only to
+Generates  figures/graphical-abstract-en and graphical-abstract-pt (PNG, PDF, TIFF)
+Reads      build/data/fig6-before-after.json, build/data/fig9-seasonality.json
+Paper      graphical abstract
+
+Every number is read from build/data/fig6-before-after.json and build/data/fig9-seasonality.json; CHECK is used only to
 stop the script if the data no longer give the values quoted in the manuscript and in the highlights.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm), so the letter sizes below are the printed ones: 7 and 8 pt. All positions are in points.
 """
@@ -14,7 +18,7 @@ from PIL import Image
 
 from common import DATA, FIGURES, FONTS, require
 
-SRC, SHARE = (os.path.join(DATA, f) for f in ('fig6-before-after.json', 'fig9-share.json'))
+SRC, SHARE = (os.path.join(DATA, f) for f in ('fig6-before-after.json', 'fig9-seasonality.json'))
 require(SRC, SHARE)
 with open(SRC, encoding='utf-8') as f:
     D = json.load(f)

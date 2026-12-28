@@ -1,31 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Data, estimator and style shared by the proposed article figures (paper_*.py).
-
-Every figure uses the same estimator, so they can be compared with each other:
+"""Data, estimator and bootstrap shared by the scripts of the figures and tables. It writes nothing.
 
   rate = hectares burned per year / hectares converted      (% per year)
 
-A pixel counts in EVERY year it burned. The earlier Figures 4-6 read the
-"nearest fire" columns, where a pixel counts once (last fire before, first fire
-after); that alone produces a peak next to t = 0.
+A pixel counts in every year it burned. Intervals resample blocks of three consecutive conversion years,
+because neighboring years share climate and are not independent.
 
-Rates are computed inside each conversion group (all land converted in the same
-year) and then averaged with the converted area as weight, the same weight in
-every window. Intervals resample blocks of three consecutive conversion years,
-because neighbouring groups share climate and are not independent.
-
-Main sample: groups converted in 1995-2015. They are the ones observed over the
-whole of t = -10 to +10, so no point of a curve rests on different groups.
+Reads  data/v3/csv-annual-burned-4origens-*.csv (GEE script 45) and names the files of data/raw/
 """
-import glob
 import os
 
-import matplotlib
 import numpy as np
 import pandas as pd
 
-from common import FONTS, BUILD, ROOT, raw
-from panel_common import AREA, C_AGRI, C_NAT, C_PAST, FIRE, LBL, parse_gee
+from common import FONTS, ROOT, raw
+from panel_common import AREA, C_AGRI, C_NAT, C_PAST, FIRE, LBL, parse_gee  # FIRE: read by paper_validate.py
 
 import matplotlib.pyplot as plt
 
@@ -33,19 +22,15 @@ TARGETS = [('Pasture', C_PAST), ('Agriculture', C_AGRI)]
 ORIGINS = list(LBL)
 YEARS = np.arange(1985, 2026)
 COHORTS = np.arange(1986, 2026)
-MAIN = (1995, 2015)
 NBOOT = 4000
-INK, MUTED = '#222222', '#6b6b6b'
+INK = '#222222'
 
 FREQ_FILES = {'Pasture': 'csv-annual-area-cerrado-NatToPasture-FireMetrics-Col11.csv',
               'Agriculture': 'csv-annual-area-cerrado-NatToAgric-FireMetrics-Col11.csv'}
 MONTH_FILES = {'Pasture': 'csv-monthly-areaHa-prepos-NatToPast.csv',
                'Agriculture': 'csv-monthly-areaHa-prepos-NatToAgric.csv'}
 
-# Script 45 (gee/v3/45_*), CSVs in data/v3/. PAPER_ANNUAL_DIR lets a test point at
-# simulated files, and then every figure that uses them is stamped.
-ANNUAL_DIR = os.environ.get('PAPER_ANNUAL_DIR', os.path.join(ROOT, 'data', 'v3'))
-SIMULATED = 'PAPER_ANNUAL_DIR' in os.environ
+ANNUAL_DIR = os.path.join(ROOT, 'data', 'v3')      # exports of GEE script 45
 ANNUAL_CODE = {'Pasture': 'NatToPast', 'Agriculture': 'NatToAgr'}
 
 
@@ -99,15 +84,6 @@ def load_windows(target):
     return burned, nyears
 
 
-def window_rates(target, cohorts=MAIN):
-    """% of the converted area burned per year, group x window, and the weights."""
-    burned, n = load_windows(target)
-    conv = converted(target)
-    r = burned.div(conv, axis=0).div(n.where(n > 0)) * 100
-    keep = (r.index >= cohorts[0]) & (r.index <= cohorts[1])
-    return r[keep], conv[keep]
-
-
 def boot_index(n, reps=NBOOT, block=3, seed=42):
     """Circular block bootstrap over consecutive conversion years."""
     rng = np.random.default_rng(seed)
@@ -115,28 +91,11 @@ def boot_index(n, reps=NBOOT, block=3, seed=42):
     return ((starts[:, :, None] + np.arange(block)) % n).reshape(reps, -1)[:, :n]
 
 
-def wmean(X, w):
-    """Point estimate and bootstrap draws of the area-weighted mean of each column."""
-    X, w = np.asarray(X, float), np.asarray(w, float)
-    idx = boot_index(len(w))
-    W = w[idx]
-    draws = (X[idx] * W[:, :, None]).sum(1) / W.sum(1)[:, None]
-    return (X * w[:, None]).sum(0) / w.sum(), draws
-
-
 def ci(draws):
     return np.nanpercentile(draws, [2.5, 97.5], axis=0)
 
 
-def change(X, w, a, b):
-    """Relative change (%) of column b against column a, with 95% CI."""
-    p, d = wmean(X[[a, b]], w)
-    lo, hi = ci(100 * (d[:, 1] / d[:, 0] - 1))
-    return 100 * (p[1] / p[0] - 1), lo, hi
-
-
 # ---------- style: 190 mm wide (journal double column), 8-9 pt text ----------
-WIDTH = 7.48
 plt.rcParams.update({
     'font.family': FONTS, 'font.size': 8, 'axes.titlesize': 9, 'axes.titleweight': 'semibold',
     'axes.labelsize': 8.5, 'axes.labelweight': 'semibold', 'xtick.labelsize': 8, 'ytick.labelsize': 8,
@@ -144,28 +103,3 @@ plt.rcParams.update({
     'xtick.major.width': .7, 'ytick.major.width': .7, 'legend.frameon': False, 'legend.fontsize': 8,
     'text.color': 'black', 'axes.labelcolor': 'black', 'xtick.color': INK, 'ytick.color': INK,
     'pdf.fonttype': 42, 'axes.axisbelow': True})
-OUT = os.path.join(BUILD, 'article')
-os.makedirs(OUT, exist_ok=True)
-
-
-def letter(ax, s, title, color=INK):
-    ax.set_title(f'({s}) {title}', loc='left', pad=7)
-
-
-def grid(ax, axis='y'):
-    ax.grid(axis=axis, color='#e6e6e6', lw=.6)
-
-
-def sign(v, d=0):
-    return f'{v:+.{d}f}%'.replace('-', '−')
-
-
-def save(fig, name, annual=False):
-    if annual and SIMULATED:
-        fig.text(.5, .5, 'SIMULATED DATA - LAYOUT TEST', ha='center', va='center', rotation=20,
-                 fontsize=26, color='#c0392b', alpha=.28, weight='bold', zorder=99)
-        name = 'SIMULATED_' + name
-    for ext, dpi in [('png', 300), ('pdf', 300)]:
-        fig.savefig(os.path.join(OUT, f'{name}.{ext}'), dpi=dpi, bbox_inches='tight', facecolor='white')
-    plt.close(fig)
-    print('saved', name)

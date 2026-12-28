@@ -1,17 +1,17 @@
 # data/v3
 
-CSV exports of the v3 Earth Engine scripts ([`gee/v3/`](../../gee/v3)). Upload files here with the names unchanged, as they come from the Google Drive folder `cerrado-estatisticas`. The GitHub website refuses files over 25 MB; push those with git (limit 100 MB).
+Tables exported by scripts 45 and 54 of [`gee/`](../../gee/). File names are those of the exports.
 
 ## 1. Files
 
-| GEE script | File | Rows | Status |
-|---|---|---|---|
-| 45 | `csv-annual-burned-4origens-NatToPast-{origin}-Col11-v3.csv` (4 files) | 40 | received |
-| 45 | `csv-annual-burned-4origens-NatToAgr-{origin}-Col11-v3.csv` (4 files) | 40 | received |
-| 54 | `csv-period-hex-NatToAgri-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 71,671 | received |
-| 54 | `csv-period-hex-NatToPast-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 124,891 | received |
+| GEE script | File | Rows |
+|---|---|---|
+| 45 | `csv-annual-burned-4origens-NatToPast-{origin}-Col11-v3.csv` (4 files) | 40 |
+| 45 | `csv-annual-burned-4origens-NatToAgr-{origin}-Col11-v3.csv` (4 files) | 40 |
+| 54 | `csv-period-hex-NatToAgri-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 71,671 |
+| 54 | `csv-period-hex-NatToPast-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv` | 124,891 |
 
-`{origin}`: `Formacao_Florestal`, `Formacao_Savanica`, `Formacao_Campestre`, `Campo_Alagado`.
+`{origin}`: `Formacao_Florestal` (forest), `Formacao_Savanica` (savanna), `Formacao_Campestre` (grassland), `Campo_Alagado` (wetlands).
 
 ## 2. Contents
 
@@ -43,8 +43,8 @@ Relative year: `t = calendar year − year_to`. Burned share: `burned_YEAR_ha / 
 
 ## 3. Used by
 
-- `analysis/paper_common.py` reads the script-45 files from this folder, for the proposed article figures (`paper_main.py`, `paper_supp.py`).
-- The script-54 files are not read by any script yet.
+- Script 45: read by `analysis/paper_common.py`, for Figures 4–6, S1, S2 and S4 and Tables S2–S4.
+- Script 54: not read by any script yet. They are the input of the new map of Figure 8 (pending).
 
 ## 4. Validation
 

@@ -1,9 +1,6 @@
 """Shared paths and helpers for the analysis scripts.
 
-The scripts in this folder are the Colab notebooks in ../notebooks/, with only
-the input/output changed: they read the CSVs in data/raw/ (instead of Google
-Drive) and save figures and tables to build/ (instead of Google Drive).
-The plotting code itself is copied unchanged so the figures match the paper.
+The scripts read the CSVs in data/ and save figures, tables and data to build/.
 """
 import os
 import sys
@@ -49,9 +46,7 @@ def require(*paths):
 
 def save_figure(fig, name, **kwargs):
     """Save a figure twice: a lighter PNG shown on the page and an 800-dpi PNG
-    (the resolution the notebooks use for the paper) for download.
-
-    kwargs are the savefig options used in the notebook (bbox_inches, facecolor).
+    for download. Used by n5_hex_maps.py; the article figures use figure_style.py.
     """
     fig.savefig(os.path.join(FIGURES, name + ".png"), dpi=200, **kwargs)
     fig.savefig(os.path.join(FIGURES, name + "-800dpi.png"), dpi=800, **kwargs)
@@ -85,7 +80,7 @@ def _clean(obj):
 
 
 def save_json(obj, name):
-    """Data behind the figures, read by the exploratory dashboard page."""
+    """Data behind the figures, read by the pages of dashboard/."""
     import json
     with open(os.path.join(DATA, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(_clean(obj), f, ensure_ascii=False)
