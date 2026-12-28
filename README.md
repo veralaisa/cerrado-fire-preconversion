@@ -2,7 +2,7 @@
 
 > **Article in preparation.** The analyses, data and figures in this repository are shared only so the co-authors can review the results. Please do not use, cite or redistribute them.
 
-Scripts, aggregated data and figures for the paper **"Burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado"** (Chapter 4 of Vera Arruda's PhD thesis, University of Brasília; to be submitted to the *Journal of Environmental Management*).
+Scripts, aggregated data and figures for the paper **"Fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado"** (Chapter 4 of Vera Arruda's PhD thesis, University of Brasília; to be submitted to the *Journal of Environmental Management*).
 
 We track native vegetation converted to pasture or agriculture in the Brazilian Cerrado, pixel by pixel, and reconstruct fire history before, during and after each conversion.
 

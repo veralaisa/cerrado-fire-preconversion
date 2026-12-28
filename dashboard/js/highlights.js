@@ -20,11 +20,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // graphical abstract, in the language of the page; the files for the journal are the English ones
     const file = (lang, ext) => `figures/graphical-abstract-${lang}.${ext}`;
-    const alt = X('Graphical abstract: burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado', 'Graphical abstract: área queimada antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado');
+    const alt = X('Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado', 'Graphical abstract: dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro');
     const downloads = (lang, label) => el('p', { class: 'ga-downloads' }, el('span', {}, label), ...['png', 'pdf', 'tiff'].map((ext) => el('a', { class: 'btn', href: file(lang, ext), download: `Graphical abstract - ${lang.toUpperCase()}.${ext}` }, ext.toUpperCase())));
     // full title of the paper: the bar at the top has only the short one
-    root.append(el('div', { class: 'paper-title' }, el('p', { lang: 'en' }, 'Burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado'),
-        ...(LANG === 'pt' ? [el('p', { class: 'title-pt' }, 'Área queimada antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado')] : [])));
+    root.append(el('div', { class: 'paper-title' }, el('p', { lang: 'en' }, 'Fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado'),
+        ...(LANG === 'pt' ? [el('p', { class: 'title-pt' }, 'Dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro')] : [])));
     root.append(el('section', { class: 'section', id: 'graphical-abstract' }, el('h2', {}, 'Graphical abstract'),
         el('a', { href: file(LANG, 'png'), target: '_blank' }, el('img', { src: file(LANG, 'png'), alt, class: 'ga', width: 2656, height: 1062 })),
         downloads('en', X('Download (submission):', 'Baixar em inglês (submissão):')),
