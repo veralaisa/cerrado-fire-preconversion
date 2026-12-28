@@ -152,6 +152,7 @@ def main():
             entry["status"] = "error"
             entry["message"] = (proc.stderr.strip().splitlines() or ["unknown error"])[-1]
             failed = True
+            print(f"::error::{entry['script']}: {entry['message']}", flush=True)      # shown in the page of the GitHub run
         print(f"--> {entry['status']}", flush=True)
 
     with open(os.path.join(BUILD, "manifest.json"), "w", encoding="utf-8") as f:
