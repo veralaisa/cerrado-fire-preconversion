@@ -513,7 +513,7 @@ function figure5(d) {
             const t = [], MARKS = [-20, -5, 0, 5, 20];
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
             const rowDom = [[0.58, 1], [0, 0.42]];
-            const L = { height: 760, meta: { rows: ['^Native|^Conversion year', 'after conversion', ''] }, hovermode: 'x unified', margin: { l: 115, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
+            const L = { height: 760, meta: { rows: ['(before|after) conversion', ''] }, hovermode: 'x unified', margin: { l: 115, r: 20, t: 50, b: 115 }, annotations: [], shapes: [],
                   legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14 }, bargap: 0.12, barmode: 'overlay' };
             const stars = []; // panels with a significant slope
             TARGETS.forEach((tg, ri) => TYPES.forEach((ty, ci) => {
@@ -549,7 +549,7 @@ function figure5(d) {
             let seen = false, seen0 = false;
             for (const tr of t) if (tr.name === 'Conversion year (t = 0)' && tr.showlegend !== false) { tr.showlegend = !seen0; seen0 = true; }
             for (const tr of t) if (tr.name === T('Native vegetation (before conversion)') && tr.showlegend !== false) { tr.showlegend = !seen; seen = true; }
-            return { traces: t, lay: layout(L), sig: 'slope from t = −5 to t = −1' };
+            return { traces: t, lay: layout(L), sig: 'slope' };
         },
     });
 }
@@ -558,7 +558,7 @@ function figure5(d) {
 function figure6(dB) {
     card({
         id: 'fig6',
-        render: () => ({ ...periodPanels(dB), sig: true }),
+        render: () => ({ ...periodPanels(dB), sig: 'change from the previous period' }),
     });
 }
 // * significant: Holm-corrected p < 0.05 of the test tables (analysis/fig9_tableS4_tests.py)
@@ -572,10 +572,10 @@ function periodPanels(dB) {
     const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), ROW = [[0.575, 1], [0, 0.425]], EARLY = C.earlier;
     const series = (tg) => [
         ['Earlier years (t = −31 to −6)', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
-        ['5 years before (label: vs earlier years)', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
-        [`5 years after, ${tg} (label: vs 5 years before)`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
+        ['5 years before', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
+        [`5 years after, ${tg}`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ];
-    const t = [], ends = [0], L = { height: 830, meta: { rows: ['^Earlier|^5 years before', '^5 years after', ''] }, hovermode: 'closest', barmode: 'group', bargap: 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
+    const t = [], ends = [0], L = { height: 830, meta: { rows: SIG_LAST }, hovermode: 'closest', barmode: 'group', bargap: 0.2, separators: '.,', margin: { l: 95, r: 15, t: 45, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.1 } };
     TARGETS.forEach((tg, i) => {
         const sx = i ? 2 : '', xa = 'x' + sx, ya = 'y' + sx, S = series(tg), wide = (1 - L.bargap) / S.length;
         S.forEach(([name, color, value], k) => {
@@ -583,7 +583,7 @@ function periodPanels(dB) {
             ends.push(...Q.flatMap((q) => [q.lo, q.hi]));
             t.push({ type: 'bar', name, legendgroup: name, showlegend: !common || !i, legendrank: common ? k + 1 : 10 + i, offsetgroup: `${k}`, xaxis: xa, yaxis: ya, x, y: Q.map((q) => q.y), marker: { color },
                 error_y: { type: 'data', symmetric: false, array: Q.map((q) => q.hi - q.y), arrayminus: Q.map((q) => q.y - q.lo), color: '#333', thickness: 1.2, width: 3 },
-                customdata: Q.map((q, n) => [names[n], u(q.y), u(q.lo), u(q.hi)]), hovertemplate: `%{customdata[0]}, ${name.replace(/ \(label.*/, '')}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` });
+                customdata: Q.map((q, n) => [names[n], u(q.y), u(q.lo), u(q.hi)]), hovertemplate: `%{customdata[0]}, ${name}: <b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` });
             Q.forEach((q, n) => { if (!q.test) return; const down = q.y < 0;
                 L.annotations.push({ xref: xa, yref: ya, x: n + (k - (S.length - 1) / 2) * wide, y: down ? q.lo : q.hi, yanchor: down ? 'top' : 'bottom', yshift: down ? -3 : 3, xshift: (k === 2 || dB[tg][rows[n]].three.early.hi > q.hi) ? 9 : 0, showarrow: false, font: { size: 14, color: '#000' }, text: mark(`${sg(q.test.change)}%`, q.test.significant) }); });
         });
