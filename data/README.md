@@ -15,7 +15,7 @@ Tables exported from Google Earth Engine by the scripts of [`gee/`](../gee/), fr
 | `csv-annual-area-cerrado-NatToAgric-FireMetrics-Col11.csv`, `…-NatToPasture-FireMetrics-Col11.csv` | 40, 41 | 40 | `fig3_figS3_conversion.py`, `fig7_frequency.py` |
 | `csv-annual-area-cerrado-4origens-NatToAgr-FireMetrics-Col11.csv`, `…-NatToPast-FireMetrics-Col11.csv` | 42, 43 | 160 | `fig3_figS3_conversion.py`, `paper_validate.py` |
 | `csv-monthly-areaHa-prepos-NatToAgric.csv`, `…-NatToPast.csv` | 48, 49 | 40 | `fig9_tableS4_tests.py` |
-| `csv-period-hex-NatToAgri-Fire-Freq-1986-2025-Col11.csv`, `…-NatToPast-…` | [TO BE COMPLETED] ¹ | 138,634 | `fig8_maps.py` (previous index) |
+| `csv-period-hex-NatToAgri-Fire-Freq-1986-2025-Col11.csv`, `…-NatToPast-…` | [TO BE COMPLETED] ¹ | 138,634 | none: index of the Colab notebook, replaced by the annual fire rate of `v3/` |
 
 ¹ Same columns as the exports of scripts 50 and 51, but another file name and all native vegetation together.
 

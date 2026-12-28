@@ -253,10 +253,6 @@ h3.figure-title { margin: 1.6rem 0 1rem; }
 .fig-supplement { margin-top: 3rem; }
 .title-pt { color: var(--muted); font-size: 0.9rem; }
 .plot.image { min-height: 0; }
-.versions { margin-bottom: 1rem; }
-.versions [role="group"] { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.versions .btn[aria-pressed="true"] { color: #fff; background: var(--sage-dark); border-color: var(--sage-dark); }
-.version-note { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .plot-scroll { overflow: hidden; }
 .plot-scroll.zoomed { overflow-x: auto; }
 .paper-caption { margin: 1rem 0 0.8rem; max-width: 92ch; font-size: 0.9rem; line-height: 1.55; }

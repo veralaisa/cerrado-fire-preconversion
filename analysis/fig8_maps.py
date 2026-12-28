@@ -1,184 +1,102 @@
 # -*- coding: utf-8 -*-
-"""Figure 8: maps of the normalized fire frequency change per hexagon of 15 km², in three versions.
+"""Figure 8: maps of the normalized fire frequency change (NFFC) per hexagon of 15 km².
 
-  classes   annual fire rate, as in `rate`, in classes of 0.25 from −1 to +1 with softer colors (proposed)
-  rate      annual fire rate (GEE script 54, data/v3): years with fire divided by the years observed, before and after
-  previous  mean number of years with fire among the pixels that burned (GEE scripts 50 and 51, data/raw): the map made in
-            Google Colab
-
-Generates  figures/figure-8-maps-{classes,rate,previous}(-1000dpi).png, shown by dashboard/js/explore.js
-Reads      data/v3/csv-period-hex-*-Fire-Rate-*, data/raw/csv-period-hex-*-Fire-Freq-* and data/geo/
+Generates  figures/figure-8-maps(-1000dpi).png, shown by dashboard/js/explore.js
+Reads      data/v3/csv-period-hex-*-Fire-Rate-* (GEE script 54) and the boundaries of data/geo/
 Paper      Sections 2.4 and 3.5
 
-The drawing is that of the Colab notebook (notebooks/5_analises_transicoes_freq_hexagono20km.py): colors, limits (−1 to 0.5,
-the version the notebook saves), states, north arrow and scale bar. The panel letters
-changed to (a, b), as in the caption, and `classes` has its own colors. python fig8_maps.py classes draws only that version.
+NFFC = (after - before) / (after + before), with the annual fire rate of each period: area burned in all years divided by the
+area observed in all years, including what never burned. Only the hexagons with at least 15 ha converted are drawn. Those
+without fire in both periods have no index and stay white.
+Based on the Google Colab notebook notebooks/5_analises_transicoes_freq_hexagono20km.py.
 """
-import glob
-import json
-import os
-import sys
-
-import numpy as np
-import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
-from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap, TwoSlopeNorm
-import matplotlib.gridspec as gridspec
-import matplotlib.patches as mpatches
-import matplotlib.patheffects as path_effects
-from PIL import Image
+import numpy as np
+import pandas as pd
+import shapely
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.lines import Line2D
+from matplotlib.patheffects import withStroke
 
-from common import FIGURES, MISSING_DATA, ROOT, geo, raw
+from common import geo, require, ROOT
+from figure_style import COLOR, PT, WIDTH, save_article_figure
 
-with open(os.path.join(ROOT, 'dashboard', 'figure-style.json'), encoding='utf-8') as f:
-    STYLE = json.load(f)
-INCHES = STYLE['widthMm'] / 25.4                      # printed width of the figures of the article
+MIN_HA = 15                                                           # converted area that a hexagon needs to be drawn
+# Cited in dashboard/js/captions.js: decrease (% of the hexagons drawn) and % of the converted area in hexagons of at least MIN_HA
+CITED = {'pasture': (78, 99.9), 'agriculture': (81, 96.8)}
+CLASSES = np.linspace(-1, 1, 9)                                       # eight classes of 0.25; blue = decrease, red = increase
+COLORS = ['#4f8abd', '#86b2d6', '#b7d2e8', '#e0ebf4', '#fbe6da', '#f6c3a8', '#e6917a', '#c65a52']
+LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
+# States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
+AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
 
-
-def layer(name):
-    """Layer of data/geo/, in any format read by geopandas (.gpkg, .geojson, .shp or .zip)."""
-    found = [p for e in ('.gpkg', '.geojson', '.shp', '.zip') for p in glob.glob(geo(name + e))]
-    if not found:
-        print(f"MISSING DATA: data/geo/{name}")
-        sys.exit(MISSING_DATA)
-    return gpd.read_file(found[0]).to_crs(4326)
-
-
-gdf_cerrado = layer('cerrado_IBGE_2025')
-gdf_estados = layer('estados_cerrado_IBGE_2025')
-gdf_grid = layer('hexagonos_cerrado_20km')
-gdf_grid["id"] = gdf_grid["id"].astype(int)
-gdf_grid = gdf_grid.sort_values("id").reset_index(drop=True)
-
-# Version: file of each land use, column drawn
-RATE = (os.path.join(ROOT, 'data', 'v3', 'csv-period-hex-{}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv'), 'mean_rate_norm')
-VERSIONS = {'classes': RATE, 'rate': RATE, 'previous': (raw('csv-period-hex-{}-Fire-Freq-1986-2025-Col11.csv'), 'mean_freq_norm')}
-# Version `classes`: eight classes of 0.25, blue = decrease, red = increase
-CLASSES = np.linspace(-1, 1, 9)
-SOFT = ['#4f8abd', '#86b2d6', '#b7d2e8', '#e0ebf4', '#fbe6da', '#f6c3a8', '#e6917a', '#c65a52']
-# Decrease (% of the hexagons drawn) in the annual rate, cited in dashboard/js/captions.js
-CITED = {'Pasture': 77, 'Agriculture': 76}
-LAND_USES = {'Pasture': 'NatToPast', 'Agriculture': 'NatToAgri'}
-
-# ⚙️ Funções auxiliares para o mapa (seta norte, escala e formatação)
-def add_north_arrow(ax,x=0.05,y=0.95,size=12):
-    ax.annotate('N',xy=(x,y),xytext=(x,y-0.08),
-                arrowprops=dict(facecolor='black',width=2,headwidth=5),
-                ha='center',va='center',fontsize=size,xycoords=ax.transAxes)
-
-def add_scalebar(ax,length_km=100,loc=(0.8,0.1),lw=2):
-    x0,x1=ax.get_xlim(); y0,y1=ax.get_ylim()
-    lat=(y0+y1)/2; deg=length_km/(111.32*np.cos(np.radians(lat)))
-    sx=x0+loc[0]*(x1-x0); sy=y0+loc[1]*(y1-y0)
-    ax.hlines(sy,sx,sx+deg,color='black',lw=lw)
-    ax.text(sx+deg/2,sy-(y1-y0)*0.02,f'{length_km} km',ha='center',va='top',fontsize=8)
-
-limits = {'Pasture': {'vmin': -1, 'vmax': 0.5},
-          'Agriculture': {'vmin': -1, 'vmax': 0.5}}
-bounds = gdf_cerrado.total_bounds
-xlim, ylim = (bounds[0]-0.5, bounds[2]+0.5), (bounds[1]-0.5, bounds[3]+0.5)
+FILES = {'pasture': 'NatToPast', 'agriculture': 'NatToAgri'}
+LAYERS = [geo(f'{n}.zip') for n in ('cerrado_IBGE_2025', 'estados_cerrado_IBGE_2025', 'hexagonos_cerrado_20km')]
+TABLES = {t: f'{ROOT}/data/v3/csv-period-hex-{n}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv' for t, n in FILES.items()}
+require(*LAYERS, *TABLES.values())
+cerrado, states, grid = (gpd.read_file(p) for p in LAYERS)
+cmap, norm = ListedColormap(COLORS), BoundaryNorm(CLASSES, len(COLORS))
 
 
-def save(fig, name):
-    """PNG of the page and PNG of the article (190 mm at 1000 dpi). The whole drawing is scaled to the printed width."""
-    fig.canvas.draw()
-    wide = fig.get_tightbbox().width + 2 * plt.rcParams['savefig.pad_inches']
-    for suffix, dpi in (('', 250), ('-1000dpi', STYLE['dpi'])):
-        path, pixels = os.path.join(FIGURES, name + suffix + '.png'), round(INCHES * dpi)
-        fig.savefig(path, dpi=pixels / wide, bbox_inches='tight', facecolor='white')
-        with Image.open(path) as im:
-            assert abs(im.width - pixels) <= 2, (name, im.size)
-            page = Image.new('RGB', (pixels, im.height), 'white')          # rounding of the width: 1 or 2 pixels
-            page.paste(im.convert('RGB'))
-        page.save(path, dpi=(dpi, dpi))
-    print('saved figure', name, page.size)
+def center(state):
+    """Center of the largest circle that fits in the state: the point farthest from its borders."""
+    largest = max(shapely.get_parts(state), key=lambda p: p.area)
+    return shapely.get_coordinates(shapely.maximum_inscribed_circle(largest, tolerance=.02))[0]
 
 
-def draw(version, dfs, column):
-    fig = plt.figure(figsize=(12.5, 9))
-    gs = gridspec.GridSpec(1, 2, wspace=0.08, bottom=0.22, top=0.92, left=0.05, right=0.95)
-
-    ax1, ax2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
-    axes, labels, panel_letters = [ax1, ax2], ['Pasture', 'Agriculture'], ['(a)', '(b)']
-    titles = ['Relative Change in Fire Frequency:\nNative Vegetation Converted to Pasture',
-              'Relative Change in Fire Frequency:\nNative Vegetation Converted to Agriculture']
-
-    for i, ax in enumerate(axes):
-        label, lim = labels[i], limits[labels[i]]
-        ax.set_xlim(xlim); ax.set_ylim(ylim)
-
-        # Fundo
-        gdf_cerrado.plot(ax=ax, color='#ffffff', edgecolor='none', zorder=1)
-
-        colors_custom = ["#0f2bb8","#2166ac", "#67a9cf", "#d1e5f0", "#ffc5a3", "#ef8a62", "#b2182b", "#800101"]
-        cmap_no_white = LinearSegmentedColormap.from_list("RdBu_no_white", colors_custom)
-        norm = TwoSlopeNorm(vmin=lim['vmin'], vcenter=0, vmax=lim['vmax'])
-
-        if version == 'classes':
-            lim = {'vmin': -1, 'vmax': 1}
-            cmap_no_white, norm = ListedColormap(SOFT), BoundaryNorm(CLASSES, len(SOFT))
-
-        # Merge dos dados
-        gdf_merged = gdf_grid.merge(dfs[label].query(f"{column} != 0").dropna(subset=[column]), on='id', how='inner')
-
-        # PLOT DOS HEXÁGONOS EM UMA VARIÁVEL (collection)
-        collection = gdf_merged.plot(column=column, ax=ax, cmap=cmap_no_white, norm=norm, linewidth=0.05, edgecolor='face', zorder=2 )
-
-        # Estados e rotulos
-        gdf_estados.boundary.plot(ax=ax, color='#4F4F4F', linewidth=0.5, zorder=4)
-        for _, row in gdf_estados.iterrows():
-            centroid = row.geometry.representative_point().coords[0]
-            txt = ax.text(centroid[0], centroid[1], row['SIGLA_UF'], fontsize=8, color='#333333', ha='center',
-                          va='center', fontweight='bold', zorder=5)
-            txt.set_path_effects([path_effects.withStroke(linewidth=2, foreground="white")])
-
-        # Moldura e Títulos
-        gdf_cerrado.boundary.plot(ax=ax, color='black', linewidth=0.7, zorder=3)
-        ax.set_title(titles[i], fontsize=14, fontweight='bold', pad=20)
-        x_pos = -0.02 if i == 0 else -0.04
-        ax.text(x_pos, 1.08, panel_letters[i], transform=ax.transAxes,
-                fontsize=18, fontweight='bold', va='top', ha='left')
-        add_north_arrow(ax, x=0.06, y=0.95, size=11)
-        add_scalebar(ax, length_km=250, loc=(0.7, 0.05))
-        ax.axis('off')
-
-        # PASSE A COLEÇÃO DOS HEXÁGONOS DIRETO PARA O SCALARMAPPABLE
-        mappable = collection.collections[1]
-
-        cax = ax.inset_axes([0.1, -0.04, 0.8, 0.03])
-        cbar = fig.colorbar(mappable, cax=cax, orientation='horizontal')
-        cbar.set_ticks([lim['vmin'], 0, lim['vmax']])
-        cbar.ax.set_xticklabels([f'{lim["vmin"]}\n(Decrease)', '0', f'{lim["vmax"]}\n(Increase)'], fontsize=11, fontweight='bold')
-        if version == 'classes':
-            cbar.set_ticks(CLASSES[::2], labels=['-1\n(Decrease)', '-0.5', '0', '0.5', '1\n(Increase)'])
-        cbar.set_label('Normalized Fire Frequency Change', fontsize=13, fontweight='bold', labelpad=8)
-
-        # Legenda Bioma
-        patch = mpatches.Patch(facecolor='white', edgecolor='black',
-                               linewidth=1, label='Cerrado Biome Boundary')
-        ax.legend(handles=[patch], loc='lower left',
-                  bbox_to_anchor=(0.05, 0), fontsize=10, frameon=False)
-
-    # Linha Divisória
-    fig.add_artist(plt.Line2D([0.5, 0.5], [0.08, 1], transform=fig.transFigure, color='black', lw=1.0))
-    save(fig, 'figure-8-maps-' + version)
-    plt.close(fig)
+def scale_bar(ax, km, lon, lat):
+    wide = km / (111.32 * np.cos(np.radians(lat)))
+    ax.plot([lon, lon + wide], [lat, lat], color='black', lw=1.5, solid_capstyle='butt')
+    ax.text(lon + wide / 2, lat - .25, f'{km} km', ha='center', va='top', fontsize=PT['tick'])
 
 
-for version, (path, column) in VERSIONS.items():
-    if sys.argv[1:] and version not in sys.argv[1:]:
-        continue
-    files = {label: path.format(name) for label, name in LAND_USES.items()}
-    missing = [os.path.basename(f) for f in files.values() if not os.path.exists(f)]
-    if missing:
-        print(f"version {version} not drawn, MISSING DATA: " + ", ".join(missing))
-        continue
-    dfs = {label: pd.read_csv(f, usecols=['id', column]) for label, f in files.items()}
-    for label, df in dfs.items():
-        drawn = df[df[column].notna() & (df[column] != 0)]
-        assert drawn.id.is_unique and drawn.id.isin(gdf_grid.id).all(), f"{version}, {label}: hexagons repeated or not in the grid"
-        fall = 100 * (drawn[column] < 0).mean()
-        print(f"{version}, {label}: {len(drawn)} hexagons, decrease in {fall:.1f}%")
-        assert version != 'rate' or round(fall) == CITED[label], 'review the text of Figure 8 in captions.js'
-    draw(version, dfs, column)
+fig = plt.figure(figsize=(WIDTH, 5.35))
+x0, y0, x1, y1 = cerrado.total_bounds
+labels = []
+for i, (target, path) in enumerate(TABLES.items()):
+    ax = fig.add_axes([.005 + .5 * i, .16, .49, .79])
+    d = pd.read_csv(path, usecols=['id', 'converted_ha', 'mean_rate_norm'])
+    kept = 100 * d.converted_ha[d.converted_ha >= MIN_HA].sum() / d.converted_ha.sum()
+    d = d[(d.converted_ha >= MIN_HA) & d.mean_rate_norm.notna()]
+    fall = 100 * (d.mean_rate_norm < 0).mean()
+    print(f'{target}: {len(d)} hexagons, decrease in {fall:.1f}%, median {d.mean_rate_norm.median():.2f}')
+    assert d.id.is_unique and d.id.isin(grid.id).all(), f'{target}: hexagons repeated or not in the grid'
+    assert (round(fall), round(kept, 1)) == CITED[target], f'{target}: review CITED and the text of Figure 8 in captions.js'
+
+    grid.merge(d, on='id').plot(column='mean_rate_norm', ax=ax, cmap=cmap, norm=norm, linewidth=.05, edgecolor='face', zorder=2)
+    states.boundary.plot(ax=ax, zorder=3, **STATE)
+    cerrado.boundary.plot(ax=ax, zorder=4, **LIMIT)
+    for name, shape in zip(states.SIGLA_UF, states.geometry):
+        at = center(shape)
+        if name in AWAY:
+            ax.plot(*zip(at, AWAY[name]), color=COLOR['ink'], lw=.6, zorder=5)
+        labels.append((ax, ax.text(*AWAY.get(name, at), name, ha='center', va='center', fontsize=PT['small'], zorder=6,
+                                   path_effects=[withStroke(linewidth=1.8, foreground='white')])))
+    ax.set_xlim(x0 - .5, x1 + .5)
+    ax.set_ylim(y0 - .9, y1 + .3)
+    ax.axis('off')
+    ax.set_title(f"({'ab'[i]}) Native vegetation to {target}", x=.02)
+    ax.annotate('N', xy=(x0 + .6, y1 - .6), xytext=(x0 + .6, y1 - 3), ha='center', va='center', fontsize=PT['axisTitle'],
+                arrowprops=dict(facecolor='black', width=1.2, headwidth=4.5, headlength=5))
+    scale_bar(ax, 250, -45.4, -23.9)
+
+bar = fig.colorbar(ScalarMappable(norm, cmap), cax=fig.add_axes([.3, .125, .4, .022]), orientation='horizontal', ticks=CLASSES[::2])
+bar.ax.set_xticklabels(['−1', '−0.5', '0', '0.5', '1'], fontsize=PT['tick'])
+bar.ax.minorticks_off()
+bar.outline.set_linewidth(.5)
+bar.set_label('Normalized Fire Frequency Change (NFFC)', fontsize=PT['axisTitle'], labelpad=3)
+for x, side, word in ((-.02, 'right', 'Decrease'), (1.02, 'left', 'Increase')):
+    bar.ax.text(x, .5, word, transform=bar.ax.transAxes, ha=side, va='center', fontsize=PT['axisTitle'])
+fig.legend(handles=[Line2D([], [], label='Cerrado boundary', **LIMIT), Line2D([], [], label='State boundaries', **{**STATE, 'linewidth': .8})],
+           loc='lower center', ncol=2, bbox_to_anchor=(.5, -.005), handlelength=1.8, columnspacing=2)
+
+# no label may touch a boundary
+fig.canvas.draw()
+lines = shapely.union_all([*states.boundary, *cerrado.boundary])
+for ax, t in labels:
+    box = shapely.box(*t.get_window_extent().transformed(ax.transData.inverted()).extents)
+    if box.intersects(lines):
+        print(f'the label {t.get_text()} touches a boundary')
+save_article_figure(fig, 'figure-8-maps')

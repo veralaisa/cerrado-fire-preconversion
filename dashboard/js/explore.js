@@ -285,11 +285,8 @@ function shortTitle(id, tag = 'h2') { const c = CAPTIONS[id]; return el(tag, { c
 // caption of the paper (English) and, in the Portuguese page, its translation folded below
 function translation(text) { return LANG === 'pt' ? [rich('details', `<summary>Ver tradução</summary><p>${text}</p>`, { class: 'translation', lang: 'pt-BR' })] : []; }
 // One figure: chart (render) or image, caption of the paper, buttons, notes and statistical tests. title: only for figures without a section of their own
-// versions: images of the same figure to choose from, [{ image, name, note, file }]; the first is the proposed one
-function card({ id, title = false, image, versions, render, read }) {
-    let file = FILE_NAMES[id];
-    if (versions) image = versions[0].image;
-    const cap = CAPTIONS[id];
+function card({ id, title = false, image, render, read }) {
+    const file = FILE_NAMES[id], cap = CAPTIONS[id];
     const sec = el('section', { class: 'section', id });
     if (title) sec.append(shortTitle(id));
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
@@ -299,11 +296,6 @@ function card({ id, title = false, image, versions, render, read }) {
     const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
     const note = (head, body) => `<p><b>${head}</b> ${body}</p>`;
     const notes = rich('div', note(X('What it shows:', 'O que mostra:'), `${L(cap.shows)} ${read ? read() : ''}`) + note(X('How it was calculated:', 'Como foi calculado:'), L(cap.how)) + (cap.more ? L(cap.more) : ''), { class: 'notes' });
-    if (versions) sec.append(versionPicker(versions, (v) => {
-        image = v.image;
-        file = FILE_NAMES[id] + (v.file || '');
-        plot.querySelector('img').src = fresh(image);
-    }));
     sec.append(scroll, caption, el('div', { class: 'card-tools' }, zoom, copy, dl), status, notes);
     if (TESTS[id]) sec.append(rich('div', `${testSummary(TESTS.summary[id])}<details class="options"><summary>${X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')}</summary>${testTables(TESTS[id])}</details>`, { class: 'tests' }));
     (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
@@ -325,17 +317,6 @@ function card({ id, title = false, image, versions, render, read }) {
         setTimeout(() => { copy.textContent = X('Copy caption', 'Copiar legenda'); }, 1500);
     });
     dl.addEventListener('click', () => (image ? el('a', { href: paperFile(fresh(image)), download: `${file}.png` }).click() : savePng(plot, file, status)));
-}
-
-// buttons with the versions of a figure, and one sentence about the version shown
-function versionPicker(versions, show) {
-    const note = el('p', { class: 'version-note', 'aria-live': 'polite' }, L(versions[0].note));
-    const buttons = versions.map((v, i) => {
-        const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(!i) }, L(v.name) + (i ? '' : X(' (proposed)', ' (proposta)')));
-        b.addEventListener('click', () => { buttons.forEach((q) => q.setAttribute('aria-pressed', String(q === b))); note.textContent = L(v.note); show(v); });
-        return b;
-    });
-    return el('div', { class: 'versions' }, el('div', { role: 'group', 'aria-label': X('Version of the figure', 'Versão da figura') }, ...buttons), note);
 }
 
 // ================================================================ Figure 3
@@ -655,19 +636,9 @@ function periodPanels(dB) {
     return { traces: t, lay: layout(L) };
 }
 // ================================================================ Figure 8
-// Maps of the fire frequency change per hexagon, in three versions (analysis/fig8_maps.py)
+// Maps of the fire frequency change per hexagon (analysis/fig8_maps.py)
 function figure8() {
-    card({
-        id: 'fig8',
-        versions: [
-            { image: 'figures/figure-8-maps-classes.png', name: { en: 'Annual fire rate, softer colors', pt: 'Taxa anual, cores suaves' },
-              note: { en: 'Percentage of the converted area that burns per year, as in Section 2.4. Classes of 0.25, from −1 to +1.', pt: 'Porcentagem da área convertida que queima por ano, como na Seção 2.4. Classes de 0,25, de −1 a +1.' } },
-            { image: 'figures/figure-8-maps-rate.png', file: '_original_colors', name: { en: 'Annual fire rate, original colors', pt: 'Taxa anual, cores originais' },
-              note: { en: 'Same values as in the proposed version, with the colors of the Colab map: from −1 to 0.5, so values above 0.5 have the darkest red.', pt: 'Mesmos valores da versão proposta, com as cores do mapa do Colab: de −1 a 0,5, então valores acima de 0,5 têm o vermelho mais escuro.' } },
-            { image: 'figures/figure-8-maps-previous.png', file: '_previous_index', name: { en: 'Previous index', pt: 'Índice antigo' },
-              note: { en: 'Mean number of years with fire, only among the pixels that burned, with the colors of the Colab map.', pt: 'Número médio de anos com fogo, só entre os pixels que queimaram, com as cores do mapa do Colab.' } },
-        ],
-    });
+    card({ id: 'fig8', image: 'figures/figure-8-maps.png' });
 }
 
 // ================================================================ Figure 9
