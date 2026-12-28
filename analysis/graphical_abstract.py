@@ -11,7 +11,7 @@ Panel 1: percentage of the converted area that burned in each year relative to c
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
 Panel 3: percentage of the converted area that burned in two or more years, with 95% CI (`two_or_more` of fig7_frequency.py).
 Panel 4: months whose share of the burned area increased after conversion, over the months of the peak before it (Figure 9).
-At most 74 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
+At most 72 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm). All positions are in points, y downwards.
 """
@@ -77,16 +77,16 @@ PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wi
 W, H = 72 * PX / DPI, 72 * PY / DPI                                  # 368.5 x 147.3 pt
 TEXT = {
     'en': dict(title='Fire dynamics from native vegetation to pasture and agriculture in the Cerrado', native='Native vegetation', conversion='Conversion', use={'pasture': 'Pasture', 'agriculture': 'Agriculture'},
-               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned two\nor more times', 'Months with a larger share\nof burning after conversion'),
+               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned two\nor more times', 'Months that gained share\nof annual burning'),
                x='Years from conversion', pair=('Before', 'After'), types=TYPES, letters='JFMAMJJASOND', peak='peak before', months={'pasture': 'Oct–Nov', 'agriculture': 'Apr–Jun'},
                end='Less fire after conversion reflects native vegetation loss, not recovery.'),
     'pt': dict(title='Dinâmica do fogo na transição da vegetação nativa para pastagem e agricultura no Cerrado', native='Vegetação nativa', conversion='Conversão', use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'},
-               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada duas\nvezes ou mais', 'Meses com maior parcela da\nqueima depois da conversão'),
+               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada duas\nvezes ou mais', 'Meses que ganharam peso\nna queima anual'),
                x='Anos relativos à conversão', pair=('Antes', 'Depois'), types=('Floresta', 'Savana', 'Campo', 'Alagado'), letters='JFMAMJJASOND', peak='pico antes', months={'pasture': 'Out–Nov', 'agriculture': 'Abr–Jun'},
                end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação.'),
 }
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-MAX_WORDS = 74
+MAX_WORDS = 72
 
 
 def draw(lang):
@@ -116,7 +116,7 @@ def draw(lang):
     txt(mid, y - 2.8, T['conversion'], ha='center')
 
     # ---- the four panels: same titles, same height
-    P = (4, 112, 215, {'en': 288, 'pt': 284}[lang])                      # the Portuguese subtitle of panel 4 is wider
+    P = (4, 112, 215, {'en': 283, 'pt': 281}[lang])                      # room for the months at the right of panel 4
     head, sub, top, base = 47.5, 55, 68.5, 115.5
     for i, (x, a, b) in enumerate(zip(P, T['heads'], T['subs']), 1):
         txt(x, head, f'{i}  {a}', HEAD, 'bold')
@@ -163,9 +163,9 @@ def draw(lang):
         txt(P[1], y0 + (i + .5) * rh + 1.9, s)
 
     # 3: burned in two or more years
-    axis, right = P[2] + 9, P[2] + 56
-    Y = lambda v: base - (base - top) * v / 80
-    xs = (axis + 12, axis + 36)
+    axis, right = P[2] + 9, P[2] + 57
+    Y = lambda v: base - (base - top) * v / 70
+    xs = (axis + 14, axis + 38)
     for t in TARGETS:
         r = F[t]
         line(xs, [Y(r[w]['rate']) for w in ('pre', 'post')], COL[t], 1.1, 4)
@@ -173,12 +173,12 @@ def draw(lang):
             line([x] * 2, [Y(r[w]['lo']), Y(r[w]['hi'])], INK, .5, 5)
             ax.plot([x], [Y(r[w]['rate'])], 'o', ms=2.1, mfc=COL[t], mec='white', mew=.35, zorder=7)
         txt(xs[0] - 2.2, Y(r['pre']['rate']) + 1.9, f"{r['pre']['rate']:.0f}", ha='right')
-        txt(xs[1] + 2.6, Y(r['post']['rate']) + (-1 if t == 'agriculture' else 3.7), f"{r['post']['rate']:.0f}")
+        txt(xs[1] + 2.6, Y(r['post']['rate']) + (-.9 if t == 'agriculture' else 3.4), f"{r['post']['rate']:.0f}")
     txt(xs[0] + 14, Y(44), num(F['agriculture']['change']) + '%', HEAD, 'bold')
-    txt(xs[0] - 6.5, Y(1.2), num(F['pasture']['change']) + '%', HEAD, 'bold')
+    txt(axis + 3, base - 2.9, num(F['pasture']['change']) + '%', HEAD, 'bold')
     line([axis] * 2, [top, base])
     line([axis, right], [base] * 2)
-    for v in (0, 40, 80):
+    for v in (0, 35, 70):
         line([axis - 1.4, axis], [Y(v)] * 2)
         txt(axis - 2.4, Y(v) + 1.9, str(v), ha='right')
     for x, s in zip(xs, T['pair']):
@@ -186,7 +186,7 @@ def draw(lang):
         txt(x, base + 7, s, ha='center')
 
     # 4: months of the peak before conversion, and months whose share increased
-    k = (end - P[3]) / 12
+    k = 5.35                                                         # width of a month; the ruler ends before the panel, so that Oct-Nov is written outside the band
     X = lambda m: P[3] + m * k
     line([X(0), X(12)], [base] * 2)
     for m in range(13):
@@ -196,10 +196,10 @@ def draw(lang):
     lo, hi = peak['pasture'][0], peak['pasture'][-1] + 1
     box(X(lo), top + 5.6, X(hi) - X(lo), base - top - 5.6, PEAK, 0)
     txt(X((lo + hi) / 2), top + 3.4, T['peak'], ha='center')
-    for y, t in ((86, 'agriculture'), (102, 'pasture')):
+    for y, t in ((87.5, 'agriculture'), (106, 'pasture')):
         a, b = SEASON[t]
         box(X(a), y - 5, X(b) - X(a), 10, COL[t], 3)
-        txt(*((X(b) + 2.4, y + 2.5) if t == 'agriculture' else (X(a) - 2.4, y + 2.5)), T['months'][t], HEAD, 'bold', 'left' if t == 'agriculture' else 'right')
+        txt(X(b) if t == 'agriculture' else end, y - 6.8, T['months'][t], 6, 'bold', 'right')
 
     # ---- bottom
     txt(4, 142.2, T['end'], HEAD)
