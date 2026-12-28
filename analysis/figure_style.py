@@ -19,7 +19,7 @@ PIXELS = round(WIDTH * STYLE['dpi'])    # 7480
 
 plt.rcParams.update({
     'font.family': FONTS, 'font.size': PT['value'], 'text.color': COLOR['ink'], 'axes.labelcolor': COLOR['ink'],
-    'axes.labelsize': PT['axisTitle'], 'axes.labelweight': 'normal', 'font.weight': 'normal', 'axes.titlesize': PT['panelTitle'], 'axes.titleweight': 'bold', 'axes.titlelocation': 'left',
+    'axes.labelsize': PT['axisTitle'], 'axes.labelweight': STYLE['weight']['text'], 'font.weight': STYLE['weight']['text'], 'axes.titlesize': PT['panelTitle'], 'axes.titleweight': 'bold', 'axes.titlelocation': 'left',
     'axes.edgecolor': COLOR['axis'], 'axes.linewidth': LINE_PT['axis'], 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': False,
     'xtick.color': COLOR['axis'], 'ytick.color': COLOR['axis'], 'xtick.labelcolor': COLOR['ink'], 'ytick.labelcolor': COLOR['ink'],
     'xtick.labelsize': PT['tick'], 'ytick.labelsize': PT['tick'], 'legend.fontsize': PT['legend'], 'legend.frameon': False,

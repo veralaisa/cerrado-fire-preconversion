@@ -95,7 +95,7 @@ function numbered(ax, [lo, hi]) {
     const { dtick, nticks, rangemode, ...rest } = ax;
     return { ...rest, tickvals: vals, ticktext: vals.map((v) => `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}${ax.ticksuffix || ''}`), range: [Math.min(r[0], low * step), Math.max(r[1], top * step)] };
 }
-// (a) titles in bold, on the left edge of their panel; everything else in normal weight, dark gray
+// (a) titles in bold, on the left edge of their panel; everything else in semi-bold, dark gray
 function paperStyle(traces, lay) {
     const { sizePt: z, weight: w, linePt: ln, color: k, marginPt: mg } = STYLE, px = (v) => +(v * PT).toFixed(2);
     const L = { ...lay, width: FIG_W, autosize: false, font: { family: STYLE.font, size: px(z.value), color: k.ink, weight: w.text } };
@@ -562,7 +562,6 @@ function figure6(dB) {
     });
 }
 // * significant: Holm-corrected p < 0.05 of the test tables (analysis/fig9_tableS4_tests.py)
-// significant values in semi-bold with an asterisk; the others in regular weight, without a mark
 const mark = (text, on) => (on ? `<b>${text}*</b>` : text);
 // entry of the legend, the same in every figure with a test on the chart
 const sigTraces = (what) => [{ type: 'scatter', mode: 'markers', x: [null], y: [null], name: `<b>*</b> Significant${typeof what === 'string' ? ` ${what}` : ''} (p < 0.05)`, legendrank: 2000, hoverinfo: 'skip', marker: { size: 1, color: 'rgba(0,0,0,0)' } }];

@@ -28,7 +28,6 @@ CITED = {'pasture': 82, 'agriculture': 92}                            # % of the
 CLASSES = np.linspace(-1, 1, 41)                                      # steps of 0.05: the darkest colors only beyond −0.95 and +0.95
 # Teal = decrease, pastel yellow = close to zero, orange = increase; one color at every 0.25
 COLORS = ['#1f5a66', '#6fa3aa', '#a5c9c6', '#d8e6cf', '#fbf0c4', '#f9deae', '#f3bd8b', '#e08a5c', '#a63d17']
-plt.rcParams.update({'font.weight': 600, 'axes.labelweight': 600})     # semi-bold in every text; the panel titles stay in bold
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
 AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
