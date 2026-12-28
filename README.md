@@ -24,7 +24,7 @@ We identified, pixel by pixel (30 m), the native vegetation of the Cerrado conve
 | Burned area in the five years after conversion (% of the converted area per year) | 2.2% | 3.6% | Figure 6, Table S3 |
 | Change after conversion [95% CI] | −53% [−59, −47] | −77% [−82, −71] | Table S3 |
 | Forest: five years before conversion vs. earlier years [95% CI] | +104% [69, 143] | +211% [139, 286] | Table S3 |
-| Converted area that burned at least once, before → after conversion | 40.7% → 17.8% | 74.0% → 23.5% | Figure 7 |
+| Converted area that burned two or more times, before → after conversion | 21.4% → 6.5% | 55.7% → 9.4% | Figure 7 |
 | Largest increase in the share of burned area | Oct–Nov: 19% → 33% | Apr–Jun: 6% → 24% | Figure 9 |
 
 Before conversion, burned area increased consistently for both land uses only in forest. The decrease after conversion reflects the replacement of native vegetation, not ecological recovery.

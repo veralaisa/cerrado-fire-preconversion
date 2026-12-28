@@ -405,16 +405,16 @@ function figure7(d) {
     card({
         id: 'fig7',
         read: () => X('In (a, b), the distance between before and after is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre antes e depois é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.'),
-        render: () => frequencyChart(d.long),
+        render: () => frequencyChart(d.long, d.two_or_more),
     });
 }
 // (a, b) before and after conversion, as steps; (c, d) change of each class, with its value.
-// The first row of the data (burned at least once) goes in the corner of (a, b).
-function frequencyChart(d) {
+// The area burned in two or more years goes in the corner of (a, b); the first row of the data (at least once) is only in the test tables.
+function frequencyChart(d, two) {
     const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), DOM = [[0, 0.47], [0.53, 1]], ROW = [[0.48, 1], [0, 0.35]];
     const t = [], L = { height: 810, meta: { rows: SIG_LAST }, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
     TARGETS.forEach((tg, i) => {
-        const [once, ...D] = d[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
+        const D = d[tg].slice(1), twice = two[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
             const y = D.map((q) => q[w].rate), own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
             t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.flatMap((v) => [v - 0.5, v + 0.5]), n + 0.5], y: [0, ...y.flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' });
@@ -422,7 +422,7 @@ function frequencyChart(d) {
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
         }
         L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 14, color: '#2f3437' },
-            text: `${strong('Burned at least once')}<br>Before ${fmt(once.pre.rate, 1)}%, after ${fmt(once.post.rate, 1)}%<br>${mark(`${sg(once.change)}%`, once.significant)}` });
+            text: `${strong('Burned two or more times')}<br>Before ${fmt(twice.pre.rate, 1)}%, after ${fmt(twice.post.rate, 1)}%<br>${mark(`${sg(twice.change)}%`, twice.significant)}` });
         const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
         const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
         const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });

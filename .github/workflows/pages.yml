@@ -48,7 +48,7 @@ jobs:
           mkdir -p _site
           cp -r dashboard/. _site/
           cp -r build/. _site/
-          sed -i "s/v=dev/v=$(git log -1 --format=%cd-%h --date=format:%Y%m%d)/g" _site/highlights.html _site/js/highlights.js
+          sed -i "s/v=dev/v=$(git log -1 --format=%cd-%h --date=format:%Y%m%d)/g" _site/*.html _site/js/highlights.js
 
       - uses: actions/upload-pages-artifact@v3
         with:
