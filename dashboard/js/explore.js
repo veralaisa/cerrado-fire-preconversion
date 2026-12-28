@@ -1,5 +1,5 @@
 // Charts of the paper drawn with Plotly from build/data/*.json, which the scripts of analysis/ write.
-// Shared by the Results, Methods and Highlights pages.
+// Shared by the Results and Methods pages.
 
 // ---------------------------------------------------------------- colors
 // The colors come from figure-style.json (loadStyle, below), the same in every figure
@@ -258,49 +258,32 @@ const X = (en, pt) => (LANG === 'pt' ? pt : en);
 const sg = (v) => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r)); };
 
 // ---------------------------------------------------------------- cards
-// Statistical tests of each figure (analysis/fig9_tableS4_tests.py): summary and tables below the chart
+// Significance shown by the asterisks (analysis/fig9_tableS4_tests.py)
 let TESTS = {};
-// Portuguese decimals, except inside “…” (sentences in English for the paper)
-const decimals = (v) => (LANG === 'pt' ? v.split(/(“[^”]*”)/).map((p) => (p[0] === '“' ? p : p.replace(/(\d)\.(\d)/g, '$1,$2'))).join('') : v);
-function testSummary(rows) {
-    const say = (c) => decimals(X(c.en, c.pt));
-    const tag = (m) => (m === null ? ['note', X('Note', 'Nota')] : m ? ['yes', X('Significant', 'Significativo')] : ['no', X('Not significant', 'Não significativo')]);
-    return `<div class="test-summary"><h4>${X('What is significant?', 'O que é significativo?')}</h4><ul>`
-        + rows.map((r) => { const [c, w] = tag(r.significant); return `<li><span class="${c}">${w}</span><span>${say(r)}</span></li>`; }).join('')
-        + `</ul><p>${X('Significant: a change this large would be unlikely by chance (corrected p below 0.05). Not significant: the data do not allow us to say that there was a change; it does not prove that there was none.', 'Significativo: uma mudança desse tamanho seria improvável por acaso (p corrigido menor que 0,05). Não significativo: os dados não permitem afirmar que houve mudança; isso não prova que não houve.')}</p></div>`;
-}
-function testTables(tabs) {
-    const say = (c) => { return decimals(typeof c === 'object' ? X(c.en, c.pt) : c); };
-    return tabs.map((q) => `<h4>${say(q.title)}</h4><div class="table-wrap"><table><thead><tr>${q.head.map((h) => `<th>${say(h)}</th>`).join('')}</tr></thead><tbody>`
-        + q.rows.map((r, i) => `<tr${q.significant[i] ? ' class="sig"' : ''}>${r.map((c) => `<td>${say(c)}</td>`).join('')}</tr>`).join('')
-        + `</tbody></table></div>${q.note.en ? `<p>${say(q.note)}</p>` : ''}`).join('')
-        + `<p>${X('Bold: p (Holm) below 0.05. Holm corrects p for the number of tests in the same table. Except for the trends, p comes from the same block bootstrap over conversion years as the confidence intervals; the smallest possible value is 0.0005.',
-            'Negrito: p (Holm) menor que 0,05. Holm corrige o p pelo número de testes da mesma tabela. Exceto nas tendências, o p vem do mesmo bootstrap em blocos de anos de conversão dos intervalos de confiança; o menor valor possível é 0,0005.')}</p>`;
-}
 // Charts go into the paper, so they are always drawn in English, numbers included
 function inEnglish(f) { const page = LANG; LANG = 'en'; try { return f(); } finally { LANG = page; } }
 function rich(tag, markup, attrs = {}) { const n = el(tag, attrs); n.innerHTML = markup; return n; }
 // number and short name; the full title opens the caption
-function shortTitle(id, tag = 'h2') { const c = CAPTIONS[id]; return el(tag, { class: 'figure-title' }, el('span', { class: 'figure-n' }, LANG === 'pt' ? c.n.replace('Figure', 'Figura') : c.n), L(c.name)); }
+function shortTitle(id) { const c = CAPTIONS[id]; return el('h2', { class: 'figure-title' }, el('span', { class: 'figure-n' }, LANG === 'pt' ? c.n.replace('Figure', 'Figura') : c.n), L(c.name)); }
 // caption of the paper (English) and, in the Portuguese page, its translation folded below
 function translation(text) { return LANG === 'pt' ? [rich('details', `<summary>Ver tradução</summary><p>${text}</p>`, { class: 'translation', lang: 'pt-BR' })] : []; }
-// One figure: chart (render) or image, caption of the paper, buttons, notes and statistical tests. title: only for figures without a section of their own
-function card({ id, title = false, image, render, read }) {
-    const file = FILE_NAMES[id], cap = CAPTIONS[id];
-    const sec = el('section', { class: 'section', id });
-    if (title) sec.append(shortTitle(id));
+const anchor = (id) => id.replace(/^fig(\d)/, 'fig-$1'); // section of the page: fig3 → fig-3
+// Charts are measured when drawn, so those of the closed supplementary material wait until it is opened
+const waiting = [];
+const drawWaiting = () => waiting.splice(0).forEach(card);
+// One figure: title, chart (render) or image, caption of the paper, what it shows and the PNG
+function card({ id, image, render }) {
+    const sec = document.getElementById(anchor(id)), file = FILE_NAMES[id], cap = CAPTIONS[id];
+    if (!sec) return;
+    if (sec.closest('details:not([open])')) { waiting.push({ id, image, render }); return; }
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     const plot = el('div', { class: 'plot' }), scroll = el('div', { class: 'plot-scroll' }, plot), status = el('p', { class: 'png-status', role: 'status' });
     const zoom = el('button', { class: 'btn zoom', type: 'button', 'aria-pressed': 'false' }, X('Enlarge', 'Ampliar')); // small screens only
     const caption = el('div', { class: 'paper-caption' }, rich('p', `<b>${cap.n}. ${cap.title}.</b> ${cap.caption}`, { lang: 'en' }), ...translation(`<b>${cap.n.replace('Figure', 'Figura')}. ${cap.titlePt}.</b> ${cap.captionPt}`));
-    const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
-    const note = (head, body) => `<p><b>${head}</b> ${body}</p>`;
-    const notes = rich('div', note(X('What it shows:', 'O que mostra:'), `${L(cap.shows)} ${read ? read() : ''}`) + note(X('How it was calculated:', 'Como foi calculado:'), L(cap.how)) + (cap.more ? L(cap.more) : ''), { class: 'notes' });
-    sec.append(scroll, caption, el('div', { class: 'card-tools' }, zoom, copy, dl), status, notes);
-    if (TESTS[id]) sec.append(rich('div', `${testSummary(TESTS.summary[id])}<details class="options"><summary>${X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')}</summary>${testTables(TESTS[id])}</details>`, { class: 'tests' }));
-    (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
+    sec.append(shortTitle(id), scroll, caption, ...(cap.shows ? [rich('p', `<b>${X('What it shows:', 'O que mostra:')}</b> ${L(cap.shows)}`, { class: 'shows' })] : []),
+        el('div', { class: 'card-tools' }, zoom, dl), status);
 
-    C = PAPER_COLORS[id];
+    C = PAPER_COLORS[id] || PAPER_COLORS.fig4;
     if (image) {
         plot.classList.add('image');
         plot.append(el('img', { src: fresh(image), alt: `${cap.n}. ${cap.title}`, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }));
@@ -311,11 +294,6 @@ function card({ id, title = false, image, render, read }) {
         });
     }
     zoom.addEventListener('click', () => { const on = scroll.classList.toggle('zoomed'); zoom.setAttribute('aria-pressed', String(on)); zoom.textContent = on ? X('Fit to screen', 'Ajustar à tela') : X('Enlarge', 'Ampliar'); fitPlot(plot); });
-    copy.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(`${cap.n}. ${cap.title}. ${cap.caption}`);
-        copy.textContent = X('Copied', 'Copiada');
-        setTimeout(() => { copy.textContent = X('Copy caption', 'Copiar legenda'); }, 1500);
-    });
     dl.addEventListener('click', () => (image ? el('a', { href: paperFile(fresh(image)), download: `${file}.png` }).click() : savePng(plot, file, status)));
 }
 
@@ -396,7 +374,7 @@ function figure3(d) {
             return yearly(r);
         },
     });
-    card({ id: 'figS3', title: true, render: typePanels });
+    card({ id: 'figS3', render: typePanels });
 }
 
 // ---------------------------------------------------------------- Figure 7
@@ -404,7 +382,6 @@ function figure3(d) {
 function figure7(d) {
     card({
         id: 'fig7',
-        read: () => X('In (a, b), the distance between before and after is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre antes e depois é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.'),
         render: () => frequencyChart(d.long),
     });
 }
@@ -485,26 +462,15 @@ function lengthChart(LEN, after) {
 }
 function figureS2(dW) {
     const after = (tg, n) => { const w = dW.windows.find((r) => r.window === n && r.target === cap(tg)), [change, lo, hi] = numbers(w.change); return { change, lo, hi, n: w.n, significant: hi < 0 }; };
-    card({ id: 'figS2', title: true, render: () => lengthChart([3, 5, 7, 10, 15], after) });
-    const box = document.getElementById('cards-figS2');
-    box.append(rich('div', `<h3>${X('Conclusion', 'Conclusão')}</h3><p>${X('The decrease after conversion does not depend on the length of the period: it is significant and similar from 3 to 15 years (−53 to −57% in pasture and −77 to −83% in agriculture). Five years cover the stages of land preparation and keep 31 conversion years (1990–2020), with 72% of the area converted to pasture and 84% of the area converted to agriculture. Before conversion, the increase for all native vegetation is significant only with longer periods (15 years in pasture; 10 and 15 in agriculture). With five years, it is significant in Forest (Figure 5).', 'A queda depois da conversão não depende do tamanho do período: é significativa e parecida de 3 a 15 anos (−53 a −57% na pastagem e −77 a −83% na agricultura). Cinco anos cobrem as etapas de preparo da área e mantêm 31 anos de conversão (1990–2020), com 72% da área convertida em pastagem e 84% da convertida em agricultura. Antes da conversão, o aumento em toda a vegetação nativa só é significativo com períodos mais longos (15 anos na pastagem; 10 e 15 na agricultura). Com cinco anos, ele é significativo na Floresta (Figura 5).')}</p>`
-        + `<h3>${X('Sentence for the paper', 'Frase para o artigo')}</h3><p lang="en">The decrease in burned area after conversion was significant and similar for all period lengths tested (3 to 15 years; −53 to −57% for pasture and −77 to −83% for agriculture; Figure S2). Five years covers the stages of land preparation and retains 31 of the 40 conversion years.</p>`, { class: 'finding' }));
-    if (document.getElementById('m23')) { // Methods: only the figure, its caption and the conclusion stay open
-        const fold = document.createElement('details'), last = box.lastElementChild;
-        fold.className = 'more-notes'; fold.innerHTML = `<summary>${X('How to read, how it was calculated and sentence for the paper', 'Como ler, como foi calculado e frase para o artigo')}</summary>`;
-        const notes = box.querySelector('.notes'); if (notes) fold.append(notes);
-        fold.append(...[...last.querySelectorAll('h3')][1] ? [last.querySelectorAll('h3')[1], last.querySelectorAll('p')[1]] : []);
-        box.append(fold);
-    }
+    card({ id: 'figS2', render: () => lengthChart([3, 5, 7, 10, 15], after) });
 }
 
 // ---------------------------------------------------------------- Figure 4
 let YEAR0; // set by loadStyle
 function figure4(d) {
-    card({ id: 'figS4', title: true, image: 'figures/figure-S4-variability.png' });
+    card({ id: 'figS4', image: 'figures/figure-S4-variability.png' });
     card({
         id: 'fig4',
-        read: () => X('Compare the green bars (before) with the yellow or purple ones (after). In pasture, the percentage stays close to 5% until the year before conversion. In agriculture, it has its highest value (18.9%) 2 years before conversion.', 'Compare as barras verdes (antes) com as amarelas ou roxas (depois). Na pastagem, a porcentagem fica perto de 5% até o ano anterior à conversão. Na agricultura, tem o maior valor (18,9%) 2 anos antes da conversão.'),
         render() {
             const t = [], native = T('Native vegetation (before conversion)');
             const L = { height: 540, meta: { rows: ['before conversion|after conversion', ''] }, hovermode: 'x unified', margin: { l: 100, r: 30, t: 60, b: 125 }, annotations: [], shapes: [],
@@ -543,7 +509,6 @@ function figure4(d) {
 function figure5(d) {
     card({
         id: 'fig5',
-        read: () => X('Compare the last green bars before t = 0 with the earlier ones: they rise in Forest (a, e) and in Savanna to agriculture (f).', 'Compare as últimas barras verdes antes de t = 0 com as anteriores: elas sobem na Floresta (a, e) e na Savana para agricultura (f).'),
         render() {
             const t = [], MARKS = [-20, -5, 0, 5, 20];
             const nc = TYPES.length, gap = 0.05, cw = (1 - gap * (nc - 1)) / nc;
@@ -593,9 +558,6 @@ function figure5(d) {
 function figure6(dB) {
     card({
         id: 'fig6',
-        read: () => { const r = (tg, w) => `${fmt(dB[tg].Forest.three[w].rate, 1)}%`, g = (tg) => `${sg(dB[tg].All.three.change.change)}%`, h = (tg) => `${sg(dB[tg].All.change.change)}%`;
-                    return X(`In forest, fire doubles before conversion to pasture (${r('pasture', 'early')} to ${r('pasture', 'pre')}), then falls, but stays above the level of the earlier years (${r('pasture', 'post')}). Before agriculture it triples (${r('agriculture', 'early')} to ${r('agriculture', 'pre')}) and then returns to about the same level (${r('agriculture', 'post')}). The three bars have the same areas, so only conversions of 1995–2020 are included (those with at least five earlier years observed). For this reason, the decrease after conversion (${g('pasture')} and ${g('agriculture')}) differs from that of the 31 conversion years in Table S3 (${h('pasture')} and ${h('agriculture')}).`,
-                        `Na Floresta, o fogo dobra antes da conversão para pastagem (${r('pasture', 'early')} para ${r('pasture', 'pre')}), depois cai, mas fica acima do nível dos anos anteriores (${r('pasture', 'post')}). Antes da agricultura, triplica (${r('agriculture', 'early')} para ${r('agriculture', 'pre')}) e depois volta a cerca do mesmo nível (${r('agriculture', 'post')}). As três barras têm as mesmas áreas, então só entram as conversões de 1995–2020 (as que têm pelo menos cinco anos anteriores observados). Por isso, a queda depois da conversão (${g('pasture')} e ${g('agriculture')}) é diferente da dos 31 anos de conversão da Tabela S3 (${h('pasture')} e ${h('agriculture')}).`); },
         render: () => ({ ...periodPanels(dB), sig: true }),
     });
 }
@@ -646,11 +608,8 @@ function figure8() {
 // agriculture on the right, one y scale per row. Means and 95% CI across the conversion years 1990-2020 (analysis/fig9_tableS4_tests.py).
 function figure9(d) {
     const M = d.months, idx = M.map((_, i) => i + 1), BIG = 2; // value and asterisk only for changes of at least 2 p.p.
-    const read = () => X('Above, compare the peaks: a shifted peak means that the fire season changed. Below, above zero = months with a larger share of the fire after conversion; below zero = smaller share.',
-        'Em cima, compare os picos: um pico deslocado quer dizer que a estação do fogo mudou. Embaixo, acima de zero = meses com proporção maior do fogo depois da conversão; abaixo de zero = proporção menor.');
     card({
         id: 'fig9',
-        read,
         render() {
             const cols = [[0, 0.455], [0.545, 1]], rows = [[0.57, 1], [0, 0.4]];
             const t = [], L = { height: 780, meta: { rows: SIG_LAST }, hovermode: 'x unified', barmode: 'group', bargap: 0.18, bargroupgap: 0, margin: { l: 90, r: 20, t: 50, b: 125 }, annotations: [], shapes: [], showlegend: true, legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.13 } };
@@ -665,7 +624,7 @@ function figure9(d) {
                     add(Q.delta, C[tg], 'After minus before', false);
                     L.shapes.push({ type: 'line', xref: xa + ' domain', yref: ya, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#333', width: 1 }, layer: 'above' });
                     Q.delta.c.forEach((v, i) => { if (Math.abs(v) >= BIG) L.annotations.push({ xref: xa, yref: ya, x: i + 1, y: v > 0 ? Q.delta.hi[i] : Q.delta.lo[i], yanchor: v > 0 ? 'bottom' : 'top', yshift: v > 0 ? 1 : -1,
-                        showarrow: false, font: { size: 13, color: '#000' }, text: mark(sg(v), TESTS.fig9[1].significant[c * 12 + i]) }); });
+                        showarrow: false, font: { size: 13, color: '#000' }, text: mark(sg(v), TESTS.fig9[0].significant[c * 12 + i]) }); });
                 } else {
                     add(Q.pre, C.native, 'Before conversion', !c);
                     add(Q.post, C[tg], `After conversion (${tg})`, true);
@@ -692,7 +651,7 @@ async function getJSON(name) {
 // section of the paper figure it belongs to.
 async function buildExploreCards() {
     await loadStyle();
-    const [f3, f4, f6, f7, f9, tests] = await Promise.all(['fig3-figS3-conversion', 'fig4-fig5-trajectories', 'fig6-before-after', 'fig7-frequency', 'fig9-seasonality', 'tests'].map(getJSON));
+    const [f3, f4, f6, f7, f9, s2, tests] = await Promise.all(['fig3-figS3-conversion', 'fig4-fig5-trajectories', 'fig6-before-after', 'fig7-frequency', 'fig9-seasonality', 'figS2-windows', 'tests'].map(getJSON));
     TESTS = tests;
     figure3(f3);
     figure4(f4);
@@ -701,6 +660,8 @@ async function buildExploreCards() {
     figure7(f7);
     figure8();
     figure9(f9);
+    card({ id: 'figS1', image: 'figures/figure-S1-conversion-years.png' });
+    figureS2(s2);
 }
 
 function el(tag, attrs = {}, ...children) {

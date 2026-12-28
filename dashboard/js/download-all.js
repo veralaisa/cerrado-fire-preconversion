@@ -1,39 +1,16 @@
 // Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
-// Figure 1 is a map that is not on the site. The other pages open this one with ?download=figures, which starts the download.
-const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
-    { name: FILE_NAMES['figure-2-workflow'], image: 'figure-2-workflow' },
-    { name: FILE_NAMES.fig3, card: 'fig3' },
-    { name: FILE_NAMES.fig4, card: 'fig4' },
-    { name: FILE_NAMES.fig5, card: 'fig5' },
-    { name: FILE_NAMES.fig6, card: 'fig6' },
-    { name: FILE_NAMES.fig7, card: 'fig7' },
-    { name: FILE_NAMES.fig8, card: 'fig8' },
-    { name: FILE_NAMES.fig9, card: 'fig9' },
-    { name: FILE_NAMES['figure-S1-conversion-years'], image: 'figure-S1-conversion-years' },
-    { name: FILE_NAMES.figS2, draw: windowsPng },
-    { name: FILE_NAMES.figS3, card: 'figS3' },
-    { name: FILE_NAMES.figS4, card: 'figS4' },
-];
+// Figure 1 is a map that is not on the site. The Methods page opens this one with ?download=figures, which starts the download.
+const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4'];
 
 async function filePng(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r.blob();
 }
-// Figure S2 belongs to the Methods page: drawn out of sight, saved and removed
-async function windowsPng() {
-    const box = el('div', { id: 'cards-figS2', style: 'position:absolute;left:-9999px;top:0;width:1060px', 'aria-hidden': 'true' });
-    document.body.append(box);
-    try {
-        figureS2(await getJSON('figS2-windows'));
-        return await chartPng(box.querySelector('.plot'));
-    } finally { box.remove(); }
-}
-function figurePng(f) {
-    if (f.draw) return f.draw();
-    if (f.image) return filePng(fresh(`figures/${f.image}-1000dpi.png`));
-    const plot = document.querySelector(`#${f.card} .plot`);
-    if (!plot) throw new Error(`no chart ${f.card}`);
+function figurePng(id) {
+    if (id === 'fig2') return filePng(fresh('figures/figure-2-workflow-1000dpi.png')); // Methods page
+    const plot = document.querySelector(`#${anchor(id)} .plot`);
+    if (!plot) throw new Error(`no chart ${id}`);
     const img = plot.querySelector(':scope > img');
     return img ? filePng(paperFile(img.getAttribute('src'))) : chartPng(plot);
 }
@@ -72,11 +49,14 @@ function setUpDownloadAll() {
         if (busy) return;
         busy = true;
         button.setAttribute('aria-disabled', 'true');
-        const files = [], failed = []; let reason;
-        for (const [k, f] of ALL_FIGURES.entries()) {
+        const files = [], failed = [], box = document.getElementById('supplement'), closed = !box.open; let reason;
+        box.open = true; // its figures are drawn when it opens
+        drawWaiting();
+        for (const [k, id] of ALL_FIGURES.entries()) {
             text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
-            try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.replaceAll('_', ' ')); reason = e; }
+            try { files.push({ name: `${FILE_NAMES[id]}.png`, bytes: new Uint8Array(await (await figurePng(id)).arrayBuffer()) }); } catch (e) { console.error(id, e); failed.push(FILE_NAMES[id].replaceAll('_', ' ')); reason = e; }
         }
+        if (closed) box.open = false;
         if (files.length) {
             const url = URL.createObjectURL(zip(files));
             el('a', { href: url, download: 'Figures-Cerrado-fire.zip' }).click();

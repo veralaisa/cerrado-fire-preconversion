@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bootstrap draws over conversion years (DRAWS) and relative years (T).
 
-Module imported by did_baseline.py and supplementary_period_length.py; it writes nothing.
+Module imported by did_baseline.py; it writes nothing.
 """
 import numpy as np
 

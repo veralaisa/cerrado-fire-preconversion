@@ -11,7 +11,7 @@ Panel 1: percentage of the converted area that burned in each year relative to c
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
 Panel 3: percentage of the converted area that burned in two or more years, with 95% CI (first row of `long` in fig7_frequency.py).
 Panel 4: months whose share of the burned area increased after conversion, over the months of the peak before it (Figure 9).
-At most 72 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
+At most 72 words, without numbers and month letters. The caption is in the Results page (dashboard/js/results.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm). All positions are in points, y downwards.
 """

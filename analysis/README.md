@@ -8,12 +8,11 @@ Python scripts that read the tables of [`data/`](../data/) and write the results
 | `fig4_fig5_trajectories.py` | Figures 4 and 5 |
 | `fig6_tableS3_before_after.py` | Figure 6, Table S3 |
 | `fig7_frequency.py` | Figure 7 |
-| `fig9_tableS4_tests.py` | Figure 9, Table S4 and the statistical tests of every figure |
+| `fig9_tableS4_tests.py` | Figure 9, Table S4 and the statistical tests of every figure ([`results/statistical-tests.md`](../results/statistical-tests.md)) |
 | `tableS2_conversion_year.py` | Table S2 |
 | `fig2_figS1_workflow.py` | Figures 2 and S1 |
 | `figS2_windows.py` | Figure S2 |
 | `figS4_variability.py` | Figure S4 |
-| `supplementary_period_length.py` | Values quoted in the Supplementary methods |
 | `graphical_abstract.py` | Graphical abstract |
 
 **Shared modules**

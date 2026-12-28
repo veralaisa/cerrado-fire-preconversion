@@ -37,6 +37,7 @@ Before conversion, burned area increased consistently for both land uses only in
 | [`data/`](data/) | Tables exported from Earth Engine (CSV), the input of all the analyses |
 | [`analysis/`](analysis/) | Python scripts: statistics, tables and figures |
 | [`notebooks/`](notebooks/) | Google Colab notebook with the first version of the map of Figure 8 |
+| [`results/`](results/) | [Tables of the statistical tests](results/statistical-tests.md) of every figure |
 | [`dashboard/`](dashboard/) | Website; its JavaScript draws the charts from the results of `analysis/` |
 
 ## Figures and tables
