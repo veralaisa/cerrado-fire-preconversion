@@ -21,13 +21,14 @@ from matplotlib.lines import Line2D
 from matplotlib.patheffects import withStroke
 
 from common import geo, require, ROOT
-from figure_style import COLOR, PT, WIDTH, save_article_figure
+from figure_style import PT, WIDTH, save_article_figure
 
 MIN_HA = 15                                                           # converted area that a hexagon needs to be drawn
 CITED = {'pasture': 82, 'agriculture': 92}                            # % of the converted area in hexagons with a decrease: dashboard/js/captions.js, Section 3.5
 CLASSES = np.linspace(-1, 1, 41)                                      # steps of 0.05: the darkest colors only beyond −0.95 and +0.95
 # Teal = decrease, pastel yellow = close to zero, orange = increase; one color at every 0.25
 COLORS = ['#1f5a66', '#6fa3aa', '#a5c9c6', '#d8e6cf', '#fbf0c4', '#f9deae', '#f3bd8b', '#e08a5c', '#a63d17']
+plt.rcParams.update({k: 'black' for k in ('text.color', 'axes.labelcolor', 'xtick.labelcolor', 'ytick.labelcolor')})     # black letters over the map
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
 AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
@@ -71,7 +72,7 @@ for i, (target, path) in enumerate(TABLES.items()):
     for name, shape in zip(states.SIGLA_UF, states.geometry):
         at = center(shape)
         if name in AWAY:
-            ax.plot(*zip(at, AWAY[name]), color=COLOR['ink'], lw=.6, zorder=5)
+            ax.plot(*zip(at, AWAY[name]), color='black', lw=.6, zorder=5)
         labels.append((ax, ax.text(*AWAY.get(name, at), name, ha='center', va='center', fontsize=PT['small'], zorder=6,
                                    path_effects=[withStroke(linewidth=1.8, foreground='white')])))
     ax.set_xlim(x0 - .5, x1 + .5)
