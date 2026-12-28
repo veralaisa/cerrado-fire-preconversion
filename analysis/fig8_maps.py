@@ -28,6 +28,7 @@ MIN_HA = 15                                                           # converte
 CITED = {'pasture': (78, 99.9), 'agriculture': (81, 96.8)}
 CLASSES = np.linspace(-1, 1, 9)                                       # eight classes of 0.25; teal = decrease, orange = increase
 COLORS = ['#1f5a66', '#5b8f98', '#a3c4c8', '#dfeaeb', '#fae6d8', '#f0b892', '#d9774a', '#a63d17']
+plt.rcParams.update({'font.weight': 600, 'axes.labelweight': 600})     # semi-bold in every text; the panel titles stay in bold
 LIMIT, STATE = dict(color='black', linewidth=.8), dict(color='#8a8a8a', linewidth=.5)
 # States too small for their label: the label goes to this place (longitude, latitude), with a line to the state
 AWAY = {'RO': (-60.0, -10.8), 'PA': (-51.9, -7.9), 'PR': (-52.0, -24.9), 'DF': (-49.3, -14.4)}
