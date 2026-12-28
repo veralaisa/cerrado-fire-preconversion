@@ -13,6 +13,10 @@ from matplotlib import font_manager
 
 # Font of the site in the figures (installed by the publishing workflow); DejaVu Sans completes missing symbols.
 FONTS = [f for f in ("Montserrat", "DejaVu Sans") if f in font_manager.get_font_names()]
+# Montserrat in a single variable file: matplotlib would draw every text in its thinnest weight, so it is not used
+if "Montserrat" in FONTS and len({font_manager.findfont(font_manager.FontProperties(family="Montserrat", weight=w)) for w in ("medium", "bold")}) == 1:
+    print("Montserrat needs one file for each weight (package fonts-montserrat); using DejaVu Sans")
+    FONTS.remove("Montserrat")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")

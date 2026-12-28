@@ -18,8 +18,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     console.table(HIGHLIGHTS.en.map((text) => ({ text, characters: [...text].length, ok: [...text].length <= 85 })));
 
+    // "dev" becomes the date and id of the commit when the site is published (pages.yml), so that the browser never shows an old image
     // graphical abstract with its caption, in the language of the page; the file for the journal is the English one. Former version: images/graphical-abstract-previous.png
-    const file = (lang) => `figures/graphical-abstract-${lang}.png?v=20261228i`;
+    const file = (lang) => `figures/graphical-abstract-${lang}.png?v=dev`;
     const button = (lang, label) => el('a', { class: 'btn', href: file(lang), download: `Graphical abstract - ${lang.toUpperCase()}.png` }, label);
     const alt = X('Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado', 'Graphical abstract: dinâmica do fogo ao longo da transição da vegetação nativa para pastagem e agricultura no Cerrado brasileiro');
     const caption = X('Before: five years before conversion; after: five years after. In panel 2, changes before conversion are relative to earlier years (t = −31 to −6), and changes after conversion are relative to the five years before; gray numbers are not significant (p ≥ 0.05). Panels 3 and 4 use all observed years; in panel 4, percentages are the share before and after conversion. Conversions of 1990–2020 (1995–2020 for changes before conversion). Drawn by code from the analysis data.',
