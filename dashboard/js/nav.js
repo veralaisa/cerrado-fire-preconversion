@@ -16,7 +16,7 @@
         return make('li', {}, k.a);
     }));
     // every figure in one ZIP: download-all.js does it in the Results page, the Methods page goes there
-    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 12 PNG figures (190 mm, 1000 dpi). The map of Figure 1 is not included.', 'ZIP com 12 figuras em PNG (190 mm, 1000 dpi). O mapa da Figura 1 não está incluído.') },
+    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 12 figures (190 mm, 1000 dpi) and the graphical abstract (EN and PT), in PNG. The map of Figure 1 is not included.', 'ZIP com 12 figuras (190 mm, 1000 dpi) e o graphical abstract (EN e PT), em PNG. O mapa da Figura 1 não está incluído.') },
         make('span', { class: 'nav-download-text' }, tr('Download all figures', 'Baixar todas as figuras')));
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Figures and tables', 'Figuras e tabelas'));

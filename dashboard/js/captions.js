@@ -103,6 +103,7 @@ const CAPTIONS = {
 
 // File of each figure, the same name in its own button and in the ZIP with all of them
 const FILE_NAMES = { // number and a short name of the figure, used in every download
+    'ga-en': 'Graphical_abstract_EN', 'ga-pt': 'Graphical_abstract_PT',
     fig2: 'Figure_2_Methodological_workflow',
     fig3: 'Figure_3_Conversion_and_burned_area',
     fig4: 'Figure_4_Fire_trajectories',
