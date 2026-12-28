@@ -118,6 +118,7 @@ function paperStyle(traces, lay) {
     L.annotations = (L.annotations || []).map((q) => {
         const panel = /^<b>\(\w\)/.test(q.text), axis = /^<b>(Years relative|Years on each|Conversion year|Burned area)/.test(q.text), dense = (q.font || {}).size < 11, star = q.text === '*';
         const out = { ...q, text: plain(q.text), font: font(panel ? z.panelTitle : star ? z.panelTitle * 1.35 : axis ? z.axisTitle : dense ? z.small : z.value, panel ? w.panelTitle : w.text) };
+        if (q.name === 'last line bold') out.text = out.text.replace(/([^>]*)$/, `<span style="font-weight:${w.panelTitle}">$1</span>`);
         if (!panel) return out;
         if (q.name === 'group') return { ...out, xref: 'paper', yref: 'paper', y: 1, xanchor: 'left', align: 'left', yanchor: 'bottom', yshift: px(mg.title) }; // title above several small panels
         if (/domain/.test(q.xref)) return { ...out, x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', yshift: px(mg.title) };
@@ -405,24 +406,24 @@ function figure7(d) {
     card({
         id: 'fig7',
         read: () => X('In (a, b), the distance between before and after is the area that stopped burning that many times. (c, d) give this change in % of the value before conversion.', 'Em (a, b), a distância entre antes e depois é a área que deixou de queimar aquele número de vezes. (c, d) dão essa mudança em % do valor de antes da conversão.'),
-        render: () => frequencyChart(d.long, d.two_or_more),
+        render: () => frequencyChart(d.long),
     });
 }
 // (a, b) before and after conversion, as steps; (c, d) change of each class, with its value.
-// The area burned in two or more years goes in the corner of (a, b); the first row of the data (at least once) is only in the test tables.
-function frequencyChart(d, two) {
-    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), DOM = [[0, 0.47], [0.53, 1]], ROW = [[0.48, 1], [0, 0.35]];
-    const t = [], L = { height: 810, meta: { rows: SIG_LAST }, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
+// The area burned in two or more years goes in the corner of (a, b); it is the first row of the data.
+function frequencyChart(d) {
+    const names = d.pasture.slice(1).map((r) => r.name), n = names.length, x = names.map((_, k) => k + 1), DOM = [[0, 0.47], [0.53, 1]], ROW = [[0.505, 1], [0, 0.3325]];
+    const t = [], L = { height: 842, meta: { rows: SIG_LAST }, hovermode: 'closest', bargap: 0.25, separators: '.,', margin: { l: 90, r: 15, t: 50, b: 130 }, annotations: [], shapes: [], legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.12 } };
     TARGETS.forEach((tg, i) => {
-        const D = d[tg].slice(1), twice = two[tg], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
+        const D = d[tg].slice(1), twice = d[tg][0], xa = i ? 'x2' : 'x', ya = i ? 'y2' : 'y', xb = i ? 'x4' : 'x3', yb = i ? 'y4' : 'y3';
         for (const [w, name, color, show] of [['pre', 'Before conversion', C.native, !i], ['post', `After conversion (${tg})`, C[tg], true]]) {
             const y = D.map((q) => q[w].rate), own = { type: 'scatter', name, legendgroup: name, xaxis: xa, yaxis: ya }, area = { fill: 'tozeroy', fillcolor: rgba(color, w === 'pre' ? 0.25 : 0.45) };
             t.push({ ...own, ...area, mode: 'lines', showlegend: show, x: [0.5, ...x.flatMap((v) => [v - 0.5, v + 0.5]), n + 0.5], y: [0, ...y.flatMap((v) => [v, v]), 0], line: { color, width: 2.4 }, hoverinfo: 'skip' });
             t.push({ ...own, mode: 'markers', showlegend: false, x, y, marker: { size: 11, color, opacity: 0 }, customdata: D.map((q) => [q.name, q[w].lo, q[w].hi]),
                     hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{y:.1f}%</b> [%{customdata[1]:.1f}, %{customdata[2]:.1f}]<extra>${name}</extra>` });
         }
-        L.annotations.push({ xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 14, color: '#2f3437' },
-            text: `${strong('Burned two or more times')}<br>Before ${fmt(twice.pre.rate, 1)}%, after ${fmt(twice.post.rate, 1)}%<br>${mark(`${sg(twice.change)}%`, twice.significant)}` });
+        L.annotations.push({ name: 'last line bold', xref: xa + ' domain', yref: ya + ' domain', x: 1, y: 1, xanchor: 'right', yanchor: 'top', align: 'right', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 14, color: '#2f3437' },
+            text: `${strong('Burned in two or more years')}<br>Before ${fmt(twice.pre.rate, 1)}%, after ${fmt(twice.post.rate, 1)}%<br>${mark(`${sg(twice.change)}%`, twice.significant)}` });
         const hover = { customdata: D.map((q) => [q.name, sg(q.change), sg(q.lo), sg(q.hi)]), hovertemplate: `${X('Years with fire', 'Anos com fogo')}: %{customdata[0]}<br><b>%{customdata[1]}%</b> [%{customdata[2]}, %{customdata[3]}]<extra></extra>` };
         const own = { showlegend: false, x, xaxis: xb, yaxis: yb, ...hover }, change = D.map((q) => q.change), value = (q) => mark(sg(q.change), q.significant);
         const ci = (color) => ({ type: 'data', symmetric: false, array: D.map((q) => q.hi - q.change), arrayminus: D.map((q) => q.change - q.lo), color, thickness: 1.3, width: 3 });
@@ -430,11 +431,11 @@ function frequencyChart(d, two) {
         t.push({ ...own, type: 'bar', y: change, marker: { color: C[tg] }, error_y: ci('#333') });
         D.forEach((q, k) => write(k, q.lo, '#000', { yanchor: 'top', yshift: -3, font: { size: 10.2, color: '#000' } }));
         L.shapes.push({ type: 'line', xref: xb + ' domain', yref: yb, x0: 0, x1: 1, y0: 0, y1: 0, line: { color: '#000', width: 1.2 } });
-        const ax = { domain: DOM[i], range: [0.4, n + 0.6], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false };
+        const ax = { domain: DOM[i], range: [0.4, n + 0.6], tickvals: x, ticktext: names, tickangle: 0, linecolor: '#333', ticks: 'outside', zeroline: false, title: { text: '<b>Number of years with fire</b>', standoff: 12 } };
         L[i ? 'xaxis2' : 'xaxis'] = { ...ax, anchor: ya };
         L[i ? 'yaxis2' : 'yaxis'] = { domain: ROW[0], anchor: xa, range: [0, 20], dtick: 5, linecolor: '#333', ticks: 'outside', zeroline: false, title: i ? '' : { text: '<b>Converted area (%)</b>', standoff: 12 } };
-        L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb, title: { text: '<b>Number of years with fire</b>', standoff: 12 } };
-        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Relative change in<br>converted area (%)</b>', standoff: 12 }, range: [-118, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' };
+        L[i ? 'xaxis4' : 'xaxis3'] = { ...ax, anchor: yb };
+        L[i ? 'yaxis4' : 'yaxis3'] = { domain: ROW[1], anchor: xb, zeroline: false, title: i ? '' : { text: '<b>Relative change in<br>burned area (%)</b>', standoff: 12 }, range: [-118, 6], tickvals: [-100, -75, -50, -25, 0], linecolor: '#333', ticks: 'outside' };
         [`(${'ab'[i]}) Native vegetation to ${tg}`, `(${'cd'[i]}) Change after conversion to ${tg}`].forEach((text, r) => L.annotations.push({ xref: 'paper', yref: 'paper', x: (DOM[i][0] + DOM[i][1]) / 2, xanchor: 'center', y: ROW[r][1], yanchor: 'bottom', yshift: 10, showarrow: false, text: `<b>${text}</b>` }));
     });
     return { traces: t, lay: layout(L), sig: true };

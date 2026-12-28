@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 from common import DATA, MISSING_DATA, raw, save_json, save_table
-from fig7_frequency import long as FREQUENCY, two as TWICE
+from fig7_frequency import long as FREQUENCY
 from trends import holm, mann_kendall
 from paper_common import COHORTS, LBL, MONTH_FILES, ORIGINS, TARGETS, annual_missing, boot_index, load_annual, relative
 
@@ -149,7 +149,7 @@ for names in [['All'], NAMES[1:]]:
         L('Conversions of 1990–2020, observed in all the years of both periods. Block bootstrap over conversion years.', 'Conversões de 1990–2020, observadas em todos os anos dos dois períodos. Bootstrap em blocos de anos de conversão.'))
 
 # ---------- Figure 7: number of fires ----------
-CLS = {'At least once': L('At least once', 'Pelo menos uma vez'), '10+': L('10 or more', '10 ou mais')}
+CLS = {'2 or more': L('2 or more', '2 ou mais'), '10+': L('10 or more', '10 ou mais')}
 rows, ps = [], []
 for t, _ in TARGETS:
     for r in FREQUENCY[t.lower()]:
@@ -211,7 +211,7 @@ save_json({'months': [m['en'] for m in MON], **share}, 'fig9-seasonality')      
 with open(os.path.join(DATA, 'fig6-before-after.json'), encoding='utf-8') as f:     # Figure 6, three periods with the same areas
     PERIODS3 = json.load(f)
 fall = lambda t, name: round(-PERIODS3[t][name]['three']['change']['change'])
-twice = lambda t: [f"{TWICE[t][w]['rate']:.1f}" for w in ('pre', 'post')] + [f"{-TWICE[t]['change']:.0f}"]      # burned two or more times: before, after, decrease
+twice = lambda t: [f"{FREQUENCY[t][0][w]['rate']:.1f}" for w in ('pre', 'post')] + [f"{-FREQUENCY[t][0]['change']:.0f}"]      # burned in two or more years: before, after, decrease
 PATTERN = {'figS3': ['1010011000001000', '10100110'], 'fig4': ['00'], 'fig5': ['10101010'], 'fig6': ['11', '11111111'],
            'fig7': ['1111111111110111111111'], 'fig9': ['1111', '111110110111111111011001']}
 def stat(fig, table, row, en, pt):
@@ -244,11 +244,11 @@ SUMMARY = {
              (1, L(f"Agriculture: the largest decrease is in Savanna (−{fall('agriculture', 'Savanna')}%), and the smallest is in Wetlands (−{fall('agriculture', 'Wetlands')}%).", f"Agricultura: a maior queda é na Savana (−{fall('agriculture', 'Savanna')}%), e a menor é nas Áreas úmidas (−{fall('agriculture', 'Wetlands')}%).")),
              (None, L('Values of Figure 6, conversions of 1995–2020. With all 31 conversion years (1990–2020), the decreases are 53% in pasture and 77% in agriculture (test tables and Table S3).', 'Valores da Figura 6, conversões de 1995–2020. Com todos os 31 anos de conversão (1990–2020), as quedas são de 53% na pastagem e 77% na agricultura (tabelas dos testes e Tabela S3).'))],
     'fig7': [(1, L('Pasture: all the frequency classes decreased after conversion, by 41 to 89%. '
-                   + 'The area burned two or more times goes from {}% to {}% (−{}%).'.format(*twice('pasture')), 'Pastagem: todas as classes de frequência diminuíram depois da conversão, de 41 a 89%. '
-                   + 'A área queimada duas vezes ou mais passa de {}% para {}% (−{}%).'.format(*[q.replace('.', ',') for q in twice('pasture')]))),
+                   + 'The area burned in two or more years goes from {}% to {}% (−{}%).'.format(*twice('pasture')), 'Pastagem: todas as classes de frequência diminuíram depois da conversão, de 41 a 89%. '
+                   + 'A área queimada em dois ou mais anos passa de {}% para {}% (−{}%).'.format(*[q.replace('.', ',') for q in twice('pasture')]))),
              (1, L('Agriculture: the classes with 2 or more years with fire decreased by 68 to 92%. '
-                   + 'The area burned two or more times goes from {}% to {}% (−{}%).'.format(*twice('agriculture')), 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 68 a 92%. '
-                   + 'A área queimada duas vezes ou mais passa de {}% para {}% (−{}%).'.format(*[q.replace('.', ',') for q in twice('agriculture')]))),
+                   + 'The area burned in two or more years goes from {}% to {}% (−{}%).'.format(*twice('agriculture')), 'Agricultura: as classes com 2 ou mais anos com fogo diminuíram de 68 a 92%. '
+                   + 'A área queimada em dois ou mais anos passa de {}% para {}% (−{}%).'.format(*[q.replace('.', ',') for q in twice('agriculture')]))),
              (0, L('Agriculture, areas with a single year with fire: the decrease (−23%) is not significant.', 'Agricultura, áreas com um só ano com fogo: a queda (−23%) não é significativa.'))],
     'fig9': [(1, L('Pasture: the mean date of fire is 14 days later. The share of July and August decreases and that of October and November increases.', 'Pastagem: a data média do fogo fica 14 dias mais tarde. A proporção de julho e agosto diminui, e a de outubro e novembro aumenta.')),
              (1, L('Agriculture: 13 days earlier, with fire more spread over the year. The share of April to June increases and that of August and September decreases.', 'Agricultura: 13 dias mais cedo, com o fogo mais espalhado pelo ano. A proporção de abril a junho aumenta, e a de agosto e setembro diminui.')),

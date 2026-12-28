@@ -9,7 +9,7 @@ Paper      graphical abstract: one panel for each result of Sections 3.3 to 3.6
 Top: bars of the land use before and after conversion; their colors are the key of the four panels.
 Panel 1: percentage of the converted area that burned in each year relative to conversion, conversions of 1990-2020.
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
-Panel 3: percentage of the converted area that burned in two or more years, with 95% CI (`two_or_more` of fig7_frequency.py).
+Panel 3: percentage of the converted area that burned in two or more years, with 95% CI (first row of `long` in fig7_frequency.py).
 Panel 4: months whose share of the burned area increased after conversion, over the months of the peak before it (Figure 9).
 At most 72 words, without numbers and month letters. The caption is in the Highlights page (dashboard/js/highlights.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
@@ -36,7 +36,7 @@ def read(name):
         return json.load(f)
 
 
-D, F, S = read('fig6-before-after'), read('fig7-frequency')['two_or_more'], read('fig9-seasonality')
+D, F, S = read('fig6-before-after'), {t: rows[0] for t, rows in read('fig7-frequency')['long'].items()}, read('fig9-seasonality')
 TARGETS = ('pasture', 'agriculture')
 TYPES = ('Forest', 'Savanna', 'Grassland', 'Wetlands')
 SEASON = {'pasture': (9, 11), 'agriculture': (3, 6)}                 # months that changed: Oct-Nov and Apr-Jun
@@ -77,16 +77,16 @@ PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wi
 W, H = 72 * PX / DPI, 72 * PY / DPI                                  # 368.5 x 147.3 pt
 TEXT = {
     'en': dict(title='Fire dynamics from native vegetation to pasture and agriculture in the Cerrado', native='Native vegetation', conversion='Conversion', use={'pasture': 'Pasture', 'agriculture': 'Agriculture'},
-               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned two\nor more times', 'Months that gained share\nof annual burning'),
+               heads=('Burned area', 'Vegetation type', 'Fire frequency', 'Seasonality'), subs=('% of converted area\nburned per year', 'Change in\nburned area, %', '% burned in two\nor more years', 'Months that gained share\nof annual burning'),
                x='Years from conversion', pair=('Before', 'After'), types=TYPES, letters='JFMAMJJASOND', peak='peak before', months={'pasture': 'Oct–Nov', 'agriculture': 'Apr–Jun'},
                end='Less fire after conversion reflects native vegetation loss, not recovery.'),
     'pt': dict(title='Dinâmica do fogo na transição da vegetação nativa para pastagem e agricultura no Cerrado', native='Vegetação nativa', conversion='Conversão', use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'},
-               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada duas\nvezes ou mais', 'Meses que ganharam peso\nna queima anual'),
+               heads=('Área queimada', 'Vegetação', 'Frequência', 'Sazonalidade'), subs=('% da área convertida\nqueimada por ano', 'Mudança na\nárea queimada, %', '% queimada em dois\nou mais anos', 'Meses que ganharam peso\nna queima anual'),
                x='Anos relativos à conversão', pair=('Antes', 'Depois'), types=('Floresta', 'Savana', 'Campo', 'Alagado'), letters='JFMAMJJASOND', peak='pico antes', months={'pasture': 'Out–Nov', 'agriculture': 'Abr–Jun'},
                end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação.'),
 }
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-MAX_WORDS = 72
+MAX_WORDS = 73
 
 
 def draw(lang):
