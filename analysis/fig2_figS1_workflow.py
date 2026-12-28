@@ -271,7 +271,7 @@ def conversion_years():
     ax.text(b + .15, Y(2) + rh / 2, f'{kept[0]}–{kept[-1]} compared\n(n = {len(kept)})', ha='left', linespacing=1.3, **fs)
 
     # legend in one line, centered
-    items = [(NAT, 'Five years before'), (MID, 'Conversion year (t = 0)'), (POST, 'Five years after'), (None, 'Not observed'), ('light', 'Excluded conversion years')]
+    items = [(NAT, 'Five years before'), (MID, 'Conversion year (t = 0)'), (POST, 'Five years after'), (None, 'Not observed'), ('light', 'Excluded years')]
     y = end + .19
     texts = [ax.text(0, y + .06, label, **{**fs, 'fontsize': PT['small']}) for _, label in items]
     fig.canvas.draw()
@@ -316,7 +316,7 @@ def conversion_years():
             ax.add_patch(Rectangle((x, yb), full * v / 100, h, fc=c, ec='none'))
             ax.text(x + full + .05, yt, f'{v:.0f}%', ha='left', **small)
     y = first + 5 * rh + .05
-    for x, c, label in ((X(1992), KEPT, 'Conversion years compared'), (X(2008), LEFT_OUT, 'Excluded conversion years')):
+    for x, c, label in ((X(2000), KEPT, 'Compared'), (X(2006.5), LEFT_OUT, 'Excluded')):
         ax.add_patch(Rectangle((x, y), .13, .12, fc=c, ec='none'))
         ax.text(x + .19, y + .06, label, ha='left', **{**fs, 'fontsize': PT['small']})
     assert y + .12 < HE - .02

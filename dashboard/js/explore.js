@@ -563,7 +563,7 @@ const SIG_ENTRY = { type: 'scatter', mode: 'markers', x: [null], y: [null], name
 function periodPanels(dB) {
     const rows = ['All', ...TYPES], names = ['All native vegetation', ...TYPES], x = rows.map((_, n) => n), ROW = [[0.575, 1], [0, 0.425]], EARLY = C.earlier;
     const series = (tg) => [
-        ['Earlier years (t = −31 to −6)', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
+        ['Earlier years', EARLY, (d) => ({ y: d.three.early.rate, ...d.three.early })],
         ['5 years before', C.native, (d) => ({ y: d.three.pre.rate, ...d.three.pre, test: d.earlier.mean })],
         [`5 years after (${tg})`, C[tg], (d) => ({ y: d.three.post.rate, ...d.three.post, test: d.three.change })],
     ];
