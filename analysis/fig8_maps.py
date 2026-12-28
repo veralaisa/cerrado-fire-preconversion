@@ -1,15 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Figure 8: maps of the normalized fire frequency change per hexagon of 15 km², in two versions.
+"""Figure 8: maps of the normalized fire frequency change per hexagon of 15 km², in three versions.
 
+  classes   annual fire rate, as in `rate`, in classes of 0.25 from −1 to +1 with softer colors (proposed)
   rate      annual fire rate (GEE script 54, data/v3): years with fire divided by the years observed, before and after
-  previous  mean number of years with fire (GEE scripts 50 and 51, data/raw): the map made in Google Colab
+  previous  mean number of years with fire among the pixels that burned (GEE scripts 50 and 51, data/raw): the map made in
+            Google Colab
 
-Generates  figures/figure-8-maps-rate(-1000dpi).png and figure-8-maps-previous(-1000dpi).png, shown by dashboard/js/explore.js
+Generates  figures/figure-8-maps-{classes,rate,previous}(-1000dpi).png, shown by dashboard/js/explore.js
 Reads      data/v3/csv-period-hex-*-Fire-Rate-*, data/raw/csv-period-hex-*-Fire-Freq-* and data/geo/
 Paper      Sections 2.4 and 3.5
 
 The drawing is that of the Colab notebook (notebooks/5_analises_transicoes_freq_hexagono20km.py): colors, limits (−1 to 0.5,
-the version the notebook saves), states, north arrow and scale bar. Only the panel letters changed, to (a, b) as in the caption.
+the version the notebook saves), states, north arrow and scale bar. The panel letters
+changed to (a, b), as in the caption, and `classes` has its own colors. python fig8_maps.py classes draws only that version.
 """
 import glob
 import json
@@ -20,7 +23,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
-from matplotlib.colors import TwoSlopeNorm, LinearSegmentedColormap
+from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap, TwoSlopeNorm
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
 import matplotlib.patheffects as path_effects
@@ -49,10 +52,11 @@ gdf_grid["id"] = gdf_grid["id"].astype(int)
 gdf_grid = gdf_grid.sort_values("id").reset_index(drop=True)
 
 # Version: file of each land use, column drawn
-VERSIONS = {
-    'rate': (os.path.join(ROOT, 'data', 'v3', 'csv-period-hex-{}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv'), 'mean_rate_norm'),
-    'previous': (raw('csv-period-hex-{}-Fire-Freq-1986-2025-Col11.csv'), 'mean_freq_norm'),
-}
+RATE = (os.path.join(ROOT, 'data', 'v3', 'csv-period-hex-{}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv'), 'mean_rate_norm')
+VERSIONS = {'classes': RATE, 'rate': RATE, 'previous': (raw('csv-period-hex-{}-Fire-Freq-1986-2025-Col11.csv'), 'mean_freq_norm')}
+# Version `classes`: eight classes of 0.25, blue = decrease, red = increase
+CLASSES = np.linspace(-1, 1, 9)
+SOFT = ['#4f8abd', '#86b2d6', '#b7d2e8', '#e0ebf4', '#fbe6da', '#f6c3a8', '#e6917a', '#c65a52']
 # Decrease (% of the hexagons drawn) in the annual rate, cited in dashboard/js/captions.js
 CITED = {'Pasture': 77, 'Agriculture': 76}
 LAND_USES = {'Pasture': 'NatToPast', 'Agriculture': 'NatToAgri'}
@@ -111,6 +115,10 @@ def draw(version, dfs, column):
         cmap_no_white = LinearSegmentedColormap.from_list("RdBu_no_white", colors_custom)
         norm = TwoSlopeNorm(vmin=lim['vmin'], vcenter=0, vmax=lim['vmax'])
 
+        if version == 'classes':
+            lim = {'vmin': -1, 'vmax': 1}
+            cmap_no_white, norm = ListedColormap(SOFT), BoundaryNorm(CLASSES, len(SOFT))
+
         # Merge dos dados
         gdf_merged = gdf_grid.merge(dfs[label].query(f"{column} != 0").dropna(subset=[column]), on='id', how='inner')
 
@@ -142,6 +150,8 @@ def draw(version, dfs, column):
         cbar = fig.colorbar(mappable, cax=cax, orientation='horizontal')
         cbar.set_ticks([lim['vmin'], 0, lim['vmax']])
         cbar.ax.set_xticklabels([f'{lim["vmin"]}\n(Decrease)', '0', f'{lim["vmax"]}\n(Increase)'], fontsize=11, fontweight='bold')
+        if version == 'classes':
+            cbar.set_ticks(CLASSES[::2], labels=['-1\n(Decrease)', '-0.5', '0', '0.5', '1\n(Increase)'])
         cbar.set_label('Normalized Fire Frequency Change', fontsize=13, fontweight='bold', labelpad=8)
 
         # Legenda Bioma
@@ -157,6 +167,8 @@ def draw(version, dfs, column):
 
 
 for version, (path, column) in VERSIONS.items():
+    if sys.argv[1:] and version not in sys.argv[1:]:
+        continue
     files = {label: path.format(name) for label, name in LAND_USES.items()}
     missing = [os.path.basename(f) for f in files.values() if not os.path.exists(f)]
     if missing:

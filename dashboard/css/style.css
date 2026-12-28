@@ -272,6 +272,9 @@ h3.figure-title { margin: 1.6rem 0 1rem; }
 .options[open] summary { margin-bottom: 0.7rem; }
 .notes { margin-top: 0.9rem; font-size: 0.88rem; line-height: 1.55; max-width: 92ch; }
 .notes p { margin: 0 0 0.6rem; }
+.notes h4 { margin: 1.1rem 0 0.4rem; }
+.notes ol { margin: 0 0 0.6rem; padding-left: 1.4rem; }
+.notes .table-container { margin-bottom: 0.9rem; }
 @media (max-width: 760px) { .zoom { display: inline-block; } }
 html { overflow-y: scroll; } /* the charts are measured with the scroll bar already there */
 .more-notes { margin: 1rem 0; } .more-notes summary { cursor: pointer; font-weight: 500; color: var(--muted); } #m23 .figure { margin: 1rem 0 1.25rem; }
