@@ -101,7 +101,7 @@ On every change to `data/`, `analysis/` or `dashboard/` in the `main` branch, Gi
 
 ## License
 
-[TO BE COMPLETED: the license is under review. The `LICENSE` file currently holds the MIT text; the notice at the top of this page applies until publication.]
+All rights reserved until the article is published; see [`LICENSE`](LICENSE). After publication, the authors intend to release the code under the MIT License and the derived data and figures under CC BY 4.0.
 
 MapBiomas and IBGE data follow the terms of their providers.
 
