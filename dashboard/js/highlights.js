@@ -28,7 +28,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     root.append(el('section', { class: 'section', id: 'graphical-abstract' }, el('h2', {}, 'Graphical abstract'),
         el('a', { href: file(LANG, 'png'), target: '_blank' }, el('img', { src: file(LANG, 'png'), alt, class: 'ga', width: 2656, height: 1062 })),
         downloads('en', X('Download (submission):', 'Baixar em inglês (submissão):')),
-        ...(LANG === 'pt' ? [downloads('pt', 'Baixar em português:')] : [])));
+        ...(LANG === 'pt' ? [downloads('pt', 'Baixar em português:')] : []),
+        // versions A and C, drawn before the final one (B, above) was chosen; images kept in dashboard/images
+        el('h3', { id: 'graphical-abstract-versions' }, X('Other versions', 'Outras versões')),
+        el('p', {}, X('The figure above is version B, the final one. Versions A and C are kept only for comparison.', 'A figura acima é a versão B, a final. As versões A e C ficam aqui só para comparação.')),
+        ...[['A', X('Version A: heat map by conversion year', 'Versão A: mapa de calor por ano de conversão')], ['C', X('Version C: illustrated forest', 'Versão C: floresta ilustrada')]].flatMap(([v, text]) => {
+            const src = `images/graphical-abstract-version-${v}.png`;
+            return [el('p', { class: 'ga-downloads' }, el('span', {}, text), el('a', { class: 'btn', href: src, download: `Graphical abstract - version ${v}.png` }, 'PNG')),
+                el('a', { href: src, target: '_blank' }, el('img', { src, alt: text, class: 'ga', width: 2656, height: 1062, loading: 'lazy' }))];
+        })));
 
     // highlights
     const label = X('Copy highlights', 'Copiar highlights em inglês'), copy = el('button', { class: 'btn', type: 'button' }, label);

@@ -6,6 +6,10 @@ Code, aggregated data and figures of the paper, to be submitted to the *Journal 
 
 **Website with the figures, tables and methods:** https://veralaisa.github.io/cerrado-fire-preconversion/
 
+## Graphical abstract
+
+[![Graphical abstract: burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado](https://veralaisa.github.io/cerrado-fire-preconversion/figures/graphical-abstract-en.png)](https://veralaisa.github.io/cerrado-fire-preconversion/highlights.html)
+
 ## Summary
 
 We identified, pixel by pixel (30 m), the native vegetation of the Cerrado converted to pasture or agriculture from 1986 to 2025, and reconstructed its fire history from 1985 to 2025. Each year is expressed relative to conversion (*t* = 0 is the conversion year). The main comparison uses the five years before and the five years after conversion, in the same areas, for the conversions of 1990–2020.
