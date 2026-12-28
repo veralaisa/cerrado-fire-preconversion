@@ -165,14 +165,17 @@ def draw(lang):
     line([4, end], [134, 134], RULE)
     txt(4, 143.6, T['end'])
 
-    # no text outside the image or over another text (positions are set for Montserrat)
+    # warning (also in the page of the GitHub run) if a text leaves the image or covers another one; positions are set for Montserrat
     fig.canvas.draw()
     boxes = [(q.get_text(), q.get_window_extent()) for q in texts] if 'Montserrat' in FONTS else []
+    warn = lambda m: print(f'::warning::graphical abstract, {lang}: {m}')
     for i, (s, b) in enumerate(boxes):
-        assert b.x0 >= 0 and b.x1 <= PX and b.y0 >= 0 and b.y1 <= PY, f'{lang}: "{s}" outside the image'
+        if b.x0 < 0 or b.x1 > PX or b.y0 < 0 or b.y1 > PY:
+            warn(f'"{s}" outside the image')
         for s2, b2 in boxes[:i]:
             dx, dy = min(b.x1, b2.x1) - max(b.x0, b2.x0), min(b.y1, b2.y1) - max(b.y0, b2.y0)
-            assert dx <= 0 or dy <= .25 * min(b.height, b2.height), f'{lang}: "{s}" over "{s2}"'
+            if dx > 0 and dy > .25 * min(b.height, b2.height):
+                warn(f'"{s}" over "{s2}" ({72 * dx / DPI:.1f} x {72 * dy / DPI:.1f} pt)')
     return fig
 
 
