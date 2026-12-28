@@ -14,7 +14,7 @@ Python scripts that read the tables of [`data/`](../data/) and write the results
 | `figS2_windows.py` | Figure S2 |
 | `figS4_variability.py` | Figure S4 |
 | `supplementary_period_length.py` | Values quoted in the Supplementary methods |
-| `graphical_abstract.py` | Graphical abstract |
+| `graphical_abstract.py`, `landscape.py` | Graphical abstract; `landscape.py` draws the vegetation profile |
 
 **Shared modules**
 

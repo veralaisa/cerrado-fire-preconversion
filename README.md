@@ -8,7 +8,7 @@ Code, aggregated data and figures of the paper, to be submitted to the *Journal 
 
 ## Graphical abstract
 
-[![Graphical abstract: burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado](https://veralaisa.github.io/cerrado-fire-preconversion/images/graphical-abstract-version-C.png)](https://veralaisa.github.io/cerrado-fire-preconversion/highlights.html)
+[![Graphical abstract: burned area before and after native vegetation conversion to pasture and agriculture in the Cerrado](https://veralaisa.github.io/cerrado-fire-preconversion/figures/graphical-abstract-en.png)](https://veralaisa.github.io/cerrado-fire-preconversion/highlights.html)
 
 ## Summary
 
@@ -62,7 +62,7 @@ Before conversion, burned area increased consistently for both land uses only in
 | Table S2. Conversion and fire in the conversion year | [`tableS2_conversion_year.py`](analysis/tableS2_conversion_year.py) | `data/v3/annual` |
 | Table S3. Five years before and after conversion | [`fig6_tableS3_before_after.py`](analysis/fig6_tableS3_before_after.py) | `data/v3/annual` |
 | Table S4. Slope before conversion | [`fig9_tableS4_tests.py`](analysis/fig9_tableS4_tests.py) | `data/v3/annual` |
-| Graphical abstract | [`graphical_abstract.py`](analysis/graphical_abstract.py) | results of Figures 6 and 9; `data/v3/annual` |
+| Graphical abstract | [`graphical_abstract.py`](analysis/graphical_abstract.py), with [`landscape.py`](analysis/landscape.py) | results of Figures 6 and 9; `data/v3/annual` |
 
 ¹ The script writes the values to `build/data/*.json`; the chart is drawn by [`dashboard/js/explore.js`](dashboard/js/explore.js), and its PNG (190 mm, 1000 dpi) is saved from the website.
 
