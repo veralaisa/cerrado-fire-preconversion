@@ -69,16 +69,16 @@ SMALL, LARGE = 7, 9
 PX, PY, DPI = 5118, 2046, 1000                            # 130 mm wide
 W, H = 72 * PX / DPI, 72 * PY / DPI                       # 368.5 x 147.3 pt
 TEXT = {
-    'en': dict(title='Forest: burned area before and after conversion', parts=('Grassland', 'Savanna', 'Forest', 'Pasture', 'or', 'Agriculture'), shown='shown in the chart',
+    'en': dict(title='Forest: burned area before and after conversion', versus=('Five years before', 'vs. earlier years'), low={'pasture': 'pasture', 'agriculture': 'agriculture'}, conv='conversions of 1995–2020', parts=('Grassland', 'Savanna', 'Forest', 'Pasture', 'or', 'Agriculture'), shown='shown in the chart',
                illus='Illustrative', before='Five years before', after='Five years after', y=('% of converted', 'area burned'), x='Years relative to conversion (t)',
                to={'pasture': 'Forest to pasture', 'agriculture': 'Forest to agriculture'}, use={'pasture': 'Pasture', 'agriculture': 'Agriculture'},
-               all=('All native vegetation,', 'after conversion'), pair=('before', 'after'), note=('Five years before vs.', 'after, conversions of', '1990–2020'), dec='.',
+               all=('All native vegetation,', 'after conversion'), unit=('% of converted area', 'burned per year'), pair=('before', 'after'), note=('Five years before vs.', 'after, conversions of', '1990–2020', 'Lines: 95% CI'), dec='.',
                end='Lower burned area after conversion reflects native vegetation loss, not ecological recovery.'),
-    'pt': dict(title='Floresta: área queimada antes e após a conversão', parts=('Campo', 'Savana', 'Floresta', 'Pastagem', 'ou', 'Agricultura'), shown='mostrada no gráfico',
+    'pt': dict(title='Floresta: área queimada antes e depois da conversão', versus=('Cinco anos antes', 'vs. anos anteriores'), low={'pasture': 'pastagem', 'agriculture': 'agricultura'}, conv='conversões 1995–2020', parts=('Campo', 'Savana', 'Floresta', 'Pastagem', 'ou', 'Agricultura'), shown='mostrada no gráfico',
                illus='Ilustrativo', before='Cinco anos antes', after='Cinco anos depois', y=('% da área', 'convertida queimada'), x='Anos relativos à conversão (t)',
                to={'pasture': 'Floresta para pastagem', 'agriculture': 'Floresta para agricultura'}, use={'pasture': 'Pastagem', 'agriculture': 'Agricultura'},
-               all=('Toda a vegetação', 'nativa, antes e após'), pair=('antes', 'depois'), note=('Cinco anos antes vs.', 'depois, conversões', 'de 1990–2020'), dec=',',
-               end='Menos queima após a conversão reflete perda da vegetação nativa, não recuperação ecológica.'),
+               all=('Toda a vegetação', 'nativa, antes e depois'), unit=('% da área convertida', 'queimada por ano'), pair=('antes', 'depois'), note=('Cinco anos antes vs.', 'depois, conversões', 'de 1990–2020', 'Linhas: IC de 95%'), dec=',',
+               end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação ecológica.'),
 }
 sign = lambda v: f'{v:+.0f}%'.replace('-', '−')
 
@@ -101,72 +101,79 @@ def draw(lang):
     X = lambda t: 36 + (t + 15) * 7.7
 
     # ---- landscape: native vegetation up to the conversion, then pasture or agriculture
-    ground = 45
-    g0, g1, f0, n1, p0, p1, a0, a1 = part = (32, 66, 114, 146, 158, 206, 222, X(15.5))
+    ground = 48.5
+    g0, g1, f0, n1, p0, p1, a0, a1 = part = (32, 53, 115, 146, 158, 206, 222, X(15.5))
     landscape(ax, ground, part)
-    txt(4, 7.8, T['title'], LARGE, 'bold')
-    for x, y, s in zip(((g0 + g1) / 2 + 1, (g1 + f0) / 2, (f0 + n1) / 2, (p0 + p1) / 2, (p1 + a0) / 2, (a0 + a1) / 2), (17,) * 6, T['parts']):
+    txt(4, 7.4, T['title'], LARGE, 'bold')
+    for x, y, s in zip(((g0 + g1) / 2, (g1 + f0) / 2, (f0 + n1) / 2, (p0 + p1) / 2, (p1 + a0) / 2, (a0 + a1) / 2), (16.2,) * 6, T['parts']):
         txt(x, y, s, ha='center')
     low = 27.8                                                                             # scale of all heights
     line([low] * 2, [ground, ground - 10 * METER], INK, .5)
     for y in (ground, ground - 10 * METER):
         line([low - 1.2, low + 1.2], [y] * 2, INK, .5)
     txt(low - 2.8, ground - 5 * METER + 2.5, '10 m', ha='right')
-    line([f0, f0, n1, n1], [46.6, 48.2, 48.2, 46.6], INK, .5)
-    txt(f0 - 2.5, 51.6, T['shown'], ha='right')
-    txt(a1, 51.6, T['illus'], ha='right')
+    line([f0, f0, n1, n1], [50, 51.5, 51.5, 50], INK, .5)
+    txt((f0 + n1) / 2, 57.8, T['shown'], ha='center')
+    txt(a1, 57.8, T['illus'], ha='right')
 
     # ---- forest, year by year
-    base, top = 113, 63
-    Y = lambda v: base - 4 - 4.3 * v
+    base, top = 114.3, 67.6
+    Y = lambda v: base - 1.7 - 4.25 * v
     axis, right = X(-15.5), X(15.5)
     for a, b in ((-5, -1), (1, 5)):
         box(X(a - .5), top, X(b + .5) - X(a - .5), base - top, SHADE, 0)
-    txt(X(-.5), top - 2.6, T['before'], ha='right')
-    txt(X(.5), top - 2.6, T['after'])
+    txt(X(-.5), top - 2.2, T['before'], ha='right')
+    txt(X(.5), top - 2.2, T['after'])
     line([X(0)] * 2, [top, base], INK, .5, 1)
     at = lambda t, k: curve[t][k + 15]
     for t in reversed(TARGETS):
-        line(X(YEARS_T), Y(curve[t]), COL[t], 1.7, 4)
-        for k in (-1, 5):
-            ax.plot([X(k)], [Y(at(t, k))], 'o', ms=3.8, mfc=COL[t], mec='white', mew=.5, zorder=6)
-        txt(X(.6), Y(at(t, -1)) + 3, T['to'][t])
-    txt(X(-2) - 3, Y(at('agriculture', -1)) + 3.6, pct(at('agriculture', -1)), LARGE, 'bold', 'right')
+        line(X(YEARS_T), Y(curve[t]), COL[t], 1.13, 4)
+        ax.plot([X(-1)], [Y(at(t, -1))], 'o', ms=3.2, mfc=COL[t], mec='white', mew=.5, zorder=6)
+        line([X(.5) + 2, X(.5) + 9], [Y(at(t, -1)) + .6] * 2, COL[t], 1.13, 5)
+        txt(X(.5) + 11, Y(at(t, -1)) + 3, T['to'][t])
+    txt(X(-2) - 3, Y(at('agriculture', -1)) + 2.8, pct(at('agriculture', -1)), ha='right')
     line([X(-2.65), X(-1) - 2.2], [Y(at('pasture', -1))] * 2, INK, .4, 5)
-    txt(X(-2.65) - 1.5, Y(at('pasture', -1)) + 3.2, pct(at('pasture', -1)), LARGE, 'bold', 'right')
-    txt(X(5) + 1, Y(at('pasture', 5)) - 4, pct(at('pasture', 5)), ha='center')
-    txt(X(5) + 1, Y(at('agriculture', 5)) + 7.4, pct(at('agriculture', 5)), ha='center')
+    txt(X(-2.65) - 1.5, Y(at('pasture', -1)) + 2.5, pct(at('pasture', -1)), ha='right')
+    # five years before conversion vs. earlier years, on the left
+    for y, s in zip((71.1, 78.4), T['versus']):
+        txt(34, y, s)
+    for y, t in ((85.7, 'agriculture'), (93, 'pasture')):
+        txt(34, y, sign(early[t]['change']), weight='bold')
+        txt(34 + 24.6, y, T['low'][t])
+    txt(34, 100.3, T['conv'])
     line([axis] * 2, [Y(10), Y(0)])
     line([axis, right], [base] * 2)
     for v in (0, 5, 10):
         line([axis - 2, axis], [Y(v)] * 2)
         txt(axis - 3.5, Y(v) + 2.5, str(v), ha='right')
     for x, s in zip((9.5, 18), T['y']):
-        txt(x, 88, s, ha='center', rotation=90)
+        txt(x, 91, s, ha='center', rotation=90)
     for t in range(-15, 16, 5):
         line([X(t)] * 2, [base, base + 1.8])
         txt(X(t), base + 8.8, f'{t:+d}'.replace('-', '−') if t else '0', ha='center')
-    txt(X(0), base + 17.2, T['x'], ha='center')
+    txt(X(0), base + 17, T['x'], ha='center')
 
     # ---- right: all native vegetation, before and after conversion
-    x0, end, k = 287, W - 4, 1.88
-    line([x0 - 7] * 2, [3, 129], RULE)
+    x0, end, k = 285, W - 4, 1.88
+    line([x0 - 6] * 2, [3, 130], RULE)
     for y, s in zip((8.2, 16.6), T['all']):
         txt(x0, y, s, weight='bold')
-    for y, t in ((32, 'pasture'), (68, 'agriculture')):
+    for y, s in zip((25.4, 33.6), T['unit']):
+        txt(x0, y, s)
+    for y, t in ((46.5, 'pasture'), (75.5, 'agriculture')):
         txt(x0, y, T['use'][t])
         txt(end, y, sign(ALL[t]['change']['change']), LARGE, 'bold', 'right')
         for i, (w, s) in enumerate(zip(('pre', 'post'), T['pair'])):
             r, u = ALL[t][w], y + 4 + i * 9
             box(x0, u, k * r['rate'], 6.4, COL[t] if i else NAT)
-            line([x0 + k * r['lo'], x0 + k * r['rate']], [u + 3.2] * 2, 'white', .5, 5)
-            line([x0 + k * r['rate'], x0 + k * r['hi']], [u + 3.2] * 2, INK, .5, 5)
+            line([x0 + k * r['lo'] - .35, x0 + k * r['hi'] + .35], [u + 3.2] * 2, 'white', 1.5, 5)
+            line([x0 + k * r['lo'], x0 + k * r['hi']], [u + 3.2] * 2, INK, .6, 6)
             txt(x0 + k * r['hi'] + 2.2, u + 5.7, f"{pct(r['rate'])} {s}")
         line([x0] * 2, [y + 2.5, y + 21], INK, .5, 6)
     for i, s in enumerate(T['note']):
-        txt(x0, 106 + i * 8.4, s)
-    line([4, end], [134, 134], RULE)
-    txt(4, 143.6, T['end'], weight='bold')
+        txt(x0, 105.2 + i * 8.2, s)
+    line([4, end], [134.6, 134.6], RULE)
+    txt(4, 143.8, T['end'], weight='bold')
 
     # warning (also in the page of the GitHub run) if a text leaves the image or covers another one; positions are set for Montserrat
     fig.canvas.draw()
