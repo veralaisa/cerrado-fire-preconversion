@@ -77,6 +77,15 @@ const CAPTIONS = {
         shows: { en: 'whether the converted areas burn more or fewer times after conversion. Fire frequency decreased, mainly in areas with recurrent fire.', pt: 'se as áreas convertidas queimam mais ou menos vezes depois da conversão. A frequência diminuiu, principalmente nas áreas com fogo recorrente.' },
         how: { en: 'number of years in which each pixel burned in all the years observed before and after conversion. An area converted in 1990 has 5 years before and 35 after; one converted in 2020 has 35 before and 5 after. With the same weight for each conversion year, the two sides have the same number of opportunities to burn.', pt: 'número de anos em que cada pixel queimou em todos os anos observados antes e depois da conversão. Uma área convertida em 1990 tem 5 anos antes e 35 depois; uma convertida em 2020 tem 35 antes e 5 depois. Com o mesmo peso para cada ano de conversão, os dois lados têm as mesmas oportunidades de queimar.' },
     },
+    fig8: {
+        name: { en: 'Maps of fire frequency change', pt: 'Mapas da mudança na frequência do fogo' },
+        n: 'Figure 8', title: 'Spatial distribution of normalized fire frequency change following land-use conversion in the Cerrado (1985–2025)',
+        titlePt: 'Distribuição espacial da mudança normalizada da frequência do fogo depois da conversão no Cerrado (1985–2025)',
+        caption: 'Maps show the relative change in fire recurrence for areas converted from native vegetation to (a) pasture and (b) agriculture. The Normalized Fire Frequency Change represents the difference in fire frequency between post-conversion and pre-conversion periods. Blue shades indicate a decrease in fire frequency, whereas red shades indicate an increase. White areas represent locations where the respective conversion trajectory was not detected. State boundaries are included for geographic reference.',
+        captionPt: 'Os mapas mostram a mudança relativa na recorrência do fogo nas áreas convertidas de vegetação nativa em (a) pastagem e (b) agricultura. A mudança normalizada da frequência do fogo é a diferença na frequência do fogo entre os períodos depois e antes da conversão. Tons de azul indicam queda na frequência do fogo, e tons de vermelho indicam aumento. As áreas em branco são locais onde a respectiva trajetória de conversão não foi detectada. Os limites dos estados são incluídos como referência geográfica.',
+        shows: { en: 'where fire became less or more frequent after conversion. With the annual fire rate, fire decreased in 77% of the cells drawn in pasture and in 76% in agriculture.', pt: 'onde o fogo ficou menos ou mais frequente depois da conversão. Com a taxa anual, o fogo diminuiu em 77% das células desenhadas na pastagem e em 76% na agricultura.' },
+        how: { en: 'in hexagonal cells of 15 km², the index is (after − before) / (after + before), from −1 to +1, for all conversions of 1986–2025. Values above 0.5 have the darkest red. Cells without fire in either period, or without change, are also white.', pt: 'em células hexagonais de 15 km², o índice é (depois − antes) / (depois + antes), de −1 a +1, para todas as conversões de 1986–2025. Valores acima de 0,5 têm o vermelho mais escuro. As células sem fogo nos dois períodos, ou sem mudança, também ficam em branco.' },
+    },
     fig9: {
         name: { en: 'Fire seasonality', pt: 'Sazonalidade do fogo' },
         n: 'Figure 9', title: 'Fire seasonality before and after native vegetation conversion to pasture and agriculture in the Cerrado (1985–2025)',
@@ -105,6 +114,7 @@ const FILE_NAMES = { // number and a short name of the figure, used in every dow
     fig5: 'Figure_5_Trajectories_by_vegetation_type',
     fig6: 'Figure_6_Burned_area_before_after',
     fig7: 'Figure_7_Fire_frequency',
+    fig8: 'Figure_8_Maps_fire_frequency_change',
     fig9: 'Figure_9_Fire_seasonality',
     'figure-S1-conversion-years': 'Figure_S1_Conversion_years_compared',
     figS2: 'Figure_S2_Window_length_comparison',

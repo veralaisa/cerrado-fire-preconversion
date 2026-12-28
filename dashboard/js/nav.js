@@ -28,6 +28,7 @@
             ['fig-5', 'Fig. 5', 'Trajectories by vegetation type', 'Trajetórias por fitofisionomia'],
             ['fig-6', 'Fig. 6', 'Burned area before and after conversion', 'Área queimada antes e depois da conversão'],
             ['fig-7', 'Fig. 7', 'Fire frequency', 'Frequência do fogo'],
+            ['fig-8', 'Fig. 8', 'Maps of fire frequency change', 'Mapas da mudança na frequência do fogo'],
             ['fig-9', 'Fig. 9', 'Fire seasonality', 'Sazonalidade do fogo'],
             ['tables', '', 'Tables', 'Tabelas'],
             ['table-S1-lulc-classes', 'Table S1', 'Land-use and land-cover classes', 'Classes de cobertura e uso da terra', 1],
@@ -62,7 +63,7 @@
     };
     // every figure in one ZIP: download-all.js does it in the Results page, the other pages go there
     const downloadName = tr('Download all figures', 'Baixar todas as figuras');
-    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 11 PNG figures (190 mm, 1000 dpi). Maps (Figures 1 and 8) are not included.', 'ZIP com 11 figuras em PNG (190 mm, 1000 dpi). Os mapas (Figuras 1 e 8) não estão incluídos.') },
+    const download = make('a', { class: 'nav-download', href: 'index.html?download=figures', title: tr('ZIP with 12 PNG figures (190 mm, 1000 dpi). The map of Figure 1 is not included.', 'ZIP com 12 figuras em PNG (190 mm, 1000 dpi). O mapa da Figura 1 não está incluído.') },
         make('span', { class: 'nav-download-text' }, downloadName));
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Contents', 'Conteúdo'));

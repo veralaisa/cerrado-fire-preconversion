@@ -1,5 +1,5 @@
 /**
- * Export the geometries used by the hexagon maps (analysis/n5_hex_maps.py)
+ * Export the geometries used by the hexagon maps (analysis/fig8_maps.py)
  * as GeoJSON to Google Drive. After the tasks finish, download the three files
  * from the Drive folder and put them in data/geo/ of the repository.
  *

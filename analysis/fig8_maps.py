@@ -4,15 +4,18 @@
   rate      annual fire rate (GEE script 54, data/v3): years with fire divided by the years observed, before and after
   previous  mean number of years with fire (GEE scripts 50 and 51, data/raw): the map made in Google Colab
 
-The drawing is that of the Colab notebook (notebooks/5_analises_transicoes_freq_hexagono20km.py), unchanged: colors,
-limits (−1 to 0.5, the version the notebook saves), states, north arrow and scale bar. Only the data differ.
-The geometries are read from data/geo/ (exported from the Earth Engine assets the notebook reads with geemap).
-Not run by run_all.py while the files of data/geo/ are not in the repository.
+Generates  figures/figure-8-maps-rate(-1000dpi).png and figure-8-maps-previous(-1000dpi).png, shown by dashboard/js/explore.js
+Reads      data/v3/csv-period-hex-*-Fire-Rate-*, data/raw/csv-period-hex-*-Fire-Freq-* and data/geo/
+Paper      Sections 2.4 and 3.5
+
+The drawing is that of the Colab notebook (notebooks/5_analises_transicoes_freq_hexagono20km.py): colors, limits (−1 to 0.5,
+the version the notebook saves), states, north arrow and scale bar. Only the panel letters changed, to (a, b) as in the caption.
 """
 import glob
-import sys
-from common import MISSING_DATA, ROOT, geo, raw, save_figure
+import json
 import os
+import sys
+
 import numpy as np
 import pandas as pd
 import geopandas as gpd
@@ -21,6 +24,14 @@ from matplotlib.colors import TwoSlopeNorm, LinearSegmentedColormap
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
 import matplotlib.patheffects as path_effects
+from PIL import Image
+
+from common import FIGURES, MISSING_DATA, ROOT, geo, raw
+
+with open(os.path.join(ROOT, 'dashboard', 'figure-style.json'), encoding='utf-8') as f:
+    STYLE = json.load(f)
+INCHES = STYLE['widthMm'] / 25.4                      # printed width of the figures of the article
+
 
 def layer(name):
     """Layer of data/geo/, in any format read by geopandas (.gpkg, .geojson, .shp or .zip)."""
@@ -42,6 +53,8 @@ VERSIONS = {
     'rate': (os.path.join(ROOT, 'data', 'v3', 'csv-period-hex-{}-Vegetacao_Nativa_Geral-Fire-Rate-Col11-v3.csv'), 'mean_rate_norm'),
     'previous': (raw('csv-period-hex-{}-Fire-Freq-1986-2025-Col11.csv'), 'mean_freq_norm'),
 }
+# Decrease (% of the hexagons drawn) in the annual rate, cited in dashboard/js/captions.js
+CITED = {'Pasture': 77, 'Agriculture': 76}
 LAND_USES = {'Pasture': 'NatToPast', 'Agriculture': 'NatToAgri'}
 
 # ⚙️ Funções auxiliares para o mapa (seta norte, escala e formatação)
@@ -63,12 +76,27 @@ bounds = gdf_cerrado.total_bounds
 xlim, ylim = (bounds[0]-0.5, bounds[2]+0.5), (bounds[1]-0.5, bounds[3]+0.5)
 
 
+def save(fig, name):
+    """PNG of the page and PNG of the article (190 mm at 1000 dpi). The whole drawing is scaled to the printed width."""
+    fig.canvas.draw()
+    wide = fig.get_tightbbox().width + 2 * plt.rcParams['savefig.pad_inches']
+    for suffix, dpi in (('', 250), ('-1000dpi', STYLE['dpi'])):
+        path, pixels = os.path.join(FIGURES, name + suffix + '.png'), round(INCHES * dpi)
+        fig.savefig(path, dpi=pixels / wide, bbox_inches='tight', facecolor='white')
+        with Image.open(path) as im:
+            assert abs(im.width - pixels) <= 2, (name, im.size)
+            page = Image.new('RGB', (pixels, im.height), 'white')          # rounding of the width: 1 or 2 pixels
+            page.paste(im.convert('RGB'))
+        page.save(path, dpi=(dpi, dpi))
+    print('saved figure', name, page.size)
+
+
 def draw(version, dfs, column):
     fig = plt.figure(figsize=(12.5, 9))
     gs = gridspec.GridSpec(1, 2, wspace=0.08, bottom=0.22, top=0.92, left=0.05, right=0.95)
 
     ax1, ax2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
-    axes, labels, panel_letters = [ax1, ax2], ['Pasture', 'Agriculture'], ['(A)', '(B)']
+    axes, labels, panel_letters = [ax1, ax2], ['Pasture', 'Agriculture'], ['(a)', '(b)']
     titles = ['Relative Change in Fire Frequency:\nNative Vegetation Converted to Pasture',
               'Relative Change in Fire Frequency:\nNative Vegetation Converted to Agriculture']
 
@@ -124,7 +152,7 @@ def draw(version, dfs, column):
 
     # Linha Divisória
     fig.add_artist(plt.Line2D([0.5, 0.5], [0.08, 1], transform=fig.transFigure, color='black', lw=1.0))
-    save_figure(fig, "figure-8-maps-" + version, bbox_inches="tight", facecolor="white")
+    save(fig, 'figure-8-maps-' + version)
     plt.close(fig)
 
 
@@ -138,5 +166,7 @@ for version, (path, column) in VERSIONS.items():
     for label, df in dfs.items():
         drawn = df[df[column].notna() & (df[column] != 0)]
         assert drawn.id.is_unique and drawn.id.isin(gdf_grid.id).all(), f"{version}, {label}: hexagons repeated or not in the grid"
-        print(f"{version}, {label}: {len(drawn)} hexagons, decrease in {(drawn[column] < 0).mean():.1%}")
+        fall = 100 * (drawn[column] < 0).mean()
+        print(f"{version}, {label}: {len(drawn)} hexagons, decrease in {fall:.1f}%")
+        assert version != 'rate' or round(fall) == CITED[label], 'review the text of Figure 8 in captions.js'
     draw(version, dfs, column)

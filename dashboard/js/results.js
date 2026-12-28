@@ -1,5 +1,5 @@
 // Results page: one section per figure of the manuscript (cards drawn by explore.js), then Tables S1 to S4.
-// Titles, captions and notes of the figures: captions.js. Figures 1 and 8 are maps and are not on this page.
+// Titles, captions and notes of the figures: captions.js. Figure 1 is a map and is not on this page.
 
 const FIGURES = [ // in the order of the paper; supplement: figure of the supplementary material shown below it
     { n: 3, card: 'fig3', supplement: 'figS3' },
@@ -7,6 +7,7 @@ const FIGURES = [ // in the order of the paper; supplement: figure of the supple
     { n: 5, card: 'fig5' },
     { n: 6, card: 'fig6' },
     { n: 7, card: 'fig7' },
+    { n: 8, card: 'fig8' },
     { n: 9, card: 'fig9' },
 ];
 

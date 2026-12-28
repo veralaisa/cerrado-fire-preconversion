@@ -44,7 +44,7 @@ Relative year: `t = calendar year − year_to`. Burned share: `burned_YEAR_ha / 
 ## 3. Used by
 
 - Script 45: read by `analysis/paper_common.py`, for Figures 4–6, S1, S2 and S4 and Tables S2–S4.
-- Script 54: not read by any script yet. They are the input of the new map of Figure 8 (pending).
+- Script 54: read by `analysis/fig8_maps.py`, for Figure 8.
 
 ## 4. Validation
 

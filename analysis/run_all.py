@@ -23,6 +23,7 @@ OUTPUTS = [
          "title_pt": "Tabela S3. Área queimada nos cinco anos antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado (1985–2025), para toda a vegetação nativa e por fitofisionomia."},
     ]},
     {"script": "fig7_frequency.py", "paper": "Figure 7", "items": []},
+    {"script": "fig8_maps.py", "paper": "Figure 8", "items": []},
     {"script": "fig9_tableS4_tests.py", "paper": "Figure 9, Table S4, tests", "items": [
         {"type": "table", "id": "table-S4-slope-before-conversion",
          "title": "Table S4. Linear slope of the percentage of the converted area burned from t = −5 to t = −1, by native vegetation type and land use, in the Cerrado (conversion years 1990–2020).",

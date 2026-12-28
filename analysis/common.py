@@ -48,15 +48,6 @@ def require(*paths):
         sys.exit(MISSING_DATA)
 
 
-def save_figure(fig, name, **kwargs):
-    """Save a figure twice: a lighter PNG shown on the page and an 800-dpi PNG
-    for download. Used by n5_hex_maps.py; the article figures use figure_style.py.
-    """
-    fig.savefig(os.path.join(FIGURES, name + ".png"), dpi=200, **kwargs)
-    fig.savefig(os.path.join(FIGURES, name + "-800dpi.png"), dpi=800, **kwargs)
-    print("saved figure", name)
-
-
 def save_table(df, name):
     df.to_csv(os.path.join(TABLES, name + ".csv"), index=False)
     print("saved table", name)

@@ -1,5 +1,5 @@
 // Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
-// Figures 1 and 8 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
+// Figure 1 is a map that is not on the site. Figure 8: the version chosen on the page (at first, the proposed one). The other pages open this one with ?download=figures, which starts the download.
 const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
     { name: FILE_NAMES['figure-2-workflow'], image: 'figure-2-workflow' },
     { name: FILE_NAMES.fig3, card: 'fig3' },
@@ -7,6 +7,7 @@ const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: ch
     { name: FILE_NAMES.fig5, card: 'fig5' },
     { name: FILE_NAMES.fig6, card: 'fig6' },
     { name: FILE_NAMES.fig7, card: 'fig7' },
+    { name: FILE_NAMES.fig8, card: 'fig8' },
     { name: FILE_NAMES.fig9, card: 'fig9' },
     { name: FILE_NAMES['figure-S1-conversion-years'], image: 'figure-S1-conversion-years' },
     { name: FILE_NAMES.figS2, draw: windowsPng },

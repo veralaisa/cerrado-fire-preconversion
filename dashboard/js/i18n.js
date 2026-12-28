@@ -50,7 +50,7 @@ const STATIC = {
     en: {
         siteTitle: 'Fire and land conversion in the Cerrado',
         noticeMore: 'learn more',
-        subtitleResults: 'Figures and tables of the manuscript, with its titles, captions and numbering: conversion and burned area in the conversion year, fire trajectories, burned area before and after conversion, fire frequency, and seasonality. Figures 1 and 8 are maps and are not on this page.',
+        subtitleResults: 'Figures and tables of the manuscript, with its titles, captions and numbering: conversion and burned area in the conversion year, fire trajectories, burned area before and after conversion, fire frequency, and seasonality. Figure 1 is a map and is not on this page.',
         tabResults: 'Results',
         tabHighlights: 'Highlights',
         subtitleHighlights: 'Graphical abstract and highlights of the manuscript.',
@@ -64,7 +64,7 @@ const STATIC = {
     pt: {
         siteTitle: 'Fogo e conversão da vegetação nativa no Cerrado',
         noticeMore: 'saiba mais',
-        subtitleResults: 'Figuras e tabelas do manuscrito, com os mesmos títulos, legendas e numeração: conversão e área queimada no ano da conversão, trajetórias do fogo, área queimada antes e depois da conversão, frequência e sazonalidade do fogo. As Figuras 1 e 8 são mapas e não estão nesta página.',
+        subtitleResults: 'Figuras e tabelas do manuscrito, com os mesmos títulos, legendas e numeração: conversão e área queimada no ano da conversão, trajetórias do fogo, área queimada antes e depois da conversão, frequência e sazonalidade do fogo. A Figura 1 é um mapa e não está nesta página.',
         tabResults: 'Resultados',
         tabHighlights: 'Highlights',
         subtitleHighlights: 'Graphical abstract e highlights do manuscrito.',

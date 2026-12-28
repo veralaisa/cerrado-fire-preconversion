@@ -19,7 +19,7 @@ They identify the conversion of native vegetation in the Cerrado, year by year, 
 | | `45` burned area in every year | 12, 13, annual fire | 8 CSVs, `data/v3` | Figures 4–6, S1, S2, S4; Tables S2–S4 |
 | | `48`, `49` burned area by month | 34, 35 | CSV, `data/raw` | Figure 9 |
 | 5. Hexagons | `50`, `51` number of years with fire (previous index) | 32, 33 | CSV | replaced by 54 |
-| | `54` fire rate before and after conversion | 12, 13, 32, 33 | 2 CSVs, `data/v3` | new map of Figure 8 (pending) |
+| | `54` fire rate before and after conversion | 12, 13, 32, 33 | 2 CSVs, `data/v3` | Figure 8 |
 | 6. Boundaries | `60` Cerrado, states and hexagons | assets | GeoJSON, `data/geo` | maps |
 
 In each pair written "agriculture, pasture", the first script is the first land use. All CSVs go to the Google Drive folder `cerrado-estatisticas`, except the rasters of script 14 (`cerrado-rasters-transicao`).

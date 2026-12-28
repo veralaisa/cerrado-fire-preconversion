@@ -32,6 +32,6 @@ Python scripts that read the tables of [`data/`](../data/) and write the results
 |---|---|
 | `paper_validate.py` | compares the tables of `data/v3` with those of `data/raw` (result in [`data/v3/README.md`](../data/v3/README.md)) |
 | `check_trend_test.py` | checks the error rate of the trend test with simulated series |
-| `n5_hex_maps.py` | maps of Figure 8 in two versions, annual fire rate (`data/v3`) and previous index, with the drawing of the Colab notebook; needs the files of `data/geo/` |
+| `fig8_maps.py` | Figure 8 in two versions, annual fire rate (`data/v3`) and previous index (`data/raw`), with the drawing of the Colab notebook |
 
 A script without its input files is recorded as "missing" and does not stop the others.

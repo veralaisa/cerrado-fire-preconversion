@@ -52,7 +52,7 @@ Before conversion, burned area increased consistently for both land uses only in
 | Figure 5. Trajectories by native vegetation type | [`fig4_fig5_trajectories.py`](analysis/fig4_fig5_trajectories.py) ¹ | `data/v3/annual` |
 | Figure 6. Burned area before and after conversion | [`fig6_tableS3_before_after.py`](analysis/fig6_tableS3_before_after.py) ¹ | `data/v3/annual` |
 | Figure 7. Fire frequency | [`fig7_frequency.py`](analysis/fig7_frequency.py) ¹ | `data/raw`: `NatToPasture-FireMetrics`, `NatToAgric-FireMetrics` |
-| Figure 8. Maps of fire frequency change | Not generated here: map made in Google Colab, [`notebooks/5_analises_transicoes_freq_hexagono20km.py`](notebooks/5_analises_transicoes_freq_hexagono20km.py). **Pending: to be redrawn** with the fire rates of `data/v3` | Current map: Earth Engine assets and `csv-period-hex-*-Fire-Freq`. New map: `data/v3/csv-period-hex-*-Fire-Rate-*` |
+| Figure 8. Maps of fire frequency change | [`fig8_maps.py`](analysis/fig8_maps.py), with the drawing of the Google Colab notebook [`notebooks/5_analises_transicoes_freq_hexagono20km.py`](notebooks/5_analises_transicoes_freq_hexagono20km.py). Two versions: annual fire rate (proposed) and previous index | Annual rate: `data/v3/csv-period-hex-*-Fire-Rate-*`. Previous index: `data/raw/csv-period-hex-*-Fire-Freq-*`. Boundaries: `data/geo` |
 | Figure 9. Fire seasonality | [`fig9_tableS4_tests.py`](analysis/fig9_tableS4_tests.py) ¹ | `data/raw/csv-monthly-areaHa-prepos-*` |
 | Figure S1. Conversion years compared | [`fig2_figS1_workflow.py`](analysis/fig2_figS1_workflow.py) | `data/v3/annual` (areas of panel b) |
 | Figure S2. Windows of 3 to 15 years | [`figS2_windows.py`](analysis/figS2_windows.py) ¹ | `data/v3/annual` |

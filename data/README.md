@@ -15,9 +15,9 @@ Tables exported from Google Earth Engine by the scripts of [`gee/`](../gee/), fr
 | `csv-annual-area-cerrado-NatToAgric-FireMetrics-Col11.csv`, `…-NatToPasture-FireMetrics-Col11.csv` | 40, 41 | 40 | `fig3_figS3_conversion.py`, `fig7_frequency.py` |
 | `csv-annual-area-cerrado-4origens-NatToAgr-FireMetrics-Col11.csv`, `…-NatToPast-FireMetrics-Col11.csv` | 42, 43 | 160 | `fig3_figS3_conversion.py`, `paper_validate.py` |
 | `csv-monthly-areaHa-prepos-NatToAgric.csv`, `…-NatToPast.csv` | 48, 49 | 40 | `fig9_tableS4_tests.py` |
-| `csv-period-hex-NatToAgri-Fire-Freq-1986-2025-Col11.csv` | [TO BE COMPLETED] ¹ | 138,634 | none; current map of Figure 8 |
+| `csv-period-hex-NatToAgri-Fire-Freq-1986-2025-Col11.csv`, `…-NatToPast-…` | [TO BE COMPLETED] ¹ | 138,634 | `fig8_maps.py` (previous index) |
 
-¹ Same columns as the export of script 50, but another file name and all native vegetation together. The matching file for pasture is not in the repository.
+¹ Same columns as the exports of scripts 50 and 51, but another file name and all native vegetation together.
 
 **Annual converted area** (20–23)
 
@@ -60,8 +60,14 @@ Tables exported from Google Earth Engine by the scripts of [`gee/`](../gee/), fr
 
 ## `v3/`
 
-Burned area in **every** year (script 45, source of Figures 4–6, S1, S2, S4 and Tables S2–S4) and fire rate by hexagon (script 54, for the new map of Figure 8). Columns, units and validation: [`v3/README.md`](v3/README.md).
+Burned area in **every** year (script 45, source of Figures 4–6, S1, S2, S4 and Tables S2–S4) and fire rate by hexagon (script 54, source of Figure 8). Columns, units and validation: [`v3/README.md`](v3/README.md).
 
-## Not in the repository
+## `geo/`
 
-The maps need the boundary files `cerrado_IBGE_2025`, `estados_cerrado_IBGE_2025` and `hexagonos_cerrado_20km` as GeoJSON in `data/geo/`, exported with [`gee/60_exportar-geometrias-geojson.js`](../gee/60_exportar-geometrias-geojson.js).
+Boundaries of the maps of Figure 8 (`fig8_maps.py`), in WGS 84 (EPSG:4326). Each ZIP has one GeoJSON file, made from the Earth Engine assets of the same name (`projects/ee-veraarruda/assets/doutorado/`), exported with [`gee/60_exportar-geometrias-geojson.js`](../gee/60_exportar-geometrias-geojson.js).
+
+| File | Contents | Changes from the asset |
+|---|---|---|
+| `cerrado_IBGE_2025.zip` | limit of the Cerrado (IBGE 2025) | simplified (0.0005°, about 55 m) |
+| `estados_cerrado_IBGE_2025.zip` | 13 states with Cerrado; `SIGLA_UF` = abbreviation | simplified (0.0005°, about 55 m) |
+| `hexagonos_cerrado_20km.zip` | 138,634 hexagonal cells of 15 km²; `id` = the same of the hexagon CSVs | coordinates with 5 decimals (about 1 m); lines left by the clipping removed from 15 cells of the border |

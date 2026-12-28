@@ -3,7 +3,7 @@
 
 // ---------------------------------------------------------------- colors
 // The colors come from figure-style.json (loadStyle, below), the same in every figure
-const PAPER_COLORS = Object.fromEntries(['fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig9', 'figS2', 'figS3', 'figS4'].map((id) => [id, {}]));
+const PAPER_COLORS = Object.fromEntries(['fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS2', 'figS3', 'figS4'].map((id) => [id, {}]));
 let C = PAPER_COLORS.fig4;
 const TYPES = ['Forest', 'Savanna', 'Grassland', 'Wetlands'];
 const TARGETS = ['pasture', 'agriculture'];
@@ -285,7 +285,10 @@ function shortTitle(id, tag = 'h2') { const c = CAPTIONS[id]; return el(tag, { c
 // caption of the paper (English) and, in the Portuguese page, its translation folded below
 function translation(text) { return LANG === 'pt' ? [rich('details', `<summary>Ver tradução</summary><p>${text}</p>`, { class: 'translation', lang: 'pt-BR' })] : []; }
 // One figure: chart (render) or image, caption of the paper, buttons, notes and statistical tests. title: only for figures without a section of their own
-function card({ id, title = false, image, render, read }) {
+// versions: images of the same figure to choose from, [{ image, name, note, file }]; the first is the proposed one
+function card({ id, title = false, image, versions, render, read }) {
+    let file = FILE_NAMES[id];
+    if (versions) image = versions[0].image;
     const cap = CAPTIONS[id];
     const sec = el('section', { class: 'section', id });
     if (title) sec.append(shortTitle(id));
@@ -296,6 +299,11 @@ function card({ id, title = false, image, render, read }) {
     const copy = el('button', { class: 'btn', type: 'button' }, X('Copy caption', 'Copiar legenda'));
     const note = (head, body) => `<p><b>${head}</b> ${body}</p>`;
     const notes = rich('div', note(X('What it shows:', 'O que mostra:'), `${L(cap.shows)} ${read ? read() : ''}`) + note(X('How it was calculated:', 'Como foi calculado:'), L(cap.how)), { class: 'notes' });
+    if (versions) sec.append(versionPicker(versions, (v) => {
+        image = v.image;
+        file = FILE_NAMES[id] + (v.file || '');
+        plot.querySelector('img').src = fresh(image);
+    }));
     sec.append(scroll, caption, el('div', { class: 'card-tools' }, zoom, copy, dl), status, notes);
     if (TESTS[id]) sec.append(rich('div', `${testSummary(TESTS.summary[id])}<details class="options"><summary>${X('Tables of the statistical tests', 'Tabelas dos testes estatísticos')}</summary>${testTables(TESTS[id])}</details>`, { class: 'tests' }));
     (document.getElementById('cards-' + id) || document.getElementById('cards')).append(sec);
@@ -316,8 +324,18 @@ function card({ id, title = false, image, render, read }) {
         copy.textContent = X('Copied', 'Copiada');
         setTimeout(() => { copy.textContent = X('Copy caption', 'Copiar legenda'); }, 1500);
     });
-    const file = FILE_NAMES[id];
     dl.addEventListener('click', () => (image ? el('a', { href: paperFile(fresh(image)), download: `${file}.png` }).click() : savePng(plot, file, status)));
+}
+
+// buttons with the versions of a figure, and one sentence about the version shown
+function versionPicker(versions, show) {
+    const note = el('p', { class: 'version-note', 'aria-live': 'polite' }, L(versions[0].note));
+    const buttons = versions.map((v, i) => {
+        const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(!i) }, L(v.name) + (i ? '' : X(' (proposed)', ' (proposta)')));
+        b.addEventListener('click', () => { buttons.forEach((q) => q.setAttribute('aria-pressed', String(q === b))); note.textContent = L(v.note); show(v); });
+        return b;
+    });
+    return el('div', { class: 'versions' }, el('div', { role: 'group', 'aria-label': X('Version of the figure', 'Versão da figura') }, ...buttons), note);
 }
 
 // ================================================================ Figure 3
@@ -636,6 +654,20 @@ function periodPanels(dB) {
     for (const a of ['yaxis', 'yaxis2']) Object.assign(L[a], { range: [0, hi + pad] });
     return { traces: t, lay: layout(L) };
 }
+// ================================================================ Figure 8
+// Maps of the fire frequency change per hexagon, in two versions (analysis/fig8_maps.py)
+function figure8() {
+    card({
+        id: 'fig8',
+        versions: [
+            { image: 'figures/figure-8-maps-rate.png', name: { en: 'Annual fire rate', pt: 'Taxa anual' },
+              note: { en: 'Fire divided by the years observed before and after conversion, as in Section 2.4.', pt: 'Fogo dividido pelos anos observados antes e depois da conversão, como na Seção 2.4.' } },
+            { image: 'figures/figure-8-maps-previous.png', file: '_previous_index', name: { en: 'Previous index', pt: 'Índice antigo' },
+              note: { en: 'Mean number of years with fire before and after conversion, not adjusted for the number of years observed in each period.', pt: 'Número médio de anos com fogo antes e depois da conversão, sem descontar quantos anos foram observados em cada período.' } },
+        ],
+    });
+}
+
 // ================================================================ Figure 9
 // (a, b) monthly share of the burned area before and after conversion, (c, d) after minus before. Pasture on the left,
 // agriculture on the right, one y scale per row. Means and 95% CI across the conversion years 1990-2020 (analysis/fig9_tableS4_tests.py).
@@ -694,6 +726,7 @@ async function buildExploreCards() {
     figure5(f4);
     figure6(f6);
     figure7(f7);
+    figure8();
     figure9(f9);
 }
 
