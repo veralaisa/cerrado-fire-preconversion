@@ -1,4 +1,4 @@
-// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_3.png, Figure_S1.png...).
+// Button in the side menu (made in nav.js, on every page): every figure of the paper in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
 // Charts are saved as they are on the screen (the proposal for the paper, unless another option was chosen).
 // Figures 1 and 8 are maps that are not on the site. The other pages open this one with ?download=figures, which starts the download.
 const ALL_FIGURES = [ // name of the file: FILE_NAMES in captions.js · card: chart of this page · image: file in figures/ · draw: chart of another page
@@ -75,7 +75,7 @@ function setUpDownloadAll() {
         const files = [], failed = []; let reason;
         for (const [k, f] of ALL_FIGURES.entries()) {
             text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
-            try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.replace('_', ' ')); reason = e; }
+            try { files.push({ name: `${f.name}.png`, bytes: new Uint8Array(await (await figurePng(f)).arrayBuffer()) }); } catch (e) { console.error(f.name, e); failed.push(f.name.replaceAll('_', ' ')); reason = e; }
         }
         if (files.length) {
             const url = URL.createObjectURL(zip(files));

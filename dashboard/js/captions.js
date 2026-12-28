@@ -125,7 +125,16 @@ const CAPTIONS = {
 };
 
 // File of each figure, the same name in its own button and in the ZIP with all of them
-const FILE_NAMES = {
-    'm2-workflow': 'Figure_2', fig3: 'Figure_3', fig4: 'Figure_4', fig5: 'Figure_5', fig6: 'Figure_6', fig7: 'Figure_7', fig9: 'Figure_9',
-    'm3-fixed-group': 'Figure_S1', figP: 'Figure_S2', fig3s: 'Figure_S3', fig4s: 'Figure_S4',
+const FILE_NAMES = { // number and a short name of the figure, used in every download
+    'm2-workflow': 'Figure_2_Methodological_workflow',
+    fig3: 'Figure_3_Conversion_and_burned_area',
+    fig4: 'Figure_4_Fire_trajectories',
+    fig5: 'Figure_5_Trajectories_by_vegetation_type',
+    fig6: 'Figure_6_Burned_area_before_after',
+    fig7: 'Figure_7_Fire_frequency',
+    fig9: 'Figure_9_Fire_seasonality',
+    'm3-fixed-group': 'Figure_S1_Conversion_years_compared',
+    figP: 'Figure_S2_Window_length_comparison',
+    fig3s: 'Figure_S3_Conversion_by_vegetation_type',
+    fig4s: 'Figure_S4_Variability_among_years',
 };
