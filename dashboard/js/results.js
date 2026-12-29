@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         const tables = Object.fromEntries(await Promise.all(Object.keys(TABLES).map(async (id) => [id, await tableSection(id)])));
         for (const part of PAGE) {
+            if (part.id === 'summary') { root.append(summary()); continue; } // no title: the graphical abstract comes right after the title of the paper
             root.append(el('h2', { class: 'part-title', id: part.id }, L(part.title)));
-            if (part.id === 'summary') { root.append(summary()); continue; }
             root.append(...part.items.map((id) => tables[id] || el('section', { class: 'section', id: anchor(id) })));
             if (part.id === 'methods') document.getElementById('fig-2').after(methodsList());
         }
@@ -56,9 +56,7 @@ function methodsList() {
 function summary() {
     // "dev" becomes the date and id of the commit when the site is published (pages.yml), so that the browser never shows an old image
     const file = `figures/graphical-abstract-${LANG}.png?v=dev`;
-    return el('section', { class: 'section' },
-        el('p', { class: 'context' }, X('How fire changes before and after native vegetation is converted to pasture and agriculture in the Cerrado, from 1985 to 2025.',
-            'Como o fogo muda antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado, de 1985 a 2025.')),
+    return el('section', { class: 'section', id: 'summary' },
         el('a', { href: file, target: '_blank', id: 'graphical-abstract' }, el('img', { src: file, class: 'ga', width: 2656, height: 1062, alt: X('Graphical abstract of the paper', 'Graphical abstract do artigo') })),
         el('p', { class: 'paper-caption' }, el('strong', {}, 'Graphical abstract. '), X('In panel 2, “before” compares the five years before conversion with earlier years, and “after” compares the five years after conversion with the five years before it; gray values are not significant.',
             'No painel 2, “antes” compara os cinco anos antes da conversão com os anos anteriores, e “depois” compara os cinco anos depois da conversão com os cinco anos antes; valores em cinza não são significativos.')),

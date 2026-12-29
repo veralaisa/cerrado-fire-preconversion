@@ -48,14 +48,14 @@ function L(obj) {
 // ----------------------------------------------------------- static page text
 const STATIC = {
     en: {
-        siteTitle: 'Fire and land conversion in the Cerrado',
-        notice: 'Article in preparation. Please do not cite or share.',
+        siteTitle: 'Cerrado fire',
+        notice: 'In preparation: do not cite or share',
         sourceLabel: 'Source: ',
         langLabel: 'Language',
     },
     pt: {
-        siteTitle: 'Fogo e conversão da vegetação nativa no Cerrado',
-        notice: 'Artigo em preparação. Não cite nem compartilhe.',
+        siteTitle: 'Fogo no Cerrado',
+        notice: 'Em preparação: não cite nem compartilhe',
         sourceLabel: 'Código-fonte: ',
         langLabel: 'Idioma',
     },

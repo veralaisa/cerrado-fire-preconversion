@@ -150,7 +150,7 @@ const TABLES = {
 
 // The page follows the order of the article. Used by results.js (contents) and nav.js (side menu).
 const PAGE = [
-    { id: 'summary', title: { en: 'Summary', pt: 'Resumo' }, items: ['graphical-abstract', 'highlights'] },
+    { id: 'summary', title: { en: 'Overview', pt: 'Visão geral' }, items: ['graphical-abstract', 'highlights'] },
     { id: 'methods', title: { en: 'Methods', pt: 'Métodos' }, items: ['fig2', 'table-S1-lulc-classes', 'figS1', 'figS2'] },
     { id: 'conversion', title: { en: '3.1 Conversion and fire in the conversion year', pt: '3.1 Conversão e fogo no ano da conversão' }, items: ['fig3', 'table-S2-conversion-year', 'figS3'] },
     { id: 'trajectories', title: { en: '3.2 Fire trajectories', pt: '3.2 Trajetórias do fogo' }, items: ['fig4', 'figS4', 'fig5', 'table-S4-slope-before-conversion'] },

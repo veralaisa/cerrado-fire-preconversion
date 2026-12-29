@@ -20,8 +20,8 @@
     side.append(...PAGE.flatMap((part) => [link(part.id, { class: 'nav-title' }, L(part.title)), make('ul', {}, ...part.items.map((id) => make('li', {}, entry(id))))]), download, make('p', { class: 'nav-download-status', role: 'status' }));
 
     // ---- small screens: a button opens the menu above the content, which moves down
-    const burger = make('button', { type: 'button', class: 'nav-open', 'aria-expanded': 'false', 'aria-controls': 'toc' }, 'Menu');
-    const drawer = (on) => { document.body.classList.toggle('nav-on', on); burger.setAttribute('aria-expanded', String(on)); burger.textContent = on ? tr('Close', 'Fechar') : 'Menu'; if (on) window.scrollTo({ top: 0 }); };
+    const burger = make('button', { type: 'button', class: 'nav-open', 'aria-expanded': 'false', 'aria-controls': 'toc', 'aria-label': 'Menu' }, '☰');
+    const drawer = (on) => { document.body.classList.toggle('nav-on', on); burger.setAttribute('aria-expanded', String(on)); burger.textContent = on ? '✕' : '☰'; burger.setAttribute('aria-label', on ? tr('Close the menu', 'Fechar o menu') : 'Menu'); if (on) window.scrollTo({ top: 0 }); };
     burger.addEventListener('click', () => drawer(!document.body.classList.contains('nav-on')));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drawer(false); });
     document.querySelector('.topbar').append(burger);
