@@ -6,7 +6,7 @@ Reads      build/data/fig6-before-after.json, fig7-frequency.json and fig9-seaso
            data/v3/csv-annual-burned-4origens-*.csv (curves of all native vegetation, t = -15 to +15)
 Paper      graphical abstract: one panel for each result of Sections 3.3 to 3.6
 
-Top: bars of the land use before and after conversion; their colors are the key of the four panels.
+Top: strip with the land use before and after conversion; its colors are the key of the four panels. The silhouettes are drawn in the code.
 Panel 1: percentage of the converted area that burned in each year relative to conversion, conversions of 1990-2020.
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
 Panel 3: bars with the percentage of the converted area that burned in two or more years, before and after (first row of `long` in fig7_frequency.py).
@@ -22,7 +22,7 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Ellipse, Polygon, Rectangle
 from PIL import Image
 
 from common import DATA, FIGURES, FONTS, require
@@ -72,6 +72,7 @@ NAT, INK, GREY, AXIS, SHADE = '#3d5a34', '#2b2b2b', '#858585', '#8a8a8a', '#ecec
 YEAR = '#e2e2e0'                                                     # light gray: January to December
 PEAK = '#dfe8d8'                                                     # light green: peak before conversion
 COL = {'pasture': '#d6a429', 'agriculture': '#b572b0'}
+TINT = {'native': '#64865a', 'pasture': '#b5871a', 'agriculture': '#945591'}      # silhouettes in the strip at the top
 CMAP = LinearSegmentedColormap.from_list('change', ['#1f5a66', '#6fa3aa', '#a5c9c6', '#ffffff', '#f3bd8b', '#e08a5c', '#a63d17'])      # colors of Figure 8 with white at zero; limited to -100 and +100%
 TITLE, HEAD, LABEL = {'en': 8, 'pt': 7.4}, 7, 5.5                                       # sizes in points at 13 cm
 PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wide
@@ -105,20 +106,65 @@ def draw(lang):
     line = lambda xs, ys, color=AXIS, lw=.4, z=2: ax.plot(xs, ys, color=color, lw=lw, solid_capstyle='butt', solid_joinstyle='round', zorder=z)
     box = lambda x, y, w, h, color, z=1: ax.add_patch(Rectangle((x, y), w, h, fc=color, ec='none', lw=0, zorder=z))
 
-    # ---- top: title, land use before and after conversion
-    end, mid, y, h = W - 4, W / 2, 20, 6.6
+    # ---- top: title, land use before and after conversion, with simple silhouettes drawn here
+    end, mid, y, h, tip = W - 4, W / 2, 19.5, 20.5, 6
+    low, half = y + h, y + h / 2                                     # ground of the native vegetation, middle of the strip
     txt(4, 9, T['title'], TITLE[lang], 'bold')
-    box(4, y, mid - 4, 2 * h + .8, NAT)
-    txt((4 + mid) / 2, y + h + 2.4, T['native'], ha='center', color='white')
-    for i, t in enumerate(TARGETS):
-        box(mid, y + i * (h + .8), end - mid, h, COL[t])
-        txt((mid + end) / 2, y + i * (h + .8) + 5.25, T['use'][t], ha='center')
-    line([mid] * 2, [y - 1.4, y + 2 * h + 2.2], INK, .7, 5)
-    txt(mid, y - 2.8, T['conversion'], ha='center')
+    shape = lambda pts, color, z=1: ax.add_patch(Polygon(pts, closed=True, fc=color, ec='none', lw=0, zorder=z))
+    oval = lambda x, y, w, h, color, angle=0: ax.add_patch(Ellipse((x, y), w, h, angle=angle, fc=color, ec='none', lw=0, zorder=2))
+
+    def tree(x, size, color):                                        # crooked trunk and flat crown of the Cerrado
+        u = size / 10
+        line([x, x + .5 * u, x - .4 * u, x + .3 * u], [low - .25, low - 2.4 * u, low - 4.4 * u, low - 7 * u], color, 1.05 * u)
+        line([x - .2 * u, x + 2.6 * u], [low - 4 * u, low - 6.8 * u], color, .7 * u)
+        line([x + .2 * u, x - 2.6 * u], [low - 3.2 * u, low - 6.2 * u], color, .7 * u)
+        for dx, dy, w, k in ((-2.7, 6.9, 4.6, 2.5), (2.7, 7.4, 4.8, 2.6), (0, 8.7, 5.4, 2.8)):
+            oval(x + dx * u, low - dy * u, w * u, k * u, color)
+
+    def grass(x, ground, size, color):
+        for dx, k in ((-.5, .75), (0, 1), (.5, .7)):
+            shape([(x + dx * size * .35 - .35, ground), (x + dx * size * .35 + .35, ground), (x + dx * size, ground - k * size)], color, 2)
+
+    def ox(x, ground, color, side=1):                                # looks to the right (side = 1) or to the left
+        q = lambda *pts: shape([(x + side * a, ground - b) for a, b in pts], color, 2)
+        q((-3.6, 5.3), (-1.2, 5.2), (.9, 5.5), (1.7, 6.3), (2.6, 5.6), (3.4, 5.5), (5, 4.6), (4.8, 3.9), (3.5, 4), (2.7, 3.1), (2.4, 2.1), (-3.1, 2.2), (-3.8, 3.2))
+        for a in (-3.5, -2.3, 1, 2):
+            q((a, 2.6), (a + .8, 2.6), (a + .65, 0), (a + .1, 0))
+        q((3, 5.3), (3.6, 5.3), (3.9, 6.6))                          # horn
+        q((-3.5, 5.2), (-4.2, 4.6), (-4.4, 2.2), (-4, 2.3), (-3.8, 4.2))      # tail
+
+    def crop(x, ground, color):                                      # stem with two pairs of leaves
+        line([x, x], [ground, ground - 5.6], color, .55)
+        for dy, w in ((2.4, 3.2), (4.5, 2.6)):
+            for side in (-1, 1):
+                oval(x + side * w * .46, ground - dy - .5, w, 1.35, color, -side * 28)
+        oval(x, ground - 6.2, 1.1, 1.9, color)
+
+    shape([(4, y), (mid - tip / 2, y), (mid + tip / 2, half), (mid - tip / 2, low), (4, low)], NAT)
+    for x, size in ((14, 16), (27, 11), (41, 17.5), (55, 12.5), (131, 12), (145, 17.5), (159, 11.5), (171, 15)):
+        tree(x, size, TINT['native'])
+    for x in (7.5, 21, 34, 48.5, 62, 124, 138, 152, 165.5, 178.5):
+        grass(x, low, 3, TINT['native'])
+    txt((4 + mid) / 2, half + 1.9, T['native'], ha='center', color='white')
+    centre = (mid + end) / 2 + 2
+    for t, sign in zip(TARGETS, (-1, 1)):                            # pasture above, agriculture below
+        edge, inner = y if sign < 0 else low, half + sign * .5
+        shape([(mid - tip / 2 + 1.8, edge), (end, edge), (end, inner), (mid + tip / 2 + 1.5, inner)], COL[t])
+        ground = max(edge, inner)
+        if t == 'pasture':
+            for x, side in ((212, 1), (236, -1), (314, 1), (342, -1)):
+                ox(x, ground, TINT[t], side)
+            for x in (196, 203, 222, 227.5, 246, 303, 324, 330.5, 352, 359):
+                grass(x, ground, 2.6, TINT[t])
+        else:
+            for x in (*np.arange(198, 250, 7.6), *np.arange(303, 362, 7.6)):
+                crop(x, ground, TINT[t])
+        txt(centre, (edge + inner) / 2 + 1.9, T['use'][t], ha='center')
+    txt(mid, y - 2.6, T['conversion'], ha='center')
 
     # ---- the four panels: same titles, same height
     P = (4, 104, 201, {'en': 287, 'pt': 285}[lang])
-    head, sub, top, base = 47.5, 55, 68.5, 115.5
+    head, sub, top, base = 50.5, 58, 71.5, 118.5
     for i, (x, a, b) in enumerate(zip(P, T['heads'], T['subs']), 1):
         txt(x, head, f'{i}  {a}', HEAD, 'bold')
         for j, s in enumerate(b.split('\n')):
@@ -189,14 +235,14 @@ def draw(lang):
     lo, hi = peak['pasture'][0], peak['pasture'][-1] + 1
     box(X(lo), top + 5.6, X(hi) - X(lo), base - top - 5.6, PEAK, 0)
     txt(X((lo + hi) / 2), top + 3.4, T['peak'], ha='center')
-    for y, t in ((88, 'agriculture'), (107.5, 'pasture')):
+    for y, t in ((91, 'agriculture'), (110.5, 'pasture')):
         a, b = SEASON[t]
         box(X(0), y - 4, X(12) - X(0), 8, YEAR, 1)
         box(X(a), y - 4, X(b) - X(a), 8, COL[t], 3)
         txt(X(b) if t == 'agriculture' else end, y - 6, T['months'][t], 6, 'bold', 'right')
 
     # ---- bottom
-    txt(4, 142.2, T['end'], HEAD)
+    txt(4, 143.6, T['end'], HEAD)
 
     words = sum(any(c.isalpha() for c in w) and len(w) > 1 for q in texts for w in q.get_text().split())      # month letters and numbers not counted
     print(f'graphical abstract, {lang}: {words} words')
