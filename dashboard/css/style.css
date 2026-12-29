@@ -63,7 +63,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     .topbar { gap: 0.6rem; }
     .nav-open { display: block; order: 4; width: 34px; height: 32px; font: inherit; font-size: 0.95rem; line-height: 1; color: var(--ink); background: #fff; border: 1px solid #8d968f; border-radius: 6px; cursor: pointer; }
     /* closed until the button is pressed; open, it takes its own space above the content */
-    main.layout-side > .sidenav { display: none; position: static; max-height: none; padding: 0 0 1.2rem; border-right: 0; border-bottom: 1px solid var(--line); }
+    main.layout-side > .sidenav { display: none; position: static; max-height: none; padding: 0.9rem 0 1.2rem; border-right: 0; border-bottom: 1px solid var(--line); }
     .nav-on main.layout-side > .sidenav { display: block; }
     .sidenav li a { padding-block: 0.45rem; }
     [id] { scroll-margin-top: 64px; }
@@ -184,7 +184,7 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .ga { display: block; width: 100%; height: auto; }
 
 /* title of the paper, sections of the article, summary and Methods */
-.paper-head { max-width: 1400px; margin: 0 auto; padding: 0.9rem 1.2rem 0; }
+.paper-head { max-width: 1400px; margin: 0 auto; padding: 0.9rem 1.2rem 0.4rem; }
 .paper-head h1 { font-size: 1.8rem; font-weight: 600; line-height: 1.22; color: #000; text-wrap: balance; }
 @media (max-width: 960px) { .paper-head h1 { font-size: 22px; line-height: 1.28; } }
 .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.45rem; font-size: 0.84rem; color: var(--ink); }
