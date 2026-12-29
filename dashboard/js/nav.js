@@ -31,7 +31,10 @@
     const spy = () => {
         const y = document.querySelector('.topbar').offsetHeight + 40, end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
         let k = null;
-        for (const q of links) { const n = q.item && document.getElementById(q.id); if (n && (n.getBoundingClientRect().top <= y || end)) k = q; }
+        links.forEach((q, i) => { // at the title of a section, its first item is the current one
+            const n = document.getElementById(q.id);
+            if (n && (n.getBoundingClientRect().top <= y || end)) k = q.item ? q : links[i + 1];
+        });
         if (k === current) return;
         current?.a.removeAttribute('aria-current');
         k?.a.setAttribute('aria-current', 'true');
