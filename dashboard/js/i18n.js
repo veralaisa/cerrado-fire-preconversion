@@ -1,7 +1,7 @@
 // Language switch for the whole dashboard (English / Brazilian Portuguese).
 //
 // How it works
-//   * the choice is kept in localStorage and applied on every page;
+//   * the choice is kept in localStorage and applied when the page opens;
 //   * static text carries data-i18n="key" and is filled by applyStatic();
 //   * text built in JavaScript goes through T('English string'), which looks the
 //     string up in DICT.pt and falls back to the English original;
@@ -49,16 +49,12 @@ function L(obj) {
 const STATIC = {
     en: {
         siteTitle: 'Fire and land conversion in the Cerrado',
-        tabResults: 'Results',
-        tabMethods: 'Methods',
         notice: 'Article in preparation. Please do not cite or share.',
         sourceLabel: 'Source: ',
         langLabel: 'Language',
     },
     pt: {
         siteTitle: 'Fogo e conversão da vegetação nativa no Cerrado',
-        tabResults: 'Resultados',
-        tabMethods: 'Métodos',
         notice: 'Artigo em preparação. Não cite nem compartilhe.',
         sourceLabel: 'Código-fonte: ',
         langLabel: 'Idioma',
@@ -76,8 +72,8 @@ function applyStatic() {
 }
 
 function mountLangToggle() {
-    const tabs = document.querySelector('.tabs');
-    if (!tabs || document.querySelector('.lang-switch')) return;
+    const bar = document.querySelector('.topbar');
+    if (!bar || document.querySelector('.lang-switch')) return;
     const box = document.createElement('div');
     box.className = 'lang-switch';
     box.setAttribute('role', 'group');
@@ -91,7 +87,7 @@ function mountLangToggle() {
         b.addEventListener('click', () => { if (code !== LANG) setLang(code); });
         box.append(b);
     }
-    (document.querySelector('.topbar') || tabs).append(box);
+    bar.append(box);
 }
 
 document.addEventListener('DOMContentLoaded', applyStatic);

@@ -1,5 +1,6 @@
-// Results page: title of the paper, graphical abstract and highlights, Figures 3 to 9 and the supplementary material (closed).
-// Titles, captions and notes: captions.js. Charts: explore.js. Figure 1 is a map and is not on the site; Figure 2 is in Methods.
+// The page, in the order of the article (PAGE, in captions.js): summary, Methods and the sections of Results, with the supplementary
+// figures and tables where the article cites them. Titles, captions and notes: captions.js. Charts: explore.js.
+// Figure 1 is a map and is not on the site.
 
 // Journal rule: 3 to 5 items of up to 85 characters, spaces included. The English text goes to the journal: change it only with the author.
 const HIGHLIGHTS = {
@@ -15,16 +16,30 @@ const HIGHLIGHTS = {
         'Menos fogo após conversão reflete perda da vegetação nativa, e não sua recuperação'],
 };
 
+// Methods in five short items; the full text is in the manuscript
+const METHODS = [
+    { en: ['Data', 'MapBiomas annual land cover (Collection 11) and burned area (Collection 5.1), 30 m, 1985–2025.'],
+        pt: ['Dados', 'Cobertura da terra (Coleção 11) e área queimada (Coleção 5.1) anuais do MapBiomas, 30 m, 1985–2025.'] },
+    { en: ['Conversion', 'Direct change from native vegetation to pasture or agriculture between consecutive years; the conversion year is t = 0.'],
+        pt: ['Conversão', 'Mudança direta de vegetação nativa para pastagem ou agricultura entre anos consecutivos; o ano da conversão é t = 0.'] },
+    { en: ['Five-year window', 'The five years before and after conversion are compared in the same areas, converted in 1990–2020.'],
+        pt: ['Janela de cinco anos', 'Os cinco anos antes e depois da conversão são comparados nas mesmas áreas, convertidas em 1990–2020.'] },
+    { en: ['Frequency and NFFC', 'Years with fire in each pixel; in 15 km² hexagons, NFFC = (after − before) / (after + before) of the mean annual frequency.'],
+        pt: ['Frequência e NFFC', 'Anos com fogo em cada pixel; em hexágonos de 15 km², NFFC = (depois − antes) / (depois + antes) da frequência média anual.'] },
+    { en: ['Tests', 'Block bootstrap over conversion years; trends, Mann–Kendall; Holm correction, p < 0.05.'],
+        pt: ['Testes', 'Bootstrap em blocos de anos de conversão; tendências, Mann–Kendall; correção de Holm, p < 0,05.'] },
+];
+
 document.addEventListener('DOMContentLoaded', async () => {
     const root = document.getElementById('content');
     try {
-        intro(root);
-        const place = (id) => el('section', { class: 'section', id: anchor(id) });
-        root.append(...['fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9'].map(place));
-        const box = el('details', { id: 'supplement' }, el('summary', {}, X('Supplementary material', 'Material suplementar')), ...['figS1', 'figS2', 'figS3', 'figS4'].map(place));
-        box.addEventListener('toggle', () => { if (box.open) drawWaiting(); });
-        root.append(box);
-        for (const id of Object.keys(TABLES)) box.append(await tableSection(id));
+        const tables = Object.fromEntries(await Promise.all(Object.keys(TABLES).map(async (id) => [id, await tableSection(id)])));
+        for (const part of PAGE) {
+            root.append(el('h2', { class: 'part-title', id: part.id }, L(part.title)));
+            if (part.id === 'summary') { root.append(summary()); continue; }
+            root.append(...part.items.map((id) => tables[id] || el('section', { class: 'section', id: anchor(id) })));
+            if (part.id === 'methods') document.getElementById('fig-2').after(methodsList());
+        }
         await buildExploreCards();
         setUpDownloadAll();
     } catch (err) {
@@ -34,36 +49,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-function intro(root) {
+function methodsList() {
+    return el('section', { class: 'section' }, el('ul', { class: 'methods' }, ...METHODS.map((m) => { const [name, text] = L(m); return el('li', {}, el('strong', {}, `${name}. `), text); })));
+}
+
+function summary() {
     // "dev" becomes the date and id of the commit when the site is published (pages.yml), so that the browser never shows an old image
     const file = `figures/graphical-abstract-${LANG}.png?v=dev`;
-    root.append(el('section', { class: 'section', id: 'highlights' },
-        el('h2', { class: 'paper-title', lang: 'en' }, 'Fire dynamics along the transition from native vegetation to pasture and agriculture in the Brazilian Cerrado'),
+    return el('section', { class: 'section' },
         el('p', { class: 'context' }, X('How fire changes before and after native vegetation is converted to pasture and agriculture in the Cerrado, from 1985 to 2025.',
             'Como o fogo muda antes e depois da conversão da vegetação nativa em pastagem e agricultura no Cerrado, de 1985 a 2025.')),
-        el('a', { href: file, target: '_blank' }, el('img', { src: file, class: 'ga', width: 2656, height: 1062, alt: X('Graphical abstract of the paper', 'Graphical abstract do artigo') })),
+        el('a', { href: file, target: '_blank', id: 'graphical-abstract' }, el('img', { src: file, class: 'ga', width: 2656, height: 1062, alt: X('Graphical abstract of the paper', 'Graphical abstract do artigo') })),
         el('p', { class: 'paper-caption' }, el('strong', {}, 'Graphical abstract. '), X('In panel 2, “before” compares the five years before conversion with earlier years, and “after” compares the five years after conversion with the five years before it; gray values are not significant.',
             'No painel 2, “antes” compara os cinco anos antes da conversão com os anos anteriores, e “depois” compara os cinco anos depois da conversão com os cinco anos antes; valores em cinza não são significativos.')),
         el('div', { class: 'card-tools' }, el('a', { class: 'btn', href: file, download: `Graphical_abstract_${LANG.toUpperCase()}.png` }, T('Download PNG'))),
-        el('h2', {}, 'Highlights'), el('ul', { class: 'highlights' }, ...HIGHLIGHTS[LANG].map((t) => el('li', {}, t)))));
+        el('h3', { id: 'highlights' }, 'Highlights'), el('ul', { class: 'highlights' }, ...HIGHLIGHTS[LANG].map((t) => el('li', {}, t))));
 }
 
 // Tables S1 to S4: title, table and note of the manuscript
 async function tableSection(id) {
     const t = TABLES[id], url = `tables/${id}.csv`, button = (href, text) => el('a', { class: 'btn', href, download: '' }, text);
     const files = id === 'table-S1-lulc-classes' ? [] : [button(url, X('Download CSV', 'Baixar CSV')), ...(id === 'table-S3-before-after' ? [button(url.replace('.csv', '.xlsx'), X('Download Excel', 'Baixar Excel'))] : [])];
-    return el('section', { class: 'section', id }, el('p', { class: 'table-title' }, el('strong', {}, `${LANG === 'pt' ? t.n.replace('Table', 'Tabela') : t.n}. `), L(t.title)),
+    return el('section', { class: 'section', id }, el('p', { class: 'table-title' }, el('strong', {}, LANG === 'pt' ? t.n.replace('Table', 'Tabela') : t.n), ' ', ...tag(id), L(t.title)),
         files.length ? await csvTable(url) : lulcTable(), ...(t.note ? [el('p', { class: 'table-note' }, L(t.note))] : []), ...(files.length ? [el('div', { class: 'card-tools' }, ...files)] : []));
 }
 
-const NOTE_A = 'Average Proportion Burned (%)'; // row of Table S2 explained by note a (the asterisk is only for p < 0.05)
 async function csvTable(url) {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     const [head, ...rows] = parseCSV((await r.text()).trim());
     const t = el('table', { class: 'data-table article-table' });
     t.append(el('thead', {}, el('tr', {}, ...head.map((h) => el('th', /^(Change|p-value)/.test(h) ? { class: 'wide' } : {}, h.replace('p-value', 'p\u2011value'))))),
-        el('tbody', {}, ...rows.map((q) => el('tr', {}, ...q.map((c) => el('td', {}, c, ...(c === NOTE_A ? [el('sup', {}, 'a')] : [])))))));
+        el('tbody', {}, ...rows.map((q) => el('tr', {}, ...q.map((c) => el('td', {}, c))))));
     return el('div', { class: 'table-container' }, t);
 }
 

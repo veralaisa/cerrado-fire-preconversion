@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Highlights</title>
-    <meta http-equiv="refresh" content="0; url=index.html"> <!-- old address: the highlights are at the top of the Results page -->
+    <!-- old address: the highlights are at the top of the single page -->
+    <script>location.replace('index.html' + location.search + (location.hash || '#highlights'));</script>
+    <noscript><meta http-equiv="refresh" content="0; url=index.html#highlights"></noscript>
 </head>
-<body><a href="index.html">Results</a></body>
+<body><a href="index.html#highlights">Highlights</a></body>
 </html>

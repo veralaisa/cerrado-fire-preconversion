@@ -213,7 +213,8 @@ def draw(lang):
     Y = lambda v: base - (base - top - 8) * v / 56                   # room above the highest bar for its value
     dec = lambda v: f'{v:.1f}'.replace('.', ',' if lang == 'pt' else '.')
     bw = 12.4
-    for t, xs in zip(TARGETS, ((9.8, 27.5), (46.6, 64.3))):          # centers of the bars before and after
+    centers = {'en': ((9.8, 27.5), (46.6, 64.3)), 'pt': ((8.3, 28), (46.9, 66.6))}[lang]      # bars before and after
+    for t, xs in zip(TARGETS, centers):
         xs = [P[2] + x for x in xs]
         for x, w, s, color in zip(xs, ('pre', 'post'), T['pair'], (NAT, COL[t])):
             v = F[t][w]['rate']
@@ -222,7 +223,7 @@ def draw(lang):
             txt(x, base + 7, s.lower(), ha='center')
         txt(xs[1], Y(F['pasture']['pre']['rate']) - 8.5, num(F[t]['change']) + '%', HEAD, 'bold', 'center')      # above the line of the value before
         txt(sum(xs) / 2, base + 14, T['use'][t], ha='center')
-    line([P[2] + 9.8 - bw / 2 - 1, P[2] + 64.3 + bw / 2 + 1], [base] * 2, z=4)
+    line([P[2] + centers[0][0] - bw / 2 - 1, P[2] + centers[1][1] + bw / 2 + 1], [base] * 2, z=4)
 
     # 4: months of the peak before conversion, and months whose share increased
     k = 5.2                                                          # width of a month

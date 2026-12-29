@@ -8,7 +8,7 @@ Code, aggregated data and figures of the paper, to be submitted to the *Journal 
 
 ## Graphical abstract
 
-[![Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Cerrado](https://veralaisa.github.io/cerrado-fire-preconversion/figures/graphical-abstract-en.png)](https://veralaisa.github.io/cerrado-fire-preconversion/highlights.html)
+[![Graphical abstract: fire dynamics along the transition from native vegetation to pasture and agriculture in the Cerrado](https://veralaisa.github.io/cerrado-fire-preconversion/figures/graphical-abstract-en.png)](https://veralaisa.github.io/cerrado-fire-preconversion/)
 
 ## Summary
 

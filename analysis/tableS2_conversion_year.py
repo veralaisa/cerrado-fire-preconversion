@@ -23,10 +23,10 @@ if annual_missing():
     print('MISSING DATA: data/v3 files of GEE script 45')
     sys.exit(MISSING_DATA)
 
-ROWS = ['Total Converted Area (Mha)',                                     # rows, names and order of the manuscript
-        'Mean Annual Transition (ha ± SD)',
+ROWS = ['Total converted area (Mha)',                                     # rows, names and order of the manuscript
+        'Mean annual conversion (ha ± SD)',
         'Total area burned in the conversion year (Mha)',
-        'Average Proportion Burned (%)',
+        'Percentage of the converted area burned in the conversion year (%)*',
         'Trend in the percentage burned (percentage points per year)',
         'Trend in annual conversion (% of the mean per year)',
         'Trend in area burned in the conversion year (% of the mean per year)']

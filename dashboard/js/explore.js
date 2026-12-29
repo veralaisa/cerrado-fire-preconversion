@@ -1,5 +1,4 @@
 // Charts of the paper drawn with Plotly from build/data/*.json, which the scripts of analysis/ write.
-// Shared by the Results and Methods pages.
 
 // ---------------------------------------------------------------- colors
 // The colors come from figure-style.json (loadStyle, below), the same in every figure
@@ -163,6 +162,7 @@ async function withDpi(blob, dpi) {
 class TooLarge extends Error {}
 async function chartPng(plot) {
     const copy = (v) => JSON.parse(JSON.stringify(v)), box = el('div', { style: `position:absolute;left:-9999px;top:0;width:${FIG_W}px`, 'aria-hidden': 'true' });
+    plot._draw();
     await plot._ready;
     const W = pngWidth(), H = Math.round(plot._fullLayout.height * W / FIG_W);
     document.body.append(box);
@@ -258,18 +258,23 @@ let TESTS = {};
 function inEnglish(f) { const page = LANG; LANG = 'en'; try { return f(); } finally { LANG = page; } }
 function rich(tag, markup, attrs = {}) { const n = el(tag, attrs); n.innerHTML = markup; return n; }
 // number and short name; the full title opens the caption
-function shortTitle(id) { const c = CAPTIONS[id]; return el('h2', { class: 'figure-title' }, el('span', { class: 'figure-n' }, LANG === 'pt' ? c.n.replace('Figure', 'Figura') : c.n), L(c.name)); }
+function shortTitle(id) { const c = CAPTIONS[id]; return el('h3', { class: 'figure-title' }, el('span', { class: 'figure-n' }, LANG === 'pt' ? c.n.replace('Figure', 'Figura') : c.n), ...tag(id), L(c.name)); }
 // caption of the paper (English) and, in the Portuguese page, its translation folded below
 function translation(text) { return LANG === 'pt' ? [rich('details', `<summary>Ver tradução</summary><p>${text}</p>`, { class: 'translation', lang: 'pt-BR' })] : []; }
-const anchor = (id) => id.replace(/^fig(\d)/, 'fig-$1'); // section of the page: fig3 → fig-3
-// Charts are measured when drawn, so those of the closed supplementary material wait until it is opened
-const waiting = [];
-const drawWaiting = () => waiting.splice(0).forEach(card);
+const isSupplementary = (id) => /^(figS|table-S)/.test(id);
+const tag = (id) => (isSupplementary(id) ? [el('span', { class: 'tag' }, X('Supplementary', 'Suplementar'))] : []);
+// Each chart is drawn when it comes near the screen, so that the page opens fast. Until then its place has the final height
+// (in px, for the 1000 px of FIG_W), so that nothing moves and the links open at the right figure.
+const HEIGHT = { fig2: 761, fig3: 483, fig4: 493, fig5: 739, fig6: 782, fig7: 800, fig8: 715, fig9: 743, figS1: 525, figS2: 495, figS3: 623, figS4: 501 };
+const near = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) e.target._draw(); }, { rootMargin: '700px 0px' });
+function drawWhenNear(plot, make) {
+    plot._draw = () => { near.unobserve(plot); plot._draw = () => {}; plot.style.aspectRatio = ''; make(); }; // chartPng also calls it: a chart not seen yet can be downloaded
+    near.observe(plot);
+}
 // One figure: title, chart (render) or image, caption of the paper, what it shows and the PNG
 function card({ id, image, render }) {
     const sec = document.getElementById(anchor(id)), file = FILE_NAMES[id], cap = CAPTIONS[id];
     if (!sec) return;
-    if (sec.closest('details:not([open])')) { waiting.push({ id, image, render }); return; }
     const dl = el('button', { class: 'btn', type: 'button' }, T('Download PNG'));
     const plot = el('div', { class: 'plot' }), scroll = el('div', { class: 'plot-scroll' }, plot), status = el('p', { class: 'png-status', role: 'status' });
     const zoom = el('button', { class: 'btn zoom', type: 'button', 'aria-pressed': 'false' }, X('Enlarge', 'Ampliar')); // small screens only
@@ -277,15 +282,16 @@ function card({ id, image, render }) {
     sec.append(shortTitle(id), scroll, caption, ...(cap.shows ? [rich('p', `<b>${X('What it shows:', 'O que mostra:')}</b> ${L(cap.shows)}`, { class: 'shows' })] : []),
         el('div', { class: 'card-tools' }, zoom, dl), status);
 
-    C = PAPER_COLORS[id] || PAPER_COLORS.fig4;
     if (image) {
         plot.classList.add('image');
-        plot.append(el('img', { src: fresh(image), alt: `${cap.n}. ${cap.title}`, style: 'max-width:100%;height:auto;display:block;margin:0 auto' }));
+        plot.append(el('img', { src: fresh(image), alt: `${cap.n}. ${cap.title}`, loading: 'lazy', width: FIG_W, height: HEIGHT[id], style: 'width:100%;height:auto;display:block' }));
     } else {
-        inEnglish(() => {
+        Object.assign(plot.style, { minHeight: '0', aspectRatio: `${FIG_W} / ${HEIGHT[id]}` });
+        drawWhenNear(plot, () => inEnglish(() => {
+            C = PAPER_COLORS[id] || PAPER_COLORS.fig4;
             const { traces, lay, sig } = render();
             draw(plot, sig ? [...traces, SIG_ENTRY] : traces, lay);
-        });
+        }));
     }
     zoom.addEventListener('click', () => { const on = scroll.classList.toggle('zoomed'); zoom.setAttribute('aria-pressed', String(on)); zoom.textContent = on ? X('Fit to screen', 'Ajustar à tela') : X('Enlarge', 'Ampliar'); fitPlot(plot); });
     dl.addEventListener('click', () => (image ? el('a', { href: paperFile(fresh(image)), download: `${file}.png` }).click() : savePng(plot, file, status)));
@@ -644,6 +650,7 @@ async function buildExploreCards() {
     await loadStyle();
     const [f3, f4, f6, f7, f9, s2, tests] = await Promise.all(['fig3-figS3-conversion', 'fig4-fig5-trajectories', 'fig6-before-after', 'fig7-frequency', 'fig9-seasonality', 'figS2-windows', 'tests'].map(getJSON));
     TESTS = tests;
+    card({ id: 'fig2', image: 'figures/figure-2-workflow.png' });
     figure3(f3);
     figure4(f4);
     figure5(f4);

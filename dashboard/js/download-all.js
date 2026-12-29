@@ -1,5 +1,5 @@
-// Button in the side menu (made in nav.js, on every page): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
-// Figure 1 is a map that is not on the site. The Methods page opens this one with ?download=figures, which starts the download.
+// Button in the side menu (made in nav.js): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
+// Figure 1 is a map that is not on the site. The address with ?download=figures starts the download.
 const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4', 'ga-en', 'ga-pt']; // ga: graphical abstract
 
 async function filePng(url) {
@@ -9,7 +9,7 @@ async function filePng(url) {
 }
 function figurePng(id) {
     if (/^ga-/.test(id)) return filePng(fresh(`figures/graphical-abstract-${id.slice(3)}.png`));
-    if (id === 'fig2') return filePng(fresh('figures/figure-2-workflow-1000dpi.png')); // Methods page
+    if (id === 'fig2') return filePng(fresh('figures/figure-2-workflow-1000dpi.png'));
     const plot = document.querySelector(`#${anchor(id)} .plot`);
     if (!plot) throw new Error(`no chart ${id}`);
     const img = plot.querySelector(':scope > img');
@@ -50,14 +50,11 @@ function setUpDownloadAll() {
         if (busy) return;
         busy = true;
         button.setAttribute('aria-disabled', 'true');
-        const files = [], failed = [], box = document.getElementById('supplement'), closed = !box.open; let reason;
-        box.open = true; // its figures are drawn when it opens
-        drawWaiting();
+        const files = [], failed = []; let reason;
         for (const [k, id] of ALL_FIGURES.entries()) {
             text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
             try { files.push({ name: `${FILE_NAMES[id]}.png`, bytes: new Uint8Array(await (await figurePng(id)).arrayBuffer()) }); } catch (e) { console.error(id, e); failed.push(FILE_NAMES[id].replaceAll('_', ' ')); reason = e; }
         }
-        if (closed) box.open = false;
         if (files.length) {
             const url = URL.createObjectURL(zip(files));
             el('a', { href: url, download: 'Figures-Cerrado-fire.zip' }).click();

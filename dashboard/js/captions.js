@@ -39,8 +39,8 @@ const CAPTIONS = {
         name: { en: 'Variability among conversion years', pt: 'Variabilidade entre anos de conversão' },
         n: 'Figure S4', title: 'Variability among conversion years in the percentage of the converted area burned before and after native vegetation conversion to (a) pasture and (b) agriculture in the Cerrado (1985–2025)',
         titlePt: 'Variabilidade, entre os anos de conversão, da porcentagem da área convertida que queimou antes e depois da conversão da vegetação nativa em (a) pastagem e (b) agricultura no Cerrado (1985–2025)',
-        caption: 'Boxes show the distribution among conversion years (1990–2020), each contributing one value regardless of its area; values beyond the whiskers are not shown. Solid lines show the area-weighted mean, interrupted at the conversion year (t = 0, gray boxes). Dotted lines delimit the five years before and after conversion, observed for all 31 conversion years; the other relative years are observed for 5 to 30 of them. IQR: interquartile range.',
-        captionPt: 'As caixas mostram a distribuição entre os anos de conversão (1990–2020), cada um com um valor, qualquer que seja sua área; os valores além das hastes não aparecem. As linhas contínuas mostram a média ponderada pela área, interrompida no ano da conversão (t = 0, caixas cinza). As linhas pontilhadas delimitam os cinco anos antes e depois da conversão, observados em todos os 31 anos de conversão; os outros anos relativos são observados em 5 a 30 deles. IQR: intervalo interquartil.',
+        caption: 'Boxes show the median and quartiles among conversion years (1990–2020), each contributing one value regardless of its area; whiskers extend up to 1.5 × IQR, and values beyond them are not shown. Solid lines show the area-weighted mean, interrupted at the conversion year (t = 0, gray boxes). Dotted lines delimit the five years before and after conversion, observed for all 31 conversion years; the other relative years are observed for 5 to 30 of them. IQR: interquartile range.',
+        captionPt: 'As caixas mostram a mediana e os quartis entre os anos de conversão (1990–2020), cada um com um valor, qualquer que seja sua área; as hastes vão até 1,5 × IQR, e os valores além delas não aparecem. As linhas contínuas mostram a média ponderada pela área, interrompida no ano da conversão (t = 0, caixas cinza). As linhas pontilhadas delimitam os cinco anos antes e depois da conversão, observados em todos os 31 anos de conversão; os outros anos relativos são observados em 5 a 30 deles. IQR: intervalo interquartil.',
         shows: { en: 'The decrease after conversion is also evident in the distribution among conversion years.', pt: 'A queda depois da conversão também aparece na distribuição entre os anos de conversão.' },
     },
     fig5: {
@@ -69,10 +69,10 @@ const CAPTIONS = {
     },
     fig8: {
         name: { en: 'Maps of fire frequency change', pt: 'Mapas da mudança na frequência do fogo' },
-        n: 'Figure 8', title: 'Spatial distribution of normalized fire frequency change following land-use conversion in the Cerrado (1985–2025)',
-        titlePt: 'Distribuição espacial da mudança normalizada da frequência do fogo depois da conversão no Cerrado (1985–2025)',
-        caption: 'Maps show the relative change in fire recurrence for areas converted from native vegetation to (a) pasture and (b) agriculture. The Normalized Fire Frequency Change (NFFC) is the difference between the mean annual fire frequency after and before conversion divided by their sum (Eq. 1), from −1 (fire only before conversion) to +1 (fire only after conversion). Teal shades indicate a decrease in fire frequency, whereas orange shades indicate an increase. Only hexagonal cells (15 km²) with at least 15 ha of converted area are shown. White areas represent cells below this minimum, including those where the respective conversion trajectory was not detected, and cells without fire in both periods. State boundaries are included for geographic reference.',
-        captionPt: 'Os mapas mostram a mudança relativa na recorrência do fogo nas áreas convertidas de vegetação nativa em (a) pastagem e (b) agricultura. A mudança normalizada da frequência do fogo (NFFC) é a diferença entre a frequência média anual do fogo depois e antes da conversão dividida pela soma das duas (Eq. 1), de −1 (fogo só antes da conversão) a +1 (fogo só depois da conversão). Tons de petróleo indicam queda na frequência do fogo, e tons de laranja indicam aumento. Só são mostradas as células hexagonais (15 km²) com pelo menos 15 ha de área convertida. As áreas em branco são células abaixo desse mínimo, inclusive aquelas onde a respectiva trajetória de conversão não foi detectada, e células sem fogo nos dois períodos. Os limites dos estados são incluídos como referência geográfica.',
+        n: 'Figure 8', title: 'Normalized Fire Frequency Change (NFFC) after native vegetation conversion to (a) pasture and (b) agriculture in the Cerrado (1985–2025)',
+        titlePt: 'Mudança normalizada da frequência do fogo (NFFC) depois da conversão da vegetação nativa em (a) pastagem e (b) agricultura no Cerrado (1985–2025)',
+        caption: 'The NFFC is the difference between the mean annual fire frequency after and before conversion divided by their sum (Eq. 1), from −1 (fire only before conversion) to +1 (fire only after conversion). Teal shades indicate a decrease in fire frequency, whereas orange shades indicate an increase; pale yellow indicates values close to zero. Values include all conversion years (1986–2025) and are shown in hexagonal cells of 15 km². White areas represent cells with little or no converted area or without fire in both periods. State boundaries follow the official digital municipal mesh (IBGE 2025).',
+        captionPt: 'A NFFC é a diferença entre a frequência média anual do fogo depois e antes da conversão dividida pela soma das duas (Eq. 1), de −1 (fogo só antes da conversão) a +1 (fogo só depois da conversão). Tons de petróleo indicam queda na frequência do fogo, e tons de laranja indicam aumento; amarelo-claro indica valores próximos de zero. Os valores incluem todos os anos de conversão (1986–2025) e são mostrados em células hexagonais de 15 km². As áreas em branco são células com pouca ou nenhuma área convertida ou sem fogo nos dois períodos. Os limites dos estados seguem a malha municipal digital oficial (IBGE 2025).',
         shows: { en: 'Cells where fire frequency decreased contain 82% of the area converted to pasture and 92% of the area converted to agriculture.', pt: 'As células em que a frequência do fogo diminuiu contêm 82% da área convertida em pastagem e 92% da convertida em agricultura.' },
     },
     fig9: {
@@ -118,7 +118,7 @@ const FILE_NAMES = { // number and a short name of the figure, used in every dow
     figS4: 'Figure_S4_Variability_among_years',
 };
 
-// Tables of the supplementary material: title and note as in the manuscript, name for the menu
+// Supplementary tables: title and note as in the manuscript, name for the menu
 const TABLES = {
     'table-S1-lulc-classes': {
         n: 'Table S1', name: { en: 'Land-cover classes', pt: 'Classes de cobertura' },
@@ -129,8 +129,8 @@ const TABLES = {
         n: 'Table S2', name: { en: 'Fire in the conversion year', pt: 'Fogo no ano da conversão' },
         title: { en: 'Summary of native vegetation conversion to pasture and agriculture and associated fire metrics during the conversion year (t = 0) in the Cerrado (1986–2025).',
             pt: 'Resumo da conversão da vegetação nativa em pastagem e agricultura e das métricas de fogo no ano da conversão (t = 0) no Cerrado (1986–2025).' },
-        note: { en: 'ᵃ Burning proportion (%) refers to the percentage of the total area converted from native vegetation that experienced burning during the conversion year (t = 0). Converted area is the sum of annual conversions.',
-            pt: 'ᵃ A proporção queimada (%) é a porcentagem da área total convertida da vegetação nativa que queimou no ano da conversão (t = 0). A área convertida é a soma das conversões anuais.' },
+        note: { en: '* Total area burned in the conversion year (t = 0) divided by the total converted area. Converted area is the sum of annual conversions. Trends are Sen\'s slopes; p-values were obtained with the Mann–Kendall test and adjusted with the Holm correction.',
+            pt: '* Área total queimada no ano da conversão (t = 0) dividida pela área convertida total. A área convertida é a soma das conversões anuais. As tendências são inclinações de Sen; os valores de p foram obtidos com o teste de Mann–Kendall e ajustados com a correção de Holm.' },
     },
     'table-S3-before-after': {
         n: 'Table S3', name: { en: 'Five years before and after', pt: 'Cinco anos antes e depois' },
@@ -147,3 +147,16 @@ const TABLES = {
             pt: 'As inclinações estão em pontos percentuais (p.p.) por ano. Os valores de p foram obtidos com bootstrap em blocos e ajustados com a correção de Holm. * p < 0,05.' },
     },
 };
+
+// The page follows the order of the article. Used by results.js (contents) and nav.js (side menu).
+const PAGE = [
+    { id: 'summary', title: { en: 'Summary', pt: 'Resumo' }, items: ['graphical-abstract', 'highlights'] },
+    { id: 'methods', title: { en: 'Methods', pt: 'Métodos' }, items: ['fig2', 'table-S1-lulc-classes', 'figS1', 'figS2'] },
+    { id: 'conversion', title: { en: '3.1 Conversion and fire in the conversion year', pt: '3.1 Conversão e fogo no ano da conversão' }, items: ['fig3', 'table-S2-conversion-year', 'figS3'] },
+    { id: 'trajectories', title: { en: '3.2 Fire trajectories', pt: '3.2 Trajetórias do fogo' }, items: ['fig4', 'figS4', 'fig5', 'table-S4-slope-before-conversion'] },
+    { id: 'before-after', title: { en: '3.3 Five years before and after', pt: '3.3 Cinco anos antes e depois' }, items: ['fig6', 'table-S3-before-after'] },
+    { id: 'frequency', title: { en: '3.4 Fire frequency', pt: '3.4 Frequência do fogo' }, items: ['fig7'] },
+    { id: 'maps', title: { en: '3.5 Maps of frequency change', pt: '3.5 Mapas da mudança na frequência' }, items: ['fig8'] },
+    { id: 'seasonality', title: { en: '3.6 Seasonality', pt: '3.6 Sazonalidade' }, items: ['fig9'] },
+];
+const anchor = (id) => id.replace(/^fig(\d)/, 'fig-$1'); // address of a figure in the page: fig3 → #fig-3
