@@ -9,9 +9,9 @@ Paper      graphical abstract: one panel for each result of Sections 3.3 to 3.6
 Top: bars of the land use before and after conversion; their colors are the key of the four panels.
 Panel 1: percentage of the converted area that burned in each year relative to conversion, conversions of 1990-2020.
 Panel 2: change in burned area by vegetation type, before and after conversion (Table S3); gray = not significant.
-Panel 3: percentage of the converted area that burned in two or more years (first row of `long` in fig7_frequency.py).
+Panel 3: bars with the percentage of the converted area that burned in two or more years, before and after (first row of `long` in fig7_frequency.py).
 Panel 4: for each land use, months whose share of the burned area increased after conversion, over the months of the peak before it (Figure 9).
-At most 75 words, without numbers and month letters. The caption is in the Results page (dashboard/js/results.js).
+At most 79 words, without numbers and month letters. The caption is in the Results page (dashboard/js/results.js).
 CHECK stops the script if the data no longer give the values quoted in the manuscript.
 5118 x 2046 px at 1000 dpi, drawn at its printed width (13 cm). All positions are in points, y downwards.
 """
@@ -68,10 +68,10 @@ got = {
     'share': {t: tuple(round(share[t, w]) for w in ('pre', 'post')) for t in TARGETS}, 'peak': peak}
 assert got == CHECK, f'values differ from the manuscript: { {k: (got[k], CHECK[k]) for k in CHECK if got[k] != CHECK[k]} }'
 
-NAT, INK, GREY, AXIS, SHADE = '#3d5a35', '#2b2b2b', '#858585', '#8a8a8a', '#ececea'
+NAT, INK, GREY, AXIS, SHADE = '#3d5a34', '#2b2b2b', '#858585', '#8a8a8a', '#ececea'
 YEAR = '#e2e2e0'                                                     # light gray: January to December
 PEAK = '#dfe8d8'                                                     # light green: peak before conversion
-COL = {'pasture': '#d4a328', 'agriculture': '#b574b1'}
+COL = {'pasture': '#d6a429', 'agriculture': '#b572b0'}
 CMAP = LinearSegmentedColormap.from_list('change', ['#1f5a66', '#6fa3aa', '#a5c9c6', '#ffffff', '#f3bd8b', '#e08a5c', '#a63d17'])      # colors of Figure 8 with white at zero; limited to -100 and +100%
 TITLE, HEAD, LABEL = {'en': 8, 'pt': 7.4}, 7, 5.5                                       # sizes in points at 13 cm
 PX, PY, DPI = 5118, 2046, 1000                                       # 130 mm wide
@@ -87,7 +87,7 @@ TEXT = {
                end='Menos fogo depois da conversão reflete perda da vegetação nativa, não recuperação.'),
 }
 num = lambda v: f'{v:+.0f}'.replace('-', '−')
-MAX_WORDS = 75
+MAX_WORDS = 79
 
 
 def draw(lang):
@@ -117,7 +117,7 @@ def draw(lang):
     txt(mid, y - 2.8, T['conversion'], ha='center')
 
     # ---- the four panels: same titles, same height
-    P = (4, 107, 205, {'en': 287, 'pt': 284}[lang])
+    P = (4, 104, 201, {'en': 287, 'pt': 285}[lang])
     head, sub, top, base = 47.5, 55, 68.5, 115.5
     for i, (x, a, b) in enumerate(zip(P, T['heads'], T['subs']), 1):
         txt(x, head, f'{i}  {a}', HEAD, 'bold')
@@ -147,7 +147,7 @@ def draw(lang):
     txt((axis + right) / 2, base + 14, T['x'], ha='center')
 
     # 2: change by vegetation type
-    x0, cw, gap, y0 = P[1] + 29, 14.6, 3, top + 8
+    x0, cw, gap, y0 = P[1] + 29, 14.3, 3, top + 8
     rh = (base - y0) / 4
     for g, w in enumerate(('early', 'after')):
         gx = x0 + g * (2 * cw + gap)
@@ -163,28 +163,20 @@ def draw(lang):
     for i, s in enumerate(T['types']):
         txt(P[1], y0 + (i + .5) * rh + 1.9, s)
 
-    # 3: burned in two or more years
-    axis, right = P[2] + 9, P[2] + 60
-    Y = lambda v: base - (base - top) * v / 70
-    xs = (axis + 17, axis + 40)
+    # 3: burned in two or more years, before and after conversion to each use
+    Y = lambda v: base - (base - top - 8) * v / 56                   # room above the highest bar for its value
     dec = lambda v: f'{v:.1f}'.replace('.', ',' if lang == 'pt' else '.')
-    for t in TARGETS:
-        r = F[t]
-        line(xs, [Y(r[w]['rate']) for w in ('pre', 'post')], COL[t], 1.1, 4)
-        for x, w in zip(xs, ('pre', 'post')):
-            ax.plot([x], [Y(r[w]['rate'])], 'o', ms=2.1, mfc=COL[t], mec='white', mew=.35, zorder=7)
-        txt(xs[0] - 2.2, Y(r['pre']['rate']) + 1.9, dec(r['pre']['rate']), ha='right')
-        txt(xs[1] + 2.6, Y(r['post']['rate']) + (-.9 if t == 'agriculture' else 3.4), dec(r['post']['rate']))
-    txt(xs[0] + 14, Y(44), num(F['agriculture']['change']) + '%', HEAD, 'bold')
-    txt(axis + 3, base - 2.9, num(F['pasture']['change']) + '%', HEAD, 'bold')
-    line([axis] * 2, [top, base])
-    line([axis, right], [base] * 2)
-    for v in (0, 35, 70):
-        line([axis - 1.4, axis], [Y(v)] * 2)
-        txt(axis - 2.4, Y(v) + 1.9, str(v), ha='right')
-    for x, s in zip(xs, T['pair']):
-        line([x] * 2, [base, base + 1.4])
-        txt(x, base + 7, s, ha='center')
+    bw = 12.4
+    for t, xs in zip(TARGETS, ((9.8, 27.5), (46.6, 64.3))):          # centers of the bars before and after
+        xs = [P[2] + x for x in xs]
+        for x, w, s, color in zip(xs, ('pre', 'post'), T['pair'], (NAT, COL[t])):
+            v = F[t][w]['rate']
+            box(x - bw / 2, Y(v), bw, base - Y(v), color, 3)
+            txt(x, Y(v) - 2, dec(v), ha='center')
+            txt(x, base + 7, s.lower(), ha='center')
+        txt(xs[1], Y(F['pasture']['pre']['rate']) - 8.5, num(F[t]['change']) + '%', HEAD, 'bold', 'center')      # above the line of the value before
+        txt(sum(xs) / 2, base + 14, T['use'][t], ha='center')
+    line([P[2] + 9.8 - bw / 2 - 1, P[2] + 64.3 + bw / 2 + 1], [base] * 2, z=4)
 
     # 4: months of the peak before conversion, and months whose share increased
     k = 5.2                                                          # width of a month
