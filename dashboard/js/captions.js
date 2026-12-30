@@ -152,11 +152,11 @@ const TABLES = {
 const PAGE = [
     { id: 'summary', title: { en: 'Overview', pt: 'Visão geral' }, items: ['graphical-abstract', 'highlights'] },
     { id: 'methods', title: { en: 'Methods', pt: 'Métodos' }, items: ['fig2', 'table-S1-lulc-classes', 'figS1', 'figS2'] },
-    { id: 'conversion', title: { en: '3.1 Conversion and fire in the conversion year', pt: '3.1 Conversão e fogo no ano da conversão' }, items: ['fig3', 'table-S2-conversion-year', 'figS3'] },
-    { id: 'trajectories', title: { en: '3.2 Fire trajectories', pt: '3.2 Trajetórias do fogo' }, items: ['fig4', 'figS4', 'fig5', 'table-S4-slope-before-conversion'] },
+    { id: 'conversion', title: { en: '3.1 Conversion and fire, 1985–2025', pt: '3.1 Conversão e fogo, 1985–2025' }, items: ['fig3', 'table-S2-conversion-year', 'figS3'] },
+    { id: 'trajectories', title: { en: '3.2 Burned area trajectories', pt: '3.2 Trajetórias da área queimada' }, items: ['fig4', 'figS4', 'fig5', 'table-S4-slope-before-conversion'] },
     { id: 'before-after', title: { en: '3.3 Five years before and after', pt: '3.3 Cinco anos antes e depois' }, items: ['fig6', 'table-S3-before-after'] },
-    { id: 'frequency', title: { en: '3.4 Fire frequency', pt: '3.4 Frequência do fogo' }, items: ['fig7'] },
-    { id: 'maps', title: { en: '3.5 Maps of frequency change', pt: '3.5 Mapas da mudança na frequência' }, items: ['fig8'] },
-    { id: 'seasonality', title: { en: '3.6 Seasonality', pt: '3.6 Sazonalidade' }, items: ['fig9'] },
+    { id: 'frequency', title: { en: '3.4 Frequency before and after', pt: '3.4 Frequência antes e depois' }, items: ['fig7'] },
+    { id: 'maps', title: { en: '3.5 Spatial variation in frequency', pt: '3.5 Variação espacial da frequência' }, items: ['fig8'] },
+    { id: 'seasonality', title: { en: '3.6 Changes in seasonality', pt: '3.6 Mudanças na sazonalidade' }, items: ['fig9'] },
 ];
 const anchor = (id) => id.replace(/^fig(\d)/, 'fig-$1'); // address of a figure in the page: fig3 → #fig-3
