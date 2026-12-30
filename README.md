@@ -4,7 +4,7 @@
 
 Code, aggregated data and figures of the paper, to be submitted to the *Journal of Environmental Management* (Chapter 4 of Vera Arruda's PhD thesis, University of Brasília).
 
-**Website with the figures, tables and methods:** https://veralaisa.github.io/cerrado-fire-preconversion/
+**Cerrado Fire Transitions**, website with the figures, tables and methods: https://veralaisa.github.io/cerrado-fire-preconversion/
 
 ## Graphical abstract
 

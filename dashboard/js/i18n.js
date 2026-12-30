@@ -48,14 +48,14 @@ function L(obj) {
 // ----------------------------------------------------------- static page text
 const STATIC = {
     en: {
-        siteTitle: 'Cerrado fire',
+        siteTitle: 'Cerrado Fire Transitions',
         notice: 'In preparation: please do not cite or share',
         downloadAll: 'Download all figures',
         sourceLabel: 'Source: ',
         langLabel: 'Language',
     },
     pt: {
-        siteTitle: 'Fogo no Cerrado',
+        siteTitle: 'Transições do Fogo no Cerrado',
         notice: 'Em preparação: por favor, não cite nem compartilhe',
         downloadAll: 'Baixar todas as figuras',
         sourceLabel: 'Código-fonte: ',
@@ -67,6 +67,7 @@ const S = (key) => (STATIC[LANG][key] !== undefined ? STATIC[LANG][key] : STATIC
 
 function applyStatic() {
     document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
+    document.title = S('siteTitle');
     document.querySelectorAll('[data-i18n]').forEach((node) => {
         node.textContent = S(node.dataset.i18n);
     });

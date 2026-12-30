@@ -58,7 +58,7 @@ function setUpDownloadAll() {
         }
         if (files.length) {
             const url = URL.createObjectURL(zip(files));
-            el('a', { href: url, download: 'Figures-Cerrado-fire.zip' }).click();
+            el('a', { href: url, download: 'Figures-Cerrado-Fire-Transitions.zip' }).click();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
         status.textContent = failed.length ? `${X('Not included', 'Não incluídas')}: ${failed.join(', ')}. ${pngError(reason).replace(/ (Nothing was downloaded|Nada foi baixado)\./, '')}`
