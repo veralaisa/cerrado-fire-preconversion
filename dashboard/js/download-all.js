@@ -1,4 +1,4 @@
-// Button in the side menu (made in nav.js): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
+// Button beside the title of the paper (index.html): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
 // Figure 1 is a map that is not on the site. The address with ?download=figures starts the download.
 const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4', 'ga-en', 'ga-pt']; // ga: graphical abstract
 
@@ -43,16 +43,17 @@ function zip(files) {
 
 // called when the charts are ready
 function setUpDownloadAll() {
-    const button = document.querySelector('.nav-download'), text = button.querySelector('.nav-download-text'), status = document.querySelector('.nav-download-status');
-    const label = text.textContent, total = ALL_FIGURES.length;
+    const button = document.querySelector('.download-all'), status = document.querySelector('.download-status'), total = ALL_FIGURES.length;
+    button.title = X('ZIP with 12 figures (190 mm, 1000 dpi) and the graphical abstract (EN and PT), in PNG. The map of Figure 1 is not included.', 'ZIP com 12 figuras (190 mm, 1000 dpi) e o graphical abstract (EN e PT), em PNG. O mapa da Figura 1 não está incluído.');
     let busy = false;
     const run = async () => {
         if (busy) return;
         busy = true;
         button.setAttribute('aria-disabled', 'true');
+        button.style.minWidth = `${button.offsetWidth}px`; // same width while the text changes, so that the title does not move
         const files = [], failed = []; let reason;
         for (const [k, id] of ALL_FIGURES.entries()) {
-            text.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
+            button.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);
             try { files.push({ name: `${FILE_NAMES[id]}.png`, bytes: new Uint8Array(await (await figurePng(id)).arrayBuffer()) }); } catch (e) { console.error(id, e); failed.push(FILE_NAMES[id].replaceAll('_', ' ')); reason = e; }
         }
         if (files.length) {
@@ -62,7 +63,7 @@ function setUpDownloadAll() {
         }
         status.textContent = failed.length ? `${X('Not included', 'Não incluídas')}: ${failed.join(', ')}. ${pngError(reason).replace(/ (Nothing was downloaded|Nada foi baixado)\./, '')}`
             : X(`Done: ${files.length} images in the ZIP.`, `Pronto: ${files.length} imagens no ZIP.`);
-        text.textContent = label;
+        button.textContent = S('downloadAll');
         button.removeAttribute('aria-disabled');
         busy = false;
     };

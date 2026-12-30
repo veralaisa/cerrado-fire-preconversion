@@ -12,12 +12,9 @@
         if (!c) return link(id, {}, make('span', { class: 'name only' }, id === 'highlights' ? 'Highlights' : 'Graphical abstract'));
         return link(anchor(id), {}, make('span', { class: 'num' }, c.n.replace('Figure', 'Fig.').replace('Table', tr('Table', 'Tabela'))), make('span', { class: 'name' }, L(c.name)));
     };
-    // every figure in one ZIP: done by download-all.js
-    const download = make('a', { class: 'nav-download', href: '?download=figures', title: tr('ZIP with 12 figures (190 mm, 1000 dpi) and the graphical abstract (EN and PT), in PNG. The map of Figure 1 is not included.', 'ZIP com 12 figuras (190 mm, 1000 dpi) e o graphical abstract (EN e PT), em PNG. O mapa da Figura 1 não está incluído.') },
-        make('span', { class: 'nav-download-text' }, tr('Download all figures', 'Baixar todas as figuras')));
     side.className = 'sidenav';
     side.setAttribute('aria-label', tr('Figures and tables', 'Figuras e tabelas'));
-    side.append(...PAGE.flatMap((part) => [link(part.id, { class: 'nav-title' }, L(part.title)), make('ul', {}, ...part.items.map((id) => make('li', {}, entry(id))))]), download, make('p', { class: 'nav-download-status', role: 'status' }));
+    side.append(...PAGE.flatMap((part) => [link(part.id, { class: 'nav-title' }, L(part.title)), make('ul', {}, ...part.items.map((id) => make('li', {}, entry(id))))]));
 
     // ---- small screens: a button opens the menu above the content, which moves down
     const burger = make('button', { type: 'button', class: 'nav-open', 'aria-expanded': 'false', 'aria-controls': 'toc', 'aria-label': 'Menu' }, '☰');

@@ -51,10 +51,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .sidenav .num { color: var(--muted); font-variant-numeric: tabular-nums; }
 .sidenav li a[aria-current] { border-left-color: var(--sage-dark); color: var(--sage-dark); font-weight: 500; }
 .sidenav li a[aria-current] .num { color: inherit; }
-.nav-download { display: block; margin: 0.9rem 0 0 calc(0.6rem + 3px); padding: 0.45rem 0.6rem; text-align: center; color: var(--ink); background: #fff; border: 1px solid #8d968f; border-radius: 6px; text-decoration: none; }
-.nav-download:hover { background: #f5f6f5; }
-.nav-download[aria-disabled] { cursor: progress; }
-.nav-download-status { margin: 0.4rem 0 0 calc(0.6rem + 3px); font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
 .nav-open { display: none; }
 
 [id] { scroll-margin-top: 68px; }
@@ -184,9 +180,19 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .ga { display: block; width: 100%; height: auto; }
 
 /* title of the paper, sections of the article, summary and Methods */
-.paper-head { max-width: 1400px; margin: 0 auto; padding: 0.9rem 1.2rem 0.4rem; }
+/* 28 px above the title; 20 px below the authors, of which 0.8rem are the padding of the contents and of the menu */
+.paper-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 2rem; max-width: 1400px; margin: 0 auto; padding: 28px 1.2rem calc(20px - 0.8rem); }
+.download-all { white-space: nowrap; text-align: center; }
+.download-all[aria-disabled] { cursor: progress; }
+.download-status { grid-column: 1 / -1; margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.4; text-align: right; color: var(--muted); }
+.download-status:empty { display: none; }
 .paper-head h1 { font-size: 1.8rem; font-weight: 600; line-height: 1.22; color: #000; text-wrap: balance; }
-@media (max-width: 960px) { .paper-head h1 { font-size: 22px; line-height: 1.28; } }
+@media (max-width: 960px) {
+    .paper-head { grid-template-columns: minmax(0, 1fr); }
+    .paper-head h1 { font-size: 22px; line-height: 1.28; }
+    .download-all { justify-self: start; margin-top: 0.8rem; }
+    .download-status { text-align: left; }
+}
 .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.45rem; font-size: 0.84rem; color: var(--ink); }
 .status { padding: 0.05rem 0.5rem; border: 1px solid #b9c0ba; border-radius: 4px; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
 .part-title { margin-bottom: 1.4rem; font-size: 1.3rem; font-weight: 600; line-height: 1.35; color: var(--sage-dark); }

@@ -49,13 +49,15 @@ function L(obj) {
 const STATIC = {
     en: {
         siteTitle: 'Cerrado fire',
-        notice: 'In preparation: do not cite or share',
+        notice: 'In preparation: please do not cite or share',
+        downloadAll: 'Download all figures',
         sourceLabel: 'Source: ',
         langLabel: 'Language',
     },
     pt: {
         siteTitle: 'Fogo no Cerrado',
-        notice: 'Em preparação: não cite nem compartilhe',
+        notice: 'Em preparação: por favor, não cite nem compartilhe',
+        downloadAll: 'Baixar todas as figuras',
         sourceLabel: 'Código-fonte: ',
         langLabel: 'Idioma',
     },
