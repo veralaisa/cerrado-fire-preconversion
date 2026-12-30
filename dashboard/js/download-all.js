@@ -1,4 +1,4 @@
-// Button beside the title of the paper (index.html): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
+// Button in the side menu (made in nav.js): every figure of the paper and the graphical abstract in one ZIP with PNG files only (Figure_4_Fire_trajectories.png...).
 // Figure 1 is a map that is not on the site. The address with ?download=figures starts the download.
 const ALL_FIGURES = ['fig2', 'fig3', 'fig4', 'fig5', 'fig6', 'fig7', 'fig8', 'fig9', 'figS1', 'figS2', 'figS3', 'figS4', 'ga-en', 'ga-pt']; // ga: graphical abstract
 
@@ -50,7 +50,6 @@ function setUpDownloadAll() {
         if (busy) return;
         busy = true;
         button.setAttribute('aria-disabled', 'true');
-        button.style.minWidth = `${button.offsetWidth}px`; // same width while the text changes, so that the title does not move
         const files = [], failed = []; let reason;
         for (const [k, id] of ALL_FIGURES.entries()) {
             button.textContent = X(`Preparing ${k + 1} of ${total}…`, `Preparando ${k + 1} de ${total}…`);

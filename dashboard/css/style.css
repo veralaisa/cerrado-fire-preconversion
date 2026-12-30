@@ -39,18 +39,37 @@ body {
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- Side menu ---------- */
-/* light, green only in the current item */
+/* a box with three parts: heading, list (the only one that scrolls) and download button. Dark green marks the current item */
 .sidenav {
-    position: sticky; top: 52px; max-height: calc(100vh - 52px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent;
-    grid-column: 1; margin-left: calc(-0.6rem - 3px); padding: 0.8rem 0.9rem 1.2rem 0; /* the mark of the current item is outside the margin, the text on it */
-    font-size: 0.85rem; background: #fff; border-right: 1px solid var(--line);
+    position: sticky; top: 64px; max-height: var(--room, calc(100vh - 76px)); display: flex; flex-direction: column; overflow: hidden;
+    grid-column: 1; margin-top: 0.8rem; font-size: 0.85rem; background: #fff; border: 1px solid var(--line); border-radius: 10px;
 }
-.sidenav:hover, .sidenav:focus-within { scrollbar-color: #b4bcb6 transparent; }
-.sidenav li a:hover { background: #f5f6f5; }
-.sidenav li a { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr); padding: 0.3rem 0.4rem 0.3rem 0.6rem; border-left: 3px solid transparent; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.nav-top { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.55rem 0.8rem; background: #f5f6f5; border-bottom: 1px solid var(--line); font-weight: 600; color: #000; }
+.nav-all { font: inherit; font-size: 0.78rem; font-weight: 500; color: var(--sage-dark); background: none; border: 0; cursor: pointer; }
+.nav-all:hover { text-decoration: underline; }
+.nav-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.4rem 0.5rem; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sidenav:hover .nav-list, .sidenav:focus-within .nav-list { scrollbar-color: #b4bcb6 transparent; }
+.nav-foot { flex: none; padding: 0.6rem 0.8rem; border-top: 1px solid var(--line); }
+.nav-head { display: flex; align-items: flex-start; border-radius: 6px; }
+.nav-title { flex: 1; padding: 0.4rem 0 0.4rem 0.4rem; font-weight: 600; line-height: 1.3; color: #000; text-decoration: none; }
+.nav-title:hover { text-decoration: underline; }
+.nav-toggle { flex: none; display: grid; place-items: center; width: 28px; height: 30px; background: none; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; }
+.nav-toggle:hover { background: #eceeec; }
+.nav-toggle::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.closed .nav-toggle::before { transform: translateX(-2px) rotate(-45deg); }
+.nav-group + .nav-group { margin-top: 0.25rem; }
+.closed ul { display: none; }
+.sidenav li a { display: grid; grid-template-columns: 4.7rem minmax(0, 1fr); padding: 0.3rem 0.4rem; border-radius: 6px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.sidenav li a:hover { background: #f0f2f0; }
 .sidenav .num { color: var(--muted); font-variant-numeric: tabular-nums; }
-.sidenav li a[aria-current] { border-left-color: var(--sage-dark); color: var(--sage-dark); font-weight: 500; }
-.sidenav li a[aria-current] .num { color: inherit; }
+.on .nav-title { color: var(--sage-dark); }
+.sidenav li a[aria-current], .on.closed .nav-head { background: var(--sage-dark); color: #fff; font-weight: 600; }
+.sidenav li a[aria-current] .num, .on.closed .nav-title, .on.closed .nav-toggle { color: inherit; }
+.on.closed .nav-toggle:hover { background: rgba(255, 255, 255, 0.18); }
+.sidenav .download-all { display: block; text-align: center; padding: 0.45rem 0.6rem; }
+.download-all[aria-disabled] { cursor: progress; }
+.download-status { margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+.download-status:empty { display: none; }
 .nav-open { display: none; }
 
 [id] { scroll-margin-top: 68px; }
@@ -59,8 +78,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     .topbar { gap: 0.6rem; }
     .nav-open { display: block; order: 4; width: 34px; height: 32px; font: inherit; font-size: 0.95rem; line-height: 1; color: var(--ink); background: #fff; border: 1px solid #8d968f; border-radius: 6px; cursor: pointer; }
     /* closed until the button is pressed; open, it takes its own space above the content */
-    main.layout-side > .sidenav { display: none; position: static; max-height: none; padding: 0.9rem 0 1.2rem; border-right: 0; border-bottom: 1px solid var(--line); }
-    .nav-on main.layout-side > .sidenav { display: block; }
+    main.layout-side > .sidenav { display: none; position: static; max-height: none; }
+    .nav-on main.layout-side > .sidenav { display: flex; }
     .sidenav li a { padding-block: 0.45rem; }
     [id] { scroll-margin-top: 64px; }
 }
@@ -150,7 +169,7 @@ footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--muted); fon
 .table-note { margin: 0.6rem 0; font-size: 0.86rem; line-height: 1.5; }
 
 /* side menu on the left, contents on the right */
-main.layout-side { max-width: 1400px; padding: 0 1.2rem; display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 2rem; align-items: start; }
+main.layout-side { max-width: 1400px; padding: 0 1.2rem; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1.6rem; align-items: start; }
 main.layout-side > #error, main.layout-side > #content { grid-column: 2; min-width: 0; }
 main.layout-side > #content { padding-top: 0.8rem; }
 @media (max-width: 960px) {
@@ -180,18 +199,11 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .ga { display: block; width: 100%; height: auto; }
 
 /* title of the paper, sections of the article, summary and Methods */
-/* 28 px above the title; 20 px below the authors, of which 0.8rem are the padding of the contents and of the menu */
-.paper-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 2rem; max-width: 1400px; margin: 0 auto; padding: 28px 1.2rem calc(20px - 0.8rem); }
-.download-all { white-space: nowrap; text-align: center; }
-.download-all[aria-disabled] { cursor: progress; }
-.download-status { grid-column: 1 / -1; margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.4; text-align: right; color: var(--muted); }
-.download-status:empty { display: none; }
+/* 28 px above the title; 20 px below the authors, of which 0.8rem are the padding of the contents and the margin of the menu */
+.paper-head { max-width: 1400px; margin: 0 auto; padding: 28px 1.2rem calc(20px - 0.8rem); }
 .paper-head h1 { font-size: 1.8rem; font-weight: 600; line-height: 1.22; color: #000; text-wrap: balance; }
 @media (max-width: 960px) {
-    .paper-head { grid-template-columns: minmax(0, 1fr); }
     .paper-head h1 { font-size: 22px; line-height: 1.28; }
-    .download-all { justify-self: start; margin-top: 0.8rem; }
-    .download-status { text-align: left; }
 }
 .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.45rem; font-size: 0.84rem; color: var(--ink); }
 .status { padding: 0.05rem 0.5rem; border: 1px solid #b9c0ba; border-radius: 4px; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
@@ -203,8 +215,5 @@ html { overflow-y: scroll; } /* the charts are measured with the scroll bar alre
 .section .card-tools + h3 { margin-top: 1.4rem; }
 .shows { margin-bottom: 0.6rem; max-width: 92ch; font-size: 0.9rem; }
 .table-title { max-width: 92ch; font-size: 0.9rem; }
-.nav-title { display: block; margin: 0.9rem 0 0.2rem; padding: 0 0.4rem 0 calc(0.6rem + 3px); font-weight: 600; line-height: 1.3; color: #000; text-decoration: none; }
-.nav-title:hover { text-decoration: underline; }
-.sidenav .nav-title:first-child { margin-top: 0; }
 .sidenav .name.only { grid-column: 1 / -1; }
 .sidenav ul { list-style: none; }
